@@ -28,7 +28,7 @@ material:
   - bemötandeplanen
   - bladet Vår överenskommelse
   - bladet Svåra stunder vecka för vecka
-uppdaterad: 2026-11-25
+uppdaterad: 2026-12-02
 publicerad: 2026-11-23
 relaterade: [kompissamtal, seriesamtal]
 utkast: false
@@ -54,6 +54,7 @@ inledning:
   - "En elev som ofta får höra vad hen gör fel slutar lyssna på vuxna, och det hjälper inte att säga det högre. Det som får en elev att följa en vuxen är förtroendet: eleven vet att du vill hen väl, och att du menar det du säger. Du är varm och ställer krav på samma gång. Varje möte som slutar bra stärker förtroendet, och det är det du har att ta av den dag du behöver säga något som eleven inte vill höra. Tumregeln är därför att lämna varje möte med eleven med en starkare relation än när ni började. Det gäller tillsägelsen, och det gäller dagen efter ett utbrott. Klassen ser hur du bemöter eleven och tar efter, så det du gör med en elev lär du alla."
   - "Du som arbetar med eleven måste lära dig att tycka om hen och bry dig om hen, också när hen bryter mot regler eller är elak mot andra barn. Då behöver du förstå varför eleven gör som hen gör, så att du ser det komma. Mycket av det eleven gör är för att skydda sig själv. Barn som ofta hamnar i aggression ser andra som ett hot, som om de vill dem illa, och då blir våld och glåpord ett försvar. Se det inte som dålig karaktär. Det är ett symptom, och du ska hjälpa eleven att komma ifrån det."
   - "Du kan inte bara vara den som ställer krav. Eleven ska också ha roligt med dig, och ni ska kunna skratta tillsammans, så att du blir någon eleven vill vara med. Delad glädje bygger relation. Med en relation kan du påverka eleven och dela med dig av ditt lugn, och är eleven inte i affekt, vill hen göra rätt när du är där. Gör eleven mer rätt, kan du berömma, och då tål relationen också bakslagen."
+  - "Var nyfiken på eleven: vem hen är, vad hen tycker om och vad som händer i hens liv. Du börjar med att visa intresse och fråga. Frågorna blir till samtal, samtalen till förståelse och förståelsen till en relation som bär. Vet du vad eleven känner, drömmer om och tänker, är det lättare att förstå och leda hen. När eleven sedan berättar om sig själv, kan du berätta om dina egna drömmar, det du har varit rädd för och det du tänker på."
   - "Relationen bygger du redan innan något har hänt. Du hälsar med namnet varje dag, lika varmt efter en svår dag. I stunden gör du och eleven något eleven väljer, som att spela eller rita, vare sig hen går i klassen eller i en särskild undervisningsgrupp. Ibland gör ni något utanför schemat: går på museum, åker pulka med två kamrater eller tar med matsäck på en utflykt."
   - "När du behöver säga till, går du fram till eleven, så att de andra inte hör eller lägger märke till er. Elias i åk 4 snurrar linjalen mot bänken under genomgången. Läraren kan säga ”Elias, lägg ner den!” från tavlan och få ”Jag gör ju inget!” tillbaka, för eleven hör en tillsägelse inför klassen som skäll. Hon ger i stället klassen något att prata om, sätter sig på huk vid hans bänk och säger tyst: ”Är det svårt att sitta still nu?” Elias rycker på axlarna. ”Lägg linjalen i pennskrinet.” Sedan går hon direkt tillbaka, och när linjalen ligger där säger hon tack. Ordningen är densamma i varje möte: först lugn, sedan kontakt, sedan vägledning. Är du eller eleven uppe i varv, hör eleven inte vad du säger, hur rätt du än har."
   - "När det hettar till börjar du med dig själv. Känslor smittar. Höjer du rösten och går nära, blir eleven mer upprörd, och är du lugn, blir eleven lugnare. Du säger lite, backar ett steg och väntar. Det som ska redas ut tar du och eleven när ni båda är lugna, för en elev i affekt kan inte tänka efter. Efteråt tar du första steget tillbaka, samma dag eller nästa. Du hälsar som vanligt, hör hur eleven såg det och låter hen ställa till rätta. Eleven väntar sig skäll och får i stället veta att hen har sin plats kvar."
@@ -197,7 +198,7 @@ tidsschema:
       vad: "Hälsa med namnet, och fråga vad eleven vill göra. Säger eleven ”vet inte”, visar du sakerna eller tar fram det ni gjorde sist."
     - tid: "2–17 min"
       fas: "Eleven leder"
-      vad: "Gör det eleven har valt, på elevens sätt. Säg det du ser och hur eleven verkar ha det: ”Du blandar korten snabbt.” ”Det där blev du nöjd med.” Du undervisar inte, ger inga råd och tar inte upp det som har gått fel."
+      vad: "Gör det eleven har valt, på elevens sätt. Säg det du ser och hur eleven verkar ha det: ”Du blandar korten snabbt.” ”Det där blev du nöjd med.” Berättar eleven om sig själv, kan du kort berätta något eget. Du undervisar inte, ger inga råd och tar inte upp det som har gått fel."
     - tid: "17–20 min"
       fas: "Avsluta"
       vad: "Säg ett par minuter före slutet att ni snart slutar. Säg sedan en sak du såg eller tyckte om, och när ni ses nästa gång: ”Du lärde mig ett nytt spel i dag. Vi ses på torsdag.”"
@@ -281,7 +282,7 @@ lararensFragor:
     - fraga: "Vad säger jag till klassen efteråt?"
       svar: "När eleven inte är i rummet säger du kort vad klassen gjorde bra, och att eleven är välkommen tillbaka. Tycker någon att det är orättvist, säger du att alla får det de behöver, och att inte alla behöver samma sak."
     - fraga: "Vad gör jag när jag själv inte orkar tycka om eleven?"
-      svar: "Det går att lära sig. Påminn dig om att det eleven gör ofta är ett försvar, och leta efter en sak du tycker om hos hen. Säg till en kollega att du inte orkar, och byt av varandra i de svåra stunderna (del 5)."
+      svar: "Det går att lära sig. Se det eleven gör som ett försvar. Var nyfiken på hen, så hittar du lättare något du tycker om hos hen. Säg till en kollega att du inte orkar, och byt av varandra i de svåra stunderna (del 5)."
 progression:
   text: "Delarna gäller från första dagen, när de behövs. Vecka för vecka lägger ni vuxna mest kraft på en sak, och eleven tar över mer. Svaret på tecknet ändrar ni först när eleven klarar det som står under Gå vidare när, och då säger du det till eleven och skriver det i bemötandeplanen. Annars stannar ni i raden, och ni tar beslutet efter vecka 10 ändå."
   rader:
@@ -344,7 +345,7 @@ checklista:
   punkter:
     - "Pratat med elevhälsan och rektor om insatsen, upp till tre timmar i veckan, och läst skolans rutiner för fara och kränkningar."
     - "Bestämt vem som håller i insatsen, vem som tar stunden när hen är borta, och stundens längd, plats och två tider. Också vem som tar klassen när hen har stunden, övar tecknet eller har samtal."
-    - "Ringt vårdnadshavarna och frågat vad som lugnar och vad de märker innan det brister."
+    - "Ringt vårdnadshavarna och frågat vad eleven tycker om, vad som lugnar och vad de märker innan det brister."
     - "Räknat de svåra stunderna och lösningarna under en vecka och frågat eleven hur det är i skolan."
     - "Skrivit bemötandeplanen på en gemensam träff runt eleven och gett planen till alla vuxna som möter eleven, också vikarier."
     - "Låtit eleven välja ett tecken och en lugn plats, om hen var med (del 2)."
@@ -369,14 +370,14 @@ ramar:
             - rubrik: "När"
               text: "Varje dag, också när inget har hänt. Börja här."
             - rubrik: "Tanken"
-              text: "En elev som ofta får höra vad hen gör fel räknar med att vuxna vill något av hen. Sikta därför på fem vänliga ord för varje tillsägelse. Lär känna eleven så väl att du kan förutse vad som blir svårt, och se det eleven gör som ett försvar. Du bygger relationen när du inte vill något: du hälsar, är nyfiken på det som är elevens, har roligt med eleven och kommer tillbaka också efter en dålig dag. Delad glädje gör att eleven vill vara med dig. Kraven står kvar under tiden, och relationen gör dem lättare att ta emot. Räkna med att det tar veckor, och att eleven prövar om du menar allvar."
+              text: "En elev som ofta får höra vad hen gör fel räknar med att vuxna vill något av hen. Sikta därför på fem vänliga ord för varje tillsägelse. Var nyfiken på vem eleven är. Dina frågor blir till samtal, och i samtalen lär du känna eleven så väl att du kan förutse vad som blir svårt och se det hen gör som ett försvar. Du bygger relationen när du inte vill något: du hälsar, har roligt med eleven och kommer tillbaka också efter en dålig dag. Delad glädje gör att eleven vill vara med dig. Kraven står kvar, och relationen gör dem lättare att ta emot. Räkna med att eleven prövar dig i veckor."
             - rubrik: "Gör så här"
-              text: "1. Hälsa med namnet varje dag. Gör det lika varmt dagen efter en svår dag: ”Hej Nora, bra att du är här.”\n2. Ha stunden 10–30 minuter två gånger i veckan. Då väljer eleven vad ni gör, och du följer med och har roligt. Säg tid och plats enskilt till eleven, och ställ inte in stunden efter en dålig dag. Hur den går till står under Stunden.\n3. Ta två minuter med eleven de dagar ni inte har stunden. Fråga om det som är elevens och inte om skolarbetet: ”Hur gick matchen?” Vet du inte vad eleven tycker om, lyssnar du efter det eller frågar hemmet.\n4. Säg det du ser: ”Du bygger högt.” I stunden och de två minuterna rättar du inte, ger inga råd, ställer inga krav och tar inte upp det som har gått fel.\n5. Håll i när eleven stöter bort dig. Ett ”töntigt” betyder inte nej. Sitt kvar tiden ut när eleven går eller inte kommer, och säg utan förebråelse att du var där. Har eleven inte kommit på tre veckor, fråga vad som passar bättre."
+              text: "1. Hälsa med namnet varje dag. Gör det lika varmt dagen efter en svår dag: ”Hej Nora, bra att du är här.”\n2. Ha stunden 10–30 minuter två gånger i veckan. Då väljer eleven vad ni gör, och du följer med och har roligt. Säg tid och plats enskilt till eleven, och ställ inte in stunden efter en dålig dag. Hur den går till står under Stunden.\n3. Lär känna eleven, och låt eleven lära känna dig. Ta två minuter de dagar ni inte har stunden. Fråga om det som är elevens: det hen tycker om och det som händer i hens liv, och inte om skolarbetet. ”Hur gick matchen?” Vet du inte vad eleven tycker om, lyssnar du efter det eller frågar hemmet. När eleven berättar något, kan du kort berätta något eget, men inget tungt: en dröm, något du var rädd för i hens ålder eller något du tänker på.\n4. Säg det du ser: ”Du bygger högt.” I stunden och de två minuterna rättar du inte, ger inga råd, ställer inga krav och tar inte upp det som har gått fel.\n5. Håll i när eleven stöter bort dig. Ett ”töntigt” eller en axelryckning betyder inte nej. Sitt kvar tiden ut när eleven går eller inte kommer, och säg utan förebråelse att du var där. Har eleven inte kommit på tre veckor, fråga vad som passar bättre."
             - rubrik: "Caset"
               kursiv: true
-              text: "Nora i åk 8 lämnar lektioner när det blir för mycket, och hon litar inte på lärare. Mentorn Samir säger en måndag, när ingen annan hör: ”Tisdagar och torsdagar efter lunch har vi tjugo minuter i musiksalen. Du bestämmer vad vi gör.” På tisdagen kommer hon, ser sig om och säger: ”Det här är töntigt.” Efter tre minuter går hon. ”Vi ses på torsdag”, säger Samir.\nPå torsdagen kommer hon inte. Samir sitter kvar tiden ut. Nästa morgon säger han i korridoren: ”Hej Nora. Jag satt där i går. Vi ses på tisdag.” Hon svarar inte. På måndagen frågar han hur det gick på matchen, som han har hört henne prata om, och får en axelryckning. Veckan efter kommer hon inte heller, och han säger samma sak.\nDen tredje veckan står hon i dörren. ”Får man spela vad man vill på den där?” säger hon och pekar på högtalaren. Hon sätter på en låt och sitter kvar. ”Den har jag inte hört. Den börjar lugnt och blir större”, säger Samir. De lyssnar på två låtar till."
+              text: "Nora i åk 8 lämnar lektioner när det blir för mycket, och hon litar inte på lärare. Mentorn Samir säger, när ingen annan hör: ”Tisdagar och torsdagar efter lunch har vi tjugo minuter i musiksalen. Du bestämmer vad vi gör.” På tisdagen kommer hon och säger: ”Det här är töntigt.” Efter tre minuter går hon. ”Vi ses på torsdag”, säger Samir.\nPå torsdagen kommer hon inte. Samir sitter kvar tiden ut. Nästa morgon säger han: ”Hej Nora. Jag satt där i går. Vi ses på tisdag.” På måndagen frågar han hur det gick på matchen, som han har hört henne prata om, och får en axelryckning. Veckan efter kommer hon inte heller, och han säger samma sak.\nDen tredje veckan står hon i dörren och pekar på högtalaren: ”Får man spela vad man vill?” Hon sätter på en låt och sitter kvar. ”Den börjar lugnt och blir större. Vem är det?” säger Samir. ”Min kusin.” Samir berättar att han i åttan drömde om att bli trummis och övade på kastruller. Nora skrattar, och de lyssnar på två låtar till."
             - rubrik: "Därför"
-              text: "Steg 1: Hälsningen säger att Nora är väntad. När den är lika varm dagen efter att hon inte kom, säger den att han inte är sur.\nSteg 2: Stunden hänger inte på hur veckan har gått. Samir bokar den när ingen hör, så att Nora slipper förklara den för kamraterna.\nSteg 3: Det som är elevens eget är lättast att prata om.\nSteg 4: En rättelse eller ett råd hade sagt Nora att han ändå vill något av henne. Han säger något om låten, som är hennes.\nSteg 5: Nora prövar i två veckor om han ger upp. Den som slutar komma när eleven säger nej har visat att eleven hade rätt om vuxna."
+              text: "Steg 1: Hälsningen säger att Nora är väntad, också dagen efter att hon inte kom.\nSteg 2: Stunden hänger inte på hur veckan har gått. Samir bokar den när ingen hör, så att Nora slipper förklara den för kamraterna.\nSteg 3: Eleven pratar lättast om sitt eget. När Samir svarar med något eget, blir det ett samtal och inget förhör.\nSteg 4: En rättelse eller ett råd hade sagt Nora att han ändå vill något av henne.\nSteg 5: Nora prövar honom i två veckor. Ger han upp, får hon rätt om vuxna."
             - rubrik: "Bygger på"
               text: "Kontakt före korrigering: kontakten ska finnas innan den behövs.\nPBS: hälsningen vid dörren, och uppmärksamhet som inte hänger på uppförandet.\nNVC: lyssna utan att värdera eller ge råd.\nCPS: var nyfiken på eleven, utan att rätta.\nLågaffektivt bemötande: eleven säger ja till den hen litar på."
         - rubrik: "Del 2 · Tecknet och den lugna platsen"
@@ -707,7 +708,7 @@ lathund:
     text:
       - "Samir säger en måndag, när ingen annan hör: ”Tisdagar och torsdagar efter lunch har vi tjugo minuter i musiksalen. Du bestämmer vad vi gör.” På tisdagen säger Nora: ”Det här är töntigt.” Efter tre minuter går hon."
       - "På torsdagen kommer hon inte. Samir sitter kvar tiden ut. Nästa morgon säger han: ”Hej Nora. Jag satt där i går. Vi ses på tisdag.” Veckan efter kommer hon inte heller, och han säger samma sak."
-      - "Den tredje veckan står hon i dörren och pekar på högtalaren: ”Får man spela vad man vill på den där?” Hon sätter på en låt och sitter kvar. ”Den börjar lugnt och blir större”, säger Samir."
+      - "Den tredje veckan står hon i dörren och pekar på högtalaren: ”Får man spela vad man vill?” Hon sätter på en låt och sitter kvar. ”Den börjar lugnt och blir större. Vem är det?” säger Samir. ”Min kusin”, säger Nora, och Samir berättar att han i åttan drömde om att bli trummis. Nora skrattar."
     forberett:
       rubrik: "Det jag förberedde"
       text:
@@ -724,7 +725,7 @@ lathund:
           vad: "Hälsa med namnet. Första gången säger du: ”Det här är din stund.” Fråga vad eleven vill göra, och vet eleven inte, visar du sakerna."
         - tid: "2–17"
           fas: "Eleven leder"
-          vad: "Gör det eleven har valt. Säg det du ser. Du undervisar inte, ger inga råd och tar inte upp det som har gått fel."
+          vad: "Gör det eleven har valt. Säg det du ser. Berättar eleven om sig själv, kan du kort berätta något eget. Du undervisar inte, ger inga råd och tar inte upp det som har gått fel."
           fraser:
             - "Den börjar lugnt och blir större."
         - tid: "17–20"
