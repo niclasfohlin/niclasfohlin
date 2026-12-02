@@ -415,7 +415,7 @@ export type Klasstabell = { veckor: number[]; rader: { id: string; namn: string;
 export type LarDigAvslut = { datum: string; not?: string; fas: 'fore' | 'under' | 'efter'; steg: number | null; antal: number };
 export type LarDigSammanstallning = { fas: 'fore' | 'under' | 'efter'; nu: number | null; dag: string; harNagot: boolean; mal: string; veckor: LarDigSammanstallningsvecka[]; kommenterade: LarDigSammanstallningsvecka[]; linjer: { namn: string; skala: Skala; regler: (Regel & { rad: number })[]; varden: (number | undefined)[]; galler: number[][] }[]; stegen: { nummer: number; steg: number | null; veckor: number; pagar: boolean }[]; kvar: { nummer: number; steg: number | null }[]; lov: string[]; axel: Veckonamn[]; spann: { fran: string; till: string } | null; klasserna: string; klassernasRubrik: string; klasstabell: Klasstabell; stallentabell: Stallentabell; mitt: LarDigMittI | null; mittSvar: { id: string; namn: string; text: string; snitt?: number; veckor?: string; hittills?: string }[]; avslut: LarDigAvslut | null };
 export declare function larDigSammanstallning(plan: Plan, val: Val, f: Foljd, idag: string): LarDigSammanstallning;
-export declare const larDigetsRegler: (s: LarDigSammanstallning, rader: { nar: string }[]) => { rad: number; text: string }[];
+export declare const larDigetsRegler: (s: LarDigSammanstallning) => { rad: number; text: string }[];
 /** Regeln som gällde i en vecka på linjen. */
 export declare const regelnIVeckan: <R extends Regel>(l: { regler: R[]; galler: number[][] }, i: number) => R | undefined;
 /** Ett steg som läraren har tagit, i en mening. */
@@ -854,9 +854,9 @@ export declare function utfallensGranser(n: number): { nastanAlla: number; deFle
 /** Utfallens namn i beslutsstället, i ordning. */
 export declare const UTFALLEN: readonly [{ id: 'nastanAlla'; namn: 'Nästan alla kan' }, { id: 'deFlesta'; namn: 'De flesta kan' }, { id: 'halften'; namn: 'Hälften eller färre kan' }];
 /** Formen på de fält i en undervisningsmetod som spärrarna och Lär dig metoden läser: listor med objekt, listor med texter, texter och texter som krävs, med [] för varje rad. */
-export declare const UNDERVISNINGSMETODENS_FORM: Readonly<{ listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[] }>;
+export declare const UNDERVISNINGSMETODENS_FORM: Readonly<{ listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[]; kravListor: readonly string[] }>;
 /** Fälten som har en annan form än formen säger, med vägen och vad som är fel. Tom när formen stämmer. */
-export declare function formensFel(d: unknown, form: { listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[] }): string[];
+export declare function formensFel(d: unknown, form: { listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[]; kravListor?: readonly string[] }): string[];
 /** Det som saknas eller har fel form i en undervisningsmetods fil för att sajten ska kunna visa den. Tom lista när allt finns. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function undervisningsmetodensFel(d: Record<string, any>): string[];

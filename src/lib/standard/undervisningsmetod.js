@@ -386,9 +386,11 @@ export function namnetsForstaOrdFel(d) {
  * Formen på de fält i en undervisningsmetod som spärrarna och Lär dig metoden läser (metodfuzzen 2026-12-02: en lista som var
  * ett tal, en rad som var null eller en text som var ett tal gav ett TypeError i spärren, och en rad i uppföljningen utan
  * `nar` eller `vad` gick igenom och gav en rad med en lucka i Lär dig metoden). `[]` står för varje rad i listan. listor är
- * listor med objekt, texter listor med texter, text en text när fältet finns, och krav en text som inte är tom.
+ * listor med objekt, texter listor med texter, text en text när fältet finns, krav en text som inte är tom, och kravListor en
+ * lista som inte är tom, som delarna i en variant av lektionens tider.
  */
 export const UNDERVISNINGSMETODENS_FORM = Object.freeze({
+  kravListor: Object.freeze(['tidsschema.varianter[].delar']),
   listor: Object.freeze(['steg.rader', 'tidsschema.rader', 'tidsschema.varianter', 'tidsschema.varianter[].delar', 'progression.rader', 'uppfoljning.rader', 'rutiner.rader', 'plan.skattningar', 'plan.skattningar[].regler', 'plan.passen', 'karna.komponenter', 'kallor', 'varianter', 'varianter[].uppfoljning', 'fallgropar.rader', 'hallFast.rader', 'lasMer', 'filmer', 'tabeller', 'larandet.omraden']),
   texter: Object.freeze(['material', 'checklista.punkter', 'plan.fore', 'plan.utvardering', 'rutiner.rader[].steg', 'uppdrag.forbered.fragor']),
   text: Object.freeze(['titel', 'tid', 'period', 'progression.rader[].rubrik', 'progression.rader[].eleverna', 'progression.rader[].roll', 'progression.rader[].fraga', 'progression.rader[].vidare', 'tidsschema.rader[].tid', 'tidsschema.rader[].vad', 'tidsschema.varianter[].text', 'rutiner.rader[].namn', 'rutiner.rader[].vad', 'plan.passen[].nar', 'plan.passen[].text']),
@@ -412,7 +414,7 @@ const vardenPa = (d, vag) => vag.split('.').reduce((/** @type {[string, unknown]
  * att riggens leveransprov, som kör standarden utan sajtens schema, får ett fel om metoden och inget TypeError. Tom när formen
  * stämmer.
  * @param {unknown} d metodens fil, läst
- * @param {{ listor: readonly string[], texter: readonly string[], text: readonly string[], krav: readonly string[] }} form
+ * @param {{ listor: readonly string[], texter: readonly string[], text: readonly string[], krav: readonly string[], kravListor?: readonly string[] }} form
  * @returns {string[]}
  */
 export function formensFel(d, form) {
@@ -423,6 +425,7 @@ export function formensFel(d, form) {
     ...form.texter.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) ? [] : !Array.isArray(x) ? [`${v} är inte en lista.`] : x.flatMap((y, i) => (typeof y === 'string' ? [] : [`${v}[${i}] är inte en text.`]))))),
     ...form.text.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) || typeof x === 'string' ? [] : [`${v} är inte en text.`]))),
     ...form.krav.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (typeof x === 'string' && x.trim() ? [] : [`${v} saknas eller är tom.`]))),
+    ...(form.kravListor ?? []).flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) || (Array.isArray(x) && !x.length) ? [`${v} saknas eller är tom.`] : []))),
   ];
 }
 /**
@@ -679,7 +682,7 @@ export const LAGRETS_VAR = Object.freeze(['i början', 'mitt i', 'i slutet']);
  * @param {Record<string, any>} d metodens fil
  * @returns {Record<string, any>[]}
  */
-const lektionensDelar = (d) => (d?.tidsschema?.rader ?? []).filter((/** @type {any} */ r) => !/^(före|efter)\b/i.test(String(r?.tid ?? '').trim()));
+const lektionensDelar = (d) => somLista(d?.tidsschema?.rader).filter((/** @type {any} */ r) => !/^(före|efter)\b/i.test(String(r?.tid ?? '').trim()));
 
 /**
  * Minuterna i en dels tid i tidsschemat, den kortaste och den längsta: "5 min" 5 och 5, "5–⁠7 min" 5 och 7, "1 min och sedan
@@ -844,9 +847,12 @@ export const lagretsNya = (lagret, vecka, forra) => (vecka === undefined || forr
  * riggens fil utan sajtens datafil när filen har fälten (kodgranskningen 2026-11-09).
  * @param {Record<string, any>} d metodens fil
  */
-export const lagretIFilen = (d) => lektionensDelar(d).some((/** @type {any} */ r) => r?.ram !== undefined || r?.var !== undefined) || d?.tidsschema?.minuter !== undefined || (d?.progression?.rader ?? []).some((/** @type {any} */ v) => v?.stallen !== undefined);
+export const lagretIFilen = (d) => lektionensDelar(d).some((/** @type {any} */ r) => r?.ram !== undefined || r?.var !== undefined) || d?.tidsschema?.minuter !== undefined || somLista(d?.progression?.rader).some((/** @type {any} */ v) => v?.stallen !== undefined);
 export function lagretsFel(d, bro) {
   if (d?.slag !== 'strategier') return bro ? ['Sajtens datafil för lagret, src/data/lagret.json, har metoden, fast den inte är av slaget strategier.'] : [];
+  // Formen först, som undervisningsmetodensFel, så att spärren säger fältet i stället för ett TypeError (metodfuzzen 2026-12-02).
+  const formen = formensFel(d, UNDERVISNINGSMETODENS_FORM);
+  if (formen.length) return formen;
   /** @type {Record<string, any>[]} */
   const delar = lektionensDelar(d);
   /** @type {Record<string, any>[]} */

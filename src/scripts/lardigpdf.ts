@@ -52,7 +52,7 @@ export async function larDigPdf(s: LarDigSammanstallning, info: LarDigPdfInfo, i
     p.not(andar ? `${skalansAndarText(l.skala, andar)}, vecka för vecka.` : `${l.skala.fran} till ${l.skala.till}, vecka för vecka.`);
     p.linje(l.varden, etiketter, { fran: l.skala.fran, till: l.skala.till, granser: skattningensGranser(l), hojd: 80, full: true });
     if (granslinjensText(l.regler)) p.not(granslinjensText(l.regler));
-    const regler = larDigetsRegler({ ...s, linjer: [l] }, info.uppfoljning);
+    const regler = larDigetsRegler({ ...s, linjer: [l] });
     if (!regler.length) continue;
     for (const r of regler) p.text(mening(r.text), { luft: 2 });
     // Regelns råd ur metodens uppföljning, en gång för varje regel som slog till, som på sidan.

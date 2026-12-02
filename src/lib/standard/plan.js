@@ -1987,12 +1987,13 @@ export const ANLEDNINGENS_LANGD = 200;
  */
 export const larDigetsMetodplan = (data) => metodplan(/** @type {any} */ ({ tid: data.tid, period: data.period, progression: data.progression, uppfoljning: data.uppfoljning, plan: { passen: data.passen, skattningar: data.skattningar } }));
 /**
- * Reglerna som gällde i lärarens linjer, som det som hände, med uppföljningens rad och veckan: "Om du är osäker på metoden:
- * under 5 i två veckor utan att stiga, till och med vecka 2 (v. 47)". Gäller två regler samma vecka står den första.
+ * Reglerna som gällde i lärarens linjer, som det som hände, med uppföljningens rad och veckan: "Under 5 i två veckor i rad,
+ * till och med vecka 2 (v. 47), och metodens råd står under." Rådet står under meningen med uppföljningens rad, på sidan och i
+ * pdf:en, så att meningen säger vad som hände och inte radens namn en gång till (Lär dig metoden 2026-12-02, P3: "Om du är
+ * osäker på metoden: under 5 …" stod utan förklaring). Gäller två regler samma vecka står den första.
  * @param {ReturnType<typeof larDigSammanstallning>} s
- * @param {{ nar: string }[]} rader uppföljningens rader
  */
-export const larDigetsRegler = (s, rader) => s.linjer.flatMap((l) => l.galler.flatMap((_, i) => { const r = regelnIVeckan(l, i); return r ? [{ rad: r.rad, text: `${rader[r.rad]?.nar ?? ''}: ${regelnIOrd(r)}, till och med ${s.veckor[i].namn.text}` }] : []; }));
+export const larDigetsRegler = (s) => s.linjer.flatMap((l) => l.galler.flatMap((_, i) => { const r = regelnIVeckan(l, i); return r ? [{ rad: r.rad, text: `${stor(regelnIOrd(r))}, till och med ${s.veckor[i].namn.text}, och metodens råd står under.` }] : []; }));
 
 /**
  * Lärarens svar på Gick det? i en vecka, och vad det gör med planen: Inte än ger steget en vecka till, ett annat svar tar
