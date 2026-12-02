@@ -318,7 +318,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Dagens datum, och ett nytt dygn medan sidan står öppen, som alla tre sidorna läser om | `idagLokalt` och `vidNyttDygn` i `src/scripts/insatser-lagring.ts` |
 | Veckodagarna | `VECKODAGAR` och `veckodagKort` |
 | Ett klockslag | `minuterAv`, `klockslag`, `plusMinuter`, `minuterISpann`, `tidText` och `tidsspann` |
-| Passets delar som platser i passet, när de följer på varandra från minut 0, och en dels tid som en plats eller en längd | `delarIFoljd` och `delensTidI` |
+| Passets delar som platser i passet, när de följer på varandra från minut 0, en dels tid som en plats eller en längd, och delarnas klockslag i veckans ruta och i kalendern | `delarIFoljd`, `delensTidI` och `delarnasTider` |
 | Talen, och ett antal i ord | `talAv`, `talText`, `talIRegex`, `allaAntal`, `ORDNINGSTAL`, `antalText` och `veckorText` |
 | Texten | `stor`, `liten`, `mening`, `utanPunkt`, `decimal`, `tvasiffrigt`, `esc`, `skyddaRegex`, `rentText`, `forstaLedet`, `kortnamn`, `meningarna`, `slutarMedPunkt`, `allaTexter`, `forstaOrdet` och `somLista` |
 | Eleverna i elevlistan och klasserna i Lär dig metoden: listan med id ur det läraren skriver, med de lämnade, frågorna och det som inte kom med, en rot för båda listorna, och ett namn som är nästan lika. Beskedet när en elev eller en klass lämnar listan, med vad som händer med det som förts in, och dagen en ny elev kom till, ur listans historia | `namnlistan`, `sammaElev`, `namnenNastanLika`, `borttagnasBesked`, `elevenHarInfort` och `nyaElevensDag` |

@@ -1443,6 +1443,13 @@ const planbara = alla.filter((m) => m.d.uppfoljning?.rader?.length && m.d.uppfol
   const iFoljd = [{ tid: '0–⁠4 min' }, { tid: '4–⁠8 min' }];
   const tiderna = kort.map((r) => s.delensTidI(r.tid, kort)).join(', ');
   ska('en dels tid i planen: en plats i passet utan minuter och en längd med minuterna', tiderna === '2 min, 3–8 min, 5 min' && s.delensTidI('0–⁠4 min', iFoljd) === '0–4' && s.delensTidI('Före passet', kort) === 'Före passet', tiderna);
+  // svar-konsistens 2026-12-02: delarnas tider är klockslag i veckans ruta och i kalendern när passet har en tid som delarna fyller,
+  // ur en rot (delarnasTider), och annars som delensTidI.
+  {
+    const medTid = s.delarnasTider(iFoljd, ['09:00', '09:08']), utanTid = s.delarnasTider(iFoljd, undefined), langre = s.delarnasTider(iFoljd, ['09:00', '09:30']);
+    const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    ska('delarnas tider: klockslag när passets tid fylls av delarna, lika i rutan och i kalendern', medTid.klockslag && medTid.tidFor('4–⁠8 min') === '9.04' && !utanTid.klockslag && utanTid.tidFor('4–⁠8 min') === '4–8' && !langre.klockslag && s.delarnasTider(kort, ['09:00', '09:10']).tidFor(kort[1].tid) === '3–8 min' && sidan.includes('delarnasTider(delar, tid)') && sidan.includes('delarnasTider(b.delar, passetsTid(aktiv.val, p)).tidFor(d.tid)'), [medTid.tidFor('4–⁠8 min')]);
+  }
 }
 for (const m of planbara) {
   const { fel: f, plan: mp } = s.metodplan(m.d);

@@ -539,6 +539,8 @@ export declare function tabellensDelar(t: { kolumner: string[]; rader?: unknown[
 /** En dels tid utan "min": "0–3". */
 export declare const delensTid: (tid: string) => string;
 /** En dels tid i planen: en plats i passet, "0–4", när delarna följer på varandra, och annars längden, "3–8 min". */
+/** Delarnas tider i ett pass: klockslaget när passet har en tid och delarna fyller det från minut 0, och annars som delensTidI. */
+export declare function delarnasTider(delar: { tid: string }[], tid: [string, string] | undefined): { klockslag: boolean; tidFor: (t: string) => string };
 export declare const delensTidI: (tid: string, delar: { tid: string }[]) => string;
 /** Passets form vissa veckor, i vissa pass eller i ett kortare pass, en variant i metodens tidsschema. */
 export type Variant = { nar: string; text?: string; delar: { fas: string; tid: string }[] };

@@ -3129,6 +3129,19 @@ export const delensTid = (tid) => utanFogar(tid).replace(/\s*min$/, '');
  */
 export const delensTidI = (tid, delar) => { const t = delensTid(tid); return delarIFoljd(delar) || !/\d$/.test(t) ? t : `${t} min`; };
 /**
+ * Delarnas tider i ett pass, lika i veckans ruta och i kalendern (svar-konsistens 2026-12-02: rutan sa klockslagen och
+ * kalendern minuterna från start): klockslaget när läraren har satt passets tid och delarna följer på varandra från minut 0 och
+ * fyller passet, "9.00", och annars som delensTidI.
+ * @param {{ tid: string }[]} delar
+ * @param {[string, string] | undefined} tid passets tid (passetsTid)
+ * @returns {{ klockslag: boolean, tidFor: (t: string) => string }}
+ */
+export function delarnasTider(delar, tid) {
+  const slut = Math.max(0, ...delar.map((d) => minuterISpann(d.tid)?.till ?? 0));
+  const klockslag = !!tid && slut > 0 && delarIFoljd(delar) && minuterAv(tid[1]) - minuterAv(tid[0]) === slut;
+  return { klockslag, tidFor: (t) => { const f = /^(\d+)/.exec(t); return klockslag && tid && f ? tidText(plusMinuter(tid[0], Number(f[1]))) : delensTidI(t, delar); } };
+}
+/**
  * En variant som metodens sida, Word, lathunden och lektionskortet skriver den: "Vecka 1–3: passet är bara listan, med
  * modellering 0–3 minuter, körläsning 3–6, parläsning 6–14 och avslutning 14–15." En variant för passets längd ändrar bara
  * tiderna, så de står först och variantens text efter: "Ett pass på tio minuter: första läsningen 0–2 minuter, modellering
