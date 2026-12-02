@@ -342,6 +342,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Avslutet och utvärderingen, förlängningen efter dagen läraren förlänger och aldrig på veckor som har varit, och lärarens anledning i båda lagren, också efter ett nytt beslut och efter förlängningen, med uppehållets hela veckor | `avslutetText`, `utvarderingenText`, `forlangdaVal`, `uppehalletsText`, `uppehalletsVeckor`, `anledningen`, `AVSLUTETS_ANLEDNINGAR` och `ANLEDNINGENS_LANGD`, och varje avslut som ett annat beslut har kommit efter, i ordning, också ur en plan med ett enda (`avslutenFore` och `AVSLUTENS_LANGD`) |
 | Insatsen slut och avslutad, av läraren eller av sig själv två veckor efter planens sista dag | `insatsenSlut`, `insatsenAvslutad`, `planensSistaDag`, `AVSLUTANDE` och `AVSLUTAS_EFTER` |
 | Ett pass ur sitt nummer, och passens nummer i en text, när numren har en lucka efter ett avslut | `passetMedNr`, `hogstaPassnr` och `passnummerText` |
+| Omfattningen, passen med längden och perioden | `omfattningen` |
 | Dagarna, ett byte av dagar mitt i insatsen, och dagarna i planens namn | `bytDagar`, `passdagar`, `rentaFore`, `dagarText`, `dagarnasAvsnitt`, `planensDagar` och `passensMinuter` |
 | Elevernas namn i texterna som lämnar webbläsaren | `elevernasNamn` och `utanNamn` |
 | Hur många elever elevlistan rymmer | `ELEVLISTANS_LANGD` |

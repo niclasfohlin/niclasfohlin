@@ -181,6 +181,11 @@ if (tsMp) {
   const dok = s.dokumentationstext(info, plan, val, { minuter: 30, passen: s.bockadePass(plan, bockat, bockatIdag) });
   ska('åtgärdsprogrammet: åtgärden utan årskurserna och målet', dok.startsWith('Åtgärd: Textsamtal i grupp, lärarledd insats i liten grupp där eleverna samtalar om korta texter och lär sig läsa mellan raderna.\nMål: Kunna läsa mellan raderna, säga vad man tror och visa ledtråden i texten.'), dok);
   ska('åtgärdsprogrammet: omfattningen', dok.includes('Omfattning: 18 pass om 30 minuter, måndag, onsdag och fredag, 2 november till 11 december 2026 (v. 45 till v. 50), på nivån Mellan.'), dok);
+  // svar-rot-fable 2026-12-02, nr 35: omfattningen ur en rot, som sammanfattningen, beskedet, texten och sammanställningen läser.
+  {
+    const omf = s.omfattningen(plan, [30]);
+    ska('omfattningen ur en rot: passen med längden och perioden', omf.pass === '18 pass om 30 minuter' && omf.period === '2 november till 11 december 2026' && dok.includes(`Omfattning: ${omf.pass}, `) && dok.includes(`, ${omf.period} (`) && s.sammanstallningstext({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader }, plan, s.sammanstallning(plan, {}, '2026-11-18')).startsWith(`Sammanställning: ${ts.titel}, ${omf.period}.`) && s.omfattningen({ pass: [] }, [30]).period === '', omf);
+  }
   ska('åtgärdsprogrammet: vad eleven arbetar med vecka för vecka', dok.includes('Eleven arbetar med: Det står, Jag vet och Alltså tror jag (v. 45); Stanna och Se det framför dig (v. 46); Slå ihop flera ledtrådar (v. 47); Stämmer det? och Det som menas (v. 48); Stämmer det? och Tänk om (v. 49); Slaget Ordet, eleverna leder samtalet (v. 50).'), dok);
   // Ett lov mitt i ett steg står inte med i stegets veckor (buggjakten 2026-10-25: "v. 45–47" om v. 45 och v. 47).
   const val8 = { ...val, langd: 8, lov: ['2026-51'] };
@@ -1738,9 +1743,11 @@ const DRIFT = [
   [/(?:Det linjen sa|Regler som gällde): \$\{\w+\.regler\.join/, 'reglerna som gällde står i skattningensText() och rakningensText(), som reglerna'],
   [/ska bli \$\{/, 'vart en sak ska tas med riktningensOrd()'],
   [/\+ i \* steg \+ \(steg - b\) \/ 2/, 'stapelns kant tas med stapelnsKant()'],
+  // Omfattningen, passen med längden och perioden, ur en rot (svar-rot-fable nr 35).
+  [/\$\{[^}]*\} pass om \$\{|datumspann\(\w+\.forstaPass/, 'passen med längden och perioden tas med omfattningen()'],
 ];
 // Raderna som är rötterna själva, i standardens plan.js; text.js är roten för texten och talen.
-const ROTRAD = /^(?:export )?const (?:MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
+const ROTRAD = /^(?:export )?const (?:omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
 // Rötterna som är funktioner på flera rader, i standardens plan.js, från export function till klammern i första kolumnen.
 const ROTFUNKTION = /^export function (?:passetsBeskrivning|planensDagar|stegensTakt)\(/;
 const drift = (fil, text) => {
@@ -1764,7 +1771,8 @@ ska('spärren mot drift hittar en vecka, ett datum, en veckodag, ett klockslag, 
   && drift('x.ts', "const d = ['Mån', 'Tis'];").length === 1 && drift('x.ts', "const t = String(m).padStart(2, '0');").length === 1 && drift('x.ts', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 1 && drift('x.ts', 'const e = s.replace(/[&<>"]/g, f);').length === 1 && drift('x.ts', "const k = r.split(':')[0];").length === 1 && drift('x.ts', 'const o = [...p].sort((a, b) => (a.datum < b.datum ? -1 : 1));').length === 1 && drift('src/lib/standard/text.js', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 0
   && drift('x.ts', 'const n = elev && e.narvaro !== null ? narvaronKort(e, s) : "";').length === 1 && drift('x.ts', 'const n = harNarvaro(s, e) ? narvaronKort(e, s) : "";').length === 0
   && drift('x.ts', 'const t = tomma.map((v) => String(v.nr));').length === 1 && drift('x.ts', 'const t = tomma.map((v) => veckansNamn(v).text);').length === 0
-  && drift('x.ts', "const a = `${x}, ${SKALAN[x - 1].toLocaleLowerCase('sv')}`;").length === 1 && drift('x.ts', 'const t = `${o.namn}: ${etiketter[i].text}: ${x}`;').length === 1 && drift('x.ts', "p.text(`Det linjen sa: ${t.regler.join('; ')}.`);").length === 1 && drift('x.ts', "const t = `ska bli ${ned ? 'färre' : 'fler'}`;").length === 1 && drift('x.ts', 'const bx = x0 + i * steg + (steg - b) / 2;').length === 1 && drift('src/lib/standard/plan.js', 'export const stapelnsKant = (x0, i, steg, b) => x0 + i * steg + (steg - b) / 2;').length === 0);
+  && drift('x.ts', "const a = `${x}, ${SKALAN[x - 1].toLocaleLowerCase('sv')}`;").length === 1 && drift('x.ts', 'const t = `${o.namn}: ${etiketter[i].text}: ${x}`;').length === 1 && drift('x.ts', "p.text(`Det linjen sa: ${t.regler.join('; ')}.`);").length === 1 && drift('x.ts', "const t = `ska bli ${ned ? 'färre' : 'fler'}`;").length === 1 && drift('x.ts', 'const bx = x0 + i * steg + (steg - b) / 2;').length === 1 && drift('src/lib/standard/plan.js', 'export const stapelnsKant = (x0, i, steg, b) => x0 + i * steg + (steg - b) / 2;').length === 0
+  && drift('x.ts', 'const t = `${n} pass om ${m} minuter`;').length === 1 && drift('x.ts', 'const p = datumspann(plan.forstaPass, plan.sistaPass);').length === 1);
 // svar-rot-fable 2026-12-02, nr 25 till 28, och Codex svar-a nr 15: skalan, stegen, värdena och räknediagrammets mått i ord och tal
 // ur standarden, som sidan, pdf:en och texterna läser.
 {

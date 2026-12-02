@@ -4,7 +4,7 @@
 // kopieras till dokumentationen har inga namn. Typsnittet är pdf:ens eget (Helvetica). Ett tecken som det inte har skrivs
 // utan sina accenter, så att utskriften aldrig går sönder (Niclas: "Ł, Ş och č är så ovanliga att du kan hoppa över dem").
 import type { PDFFont, PDFPage } from 'pdf-lib';
-import { valetsText, antaletsText, beslutensRader, sammanstallningensElever, lektionernasMal, datumspann, datumText, elevensResultat, gangensText, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stapelnsKant, skalanIOrd, rakningensHogsta, seriensHogsta, riktningensOrd, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
+import { valetsText, antaletsText, beslutensRader, sammanstallningensElever, lektionernasMal, omfattningen, datumText, elevensResultat, gangensText, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stapelnsKant, skalanIOrd, rakningensHogsta, seriensHogsta, riktningensOrd, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
 
 const A4: [number, number] = [595.28, 841.89];
 const KANT = 50;
@@ -315,7 +315,7 @@ const veckoetiketter = (s: Sammanstallning) => s.veckor.map(veckansNamn);
 // på sidan och i texterna (K-509).
 export type Pdf = Awaited<ReturnType<typeof dokument>>;
 const huvud = (p: Pdf, rubrik: string, plan: Plan, info: PdfInfo, idag: string, gruppens: boolean) => {
-  p.huvudet(rubrik, [info.metod, gruppens ? info.grupp : '', info.niva ? `nivån ${info.niva}` : ''].filter(Boolean).join(', '), plan.forstaPass && plan.sistaPass ? datumspann(plan.forstaPass, plan.sistaPass) : '', idag);
+  p.huvudet(rubrik, [info.metod, gruppens ? info.grupp : '', info.niva ? `nivån ${info.niva}` : ''].filter(Boolean).join(', '), omfattningen(plan, []).period, idag);
 };
 // Innehållet i insatsen (Niclas 2026-10-28: "Ha en rubrik om Innehållet i insatsen med en text från ingress eller metoden"):
 // metodens egen text, ingressen för gruppen och undertiteln för eleven, och raderna ur texten till åtgärdsprogrammet, så

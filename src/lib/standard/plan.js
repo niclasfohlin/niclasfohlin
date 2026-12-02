@@ -3782,6 +3782,14 @@ export function dagarText(val, plan) {
   const text = dagarnasText(val, plan);
   return egna.length ? `${text}, och ${uppraknat(egna)}` : text;
 }
+/**
+ * Omfattningen i ord, lika i planens sammanfattning, beskedet när planen ändras, texten till åtgärdsprogrammet, sammanställningen
+ * och pdf:erna (svar-rot-fable 2026-12-02, nr 35: passen, minuterna och perioden sattes ihop på flera ställen): passen med
+ * längden, "18 pass om 30 minuter", och perioden, "2 november till 11 december 2026", tom utan pass.
+ * @param {Plan} plan
+ * @param {number[]} minuter passens längd (passensMinuter)
+ */
+export const omfattningen = (plan, minuter) => ({ pass: `${plan.pass.length} pass om ${minuterText(minuter)} minuter`, period: plan.forstaPass && plan.sistaPass ? datumspann(plan.forstaPass, plan.sistaPass) : '' });
 /** Dagarna och deras tider, med ett byte av dagar. @param {Val} val @param {Plan} [plan] */
 function dagarnasText(val, plan) {
   const tider = rentaTider(val.tider);
@@ -4216,7 +4224,8 @@ export function dokumentationsrader(info, plan, val, o) {
   // kalla testaren av K-559 2026-10-26).
   const gruppens = o.folj ? egnaSkattningen(plan) : undefined;
   const v1 = plan.veckor[0]?.vecka.vecka, v2 = plan.veckor[plan.veckor.length - 1]?.vecka.vecka;
-  if (plan.forstaPass && plan.sistaPass) rader.push({ etikett: 'Omfattning', text: `${plan.pass.length} pass om ${minuterText(passensMinuter(val, o.minuter, plan))} minuter, ${dagar}, ${datumspann(plan.forstaPass, plan.sistaPass)} (${kalenderveckor(v1, v2, ' till ')})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
+  const omf = omfattningen(plan, passensMinuter(val, o.minuter, plan));
+  if (omf.period) rader.push({ etikett: 'Omfattning', text: `${omf.pass}, ${dagar}, ${omf.period} (${kalenderveckor(v1, v2, ' till ')})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
   // Förlängningens uppehåll, med samma mening som sammanställningen (uppehalletsText; lagning-3, L3).
   if (uppehalletsText(plan, o.tidigareAvslut)) rader.push({ text: uppehalletsText(plan, o.tidigareAvslut) });
   // En insats som avslutades tidigare säger det, med lärarens anledning utan elevernas namn (K-542), också när ett annat
@@ -5037,7 +5046,8 @@ export const prickarna = (bx, b, pass) => pass.map((slag, j) => ({ x: bx + b / 2
  */
 export function sammanstallningstext(info, plan, s) {
   const rader = [];
-  if (plan.forstaPass && plan.sistaPass) rader.push(`Sammanställning: ${info.titel}, ${datumspann(plan.forstaPass, plan.sistaPass)}.`);
+  const period = omfattningen(plan, []).period;
+  if (period) rader.push(`Sammanställning: ${info.titel}, ${period}.`);
   if (info.mal) rader.push(`Mål: ${malText(info.mal)}`);
   // Det eleven har valt (K-822; Codex 2026-11-23: kopian saknade det som sidan och pdf:en har).
   if (info.valet?.varden.length) rader.push(valetsText(info.valet.varden));

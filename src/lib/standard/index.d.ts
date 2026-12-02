@@ -590,6 +590,8 @@ export declare function dokumentationstext(info: { titel: string; undertitel?: s
 export declare function passensMinuter(val: Val, standard: number, plan?: { pass: Pass[] }): number[];
 /** "30", eller "30 eller 40". */
 export declare const minuterText: (minuter: number[]) => string;
+/** Omfattningen i ord: passen med längden och perioden, tom utan pass. */
+export declare const omfattningen: (plan: Plan, minuter: number[]) => { pass: string; period: string };
 /** Ett mål som läraren har skrivit, rensat: en rad, högst 200 tecken. */
 export declare const rentMal: (s: unknown) => string;
 /** Målet som en mening med stor bokstav och punkt. */
