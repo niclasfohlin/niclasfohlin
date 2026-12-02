@@ -17,7 +17,7 @@
 import {
   iJulen, julensText, julveckorna, arDatum, AVSLUTANDE, AVSLUTAS_EFTER, BESLUT, lektionernasMal, BESLUTEN, forlangdaVal, insatsenAvslutad, insatsenSlut, planensSistaDag, beslutensRader, dagarText, dagKort, dagText, datumspann, datumText, decimal, delensTidI, dokumentationstext, dokumentationsrader, efterDatum, elevensResultat, elevensVarden, elevtext, esc, filnamnet, forstaMandagen, forval, forvaldLangd, gangen, GRUPPEN, iDatumordning, klockslag, liten, mening, metodveckan, minuterAv, minuterISpann, narvaronText, harNarvaro, passensRad, passetsBeskrivning, plusMinuter, prickarna, resultatText, riktningText, sakspann, skattadeVeckor, skattningenText, stapelnsKant, stor, talText, skattningenMittI, uppfoljningensNamn, uppfoljningensRader, egnaSkattningen, veckansPass, veckodagKort, veckorI, veckornaIPlanen, helgdag, isoVecka, kalenderfil, kalendervecka, kalenderveckaUtskriven, kodaVal,
   hogstaPassnr, LANGSTA, lasVal, malText, passetMedNr, passnummerText, PLANERA, metodplan, minuterText, mittVeckan, nastaObockade, passensMinuter, passetsDag, passetsLangder, passetsVisadeRoller, passetsTid, planera, PLANKNAPPAR, planvecka, planveckanKort, planveckansNamn, plusDagar,
-  arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, GANG, gangensText, sammanstallningensElever, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
+  arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, GANG, gangensText, stegetIOrd, vardenaIOrd, sammanstallningensElever, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckanNu, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
   ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
@@ -31,7 +31,7 @@ import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNy
 import { tidrad } from './tidrad';
 import { elevPdf, gruppPdf } from './planpdf';
 // Skalans knappar, linjen och nedladdningen, som Lär dig metoden ritar lika (K-628).
-import { antalsknappar, FORE_START, laddaNer, linjegraf, mittfaltet, pdfOrd, raknadGraf, skalansKnappar, visaPdf } from './skattning';
+import { antalsknappar, FORE_START, laddaNer, linjegraf, mittfaltet, pdfOrd, raknadGraf, skalansKnappar, skalknappar, visaPdf } from './skattning';
 import { iAppen, webblasaren } from './webblasaren';
 import { APPEN } from '../lib/appen';
 import { $, ANGRA_AVSLUTET, fragaForst, lovknappLast, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, fallut, filensSkal, goatFor, knappen, knappraden, kopiera, kvittera, lagesraden, linjensRegler, lovknapp, markeraAnledningen, notisen, remsansKnapp, vagenUtNu, webblasarensRad, webblasarensTryck } from './byggstenar';
@@ -1246,7 +1246,8 @@ const medSpann = (text: string) => {
 // Med utan står saker med den adressen som text, som i bandet Tecknet och den lugna platsen, vars rubrik redan leder till
 // delen (K-827: tecknet och lugna platsen i bandets mening gav en länk till del 2 under rubrikens länk dit).
 const lankad = (text: string, utan?: string) => sakernasText(text, utan === undefined ? data.saker : data.saker.filter((s) => s.adress !== utan), sakLank, (x) => medSpann(veckornaIPlanen(x, plan.borja)), { enAdress: true });
-const skala = (attr: string, valt: number | undefined, namn: string) => `<div class="pl-skala" role="group" aria-label="${esc(namn)}">${SKALAN.map((_, i) => i + 1).map((x) => `<button type="button" class="pl-skalsteg" ${attr}="${x}" aria-pressed="${valt === x}" aria-label="${x}, ${esc(SKALAN[x - 1].toLocaleLowerCase('sv'))}">${x}</button>`).join('')}</div>`;
+// Skattningens knappar mot målet ur samma rot som metodens skalor (skalknappar; svar-rot-fable nr 25).
+const skala = (attr: string, valt: number | undefined, namn: string) => skalknappar(SKALAN.map((_, i) => i + 1), valt, namn, (x) => `${attr}="${x}"`, (x) => stegetIOrd(x));
 // Veckans gång för gruppen i ord, så att den inte förväxlas med skattningens siffror (de kalla läsarna 2026-10-24).
 const PIL: Record<string, string> = { upp: '↑', samma: '→', ned: '↓' };
 // Nivåernas knappar, när veckan behöver gruppens nivå (nivåns rad i en tabell, och bankens poster).
@@ -2717,8 +2718,7 @@ function graf(varden: (number | undefined)[], etiketter: Veckonamn[], o: { stor?
   }).join('');
   // Veckan mitt i insatsen, då läraren stämmer av, står i ett ljust fält bakom stapeln.
   const mitt = stor && o.mitt ? mittfaltet(x0, steg, topp, h, o.mitt) : '';
-  const text = varden.map((x, i) => (x ? `${etiketter[i].text}: ${x}` : '')).filter(Boolean).join(', ');
-  return `<svg class="pl-graf${stor ? ' stor' : ''}" viewBox="0 0 ${bredd} ${topp + h + under}" width="${bredd}" height="${topp + h + under}" role="img" aria-label="${esc(`${o.namn}: ${text || 'inte skattad än'}`)}">${mitt}${linjer}${staplarna}</svg>`;
+  return `<svg class="pl-graf${stor ? ' stor' : ''}" viewBox="0 0 ${bredd} ${topp + h + under}" width="${bredd}" height="${topp + h + under}" role="img" aria-label="${esc(`${o.namn}: ${vardenaIOrd(varden, etiketter)}`)}">${mitt}${linjer}${staplarna}</svg>`;
 }
 
 // ---------- Metodens egna skattningar (K-559) ----------
@@ -2785,7 +2785,7 @@ function rakningsruta(s: Sammanstallning, medRegler = true) {
   // Elevens resultat i metodens uppföljning, som hur det är i skolan från 0 till 10, står med räkningen.
   const resultat = enElev ? elevensResultat(plan, s.elever[0]?.resultat ?? {}).map((t) => `<li>${esc(resultatText(plan, info(), t))}</li>`).join('') : '';
   if (!raknat && !resultat) return '';
-  return `${raknat ? rakningsgraf(s) : ''}${rakningensJamforelse(rk, namnen).map((x) => `<p>${esc(x)}</p>`).join('')}${resultat ? `<ul class="pl-res">${resultat}</ul>` : ''}${medRegler && t.regler.length ? `<p class="pl-not">Regler som gällde: ${esc(t.regler.join('; '))}.</p>` : ''}`;
+  return `${raknat ? rakningsgraf(s) : ''}${rakningensJamforelse(rk, namnen).map((x) => `<p>${esc(x)}</p>`).join('')}${resultat ? `<ul class="pl-res">${resultat}</ul>` : ''}${medRegler && t.reglerna ? `<p class="pl-not">${esc(t.reglerna)}</p>` : ''}`;
 }
 // Veckorna som inte är räknade, vid utvärderingen (användbarheten 2026-11-23: de två sista räknade veckorna var vecka 3 och 4 när
 // vecka 5 till 10 var tomma, och inget sa det).
@@ -2843,7 +2843,7 @@ function linjeruta(s: Sammanstallning, medRegler = true) {
   const g = gruppensSkattning(), sk = g ? s.skattningar.find((x) => x.namn === g.namn) : undefined;
   if (!g || !sk || !sk.varden.some((x) => x !== undefined)) return '';
   const t = skattningensText(s, sk, info());
-  return `<div class="pl-grafruta">${linjegraf(g, sk.varden, s.veckor.map(veckansNamn), { mitt: s.mitt })}</div>${medRegler && t.regler.length ? `<p class="pl-not">Det linjen sa: ${esc(t.regler.join('; '))}.</p>` : ''}`;
+  return `<div class="pl-grafruta">${linjegraf(g, sk.varden, s.veckor.map(veckansNamn), { mitt: s.mitt })}</div>${medRegler && t.reglerna ? `<p class="pl-not">${esc(t.reglerna)}</p>` : ''}`;
 }
 // Det eleverna fyller i, som bladet Vår grupp, i passet där metoden gör det: bladet, formuläret och lärarens
 // sammanställning (K-559). Länkarna till lärarens egen kopia sparas bara i den här webbläsaren och i planens fil, och de står
@@ -2898,7 +2898,7 @@ function utveckling(e: SammanstallningElev, s: Sammanstallning, medRiktning = fa
   const prickar = elev && s.narvaro && s.gjorda > 0;
   const r = riktning(e);
   const knappar = elev ? `<p class="pl-andra-knappar"><button type="button" class="knapp sekundar liten" data-elevpdf="${esc(e.id)}" ${goat('elevpdf', 'en elevs sammanställning som pdf')}>${esc(pdfOrd('elevens sammanställning'))}<span class="visually-hidden">: ${esc(e.namn)}</span></button><button type="button" class="knapp sekundar liten" data-elevtext="${esc(e.id)}" ${goat('elevtext', 'en elevs rad kopierad')}>Kopiera elevens rad<span class="visually-hidden">: ${esc(e.namn)}</span></button></p>` : '';
-  return `${medRiktning ? `<p class="pl-riktning${r ? ` ${r}` : ''}">${r ? `<span aria-hidden="true">${PIL[r]} </span>` : ''}${esc(stor(riktningText(e)))}</p>` : ''}<div class="pl-grafruta">${graf(varden, s.veckor.map(veckansNamn), { stor: true, mitt: s.mitt, pass: prickar ? narvaroFor(e, s) : undefined, namn: e.namn })}</div>${prickar ? `<p class="pl-not">${esc(prickarnasText(e))}</p>` : ''}${mittvarde ? `<p>Vid avstämningen mitt i: ${mittvarde.varde}, ${esc(SKALAN[mittvarde.varde - 1].toLocaleLowerCase('sv'))}.</p>` : ''}${narvaro}${res ? `<ul class="pl-res">${res}</ul>` : ''}${knappar}`;
+  return `${medRiktning ? `<p class="pl-riktning${r ? ` ${r}` : ''}">${r ? `<span aria-hidden="true">${PIL[r]} </span>` : ''}${esc(stor(riktningText(e)))}</p>` : ''}<div class="pl-grafruta">${graf(varden, s.veckor.map(veckansNamn), { stor: true, mitt: s.mitt, pass: prickar ? narvaroFor(e, s) : undefined, namn: e.namn })}</div>${prickar ? `<p class="pl-not">${esc(prickarnasText(e))}</p>` : ''}${mittvarde ? `<p>Vid avstämningen mitt i: ${esc(stegetIOrd(mittvarde.varde))}.</p>` : ''}${narvaro}${res ? `<ul class="pl-res">${res}</ul>` : ''}${knappar}`;
 }
 
 function renderaSamman() {

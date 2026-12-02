@@ -317,7 +317,7 @@ export declare const antaletsText: (n: number) => string;
 export declare const uppfoljningenIVeckan: (p: { skattningar?: { vem: string }[] }) => boolean;
 export declare const rakningensLage: (r: Rakningen, i: number) => string;
 export declare const rakningensJamforelse: (r: Rakningen, namnen: { kort: string; text: string }[]) => string[];
-export declare function rakningensText(r: Rakningen, namnen: { kort: string; text: string }[]): { serier: string[]; regler: string[] };
+export declare function rakningensText(r: Rakningen, namnen: { kort: string; text: string }[]): { serier: string[]; regler: string[]; reglerna: string };
 export declare function tolkaRegel(text: unknown): Regel | null;
 export declare function regelnGaller(r: Regel, varden: number[]): boolean;
 export declare function skalansSteg(d: MetodensTexter, skala: { fran: number; till: number; tabell: string }): Skala | null;
@@ -472,7 +472,7 @@ export declare const fragarGickDet: (plan: Plan, v: { nr?: number; steg?: number
 export declare const stegetsSistaVecka: (plan: Plan, v: { nr?: number; steg?: number | null }) => PlanVecka | null;
 export declare function obesvaradVecka(plan: Plan, f: Foljd, idag: string, skapad?: string): PlanVecka | null;
 /** Metodens skattning av gruppen i ord, lika på sidan, i pdf:en och i texten som kopieras (K-559). */
-export declare function skattningensText(s: Sammanstallning, sk: Sammanstallning['skattningar'][number], info: { uppfoljning: { nar: string }[] }): { varden: string; regler: string[] };
+export declare function skattningensText(s: Sammanstallning, sk: Sammanstallning['skattningar'][number], info: { uppfoljning: { nar: string }[] }): { varden: string; regler: string[]; reglerna: string };
 export declare function planera(mp: Metodplan, val: Val): Plan;
 /** Valen efter en förlängning med n veckor, genom planens egna veckor när insatsen avslutades tidigare, och med dagen läraren förlänger efter den dagen, aldrig på veckor som har varit. */
 export declare function forlangdaVal(mp: Metodplan, val: Val, n: number, idag?: string): Val;
@@ -764,6 +764,18 @@ export declare const resultatText: (plan: Plan, info: { uppfoljning: { nar: stri
 export declare const elevensVarden: (s: { veckor: { nr: number }[] }, e: { skattningar: { nr: number; varde: number }[] }) => (number | undefined)[];
 /** Stapelns vänsterkant i veckans fack. */
 export declare const stapelnsKant: (x0: number, i: number, steg: number, b: number) => number;
+/** Det högsta antalet i en sak som läraren räknar, minst 2. */
+export declare const seriensHogsta: (x: { fore?: number; varden: (number | undefined)[] }) => number;
+/** Det högsta antalet i hela räkningen, minst 3, som diagrammets skala räknas ur. */
+export declare const rakningensHogsta: (r: { serier: { fore?: number; varden: (number | undefined)[] }[] }) => number;
+/** "ska bli färre" eller "ska bli fler". */
+export declare const riktningensOrd: (mot: 'ned' | 'upp') => string;
+/** Värdena vecka för vecka i ord, eller en text för inga. */
+export declare const vardenaIOrd: (varden: (number | undefined | null)[], namnen: { text: string }[], inga?: string) => string;
+/** Skalan mot målet i ord, eller metodens skala. */
+export declare const skalanIOrd: (skala?: Skala) => string;
+/** Ett steg på skalan mot målet eller metodens skala, med namnet: "3, med visst stöd". */
+export declare const stegetIOrd: (n: number, skala?: Skala) => string;
 /** Veckans pass som prickar under stapeln: mitten för varje pass, och hur det gick. */
 export declare const prickarna: <T>(bx: number, b: number, pass: T[]) => { x: number; slag: T }[];
 

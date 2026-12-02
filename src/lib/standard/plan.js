@@ -1189,32 +1189,41 @@ export const rakningensRegel = (r, regel) => `${r.serier[regel.antal].namn} ${re
  * @param {number} i veckans plats
  */
 export const rakningensLage = (r, i) => r.serier.flatMap((x) => { const nu = x.varden[i]; return nu === undefined ? [] : [`${x.namn}: ${antaletsText(nu)}${x.fore === undefined ? '' : `, mot ${antaletsText(x.fore)} före start`}.`]; }).join(' ');
+// En sak vecka för vecka i ord, lika i jämförelsen och i räkningen: "6 före start" och "3 i vecka 5 (v. 7)" (svar-konsistens
+// och svar-special 2026-12-02: sidan och texten skrev samma tal på två sätt).
+const foreIOrd = (/** @type {{ fore?: number }} */ x) => (x.fore === undefined ? [] : [`${antaletsText(x.fore)} före start`]);
+const veckornaIOrd = (/** @type {{ varden: (number | undefined)[] }} */ x, /** @type {{ text: string }[]} */ namnen) => x.varden.flatMap((v, i) => (v === undefined ? [] : [`${antaletsText(v)} i ${namnen[i].text}`]));
 /**
- * De två sista räknade veckorna mot veckan före start, som metodens utvärdering jämför: "Svåra stunder: 6 före start, 3 i
- * vecka 9 och 2 i vecka 10." Utan veckan före start, eller med en räknad vecka, säger den det som finns.
+ * De två sista räknade veckorna mot veckan före start, som metodens utvärdering jämför: "Svåra stunder: 6 före start, och de två
+ * senaste veckorna 3 i vecka 9 och 2 i vecka 10." Är fler veckor räknade säger meningen att det är de två senaste, så att
+ * veckorna däremellan inte läses som tomma (svar-special 2026-12-02, fynd 2). Utan veckan före start, eller med en räknad
+ * vecka, säger den det som finns.
  * @param {Rakningen} r
  * @param {{ kort: string, text: string }[]} namnen veckornas namn
  */
 export const rakningensJamforelse = (r, namnen) => r.serier.flatMap((x) => {
-  const med = x.varden.flatMap((v, i) => (v === undefined ? [] : [`${antaletsText(v)} i ${namnen[i].text}`])).slice(-2);
-  return med.length ? [`${x.namn}: ${x.fore === undefined ? '' : `${antaletsText(x.fore)} före start, `}${med.join(' och ')}.`] : [];
+  const alla = veckornaIOrd(x, namnen), med = alla.slice(-2), fore = foreIOrd(x);
+  if (!med.length) return [];
+  const veckorna = `${alla.length > 2 ? 'de två senaste veckorna ' : ''}${med.join(' och ')}`;
+  return [`${x.namn}: ${fore.length ? `${fore[0]}, ${alla.length > 2 ? 'och ' : ''}` : ''}${veckorna}.`];
 });
 /**
  * Räkningen i ord, lika på sidan, i pdf:en och i texten som kopieras: varje sak med antalet vecka för vecka, "Svåra stunder:
- * före start: 6, vecka 1: 5, vecka 2: 4", och de regler som gällde, med veckan.
+ * 6 före start, 5 i vecka 1 (v. 3), 4 i vecka 2 (v. 4)", och de regler som gällde, med veckan, också som en mening
+ * (svar-rot-fable nr 27: meningen byggdes på tre ställen).
  * @param {Rakningen} r
  * @param {{ kort: string, text: string }[]} namnen veckornas namn
- * @returns {{ serier: string[], regler: string[] }}
+ * @returns {{ serier: string[], regler: string[], reglerna: string }}
  */
 export function rakningensText(r, namnen) {
   const serier = r.serier.flatMap((x) => {
-    const delar = [...(x.fore === undefined ? [] : [`före start: ${antaletsText(x.fore)}`]), ...x.varden.flatMap((v, i) => (v === undefined ? [] : [`${namnen[i].text}: ${antaletsText(v)}`]))];
+    const delar = [...foreIOrd(x), ...veckornaIOrd(x, namnen)];
     return delar.length ? [`${x.namn}: ${delar.join(', ')}`] : [];
   });
   // Regeln med veckan där den började gälla, så att "tre veckor i rad" inte står efter en fjärde och en femte vecka (Samma sak
   // överallt 2026-11-23).
   const regler = r.galler.flatMap((g, i) => (g.length && g[0] !== r.galler[i - 1]?.[0] ? [`${rakningensRegel(r, r.regler[g[0]])} efter ${namnen[i].text}`] : []));
-  return { serier, regler };
+  return { serier, regler, reglerna: regler.length ? `Regler som gällde: ${regler.join('; ')}.` : '' };
 }
 
 /**
@@ -1247,12 +1256,13 @@ export function linjen(plan, f, s) {
  * @param {Sammanstallning} s
  * @param {Sammanstallning['skattningar'][number]} sk
  * @param {{ uppfoljning: { nar: string }[] }} info
- * @returns {{ varden: string, regler: string[] }}
+ * @returns {{ varden: string, regler: string[], reglerna: string }}
  */
 export function skattningensText(s, sk, info) {
   const varden = sk.varden.flatMap((x, i) => (x === undefined ? [] : [`${veckansNamn(s.veckor[i]).text}: ${x}`]));
   const regler = sk.galler.flatMap((_, i) => { const r = regelnIVeckan(sk, i); return r ? [`${info.uppfoljning[r.rad]?.nar ?? ''} efter ${veckansNamn(s.veckor[i]).text}`] : []; });
-  return { varden: varden.length ? `${sk.namn}, ${sk.skala.fran} till ${sk.skala.till}: ${varden.join(', ')}` : '', regler };
+  // Reglerna som gällde också som en mening, lika på sidan, i pdf:en och i texten (svar-rot-fable nr 27).
+  return { varden: varden.length ? `${sk.namn}, ${sk.skala.fran} till ${sk.skala.till}: ${varden.join(', ')}` : '', regler, reglerna: regler.length ? `Det linjen sa: ${regler.join('; ')}.` : '' };
 }
 
 // ---------- Lär dig metoden ----------
@@ -4997,6 +5007,24 @@ const skattningarna = (s, e) => e.skattningar.map((x) => `${veckansNamn(s.veckor
 
 /** Stapelns vänsterkant i veckans fack. @param {number} x0 diagrammets vänsterkant @param {number} i veckans plats @param {number} steg fackets bredd @param {number} b stapelns bredd */
 export const stapelnsKant = (x0, i, steg, b) => x0 + i * steg + (steg - b) / 2;
+/** Det högsta antalet i en sak som läraren räknar om eleven, minst 2, som sakens ruta räknar sin höjd ur, lika på sidan och i pdf:en (svar-rot-fable nr 28). @param {{ fore?: number, varden: (number | undefined)[] }} x */
+export const seriensHogsta = (x) => Math.max(2, x.fore ?? 0, ...x.varden.map((v) => v ?? 0));
+/** Det högsta antalet i hela räkningen, minst 3, som diagrammets skala räknas ur. @param {{ serier: { fore?: number, varden: (number | undefined)[] }[] }} r */
+export const rakningensHogsta = (r) => Math.max(3, ...r.serier.map(seriensHogsta));
+/** Vart en sak ska, i ord, vid sakens namn i diagrammet: "ska bli färre" eller "ska bli fler". @param {'ned' | 'upp'} mot */
+export const riktningensOrd = (mot) => `ska bli ${mot === 'ned' ? 'färre' : 'fler'}`;
+/**
+ * Värdena vecka för vecka i ord, "vecka 1 (v. 45): 3, vecka 2 (v. 46): 4", eller en text för inga, som diagrammen läser upp för
+ * en skärmläsare på sidan (svar-rot-fable nr 26: meningen stod i varje diagram för sig).
+ * @param {(number | undefined | null)[]} varden
+ * @param {{ text: string }[]} namnen veckornas namn
+ * @param {string} [inga]
+ */
+export const vardenaIOrd = (varden, namnen, inga = 'inte skattad än') => varden.flatMap((x, i) => (x === undefined || x === null ? [] : [`${namnen[i].text}: ${x}`])).join(', ') || inga;
+/** Skalan mot målet i ord, eller metodens skala: "1 inte än, 2 med mycket stöd …" och "1–2 fungerar inte, …" (svar-rot-fable nr 25). @param {Skala} [skala] */
+export const skalanIOrd = (skala) => (skala ? skala.steg.map((x) => `${stegetsSpann(x)} ${liten(x.namn)}`) : SKALAN.map((x, i) => `${i + 1} ${liten(x)}`)).join(', ');
+/** Ett steg på skalan mot målet eller på metodens skala, med namnet när steget har ett: "3, med visst stöd". @param {number} n @param {Skala} [skala] */
+export const stegetIOrd = (n, skala) => { const namn = skala ? stegetsNamn(skala, n) : SKALAN[n - 1]; return namn ? `${n}, ${liten(namn)}` : String(n); };
 /** Veckans pass som prickar under stapeln: mitten för varje pass, och hur det gick. @template T @param {number} bx stapelns vänsterkant @param {number} b stapelns bredd @param {T[]} pass veckans pass @returns {{ x: number, slag: T }[]} */
 export const prickarna = (bx, b, pass) => pass.map((slag, j) => ({ x: bx + b / 2 + (j - (pass.length - 1) / 2) * 7, slag }));
 
@@ -5049,14 +5077,14 @@ export function sammanstallningstext(info, plan, s) {
   for (const sk of s.skattningar ?? []) {
     const t = skattningensText(s, sk, info);
     if (t.varden) rader.push(`${t.varden}.`);
-    if (t.regler.length) rader.push(`Det linjen sa: ${t.regler.join('; ')}.`);
+    if (t.reglerna) rader.push(t.reglerna);
   }
   // Det läraren har räknat om eleven, med veckan före start och reglerna som gällde (K-815).
   if (s.rakningen) {
     const t = rakningensText(s.rakningen, s.veckor.map(veckansNamn));
     for (const x of t.serier) rader.push(`${x}.`);
     for (const x of elevensResultat(plan, s.elever[0]?.resultat ?? {})) rader.push(mening(resultatText(plan, info, x)));
-    if (t.regler.length) rader.push(`Regler som gällde: ${t.regler.join('; ')}.`);
+    if (t.reglerna) rader.push(t.reglerna);
   }
   // Eleverna som har kunnat vara med i något pass, så att en elev som kom till efter de bockade passen inte räknas som en som
   // var med i alla (Codex 2026-10-26), ur roten harNarvaro.

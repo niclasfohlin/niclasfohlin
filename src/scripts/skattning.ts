@@ -4,7 +4,7 @@
 // aktiviteter (K-559, Niclas godkände den 2026-10-26): knapparna i en rad där de ryms och annars i två rader om fem, och
 // linjen vecka för vecka med reglernas gränser streckade. Linjen och reglerna räknas i standarden (linjen i
 // src/lib/standard/plan.js), och här ritas de.
-import { antaletsText, esc, liten, RAKNAS_FORE, RAKNINGENS_GRANSER, skattningensGranser, stegetsNamn, stor, type Rakningen, type Regel, type Skala, type Veckonamn } from '../lib/standard/index.js';
+import { antaletsText, esc, liten, RAKNAS_FORE, RAKNINGENS_GRANSER, rakningensHogsta, riktningensOrd, seriensHogsta, skattningensGranser, stapelnsKant, stegetIOrd, stor, vardenaIOrd, type Rakningen, type Regel, type Skala, type Veckonamn } from '../lib/standard/index.js';
 import { kanSkrivaUtPdf, skrivUt } from './pdfutskrift.ts';
 
 /** En skattning med en skala, som linjen och knapparna ritar: metodens Lärarens skattning eller lärarens egen. */
@@ -17,8 +17,15 @@ export interface Skalskattning { namn: string; skala: Skala; regler: Regel[] }
  */
 export function skalansKnappar(g: Skalskattning, mandag: string, varde: number | undefined, egna: Record<string, string> = {}) {
   const stegen = Array.from({ length: g.skala.till - g.skala.fran + 1 }, (_, k) => g.skala.fran + k);
-  const etikett = (n: number) => { const namn = stegetsNamn(g.skala, n); return namn ? `${n}, ${esc(namn.toLocaleLowerCase('sv'))}` : String(n); };
-  return `<div class="pl-skala${stegen.length > 6 ? ' pl-skala-lang' : ''}" role="group" aria-label="${esc(`${g.namn}, ${g.skala.fran} till ${g.skala.till}`)}">${stegen.map((n) => `<button type="button" class="pl-skalsteg" data-matt="${esc(mandag)}" data-instrument="${esc(g.namn)}"${Object.entries(egna).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')} aria-pressed="${varde === n}" aria-label="${etikett(n)}">${n}</button>`).join('')}</div>`;
+  return skalknappar(stegen, varde, `${g.namn}, ${g.skala.fran} till ${g.skala.till}`, () => `data-matt="${esc(mandag)}" data-instrument="${esc(g.namn)}"${Object.entries(egna).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}`, (n) => stegetIOrd(n, g.skala));
+}
+/**
+ * En rad knappar för en skala, ett tryck per steg med stegets namn för en skärmläsare, i en rad där de ryms och annars i två:
+ * en rot för skattningen mot målet i Planera insatsen och metodens och lärarens egna skalor (svar-rot-fable 2026-12-02, nr 25:
+ * Planera insatsen ritade skattningens knappar själv). attr ger knappens egna data, som sidans skript läser.
+ */
+export function skalknappar(stegen: number[], valt: number | undefined, namn: string, attr: (n: number) => string, etikett: (n: number) => string) {
+  return `<div class="pl-skala${stegen.length > 6 ? ' pl-skala-lang' : ''}" role="group" aria-label="${esc(namn)}">${stegen.map((n) => `<button type="button" class="pl-skalsteg" ${attr(n)} aria-pressed="${valt === n}" aria-label="${esc(etikett(n))}">${n}</button>`).join('')}</div>`;
 }
 
 /** Skalans ändar under knapparna, gömda för en skärmläsare, som hör dem i knapparna (stegetsNamn). */
@@ -50,7 +57,7 @@ export function linjegraf(g: Skalskattning, varden: (number | undefined)[], etik
   const ring = o.ring !== undefined ? `<circle cx="${x(o.ring)}" cy="${topp + h / 2}" r="6" class="pl-ring"/>` : '';
   const etikett = etiketter.map((e, i) => `<text x="${x(i)}" y="${topp + h + 14}" class="pl-stapeletikett pl-planveckan">${esc(e.kort)}</text><text x="${x(i)}" y="${topp + h + 26}" class="pl-stapeletikett">${esc(e.kalender)}</text>`).join('');
   const mitt = o.mitt ? mittfaltet(x0, steg, topp, h, o.mitt) : '';
-  const text = punkter.length ? varden.flatMap((n, i) => (n === undefined ? [] : [`${etiketter[i].text}: ${n}`])).join(', ') : 'inte skattad än';
+  const text = vardenaIOrd(varden, etiketter);
   const matt = o.vidgas ? `style="width: clamp(${bredd}px, 100%, ${Math.round(bredd * 1.5)}px); height: auto"` : `width="${bredd}" height="${topp + h + under}"`;
   return `<svg class="pl-graf stor pl-linjegraf" viewBox="0 0 ${bredd} ${topp + h + under}" ${matt} role="img" aria-label="${esc(`${g.namn}, ${fran} till ${till}: ${text}`)}">${mitt}${axlar}${banan}${kryss}${ring}${etikett}</svg>`;
 }
@@ -83,24 +90,24 @@ export function raknadGraf(r: Rakningen, etiketter: Veckonamn[], o: { nu?: numbe
   const fore = 42, steg = 31, b = 20, topp = 30, luft = 20, under = 40, bredd = fore + etiketter.length * steg + 2;
   const medFore = r.foreRad !== undefined;
   const x0 = medFore ? fore : 4;
-  const hogst = Math.max(3, ...r.serier.flatMap((s) => [s.fore ?? 0, ...s.varden.map((v) => v ?? 0)]));
+  const hogst = rakningensHogsta(r);
   // Visa stort ritar högre staplar, så att telefonens höjd används.
   const enhet = o.hog ? Math.min(30, 230 / hogst) : Math.min(14, 120 / hogst);
   let y = 0;
   const rutor = r.serier.map((s) => {
-    const max = Math.max(2, s.fore ?? 0, ...s.varden.map((v) => v ?? 0));
+    const max = seriensHogsta(s);
     const h = max * enhet, start = y, botten = y + topp + luft + h;
     y = botten + 12;
     const ned = s.mot === 'ned', klass = ned ? 'pl-rakn-ned' : 'pl-rakn-upp';
     const hojd = (n: number) => Math.max(4, n * enhet);
-    const rubrik = `<text x="0" y="${start + 16}"><tspan class="pl-rakn-namn ${klass}">${esc(s.namn)}</tspan><tspan dx="7" class="pl-rakn-pil ${klass}">${ned ? '↓' : '↑'}</tspan><tspan dx="5" class="pl-rakn-vart">ska bli ${ned ? 'färre' : 'fler'}</tspan></text>`;
+    const rubrik = `<text x="0" y="${start + 16}"><tspan class="pl-rakn-namn ${klass}">${esc(s.namn)}</tspan><tspan dx="7" class="pl-rakn-pil ${klass}">${ned ? '↓' : '↑'}</tspan><tspan dx="5" class="pl-rakn-vart">${riktningensOrd(s.mot)}</tspan></text>`;
     const mittfalt = o.mitt ? `<rect x="${x0 + (o.mitt - 1) * steg + 1}" y="${start + topp - 4}" width="${steg - 2}" height="${luft + h + 4}" class="pl-mittfalt"/>` : '';
     const fx = (fore - 12 - b) / 2;
     const forestapel = !medFore ? '' : s.fore === undefined
       ? `<rect x="${fx}" y="${botten - 22}" width="${b}" height="22" class="pl-rakn-tom ${klass}"/>`
       : `<rect x="${fx + 1}" y="${botten - hojd(s.fore)}" width="${b - 2}" height="${hojd(s.fore)}" class="pl-rakn-fore ${klass}"/><text x="${fx + b / 2}" y="${botten - hojd(s.fore) - 5}" class="pl-stapelvarde">${antaletsText(s.fore)}</text><line x1="${fore - 8}" x2="${bredd}" y1="${botten - s.fore * enhet}" y2="${botten - s.fore * enhet}" class="pl-rakn-niva ${klass}"/>`;
     const staplar = s.varden.map((v, i) => {
-      const bx = x0 + i * steg + (steg - b) / 2;
+      const bx = stapelnsKant(x0, i, steg, b);
       if (v !== undefined) return `<rect x="${bx}" y="${botten - hojd(v)}" width="${b}" height="${hojd(v)}" rx="2" class="pl-rakn-stapel ${klass}"/><text x="${bx + b / 2}" y="${botten - hojd(v) - 5}" class="pl-stapelvarde">${antaletsText(v)}</text>`;
       if (i === o.nu) return `<rect x="${bx}" y="${botten - 22}" width="${b}" height="22" class="pl-rakn-tom ${klass}"/>`;
       return o.nu !== undefined && i < o.nu ? `<rect x="${bx}" y="${botten - 1.5}" width="${b}" height="1.5" class="pl-stapel-tom"/>` : '';
@@ -115,7 +122,7 @@ export function raknadGraf(r: Rakningen, etiketter: Veckonamn[], o: { nu?: numbe
   }).join('');
   const foretext = medFore ? `<text x="${(fore - 12) / 2}" y="${ey + 1}" class="pl-stapeletikett pl-planveckan">Före</text>` : '';
   const mitttext = o.mitt ? `<text x="${x0 + (o.mitt - 1) * steg + steg / 2}" y="${ey + 31}" class="pl-axel pl-mitttext">Mitt i</text>` : '';
-  const text = r.serier.map((s) => `${s.namn}, ska bli ${s.mot === 'ned' ? 'färre' : 'fler'}: ${[...(s.fore === undefined ? [] : [`före start ${antaletsText(s.fore)}`]), ...s.varden.flatMap((v, i) => (v === undefined ? [] : [`${liten(etiketter[i].text)} ${antaletsText(v)}`]))].join(', ') || 'inte räknat än'}`).join('. ');
+  const text = r.serier.map((s) => `${s.namn}, ${riktningensOrd(s.mot)}: ${[...(s.fore === undefined ? [] : [`före start ${antaletsText(s.fore)}`]), ...s.varden.flatMap((v, i) => (v === undefined ? [] : [`${liten(etiketter[i].text)} ${antaletsText(v)}`]))].join(', ') || 'inte räknat än'}`).join('. ');
   const hel = y + under + (o.mitt ? 4 : -8);
   return `<svg class="pl-graf stor pl-raknad" viewBox="0 0 ${bredd} ${hel}" style="width: clamp(${Math.min(bredd, 300)}px, 100%, ${Math.round(bredd * 1.5)}px); height: auto; min-width: ${etiketter.length > 10 ? bredd : 0}px" role="img" aria-label="${esc(text)}">${rutor}${foretext}${veckorna}${mitttext}</svg>`;
 }

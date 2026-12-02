@@ -4,7 +4,7 @@
 // kopieras till dokumentationen har inga namn. Typsnittet är pdf:ens eget (Helvetica). Ett tecken som det inte har skrivs
 // utan sina accenter, så att utskriften aldrig går sönder (Niclas: "Ł, Ş och č är så ovanliga att du kan hoppa över dem").
 import type { PDFFont, PDFPage } from 'pdf-lib';
-import { valetsText, antaletsText, beslutensRader, sammanstallningensElever, lektionernasMal, datumspann, datumText, elevensResultat, gangensText, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
+import { valetsText, antaletsText, beslutensRader, sammanstallningensElever, lektionernasMal, datumspann, datumText, elevensResultat, gangensText, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stapelnsKant, skalanIOrd, rakningensHogsta, seriensHogsta, riktningensOrd, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
 
 const A4: [number, number] = [595.28, 841.89];
 const KANT = 50;
@@ -269,13 +269,13 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   const antalsstaplar = (r: Rakningen, etiketter: Veckonamn[], o: { mitt?: number | null } = {}) => {
     const n = etiketter.length, forekol = 40, bredd = A4[0] - 2 * KANT - 24 - forekol;
     const steg = Math.min(40, bredd / Math.max(n, 1)), b = steg * 0.6, x0 = KANT + 24 + forekol;
-    const hogst = Math.max(3, ...r.serier.flatMap((x) => [x.fore ?? 0, ...x.varden.map((v) => v ?? 0)]));
+    const hogst = rakningensHogsta(r);
     const enhet = Math.min(9, 78 / hogst);
     r.serier.forEach((x, j) => {
-      const h = Math.max(2, x.fore ?? 0, ...x.varden.map((v) => v ?? 0)) * enhet + 14;
+      const h = seriensHogsta(x) * enhet + 14;
       const sist = j === r.serier.length - 1;
       plats(h + 22 + (sist ? 36 : 8));
-      text(`${x.namn}, ska bli ${x.mot === 'ned' ? 'färre' : 'fler'}`, { fet: true, storlek: 10, luft: 0 });
+      text(`${x.namn}, ${riktningensOrd(x.mot)}`, { fet: true, storlek: 10, luft: 0 });
       const botten = y - h, f = x.mot === 'ned' ? rost : farg.accent;
       if (o.mitt) sida.drawRectangle({ x: x0 + (o.mitt - 1) * steg + 1, y: botten, width: steg - 2, height: h, color: farg.mitt });
       if (x.fore !== undefined) {
@@ -342,7 +342,7 @@ const besluten = (p: Pdf, rader: { etikett: string; text: string }[]) => {
   p.tabell(rader);
 };
 // Skalan med frågan, före staplarna.
-const skalan = (p: Pdf, info: PdfInfo, luft: number) => p.text(`${info.fragan} 1 till ${SKALAN.length}: ${SKALAN.map((x, i) => `${i + 1} ${x.toLocaleLowerCase('sv')}`).join(', ')}.`, { farg: p.farg.svag, storlek: 9.5, luft });
+const skalan = (p: Pdf, info: PdfInfo, luft: number) => p.text(`${info.fragan} 1 till ${SKALAN.length}: ${skalanIOrd()}.`, { farg: p.farg.svag, storlek: 9.5, luft });
 
 /**
  * Gruppens sammanställning som pdf, för läraren, rektor och elevhälsan: Innehållet i insatsen med samma rader som texten till
@@ -363,9 +363,9 @@ export async function gruppPdf(plan: Plan, s: Sammanstallning, info: PdfInfo, id
     const t = skattningensText(s, sk, info);
     if (!t.varden) continue;
     p.rubrik(sk.namn, 150);
-    p.not(`${sk.skala.fran} till ${sk.skala.till}: ${sk.skala.steg.map((x) => `${stegetsSpann(x)} ${x.namn.toLocaleLowerCase('sv')}`).join(', ')}.`);
+    p.not(`${sk.skala.fran} till ${sk.skala.till}: ${skalanIOrd(sk.skala)}.`);
     p.linje(sk.varden, veckoetiketter(s), { fran: sk.skala.fran, till: sk.skala.till, granser: skattningensGranser(sk), mitt: s.mitt });
-    if (t.regler.length) p.text(`Det linjen sa: ${t.regler.join('; ')}.`, { luft: 8 });
+    if (t.reglerna) p.text(t.reglerna, { luft: 8 });
   }
   // Det läraren har räknat om eleven, med veckan före start och reglerna som gällde (K-815).
   const raknat = !!s.rakningen && rakningenHarNagot(s.rakningen);
@@ -376,7 +376,7 @@ export async function gruppPdf(plan: Plan, s: Sammanstallning, info: PdfInfo, id
     for (const x of rakningensJamforelse(s.rakningen, veckoetiketter(s))) p.text(x);
     const t = rakningensText(s.rakningen, veckoetiketter(s));
     for (const x of resultaten) p.text(mening(resultatText(plan, info, x)));
-    if (t.regler.length) p.text(`Regler som gällde: ${t.regler.join('; ')}.`, { luft: 8 });
+    if (t.reglerna) p.text(t.reglerna, { luft: 8 });
   }
   // Eleverna med något infört står i tabellen och de andra i en mening, och med metodens egen skala för gruppen står
   // eleverna bara när någon har något (den kalla testaren av K-559 2026-10-26). Överst passen vecka för vecka och sist
