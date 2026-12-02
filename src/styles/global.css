@@ -4765,8 +4765,8 @@ button.pl-passroll { min-height: 2.75rem; }
 .ld-remsa .pl-remsa-vecka { min-width: 3rem; min-height: 3rem; }
 /* Remsan på en rad i den minsta telefonen, så att Efter inte står ensam under (formgranskningen 2026-10-30, fynd 10). */
 @media (max-width: 23.99rem) {
-  .ld-remsa .pl-remsa-knappar { display: grid; grid-template-columns: repeat(var(--ld-kolumner, 6), minmax(0, 1fr)); gap: 0.3rem; }
-  .ld-remsa .pl-remsa-vecka { min-width: 0; padding-inline: 0.15rem; font-size: 0.95rem; }
+  .ld-remsa .pl-remsa-knappar, .pl-remsa .pl-remsa-knappar { display: grid; grid-template-columns: repeat(var(--remsa-kolumner, 6), minmax(0, 1fr)); gap: 0.3rem; }
+  .ld-remsa .pl-remsa-vecka, .pl-remsa .pl-remsa-vecka { min-width: 0; padding-inline: 0.15rem; font-size: 0.95rem; }
 }
 .ld-fas { margin: 1.5rem 0 2rem; }
 .ld-fas > h2 { font-size: clamp(1.6rem, 6vw, 2.1rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; margin: 0 0 0.3rem; }

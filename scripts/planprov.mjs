@@ -2653,6 +2653,14 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const spar13 = (k) => k.includes('if (tom) { tom.hidden = false; if (olasbar) tom.textContent = OLASBARA_PLANER; }') && k.includes('if (olasbar) iEnFil.textContent = OLASBARA_PLANER;') && k.includes('if (!lasPlaner().ok && !lasPlaner().olasbar) continue;') && lager13.OLASBARA_PLANER === 'Det som är sparat i den här webbläsaren går inte att läsa. Öppna en plan du har laddat ner.';
     ska('listorna säger att det sparade inte går att läsa, med Öppna planer kvar, i stället för att vara tomma', spar13(listKod13) && !spar13(listKod13.replace('if (tom) { tom.hidden = false; if (olasbar) tom.textContent = OLASBARA_PLANER; }', 'if (tom) tom.hidden = false;')) && !spar13(listKod13.replace('if (!lasPlaner().ok && !lasPlaner().olasbar) continue;', 'if (!lasPlaner().ok) continue;')));
   }
+  // 14. Remsan med veckorna har samma kolumner i den minsta telefonen i båda lagren, ur en rot (K-647: Efter stod ensam i Planera).
+  {
+    const bygg14 = foljd(await import('../src/scripts/byggstenar.ts'));
+    ska('remsans kolumner: alla på en rad upp till sex, och annars jämna rader', [1, 4, 6].every((n) => bygg14.remsansKolumner(n) === n) && bygg14.remsansKolumner(7) === 4 && bygg14.remsansKolumner(12) === 6 && bygg14.remsansKolumner(13) === 7);
+    const ldKod14 = readFileSync(join(rot, 'src/scripts/lardig.ts'), 'utf8'), css14 = readFileSync(join(rot, 'src/styles/global.css'), 'utf8');
+    const spar14 = (k, l, c) => k.includes('style="--remsa-kolumner: ${remsansKolumner(antalKnappar)}"') && l.includes('style="--remsa-kolumner: ${remsansKolumner(antal)}"') && c.includes('.ld-remsa .pl-remsa-knappar, .pl-remsa .pl-remsa-knappar { display: grid; grid-template-columns: repeat(var(--remsa-kolumner, 6)');
+    ska('remsan: Planera insatsen och Lär dig metoden räknar kolumnerna ur roten, och CSS:en gäller båda', spar14(sidKod, ldKod14, css14) && !spar14(sidKod.replace('remsansKolumner(antalKnappar)', 'antalKnappar'), ldKod14, css14) && !spar14(sidKod, ldKod14.replace('remsansKolumner(antal)', 'antal'), css14) && !spar14(sidKod, ldKod14, css14.replace('.ld-remsa .pl-remsa-knappar, .pl-remsa .pl-remsa-knappar {', '.ld-remsa .pl-remsa-knappar {')));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
