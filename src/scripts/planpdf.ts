@@ -237,9 +237,12 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
     const punkter = varden.flatMap((v, i) => (v === undefined ? [] : [{ x: x0 + i * steg + steg / 2, y: yv(v), v }]));
     // Linjen bryts vid en vecka utan kryss, som på sidan.
     varden.forEach((v, i) => { const a = varden[i - 1]; if (i && v !== undefined && a !== undefined) sida.drawLine({ start: { x: x0 + (i - 1) * steg + steg / 2, y: yv(a) }, end: { x: x0 + i * steg + steg / 2, y: yv(v) }, thickness: 1.6, color: farg.accent }); });
+    // Talet står över krysset, och under det när en streckad linje går där talet annars står (utskrifterna och Lär dig metoden
+    // 2026-12-02, P3: 4 korsades av den streckade linjen vid 5).
+    const ovanLinjen = (q: { y: number }) => o.granser.some((g) => yv(g) >= q.y + 3 && yv(g) <= q.y + 13);
     for (const q of punkter) {
       sida.drawCircle({ x: q.x, y: q.y, size: 3, color: farg.accent });
-      sida.drawText(String(q.v), { x: q.x - fet.widthOfTextAtSize(String(q.v), 8) / 2, y: q.y + 5, size: 8, font: fet, color: farg.text });
+      sida.drawText(String(q.v), { x: q.x - fet.widthOfTextAtSize(String(q.v), 8) / 2, y: ovanLinjen(q) ? q.y - 11 : q.y + 5, size: 8, font: fet, color: farg.text });
     }
     etiketter.slice(0, varden.length).forEach((e, i) => veckan(e, x0 + i * steg + steg / 2, botten));
     y -= total - (o.mitt ? 22 : 0);
