@@ -3983,11 +3983,14 @@ export const julensText = (veckor, vad, plats) => (veckor.length ? `Planen har $
  * Veckorna som går att trycka som lov i båda lagren (granskningen rot-3, fynd 21): från Före-veckan, där ett lov flyttar det
  * som görs före start en vecka tidigare (plan.fore), till veckan efter planen, eller till metodens sista uppföljning när den
  * kommer senare, förbi sommarlovet, och en vecka till efter den sista när den är lov, så att ett lov på flera veckor går att
- * trycka in (Niclas 2026-10-25: "markera 52 som lov ... så finns ingen till vecka som knapp efter"). Raden börjar aldrig före
- * Före-veckan och aldrig i en vecka före planen som redan har varit: förut började Planera insatsen två veckor före planen, också
- * med veckor som hade varit, och raden växte bakåt med en vecka för varje lov först i den, så att veckorna såg ut att flytta bakåt
- * fast planen flyttade fram (Niclas 2026-12-02: "det fanns veckor innan starten i datum och om man tog bort vecka 1 flyttades
- * veckan bakåt istället för framåt"). Före-veckan heter Före på knappen (lovetsEtikett). Högst 70 veckor.
+ * trycka in (Niclas 2026-10-25: "markera 52 som lov ... så finns ingen till vecka som knapp efter"). Raden börjar i Före-veckan
+ * räknad utan lov, så många skolveckor före planens start i valen som Före har, och växer aldrig bakåt, också när ett lov i
+ * Före-veckan flyttar Före tidigare (forensFlytt säger då var Före hamnade): förut började Planera insatsen två veckor före
+ * planen och raden växte bakåt med en vecka för varje lov först i den, så att veckorna såg ut att flytta bakåt fast planen
+ * flyttade fram (Niclas 2026-12-02: "det fanns veckor innan starten i datum och om man tog bort vecka 1 flyttades veckan bakåt
+ * istället för framåt"; andra ögat och Codex samma dag: raden följde Före bakåt en vecka per tryck). En vecka före planen som
+ * redan har varit står inte i raden, utom ett valt lov som fortfarande flyttar Före, så att det går att ta bort (Codex samma
+ * dag). Före-veckan heter Före på knappen (lovetsEtikett). Högst 70 veckor.
  * @param {Plan} plan
  * @param {Val} val
  * @param {string} fran måndagen i veckan planen börjar, som valen säger den
@@ -3995,15 +3998,53 @@ export const julensText = (veckor, vad, plats) => (veckor.length ? `Planen har $
  */
 export function lovveckornaAttValja(plan, val, fran, idag) {
   const lov = new Set(val.lov ?? []);
-  const fore = plan.fore?.mandag;
-  let forsta = fore && fore < fran ? fore : fran;
+  const borjan = foreVeckanUtanLov(plan, val, fran);
+  let forsta = borjan;
   if (idag) { const nu = mandagen(idag); const tidigast = nu < fran ? nu : fran; if (forsta < tidigast) forsta = tidigast; }
+  // Ett valt lov efter Före som raden inte längre visar, för att veckan har varit eller för att planen sparades med en äldre rad,
+  // flyttar ändå Före, och raden börjar då där, så att lovet går att ta bort.
+  const fore = plan.fore?.mandag;
+  if (fore) for (let m = plusDagar(fore, 7); m < forsta; m = plusDagar(m, 7)) if (lov.has(veckonyckel(m))) { forsta = m; break; }
   let sista = plusDagar(plan.efter, 7);
   const sistaUppf = plan.uppfoljning.flatMap((u) => u.tillfallen.map((t) => mandagen(t.datum))).reduce((a, b) => (b > a ? b : a), '');
   if (sistaUppf > sista) sista = sistaUppf;
   for (let i = 0; i < 10 && iSommarlovet(sista); i++) sista = plusDagar(sista, 7);
   for (let i = 0; i < 10 && lov.has(veckonyckel(sista)); i++) sista = plusDagar(sista, 7);
   return mandagarna(forsta, sista).slice(0, 70);
+}
+/**
+ * Före-veckans måndag räknad utan lov: så många skolveckor före planens start i valen som Före har i planen (plan.fore, med
+ * lovveckorna oräknade), och planens start när planen inget har före. Lovets rad börjar där (lovveckornaAttValja).
+ * @param {Plan} plan
+ * @param {Val} val
+ * @param {string} fran måndagen i veckan planen börjar, som valen säger den
+ */
+export function foreVeckanUtanLov(plan, val, fran) {
+  const lov = new Set(val.lov ?? []);
+  const fore = plan.fore?.mandag, start = plan.veckor[0]?.mandag ?? fran;
+  let antal = 0;
+  if (fore) for (let m = fore, i = 0; m < start && i < 60; m = plusDagar(m, 7), i++) if (!lov.has(veckonyckel(m))) antal++;
+  const m = plusDagar(fran, -7 * antal);
+  return m < fran ? m : fran;
+}
+/**
+ * Var Före hamnade när ett lov har flyttat det före lovets rad, som "Det du gör före start står i v. 53, eftersom v. 1 är lov.",
+ * under raden i båda lagren, så att läraren ser vad trycket gjorde utan att raden växer bakåt (andra ögat 2026-12-02, nr 3).
+ * Tom när Före står i raden. "Det du gör före start" står i texten som lagret säger det. Har veckan varit säger texten det, som
+ * Planera insatsen gör (andra ögat samma dag, nr 20: Lär dig metoden visade Före i v. 48 utan ett ord).
+ * @param {Plan} plan
+ * @param {Val} val
+ * @param {string} fran måndagen i veckan planen börjar, som valen säger den
+ * @param {string} vad det som görs före, som "Det du gör före start"
+ * @param {string} [idag]
+ */
+export function forensFlytt(plan, val, fran, vad, idag) {
+  const fore = plan.fore?.mandag, borjan = foreVeckanUtanLov(plan, val, fran);
+  if (!fore || fore >= borjan) return '';
+  const lov = new Set(val.lov ?? []);
+  const vilka = mandagarna(plusDagar(fore, 7), borjan).filter((m) => lov.has(veckonyckel(m))).map((m) => kalendervecka(isoVecka(m).vecka));
+  const varit = idag && skolveckanHarVarit(fore, idag) ? ', som redan har varit, så gör det så snart du kan' : '';
+  return `${vad} står i ${kalendervecka(isoVecka(fore).vecka)}${varit}, eftersom ${uppraknat(vilka)} är lov.`;
 }
 /** Etiketten på en vecka i lovets rad: Före för veckan där det som görs före start står (plan.fore), och annars ingen. @param {Plan} plan @param {string} mandag */
 export const lovetsEtikett = (plan, mandag) => (plan.fore?.mandag === mandag ? 'Före' : '');

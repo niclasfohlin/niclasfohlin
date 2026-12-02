@@ -3,10 +3,10 @@
 // går att räkna. Motorn och allt som räknar står i standarden (src/lib/standard/plan.js, under Lär dig metoden), och
 // formen och faserna i underlag/prov/metoder/PLANERA-LAGRET.md och riggens standard för undervisningsmetoder, avsnitt 16.
 import { arbetslagetsMoten, dagAv, forstaHelaLektionen, forstaLektionensForm, forstaVeckansNamn, lasvagen, metodensVarianter, metodIVarianten, planensStart, rentText, slagensOrd, slugAv, somLista, variantensAnkare, variantensForm } from './standard/index.js';
-import { lagretI, materialetsNamn, metodensAdress, stegetsAnkare, utfalletsAnkare, undervisningsmetodensSaker, type Um } from './undervisningsmetod';
+import { lagretI, materialetsNamn, metodensAdress, stegetsAnkare, UM_NAMN, utfalletsAnkare, undervisningsmetodensSaker, type Um } from './undervisningsmetod';
 import type { Lagret } from './standard/index.js';
 import { metodensStrukturer, metodensKortAdress, ALLA_KORTENS_ADRESS, kortensVersion, allaKortensAntal, allaKortensStorlek, TVA_PA_A4 } from './strukturer';
-import { metodensFiler, metodensTabellfiler, sakernasFiler } from './undervisningsmetodfiler';
+import { metodensBlad, metodensFiler, metodensTabellfiler, sakernasFiler } from './undervisningsmetodfiler';
 import { metodensCentrala } from './centrala';
 import { namndaVerktyg } from './boklankar';
 import { strategikortetI, metodensKortAdress as metodensStrategikortAdress, ALLA_KORTENS_ADRESS as ALLA_STRATEGIKORTENS_ADRESS, allaKortensAntal as allaStrategikortensAntal, allaKortensStorlek as allaStrategikortensStorlek, kortensVersion as strategikortensVersion } from './strategier';
@@ -73,7 +73,8 @@ export interface LarDigData {
   /** Strukturkorten som metoden importerar, att skriva ut och ha till hands: metodens kort och alla kort i verktyget (K-661). */
   /** Verktygen som metoden visar med fältet centrala, som Ta fram en lästext: knapparna i Materialet (src/lib/centrala.ts). */
   verktyg: { namn: string; knapp: string; adress: string }[];
-  strukturkort?: { metodens: string; antal: number; alla: string; allaAntal: number; allaStorlek: string; utskrift: string; vid: string; text: string };
+  /** egna: korten är metodens egna (kalla.metod), som Kamratlärandes, och inte verktygets bank. */
+  strukturkort?: { metodens: string; antal: number; alla: string; allaAntal: number; allaStorlek: string; utskrift: string; vid: string; text: string; egna: boolean };
   /** Strategierna för lärande som metoden visar (K-699, K-702): metodens kort, alla kort, metodens blad när det finns, och texten. */
   strategikort?: { metodens: string; antal: number; alla: string; allaAntal: number; allaStorlek: string; blad?: { adress: string; namn: string }; utskrift: string; vid: string; text: string };
   /** Metodens När det glider och stödet för elever som behöver mer, när metoden har dem, som Mitt i hänvisar till (K-631). */
@@ -86,7 +87,9 @@ export interface LarDigData {
   /** Metodens varianter (K-836; riggens fält varianter): namnet, metodens mening, formen den hör till, lektionen i tidsschemats
    *  variant med adressen, när den börjar (fran) och det som skiljer som data att lägga över sidans, som plan.versionsval i
    *  Planera insatsen. Den första är metoden själv, och valet sparas som version i planens val. */
-  varianter?: { id: string; namn: string; text: string; form?: string; lektion?: { namn: string; adress: string }; fran?: string; data: Partial<LarDigData> }[];
+  varianter?: { id: string; namn: string; text: string; form?: string; lektion?: { namn: string; adress: string }; fran?: string; data: Partial<LarDigData>; bort?: string[] }[];
+  /** Variantens id när planens veckor är variantens egna, för veckans ankare på metodens sida (veckansAnkare i standarden). */
+  veckornasVariant?: string;
   /** Stödet för valet av variant (plan.variantval), i formen för stödet i Planera insatsen. */
   variantval?: { text: string; mer: { namn: string; adress: string } };
 }
@@ -123,11 +126,16 @@ export function larDigData(id: string, d: Um): LarDigData {
   return {
     ...bas,
     varianter: varianter.map((v, i) => {
-      const full = i ? larDigDataFor(id, metodIVarianten(d, v.id)) : bas;
-      const data = Object.fromEntries(Object.entries(full).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify((bas as unknown as Record<string, unknown>)[k]))) as Partial<LarDigData>;
+      // En variant med egna veckor har dem på metodens sida med variantens id i ankaret (veckansAnkare i standarden).
+      const full: LarDigData = i ? { ...larDigDataFor(id, metodIVarianten(d, v.id)), ...(v.progression ? { veckornasVariant: v.id } : {}) } : bas;
+      const fore = bas as unknown as Record<string, unknown>;
+      const data = Object.fromEntries(Object.entries(full).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify(fore[k]))) as Partial<LarDigData>;
+      // Ett fält som metoden har och varianten inte har tas bort när varianten läggs över metodens data (Codex 2026-12-02, nr 7:
+      // skillnaden tog bara med fälten varianten hade, så att metodens knapp Utfallet stod kvar i en variant utan utfall).
+      const bort = Object.keys(fore).filter((k) => !(k in full));
       const form = variantensForm(v)?.namn;
       const lektion = v.lektion && lektioner.includes(v.lektion.trim()) ? { namn: v.lektion.trim(), adress: `${sida}#${variantensAnkare(v.lektion.trim())}` } : undefined;
-      return { id: v.id, namn: v.namn, text: v.text, ...(form ? { form } : {}), ...(lektion ? { lektion } : {}), ...(v.fran ? { fran: v.fran } : {}), data };
+      return { id: v.id, namn: v.namn, text: v.text, ...(form ? { form } : {}), ...(lektion ? { lektion } : {}), ...(v.fran ? { fran: v.fran } : {}), data, ...(bort.length ? { bort } : {}) };
     }),
     ...(d.plan?.variantval ? { variantval: { text: strang(d.plan.variantval.text), mer: { namn: mer, adress: `${sida}#${slugAv(mer)}` } } } : {}),
   };
@@ -183,7 +191,7 @@ function larDigDataFor(id: string, d: Um): LarDigData {
       halvtimme: INNEHALL.borjaHar.efter[0] ?? '',
       mall: { namn: INNEHALL.mallar.find((m) => m.id === EXEMPLENS_MALL)!.namn, adress: `${INNEHALLETS_ADRESS}#${mallensAnkare(EXEMPLENS_MALL)}` },
     },
-    ...(d.strukturkort ? { strukturkort: { metodens: kortensVersion(metodensKortAdress(id)), antal: somLista(d.strukturkort.strukturer).length, alla: kortensVersion(ALLA_KORTENS_ADRESS), allaAntal: allaKortensAntal(), allaStorlek: allaKortensStorlek(), utskrift: TVA_PA_A4, vid: slagensOrd(d).strukturkortVid, text: strang(d.strukturkort.text) } } : {}),
+    ...(d.strukturkort ? { strukturkort: { metodens: kortensVersion(metodensKortAdress(id)), antal: somLista(d.strukturkort.strukturer).length, alla: kortensVersion(ALLA_KORTENS_ADRESS), allaAntal: allaKortensAntal(), allaStorlek: allaKortensStorlek(), utskrift: TVA_PA_A4, vid: slagensOrd(d).strukturkortVid, text: strang(d.strukturkort.text), egna: metodensStrukturer(d, strang(d.titel)).every((x) => x.metod === id) } } : {}),
     ...((sk) => (sk ? { strategikort: { metodens: strategikortensVersion(metodensStrategikortAdress(id)), antal: sk.strategier.length, alla: strategikortensVersion(ALLA_STRATEGIKORTENS_ADRESS), allaAntal: allaStrategikortensAntal(), allaStorlek: allaStrategikortensStorlek(), ...((d as { strategikort?: { blad?: string } }).strategikort?.blad ? { blad: { adress: strategikortensVersion(`/strategier/kort/${metodensStrategiblad(id).fil}`), namn: (d as unknown as { strategikort: { blad: string } }).strategikort.blad } } : {}), utskrift: TVA_PA_A4, vid: (d as { strategikort?: unknown }).strategikort ? 'fore' : 'efter', text: strang(sk.text) } } : {}))(strategikortetI(id, d)),
     // Veckorna där läraren väljer utfall, de vars rad säger utfall, får knappen till utfallen på metodens sida.
     ...(() => {
@@ -191,7 +199,7 @@ function larDigDataFor(id: string, d: Um): LarDigData {
       const veckor = somLista(d.progression?.rader).filter((r) => { const x = r as Record<string, unknown>; return /\butfall/i.test(`${strang(x.roll)} ${strang(x.vidare)} ${strang(x.eleverna)}`); }).map((r) => String((r as { vecka?: unknown }).vecka ?? ''));
       return s?.namn && veckor.length ? { utfallen: { namn: 'Utfallet', adress: `${sida}#${utfalletsAnkare(s.namn)}`, veckor } } : {};
     })(),
-    filer: { lektionskort: fil('lektionskort', 'materialet'), planeringsmall: fil('planeringsmall', 'planeringsmallen'), materialet: { ...fil('materialet', 'materialet-for-klassen'), namn: materialetsNamn(d) }, observation: fil('observation', 'observationsmallen'), tabeller: metodensTabellfiler(id, somLista(d.tabeller).map((t) => strang((t as { rubrik?: string }).rubrik))).map((f) => ({ namn: f.namn, adress: (f.pdf ?? f.docx)! })) },
+    filer: { lektionskort: fil('lektionskort', 'materialet'), planeringsmall: fil('planeringsmall', 'planeringsmallen'), materialet: (() => { const namn = materialetsNamn(d); const blad = namn !== UM_NAMN.materialet ? metodensBlad(id, [namn])[0]?.pdf : undefined; return blad ? { adress: blad, fil: true, namn } : { ...fil('materialet', 'materialet-for-klassen'), namn }; })(), observation: fil('observation', 'observationsmallen'), tabeller: metodensTabellfiler(id, somLista(d.tabeller).map((t) => strang((t as { rubrik?: string }).rubrik))).map((f) => ({ namn: f.namn, adress: (f.pdf ?? f.docx)! })) },
     // När det glider står på metodens sida när metoden har det svåraste, fallgroparna eller det du håller fast vid, och stödet
     // när metoden har det (src/components/Undervisningsmetod.astro).
     ...(d.hinder || somLista(d.fallgropar?.rader).length || d.hallFast ? { glider: `${sida}#nar-det-glider` } : {}),

@@ -910,6 +910,14 @@ export function forstaHelaLektionen(d) {
   const vecka = Number(/\bvecka[\s⁠]+(\d+)/i.exec(String(text ?? ''))?.[1]);
   return namn !== forstaLektionensForm({}).namn && text && vecka > 1 ? { namn, text: String(text), vecka } : null;
 }
+/**
+ * Ankaret för en vecka i metodens veckor på metodens sida, "vecka-3", och i en variants egna veckor "aldre-med-yngre-vecka-3",
+ * en rot för sidan och Lär dig metodens knapp Veckan i metoden (andra ögat och Codex 2026-12-02: knappen ledde till metodens
+ * vecka eller till ett ankare som inte fanns).
+ * @param {string | number} vecka
+ * @param {string} [variant] variantens id, när veckan hör till variantens egna veckor
+ */
+export const veckansAnkare = (vecka, variant) => `${variant ? `${variant}-` : ''}vecka-${vecka}`;
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess `nar`: "variant-ett-samarbete-i-en-vanlig-lektion". @param {string} nar */
 export const variantensAnkare = (nar) => `variant-${slugAv(String(nar ?? ''))}`;
 /**
@@ -1342,12 +1350,14 @@ export function bankensRutor(valen) {
 /**
  * Metodens varianter (sajtens K-836, riggens standard 7, fältet varianter; Niclas 2026-12-01 om Kamratlärande: "Båda varianterna
  * ska finnas med och som val senare för Lär dig metoden"): i valets ordning, där den första är metoden själv. En variant har bara
- * det som skiljer: tid, period, progression, checklista, uppföljningens rader med samma id och lektionen ur tidsschemats
- * varianter (lektion), och för en variant som kommer efter metodens veckor när den börjar (fran). horTill säger formen som
+ * det som skiljer: tid, period, progression, checklista, rutiner, planens pass (passen, som plan.passen) och utvärdering
+ * (utvardering, som plan.utvardering), uppföljningens rader
+ * med samma id och lektionen ur tidsschemats varianter (lektion), och för en variant som kommer efter metodens veckor när den
+ * börjar (fran). horTill säger formen som
  * varianten hör till, som En som kan mer och en som kan mindre, som ett id eller { id, namn }. Läraren väljer variant i Lär dig
  * metoden, och valet sparas som version i planens val, som plan.versionsval i Planera insatsen.
  * @param {any} d
- * @returns {{ id: string, namn: string, text: string, horTill?: string | { id: string, namn: string }, fran?: string, lektion?: string, tid?: string, period?: string, progression?: any, checklista?: any, uppfoljning?: any[] }[]}
+ * @returns {{ id: string, namn: string, text: string, horTill?: string | { id: string, namn: string }, fran?: string, lektion?: string, tid?: string, period?: string, progression?: any, checklista?: any, rutiner?: any, passen?: any, utvardering?: any, uppfoljning?: any[] }[]}
  */
 export const metodensVarianter = (d) => somLista(d?.varianter).filter((v) => v && typeof v === 'object' && typeof v.id === 'string');
 /** Formen som varianten hör till: ett id, formens namn, som riggens "En som kan mer och en som kan mindre", eller { id, namn }.
@@ -1356,7 +1366,10 @@ export const variantensForm = (v) => (typeof v.horTill === 'string' ? (/^[a-z0-9
 
 /**
  * Metoden i varianten: metodens fält med variantens ovanpå. Den första varianten, och ett id som metoden inte har, är metoden
- * själv. Lär dig metoden räknar planen ur den, så att veckorna, tiden och checklistan följer valet (src/lib/lardig.ts).
+ * själv. Lär dig metoden räknar planen ur den, så att veckorna, tiden och checklistan följer valet (src/lib/lardig.ts). En
+ * variant med egna veckor (progression) har bara sina egna rutiner och pass, eftersom metodens hör till metodens veckor: i Äldre
+ * med yngre stod metodens rutin Ett nytt par börjar och metodens första lektion i vecka 1, där klasserna läser i kör var för sig
+ * (andra ögat 2026-12-02, nr 1).
  * @template T
  * @param {T} d
  * @param {string | undefined} id
@@ -1373,6 +1386,8 @@ export function metodIVarianten(d, id) {
     ...(v.period ? { period: v.period } : {}),
     ...(v.progression ? { progression: v.progression } : {}),
     ...(v.checklista ? { checklista: v.checklista } : {}),
+    ...(v.rutiner || v.progression ? { rutiner: v.rutiner ?? [] } : {}),
+    ...(v.passen || v.progression || v.utvardering ? { plan: { ...m.plan, ...(v.passen || v.progression ? { passen: v.passen ?? [] } : {}), ...(v.utvardering ? { utvardering: v.utvardering } : {}) } } : {}),
     ...(byt.size ? { uppfoljning: { ...m.uppfoljning, rader: somLista(m.uppfoljning?.rader).map((r) => byt.get(r?.id) ?? r) } } : {}),
   });
 }

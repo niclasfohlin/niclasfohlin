@@ -4,6 +4,8 @@
 
 - `undervisningsmetod.js` (sajtens K-836; riggens standard 7 och Niclas 2026-12-01 om Kamratlärande: "Båda varianterna ska finnas med och som val senare för Lär dig metoden"): `metodensVarianter(d)`, `variantensForm(v)`, `metodIVarianten(d, id)` och `metodensVarianterFel(d)`, som `undervisningsmetodensFel` kör. En variant har bara det som skiljer, och varje variant prövas som en egen plan i Lär dig metoden. `plan.variantval` är stödet för valet, i nivåvalets form.
 - `plan.js` (samma): `planensTexter` har `plan.variantval`, så att `planensCitatFel` prövar att stödet citerar metoden.
+- `undervisningsmetod.js` (andra ögat 2026-12-02, nr 1): en variant med egna veckor har bara sina egna rutiner och pass (`rutiner` och `passen` i varianten), och `veckansAnkare(vecka, variant)` ger veckans ankare på metodens sida, med variantens id först i variantens egna veckor.
+- `plan.js` (Niclas 2026-12-02: "om man tog bort vecka 1 flyttades veckan bakåt istället för framåt"; andra ögat och Codex samma dag): `lovveckornaAttValja(plan, val, fran, idag)` börjar i Före-veckan räknad utan lov (`foreVeckanUtanLov`) och växer aldrig bakåt när ett lov flyttar Före, och ett valt lov som fortfarande flyttar Före står kvar i raden. `forensFlytt` säger var Före hamnade, och `lovetsEtikett` ger Före på knappen.
 - `strukturer.js` (sajtens K-835; Niclas 2026-12-01: "De kan däremot finns på struktursidan sen på sajten under "Kamratlärande" som kategori"): slaget `kamratlarande`, området `amnen` i förslagen, `metodkortetsSumma` för en metods egna kort med `kalla.metod`, och `METODENS_STRUKTURKORT` högst 16 (Niclas samma dag: "Minst 12 till max 16 kort").
 
 ## 0.70.0, 2026-11-25

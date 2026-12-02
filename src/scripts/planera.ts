@@ -20,7 +20,7 @@ import {
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -290,6 +290,10 @@ function renderaVal() {
   const sista = sistaInfort(aktiv.foljd, plan);
   $('pl-lovveckor').innerHTML = veckor.map((m) => lovknapp(m, lov, sista, lovetsEtikett(plan, m))).join('');
   $('pl-lov-not').hidden = !veckor.some((m) => lovetLast(m, sista));
+  // Var Före hamnade när ett lov i Före-veckan har flyttat det före raden, som aldrig växer bakåt (forensFlytt i standarden).
+  const foreFlytt = harFore() ? forensFlytt(plan, aktiv.val, forstaMandagen(aktiv.val), 'Det du gör före första passet', idag) : '';
+  $('pl-lov-fore').textContent = foreFlytt;
+  $('pl-lov-fore').hidden = !foreFlytt;
   foljruta.checked = aktiv.folj;
   // I en metod med en elev finns ingen elevlista (K-816).
   $('pl-elevruta').hidden = !aktiv.folj || enElev;
@@ -559,7 +563,9 @@ $('pl-lovveckor').addEventListener('click', (e) => {
   const k = b.dataset.lovvecka!;
   const plats = b.getBoundingClientRect().top;
   const har = (aktiv.val.lov ?? []).includes(k);
-  andra(() => { aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(Number(k.slice(5)))} längre.` : `Lov i ${kalendervecka(Number(k.slice(5)))}.`} Planen: ${sammanfattning()}.`, true);
+  // Flyttar trycket Före säger beskedet vart (andra ögat 2026-12-02, nr 3: "Lov i v. 1. Planen: …" sa inte att Före flyttade).
+  const foreFore = plan.fore.mandag;
+  andra(() => { aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(Number(k.slice(5)))} längre.` : `Lov i ${kalendervecka(Number(k.slice(5)))}.`}${harFore() && plan.fore.mandag !== foreFore ? ` Det du gör före första passet står i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}.` : ''} Planen: ${sammanfattning()}.`, true);
   fokusPaPlats($('pl-lovveckor').querySelector<HTMLButtonElement>(`[data-lovvecka="${k}"]`), plats);
 });
 foljruta.addEventListener('change', () => andra(() => { aktiv.folj = foljruta.checked; if (aktiv.folj) bedOmVaraktig(); }, foljruta.checked ? 'Du följer insatsen. Veckan visar passen att bocka och skattningen mot målet.' : 'Planen visar bara planen. Det du har fört in finns kvar om du slår på uppföljningen igen.'));

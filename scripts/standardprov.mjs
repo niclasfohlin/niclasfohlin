@@ -29,7 +29,7 @@ for (const f of readdirSync(mapp).filter((x) => /\.(js|d\.ts)$/.test(x))) {
   }
 }
 
-const { delarnaAv, friTabellensPlats, hanvisadeMetodersFel, lagretsVagTillMandag, planerasNamn, planerasRad, relateradeAv, slagensOrd, utfallensGranser, undervisningsmetodensFel, EFFEKTENS_GRANSER, effektensSkala, platsenAv100, UNDERVISNINGSMETODENS_DELAR, delarnasText, laget, NIVAORD, NIVAERNAS_FORKLARING, bankensVal, bankensRutor, bankensValPassar, bankensValUr, BANKENS_LAGEN, spannUr, spannText, SYFTEN, ANVANDS_I, STODETS_GRUPPER, SVARIGHETENS_GRUPPER, svarighetensNiva, kostnadensNiva, SVARIGHETENS_ORD, KOSTNADENS_ORD, larandetIKort, lathundensSidor, MED_DIG_PA_VAGEN, forstaLektionensMinuter, meningarna, slugAv, UPPTAGNA_LED, innehallstaggar, postensRad, postFel, databasFel, hamtplan, fastaAntal, fohlinHanvisningar, mojligaUpplagg, faktaIFastForm, meningarI, bildtextFel, primaraOmraden, PRIMARA_REGELN, forstaLektionensForm, SLAGENS_FORM, veckansRubrik, vagenTillMandag, variantensAnkare, LARANDETS_OMRADEN, ARBETSLAGETS_MOTEN, arbetslagetsMoten, litenForsta, utanRadbrytning, metodensFilmnamn, FAKTANS_MATERIAL, OMRADENAS_RAD, STRUKTURENS_SLAG, strukturensFel, strukturensSumma, metodkortetsSumma, metodensVarianterFel, metodIVarianten, strukturkortensArk, strukturkortensFel, strukturernasTopplista, strukturnamnetI, strategiensFel, strategikortensFel, mening, rutinensRubrik, utfallsord, utfallensRegel, exempletsEtiketter, utfallensPar } = await import(pathToFileURL(join(mapp, 'index.js')).href);
+const { delarnaAv, friTabellensPlats, hanvisadeMetodersFel, lagretsVagTillMandag, planerasNamn, planerasRad, relateradeAv, slagensOrd, utfallensGranser, undervisningsmetodensFel, EFFEKTENS_GRANSER, effektensSkala, platsenAv100, UNDERVISNINGSMETODENS_DELAR, delarnasText, laget, NIVAORD, NIVAERNAS_FORKLARING, bankensVal, bankensRutor, bankensValPassar, bankensValUr, BANKENS_LAGEN, spannUr, spannText, SYFTEN, ANVANDS_I, STODETS_GRUPPER, SVARIGHETENS_GRUPPER, svarighetensNiva, kostnadensNiva, SVARIGHETENS_ORD, KOSTNADENS_ORD, larandetIKort, lathundensSidor, MED_DIG_PA_VAGEN, forstaLektionensMinuter, meningarna, slugAv, UPPTAGNA_LED, innehallstaggar, postensRad, postFel, databasFel, hamtplan, fastaAntal, fohlinHanvisningar, mojligaUpplagg, faktaIFastForm, meningarI, bildtextFel, primaraOmraden, PRIMARA_REGELN, forstaLektionensForm, SLAGENS_FORM, veckansRubrik, vagenTillMandag, variantensAnkare, LARANDETS_OMRADEN, ARBETSLAGETS_MOTEN, arbetslagetsMoten, litenForsta, utanRadbrytning, metodensFilmnamn, FAKTANS_MATERIAL, OMRADENAS_RAD, STRUKTURENS_SLAG, strukturensFel, strukturensSumma, metodkortetsSumma, metodensVarianterFel, metodIVarianten, veckansAnkare, strukturkortensArk, strukturkortensFel, strukturernasTopplista, strukturnamnetI, strategiensFel, strategikortensFel, mening, rutinensRubrik, utfallsord, utfallensRegel, exempletsEtiketter, utfallensPar } = await import(pathToFileURL(join(mapp, 'index.js')).href);
 const fall = [
   ['Två lösningar', 'tva-losningar'], ['Lärarens sida', 'lararens-sida'], ['Bas', 'bas'], ['Problem och lösning', 'problem-och-losning'],
   ['Café Über', 'cafe-uber'], ['  –Äpple, år 3–  ', 'apple-ar-3'], ['Venndiagrammet', 'venndiagrammet'], ['Ö', 'o'],
@@ -265,6 +265,22 @@ for (const [n, vantat] of [[28, '5|6-13|14'], [22, '4|5-10|11'], [25, '5|6-12|13
     if (fv.length) fel.push(`metodensVarianterFel ger fel i en metod med rätt varianter: ${fv.slice(0, 3).join('; ')}`);
     if (metodIVarianten(med, 'kort').checklista.punkter[0] !== 'Bestäm dagen.' || metodIVarianten(med, 'kort').tid !== med.tid) fel.push('metodIVarianten lägger inte variantens fält över metodens');
     if (metodIVarianten(med, 'bas') !== med || metodIVarianten(med, 'finns-inte') !== med) fel.push('metodIVarianten ger inte metoden själv för den första varianten och ett okänt id');
+    // En variant med egna veckor har bara sina egna rutiner och pass (andra ögat 2026-12-02, nr 1), och en variant utan egna veckor
+    // har metodens. Veckans ankare har variantens id först i variantens egna veckor.
+    const egnaVeckor = structuredClone(med);
+    egnaVeckor.rutiner = [{ namn: 'En rutin', vecka: 1, vad: 'Gör så här.' }];
+    egnaVeckor.plan.passen = [{ nar: 'första lektionen', kort: 'Starten', text: 'Börja så här.' }];
+    egnaVeckor.varianter[1].progression = structuredClone(med.progression);
+    const iEgna = metodIVarianten(egnaVeckor, 'kort');
+    if (iEgna.rutiner.length || iEgna.plan.passen.length || iEgna.plan.skattningar !== egnaVeckor.plan.skattningar) fel.push('metodIVarianten ger en variant med egna veckor metodens rutiner eller pass, eller tappar planens andra fält');
+    egnaVeckor.varianter[1].rutiner = [{ namn: 'Variantens rutin', vecka: 2, vad: 'Gör så här.' }];
+    egnaVeckor.varianter[1].utvardering = ['Variantens beslut.'];
+    if (metodIVarianten(egnaVeckor, 'kort').plan.utvardering[0] !== 'Variantens beslut.') fel.push('metodIVarianten tar inte variantens utvärdering');
+    delete egnaVeckor.varianter[1].utvardering;
+    if (metodIVarianten(egnaVeckor, 'kort').rutiner[0]?.namn !== 'Variantens rutin') fel.push('metodIVarianten tar inte variantens egna rutiner');
+    delete egnaVeckor.varianter[1].progression; delete egnaVeckor.varianter[1].rutiner;
+    if (metodIVarianten(egnaVeckor, 'kort').rutiner.length !== 1 || metodIVarianten(egnaVeckor, 'kort').plan.passen.length !== 1) fel.push('metodIVarianten tar metodens rutiner och pass från en variant utan egna veckor');
+    if (veckansAnkare(3) !== 'vecka-3' || veckansAnkare('3', 'aldre-med-yngre') !== 'aldre-med-yngre-vecka-3') fel.push('veckansAnkare ger inte veckans ankare på metodens sida');
     const trasiga = structuredClone(med);
     trasiga.varianter[0].tid = '10 minuter';
     trasiga.varianter[1].lektion = 'en lektion som inte finns';

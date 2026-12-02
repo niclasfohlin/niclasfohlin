@@ -17,7 +17,7 @@ import { skyltText } from '../lib/nivaer';
 import Umfilknappar from './Umfilknappar.astro';
 import UmFriaTabeller from './UmFriaTabeller.astro';
 import { metodensKortAdress, provaMetodensKort, slagensStil, bildensAdress, strukturensAdress, TVA_PA_A4, type ImporteradStruktur } from '../lib/strukturer';
-import { mening, lagretsMening, lagretsSkala, lagretsSkalaHtml, stalletsTid, GREPPETS_TID, metodensStrategiblad, rutinensRubrik, utfallsord } from '../lib/standard/index.js';
+import { mening, lagretsMening, lagretsSkala, lagretsSkalaHtml, stalletsTid, GREPPETS_TID, metodensStrategiblad, rutinensRubrik, utfallsord, veckansAnkare } from '../lib/standard/index.js';
 import Vavruta from './Vavruta.astro';
 import Bladkort from './Bladkort.astro';
 import { metodensBladkort, bladkortensStycke, EFTER_KARNAN } from '../lib/bladkort';
@@ -61,9 +61,12 @@ const slagetsOrd = slagensOrd(d);
 // En fri tabell med meny: true har en rad i menyn där den står (UmFriaTabeller.astro), och likaså en tabell med egen fil, som
 // Grovplaneringen i bilaga A (andra ögat på Testbaserat lärande 2026-11-02: den saknades i bilagans rad).
 const tabellCeller = (plats: string) => ((d.tabeller ?? []) as { rubrik: string; plats?: string; meny?: boolean }[]).filter((t) => (t.meny || tabellfiler.some((f) => f.namn === t.rubrik)) && friTabellensPlats(t, d) === plats).map((t): [string, string, unknown] => [slugAv(t.rubrik), t.rubrik, true]);
+// Varianterna med egna veckor, som Äldre med yngre i Kamratlärande, står i del 3 efter tabellerna, och i menyn (andra ögat
+// 2026-12-02, nr 10: avsnittet nåddes inte från menyn).
+const variantensVeckor = metodensVarianter(d).filter((v) => v.progression?.rader?.length);
 const CELLER: Record<string, [string, string, unknown][]> = {
   metoden: [['det-har-ar', `Det här är ${d.titel.toLocaleLowerCase('sv')}`, true], ['i-korthet', KARNANS_KORT, d.karna], ['lararens-roll', 'Lärarens roll', d.roll], ...tabellCeller('efter-inledning')],
-  'kom-igang': [['fore-forsta', 'Före första lektionen', d.checklista], ['planera-lektionen', planerasNamn(d), d.amnesexempel?.some((e: { plan?: unknown }) => e.plan)], ['forsta-lektionen', FORSTA, d.forsta], ['de-forsta-veckorna', 'De första veckorna', d.progression], ...tabellCeller('efter-progression'), ['efter-de-forsta-veckorna', 'Efter de första veckorna', true], ['till-arbetslaget', 'Till arbetslaget', d.uppdrag]],
+  'kom-igang': [['fore-forsta', 'Före första lektionen', d.checklista], ['planera-lektionen', planerasNamn(d), d.amnesexempel?.some((e: { plan?: unknown }) => e.plan)], ['forsta-lektionen', FORSTA, d.forsta], ['de-forsta-veckorna', 'De första veckorna', d.progression], ...tabellCeller('efter-progression'), ...variantensVeckor.map((v): [string, string, unknown] => [slugAv(v.progression.rubrik ?? v.namn), v.progression.rubrik ?? v.namn, true]), ['efter-de-forsta-veckorna', 'Efter de första veckorna', true], ['till-arbetslaget', 'Till arbetslaget', d.uppdrag]],
   'hall-i': [['karnan', 'Kärnan: fast och fritt', d.karna], ['lararens-fragor', 'Lärarens frågor', d.lararensFragor], ['nar-det-glider', 'När det glider', true]],
   'att-skriva-ut': [['materialet', UM_NAMN.lektionskort, filer.lektionskort], ['strukturkorten', STRUKTURKORTEN, strukturer.length], ['strategierna', STRATEGIERNA, strategierna.length], ['materialet-for-klassen', d.ramar?.rubrik ?? UM_NAMN.materialet, d.ramar], ['planeringsmallen', UM_NAMN.planeringsmall, d.planeringsmall], ['observationsmallen', UM_NAMN.observation, d.observation], ...tabellCeller('bilaga-a')],
   valet: [],
@@ -424,7 +427,7 @@ const moten = arbetslagetsMoten(d);
         </details>
       )}
       {d.progression.rader.map((v: Record<string, string>) => (
-        <article class="um-vecka" id={`vecka-${v.vecka}`}>
+        <article class="um-vecka" id={veckansAnkare(v.vecka)}>
           <h4>{veckansRubrik(v)}</h4>
           <dl class="um-vecka-fakta">
             <div><dt>Klassen lär sig</dt><dd set:html={k(v.eleverna)} /></div>
@@ -448,13 +451,13 @@ const moten = arbetslagetsMoten(d);
       {/* En variants egna veckor (K-836; riggens fält varianter, standard 7), som Äldre med yngre: veckorna i Kamratlärande, på
           samma plats som i riggens Word, efter tabellerna efter veckorna, och i veckornas form. Lär dig metoden visar dem vecka för
           vecka när läraren väljer varianten. */}
-      {metodensVarianter(d).filter((v) => v.progression?.rader?.length).map((v) => (
+      {variantensVeckor.map((v) => (
         <details class="um-rad um-variantens-veckor" id={slugAv(v.progression.rubrik ?? v.namn)}>
           <summary><span>{v.progression.rubrik ?? v.namn}</span></summary>
           <div class="um-rad-inne">
             {v.progression.text && <p set:html={k(v.progression.text)} />}
             {v.progression.rader.map((w: Record<string, string>) => (
-              <article class="um-vecka" id={`${v.id}-vecka-${w.vecka}`}>
+              <article class="um-vecka" id={veckansAnkare(w.vecka, v.id)}>
                 <h4>{veckansRubrik(w)}</h4>
                 <dl class="um-vecka-fakta">
                   <div><dt>Klassen lär sig</dt><dd set:html={k(w.eleverna)} /></div>
@@ -463,6 +466,14 @@ const moten = arbetslagetsMoten(d);
                 </dl>
               </article>
             ))}
+            {/* Variantens egen checklista, som Lär dig metoden visar när läraren väljer varianten (andra ögat 2026-12-02, nr 7: sidan
+                visade bara metodens förberedelse, och variantens sju punkter stod bara i Lär dig metoden). */}
+            {v.checklista?.punkter?.length && (
+              <>
+                <h4>{v.checklista.rubrik ?? 'Före första lektionen'}</h4>
+                <ul class="um-checklista">{v.checklista.punkter.map((p: string) => <li set:html={k(p)} />)}</ul>
+              </>
+            )}
           </div>
         </details>
       ))}

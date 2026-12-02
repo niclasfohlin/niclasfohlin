@@ -109,7 +109,8 @@ const lasvagen = lagret
           {bladknappen && <a class={KNAPPENS_KLASS.sida} href={bladknappen.adress} data-goatcounter-click={`bladkort:${id}/knappen`} data-goatcounter-title={`${d.titel}: ${bladknappen.namn}, knappen överst`}>{bladknappen.namn}</a>}
           {/* Verktyget Strukturer, för en metod som importerar strukturkort (K-661; Niclas 2026-11-01: "Samt verktyg inuti
               kooperativt lärande"). */}
-          {strukturer.length > 0 && <a class={KNAPPENS_KLASS.sida} href="/strukturer">{KNAPPARNAS_NAMN.strukturer}</a>}
+          {/* En metod vars kort alla är metodens egna, som Kamratlärande, leder till sin kategori i verktyget (K-835). */}
+          {strukturer.length > 0 && <a class={KNAPPENS_KLASS.sida} href={strukturer.every((x) => x.metod === id) ? `/strukturer#${strukturer[0].slag}` : '/strukturer'}>{KNAPPARNAS_NAMN.strukturer}</a>}
           {verktygIBorjan.map((c) => <Centralknapp c={c} metod={id} titel={d.titel} />)}
           <Umfilknappar id={id} titel={d.titel} filer={filer} slag={['lektionskort']} bara namn={KNAPPARNAS_NAMN.lektionskort} />
         </p>

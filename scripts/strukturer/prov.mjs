@@ -147,7 +147,9 @@ for (const f of readdirSync(metodmappen).filter((f) => f.endsWith('.yaml') && !f
   if (rutor.length === platserna.length && pasidan.join(' | ') !== iregistret.join(' | ')) fel.push(`Sådden: ${metod} i Metoder har korten ${pasidan.join(' | ')} på sidan och ska ha ${iregistret.join(' | ')}`);
   // Verktygets adress står en gång (K-708): knappen överst, eller raden i rutan, aldrig båda och aldrig två knappar.
   // Överst: sajtens sidhuvud och metodens, de två första header-elementen.
-  const knappar = (sida.split('</header>').slice(0, 2).join('').match(/<a class="knapp[^"]*" href="\/strukturer">/g) ?? []).length;
+  // Knappen leder till verktyget, eller till metodens egen kategori i det, som /strukturer#kamratlarande (K-835).
+  const knappar = (sida.split('</header>').slice(0, 2).join('').match(/<a class="knapp[^"]*" href="\/strukturer(#[a-z0-9-]+)?">/g) ?? []).length;
+  if (d.strukturkort && !knappar) fel.push(`Sådden: ${metod} i Metoder har strukturkort men ingen knapp Strukturer överst`);
   if (knappar > 1) fel.push(`Sådden: ${metod} i Metoder har ${knappar} knappar till Strukturer överst`);
   if (knappar && rutor.some((r) => /Fler strukturer/.test(r))) fel.push(`Sådden: ${metod} i Metoder har knappen Strukturer överst och raden till Strukturer i rutan; verktygets adress står en gång (K-708)`);
   platserIMetoder += platserna.length;

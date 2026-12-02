@@ -60,7 +60,12 @@ const beskrivning = `${d.syfte}. Strukturen ${d.namn} för ${({ klass: 'hela kla
       )}
 
       <p class="st-tillbaka"><a href={STRUKTURERNAS_ADRESS}>Alla strukturer</a></p>
-      <p class="upphov">Strukturen kommer ur Niclas Fohlins bank för kooperativt lärande. Bilden och kortet © Niclas Fohlin.</p>
+      {/* Ett kort ur en metod säger metoden, eftersom metodens egna kort inte hör till banken (andra ögat 2026-12-02, nr 5). */}
+      {'metod' in d.kalla ? (
+        <p class="upphov">Kortet kommer ur metoden {metoden ? <a href={`/metoder/${metoden.id}`}>{metoden.data.titel}</a> : d.kalla.metod}. Bilden och kortet © Niclas Fohlin.</p>
+      ) : (
+        <p class="upphov">Strukturen kommer ur Niclas Fohlins bank för kooperativt lärande. Bilden och kortet © Niclas Fohlin.</p>
+      )}
     </article>
     <Kortlistan verktyg="strukturer" />
   </div>

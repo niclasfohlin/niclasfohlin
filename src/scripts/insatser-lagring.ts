@@ -255,7 +255,12 @@ export function slaSamman(bas: SparadPlan, deras: SparadPlan, vara: SparadPlan):
     for (const k of new Set([...Object.keys(b), ...Object.keys(d), ...Object.keys(v)])) { const x = samman(b[k], d[k], v[k]); if (x !== undefined) ut[k] = x; }
     return ut;
   };
-  return { ...vara, val: samman(bas.val, deras.val, vara.val) as string, namn: samman(bas.namn, deras.namn, vara.namn) as string, foljd: samman(bas.foljd, deras.foljd, vara.foljd) as Foljd };
+  // Versionen, som variant i Lär dig metoden, byts bara när inget är infört, eftersom den ändrar vad varje vecka är. Har den ena
+  // fliken bytt version och den andra fört in något sedan basen, står den andra flikens val kvar med det införda (Codex
+  // 2026-12-02, nr 1: kommentaren ur en vecka i metoden hamnade under variantens vecka).
+  const version = (val: string) => lasVal(val)?.val.version ?? '';
+  const valen = version(vara.val) !== version(bas.val) && !lika(deras.foljd, bas.foljd) ? deras.val : version(deras.val) !== version(bas.val) && !lika(vara.foljd, bas.foljd) ? vara.val : (samman(bas.val, deras.val, vara.val) as string);
+  return { ...vara, val: valen, namn: samman(bas.namn, deras.namn, vara.namn) as string, foljd: samman(bas.foljd, deras.foljd, vara.foljd) as Foljd };
 }
 /** En plan läggs tillbaka i stället för en annan i listan som den är nu, så att Ångra inte tar bort det andra flikar har sparat sedan (Codex 2026-10-31, nr 1). Utan ut läggs planen bara till. */
 export const bytPlanen = (ut: string | undefined, tillbaka: SparadPlan | undefined) => skrivPlaner([...(tillbaka ? [tillbaka] : []), ...lasPlaner().planer.filter((x) => x.id !== ut && x.id !== tillbaka?.id)]);

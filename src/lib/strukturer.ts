@@ -113,7 +113,7 @@ export function topplistanIBygget(finns: Set<string>): string[] {
 }
 
 /** En struktur som en metod importerar: det metodens sida, saker och kort behöver. */
-export type ImporteradStruktur = { id: string; namn: string; andra: string[]; slag: Slag; syfte: string; alt: string };
+export type ImporteradStruktur = { id: string; namn: string; andra: string[]; slag: Slag; syfte: string; alt: string; metod?: string };
 /**
  * Strukturerna som en metod importerar med fältet strukturkort (K-661; Niclas 2026-11-01: "Så någon enkel import funktion
  * för en struktur"), i utskriftens ordning, ur verktygets filer i src/content/strukturer/. Läses direkt ur filerna, så att
@@ -130,7 +130,7 @@ export function strukturernaAv(ids: string[], vem: string): ImporteradStruktur[]
     if (!existsSync(fil)) throw new Error(`${vem} nämner ${id}, som inte är en struktur i src/content/strukturer/.`);
     const x = YAML.parse(readFileSync(fil, 'utf8'));
     if (x.utkast || x.vantar || !x.bild) throw new Error(`${vem} nämner ${x.namn}, som inte visas i verktyget Strukturer${x.vantar ? ` (${x.vantar})` : ''}.`);
-    return { id, namn: x.namn, andra: x.andra ?? [], slag: x.slag, syfte: x.syfte, alt: x.bild.alt };
+    return { id, namn: x.namn, andra: x.andra ?? [], slag: x.slag, syfte: x.syfte, alt: x.bild.alt, ...(x.kalla?.metod ? { metod: String(x.kalla.metod) } : {}) };
   });
 }
 /**

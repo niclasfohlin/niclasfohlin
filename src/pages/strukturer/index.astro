@@ -67,7 +67,7 @@ const beskrivning = `${alla.length} strukturer för samarbete i par, i grupp och
 
       <h2 class="st-rubrik2">Alla strukturer</h2>
       {rader.map((r, i) => (
-        <details class="st-hylla" data-slag={r.slag} style={slagensStil(r.slag)} open={i === 0}>
+        <details class="st-hylla" id={r.slag} data-slag={r.slag} style={slagensStil(r.slag)} open={i === 0}>
           <summary><Fragment set:html={symbol(r.slag)} /><span class="st-hylla-namn">{r.namn}</span><span class="st-hylla-antal">{r.strukturer.length} strukturer</span><Fragment set:html={PIL} /></summary>
           <div class="st-hylla-inne">
             <p class="st-hylla-text">{r.text}{r.metod && <>{" "}Korten hör till metoden <a href={`/metoder/${r.metod.id}`}>{r.metod.titel}</a>.</>}</p>
@@ -86,6 +86,10 @@ const beskrivning = `${alla.length} strukturer för samarbete i par, i grupp och
 </Base>
 
 <script>
+  // En rad som adressen pekar på, som /strukturer#kamratlarande från knappen Strukturer i en metod med egna kort, fälls ut
+  // (K-835; den kalla läsaren Maria 2026-12-02: knappen ledde till alla kort och inte till metodens).
+  const raden = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (raden instanceof HTMLDetailsElement) { raden.open = true; raden.scrollIntoView(); }
   // Dagens topplista ur funktionen (K-665): korten tas ur raderna, så att bilden, namnet och bocken är desamma, och de sex
   // får sin plats. Svarar funktionen inte, eller har färre än sex strukturer besök, står listan från bygget kvar.
   import { TOPPLISTANS_ANTAL } from '../../lib/standard/index.js';

@@ -13,8 +13,8 @@
 // någon länk eller statistik. Det som båda sidorna ritar lika, beskedet, lovknapparna, listorna, raden överst och avslutet,
 // står i src/scripts/byggstenar.ts (K-630).
 import {
-  inlagdaFragan, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt,
-  ANLEDNINGENS_LANGD, veckansRubrik, arDatum, datumspann, forensMening, forstaLektionensMening, julensText, julveckorna, efterStegensTakt, uppfoljningIDatumordning, gickDetSvaret, gickDetsFoljd, GICK_LAST, fragarGickDet, stegetsSistaVecka, lovveckornaAttValja, lovetsEtikett, linjenRitas, medDecimaler, veckornaMedDatum, infordaDatum, klassenHarNagot, borttagnasBesked, planveckansKort, sistaInfort, klassernasSkalaText, larDigetsLagetFor, larDigetsMittLast, larDigetsSteg, larDigetsStart, klasslistansBesked, sakdelar, veckorI, periodensText, regelnIVeckan, skolveckan, skolveckansText, stegetsRad, SKATTNINGARNAS_GRANS, dagarMellan, dagOchManad, dagText, decimal, esc, filnamnet, forstaLektionen, gangen, larDigetsForval, harInfortEfter, isoVecka, kalendervecka, klassensFraga, KLASSERNAS_SKALA, klasserUrText, larDigetsAvslutText, larDigetsKvar, larDigetsMetodplan,
+  inlagdaFragan, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt,
+  ANLEDNINGENS_LANGD, veckansRubrik, arDatum, datumspann, forensMening, forstaLektionensMening, julensText, julveckorna, efterStegensTakt, uppfoljningIDatumordning, gickDetSvaret, gickDetsFoljd, GICK_LAST, fragarGickDet, stegetsSistaVecka, lovveckornaAttValja, lovetsEtikett, forensFlytt, linjenRitas, medDecimaler, veckornaMedDatum, infordaDatum, klassenHarNagot, borttagnasBesked, planveckansKort, sistaInfort, klassernasSkalaText, larDigetsLagetFor, larDigetsMittLast, larDigetsSteg, larDigetsStart, klasslistansBesked, sakdelar, veckorI, periodensText, regelnIVeckan, skolveckan, skolveckansText, stegetsRad, SKATTNINGARNAS_GRANS, dagarMellan, dagOchManad, dagText, decimal, esc, filnamnet, forstaLektionen, gangen, larDigetsForval, harInfortEfter, isoVecka, kalendervecka, klassensFraga, KLASSERNAS_SKALA, klasserUrText, larDigetsAvslutText, larDigetsKvar, larDigetsMetodplan,
   larDigetsRegler, larDigSammanstallning, lasVal, lovetsText, mandagen, medVardet, mening, mittIFragan, mittIText, MITT_I_LANGD, passetsLage, passetTraffas, planera, planveckansNamn, plusDagar, PLANERA, rensaFoljd, rentMal, rentText, sakernasText, spannKort,
   rutinensRubrik, stor, talText, uppraknat, veckansPass, veckonyckel, vidareMening, granslinjensText, obesvaradVecka, skalansAndar, svaraGickDet, KLASSENS_NAMN, KLASSLISTANS_LANGD, KLASSNOTENS_LANGD, KOMMENTARENS_LANGD, type Foljd, type LarDigSammanstallning, type Plan, type PlanVecka, type Val,
 } from '../lib/standard/index.js';
@@ -28,7 +28,14 @@ import { larDigPdf } from './lardigpdf';
 // plan.versionsval i Planera insatsen. rakna() räknar i planens variant, så att valet följer med efter Ångra, en annan flik och en
 // plan ur en fil.
 const bas: LarDigData = JSON.parse($('ld-data').textContent ?? '{}');
-const variantensData = (id?: string): LarDigData => { const v = bas.varianter?.find((x, i) => i > 0 && x.id === id); return v ? ({ ...bas, ...v.data } as LarDigData) : bas; };
+// Variantens data över metodens, utan fälten som metoden har och varianten inte har (bort, src/lib/lardig.ts).
+const variantensData = (id?: string): LarDigData => {
+  const v = bas.varianter?.find((x, i) => i > 0 && x.id === id);
+  if (!v) return bas;
+  const d = { ...bas, ...v.data } as LarDigData & Record<string, unknown>;
+  for (const k of v.bort ?? []) delete d[k];
+  return d;
+};
 const mpAv = (d: LarDigData) => larDigetsMetodplan(d).plan!;
 let data: LarDigData = bas;
 let rader = data.uppfoljning.rader;
@@ -42,13 +49,15 @@ const BESKED = BESKEDETS_NYCKEL.metoder;
 // skapad är dagen planen sparades första gången, där Före börjar (Niclas 2026-10-30: "'Före' är från man sparar planen till
 // datumet för när man valt första lektionen").
 interface Aktiv { id: string; val: Val; foljd: Foljd; sparad: boolean; kopia?: string; skapad: string; uppdaterad?: string }
-const nyAktiv = (): Aktiv => ({ id: nyttId(), val: larDigetsForval(mp, idag), foljd: rensaFoljd({}), sparad: false, skapad: idag });
+// En ny plan har metodens egen variant, och förvalet räknas ur metodens plan och inte ur den variant som sidan visade (Codex
+// 2026-12-02, nr 3: efter Ta bort planen i Äldre med yngre fick Jämbördiga par åtta veckor).
+const nyAktiv = (): Aktiv => ({ id: nyttId(), val: larDigetsForval(mpAv(bas), idag), foljd: rensaFoljd({}), sparad: false, skapad: idag });
 // Planens innehåll när fliken senast läste eller sparade den, så att en annan fliks ändring visas här (vidAndraFlikar).
 const minne = flikensPlan();
 // En sparad plan som sidans plan (aktivUr), och när fliken läser den, också vad fliken minns (franSparad). Planen som flikens minne
 // hämtar före en ändring blir sidans utan att bli minnet, så att det fliken inte har sparat står kvar (minne.hamta).
 const franSparad = (p: SparadPlan): Aktiv => (minne.minns(p), aktivUr(p));
-const aktivUr = (p: SparadPlan): Aktiv => ({ id: p.id, val: lasVal(p.val)?.val ?? larDigetsForval(mp, idag), foljd: rensaFoljd(p.foljd), sparad: true, skapad: p.skapad ?? (arDatum(p.andrad.slice(0, 10)) ? p.andrad.slice(0, 10) : idag), ...(p.kopia ? { kopia: p.kopia } : {}), ...(p.uppdaterad ? { uppdaterad: p.uppdaterad } : {}) });
+const aktivUr = (p: SparadPlan): Aktiv => ({ id: p.id, val: lasVal(p.val)?.val ?? larDigetsForval(mpAv(bas), idag), foljd: rensaFoljd(p.foljd), sparad: true, skapad: p.skapad ?? (arDatum(p.andrad.slice(0, 10)) ? p.andrad.slice(0, 10) : idag), ...(p.kopia ? { kopia: p.kopia } : {}), ...(p.uppdaterad ? { uppdaterad: p.uppdaterad } : {}) });
 // En plan per lärare och metod (Niclas 2026-10-30): planen för metoden i samlingen Metoder, den senast ändrade, eller den som
 // adressen pekar på (planensAdress).
 const minaPlaner = () => iSamlingen(lasPlaner().planer, 'metoder').filter((p) => p.metod === data.id).sort((a, b) => (a.andrad < b.andrad ? 1 : a.andrad > b.andrad ? -1 : 0));
@@ -221,7 +230,10 @@ const summaHtml = () => {
   // Lektioner mellan jul och trettondagen säger till, som i Planera insatsen (julveckorna och julensText i standarden; B16).
   const julen = aktiv.foljd.avslut ? '' : julensText(julveckorna(plan.pass.map((p) => p.datum), idag), 'lektioner', 'under När du börjar');
   const v = valdVariant();
-  return `<p>${esc(fore)}</p><p>${esc(`${v ? `${v.namn}: ${talText(steg().antal)}` : stor(talText(steg().antal))} steg från ${kalendervecka(isoVecka(veckan).vecka)}. Varje steg tar en vecka eller längre.`)}</p>${julen ? `<p class="pl-varning">${esc(julen)}</p>` : ''}${aktiv.sparad ? '<p class="pl-not">Planen är sparad i den här webbläsaren.</p>' : '<p class="pl-not">Planen sparas i den här webbläsaren av sig själv när du fyller i något.</p>'}`;
+  // En variant som börjar efter metodens veckor, som En egen del var, säger det efter stegen, eftersom stegen är metodens (andra
+  // ögat 2026-12-02, nr 2: "En egen del var: fem steg från v. 2" lät som att varianten hade de fem stegen).
+  const stegen = `${talText(steg().antal)} steg från ${kalendervecka(isoVecka(veckan).vecka)}`;
+  return `<p>${esc(fore)}</p><p>${esc(`${v?.fran ? `${stor(stegen)}, och ${v.namn} börjar ${v.fran}.` : `${v ? `${v.namn}: ${stegen}` : stor(stegen)}.`} Varje steg tar en vecka eller längre.`)}</p>${julen ? `<p class="pl-varning">${esc(julen)}</p>` : ''}${aktiv.sparad ? '<p class="pl-not">Planen är sparad i den här webbläsaren.</p>' : '<p class="pl-not">Planen sparas i den här webbläsaren av sig själv när du fyller i något.</p>'}`;
 };
 const uppdateraSumma = () => { const el = document.getElementById('ld-summa'); if (el) el.innerHTML = summaHtml(); };
 
@@ -233,7 +245,7 @@ const valdVariant = () => (bas.varianter ? bas.varianter.find((v) => v.id === ak
 const variantenLast = () => samman().harNagot || (aktiv.foljd.bockat ?? []).length > 0;
 // Raden i knappen: metodens mening om varianten och perioden och lektionen i den, ur variantens data.
 // En variant som börjar efter metodens veckor, som En egen del var, säger när i stället för perioden.
-const variantensRad = (v: NonNullable<LarDigData['varianter']>[number]) => { const d = variantensData(v.id); return `${mening(v.text)} ${mening(`${v.fran ? stor(v.fran) : d.period}, ${d.tid.split(',')[0]}`)}`; };
+const variantensRad = (v: NonNullable<LarDigData['varianter']>[number]) => { const d = variantensData(v.id); return `${mening(v.text)} ${mening(`${v.fran ? `Börjar ${v.fran}` : d.period}, ${d.tid.split(',')[0]}`)}`; };
 // Valet ritas om när en bock i checklistan låser eller släpper det, utan att Före ritas om.
 const uppdateraVarianten = () => { const el = document.getElementById('ld-variant'); if (el) el.outerHTML = variantensVal(); };
 function variantensVal(): string {
@@ -247,9 +259,8 @@ function variantensVal(): string {
     return `${form}<button type="button" class="ld-valknapp" data-variant="${esc(v.id)}" aria-pressed="${v.id === vald.id}"${last ? ' disabled' : ''} ${goat('variant', v.namn)}><span class="ld-valnamn">${esc(v.namn)}</span>${esc(variantensRad(v))}</button>`;
   }).join('');
   const lektion = vald.lektion ? `<p class="pl-hjalp">Tidsschemat har <a href="${esc(vald.lektion.adress)}" ${goat('variantens-lektion', vald.lektion.namn)}>${esc(`lektionen för ${vald.lektion.namn}`)}</a>.</p>` : '';
-  const fran = vald.fran ? `<p class="pl-hjalp">${esc(mening(`${vald.namn} börjar ${vald.fran}`))}</p>` : '';
   const stod = bas.variantval ? `<details class="pl-stod"><summary ${goat('variantstod', 'stödet för valet av variant')}>Stöd för valet</summary><p>${esc(bas.variantval.text)}</p><p class="pl-hjalp">Mer i metoden: <a href="${esc(bas.variantval.mer.adress)}" ${goat('variantstod-mer', bas.variantval.mer.namn)}>${esc(bas.variantval.mer.namn)}</a></p></details>` : '';
-  return `<div class="ld-delblock" id="ld-variant"><h4 id="ld-variant-rubrik">Din variant</h4><p class="pl-hjalp">Varianten avgör veckorna, lektionens längd och checklistan.</p><div class="ld-val" role="group" aria-labelledby="ld-variant-rubrik">${knappar}</div>${last ? '<p class="pl-hjalp pl-varning">Du har fört in något i planen, så varianten står kvar. Vill du byta variant, tar du bort planen längst ned och börjar om.</p>' : ''}${lektion}${fran}${stod}</div>`;
+  return `<div class="ld-delblock" id="ld-variant"><h4 id="ld-variant-rubrik">Din variant</h4><p class="pl-hjalp">Varianten avgör veckorna, lektionens längd och checklistan.</p><div class="ld-val" role="group" aria-labelledby="ld-variant-rubrik">${knappar}</div>${last ? `<p class="pl-hjalp pl-varning">${samman().harNagot ? 'Du har fört in något i veckorna, så varianten står kvar, eftersom den ändrar vad varje vecka är. Vill du byta, laddar du först ner planen som fil, så att det du har fört in finns kvar, och tar sedan bort planen längst ned och börjar om.' : 'Du har bockat i checklistan, som hör till varianten, så varianten står kvar. Tar du bort bockarna, kan du byta.'}</p>` : ''}${lektion}${stod}</div>`;
 }
 
 // Före i den ordning läraren gör det (granskningen 2026-10-30): planen, målet, klasserna, startveckan och loven först, och
@@ -270,9 +281,11 @@ function renderaFore(o: Set<string>): string {
   const lovVeckor = lovveckornaAttValja(plan, aktiv.val, mandagen(aktiv.val.start), idag), stegensSlut = plusDagar(plan.efter, 7);
   const underStegen = lovVeckor.filter((m) => m <= stegensSlut), efterStegenLov = lovVeckor.filter((m) => m > stegensSlut);
   const efterLov = efterStegenLov.length ? `<details class="pl-fallut" data-ruta="lov-efter"${oppen(o, 'lov-efter') || efterStegenLov.some((m) => lov.has(veckonyckel(m))) ? ' open' : ''}><summary>Lov efter stegen</summary><div class="pl-lovveckor">${efterStegenLov.map((m) => lovknapp(m, lov, sistaInfort(aktiv.foljd, plan))).join('')}</div></details>` : '';
+  // Var Före hamnade när ett lov i Före-veckan har flyttat det före raden, som aldrig växer bakåt (forensFlytt i standarden).
+  const foreFlytt = forensFlytt(plan, aktiv.val, mandagen(aktiv.val.start), 'Det du gör före start', idag);
   // Första lektionen med eleverna är ett datum, och Före räcker från dagen planen sparas till dess (Niclas 2026-10-30).
   const period = forePerioden();
-  const start = `<div class="ld-delblock"><h4>När du börjar</h4><label class="pl-etikett" for="ld-start">${esc(data.startNamn)}</label><input class="pl-falt" type="date" id="ld-start" value="${esc(forstaLektionen(plan) ?? aktiv.val.start)}" min="${plusDagar(idag, -90)}" max="${plusDagar(idag, 365)}"${last ? ' disabled' : ''} /><p class="pl-hjalp">${esc(forensMening(period.fran, period.forsta, idag))} Många behöver två till fyra veckor för att läsa in sig, plocka fram materialet och träffa arbetslaget. Stegen börjar veckan för första lektionen. Metoden: ${esc(data.tid)}.${last ? ' Du har fört in något, så första lektionen står kvar.' : ''}</p><fieldset class="ld-lov"><legend class="pl-etikett">Tryck på veckorna som är lov</legend><div class="pl-lovveckor">${underStegen.map((m) => lovknapp(m, lov, sistaInfort(aktiv.foljd, plan), lovetsEtikett(plan, m))).join('')}</div><p class="pl-hjalp">Stegen och skattningen hoppar över dem.</p>${efterLov}</fieldset></div>`;
+  const start = `<div class="ld-delblock"><h4>När du börjar</h4><label class="pl-etikett" for="ld-start">${esc(data.startNamn)}</label><input class="pl-falt" type="date" id="ld-start" value="${esc(forstaLektionen(plan) ?? aktiv.val.start)}" min="${plusDagar(idag, -90)}" max="${plusDagar(idag, 365)}"${last ? ' disabled' : ''} /><p class="pl-hjalp">${esc(forensMening(period.fran, period.forsta, idag))} Många behöver två till fyra veckor för att läsa in sig, plocka fram materialet och träffa arbetslaget. Stegen börjar veckan för första lektionen. Metoden: ${esc(data.tid)}.${last ? ' Du har fört in något, så första lektionen står kvar.' : ''}</p><fieldset class="ld-lov"><legend class="pl-etikett">Tryck på veckorna som är lov</legend><div class="pl-lovveckor">${underStegen.map((m) => lovknapp(m, lov, sistaInfort(aktiv.foljd, plan), lovetsEtikett(plan, m))).join('')}</div><p class="pl-hjalp">Stegen och skattningen hoppar över dem.</p>${foreFlytt ? `<p class="pl-hjalp">${esc(foreFlytt)}</p>` : ''}${efterLov}</fieldset></div>`;
   const planen = `<section class="pl-block ld-planen" aria-labelledby="ld-planen-rubrik"><h3 id="ld-planen-rubrik">Din plan</h3><div class="ld-summa" id="ld-summa">${summaHtml()}</div>${variantensVal()}${malet}${klasser}${langd}${start}${aktiv.sparad ? '' : `<p class="pl-andra-knappar" id="ld-spara-rad"><button type="button" class="knapp sekundar ld-knapp" data-spara ${goat('spara', 'planen sparad')}>Spara förslaget som det är</button></p>`}</section>`;
   const lasvag = `<section class="pl-block" aria-labelledby="ld-las-rubrik"><h3 id="ld-las-rubrik">Läs in dig</h3><p>${esc(`Läs de här delarna av metoden ${data.lasvag.nar}, omkring ${data.lasvag.minuter} minuter.`)}</p><ol class="ld-lasvag">${data.lasvag.delar.map((x) => `<li><a href="${esc(x.adress)}" ${goat('lasvag', x.namn)}>${esc(x.namn)}</a></li>`).join('')}</ol>${data.film ? `<p><a href="${esc(`${data.sida}#filmen`)}" ${goat('filmen', 'filmen från Lär dig metoden')}>Titta på filmen: ${esc(data.film.rubrik)}</a></p>${data.film.ingress ? `<p>${esc(data.film.ingress)}</p>` : ''}` : ''}</section>`;
   // Verktyget Innehåll (K-795; Niclas 2026-11-15: "det alltid bör rekommenderas i Lär dig metoden, i Före, för att tänka till
@@ -296,13 +309,15 @@ function renderaFore(o: Set<string>): string {
 }
 // Strukturkorten att ha till hands (Niclas 2026-11-01: "KL ska uppmuntra att ladda ner alla dem och ha till hands i KL
 // kursens lär dig"): metodens kort, två och två på A4, och alla kort i verktyget Strukturer.
-const strukturkortensKnappar = (k: NonNullable<typeof data.strukturkort>) => `<p class="pl-andra-knappar">${knapplank(k.metodens, `De ${talText(k.antal)} korten som pdf`, 'strukturkort')}${knapplank(k.alla, `Alla ${k.allaAntal} kort (pdf, ${k.allaStorlek})`, 'strukturkort-alla')}</p><p class="pl-hjalp">${esc(k.utskrift)}</p>`;
+// Metodens egna kort, som Kamratlärandes, står med metodens egen text och utan alla kort i verktyget, som är kooperativt lärandes
+// (andra ögat 2026-12-02, nr 4: "Skriv ut och laminera alla 102 strukturkort" i en metod som börjar med ett kort).
+const strukturkortensKnappar = (k: NonNullable<typeof data.strukturkort>) => `<p class="pl-andra-knappar">${knapplank(k.metodens, `De ${talText(k.antal)} korten som pdf`, 'strukturkort')}${k.egna ? '' : knapplank(k.alla, `Alla ${k.allaAntal} kort (pdf, ${k.allaStorlek})`, 'strukturkort-alla')}</p><p class="pl-hjalp">${esc(k.utskrift)}</p>`;
 // Korten till hands före första lektionen, en funktion för strukturkorten och strategikorten (Niclas 2026-11-04 om Lärande på
 // kognitionsvetenskaplig grund: "Precis som i KL med strukturer bör planera insatsen i kognitionsvetenskap uppmana att skriva
 // ut och laminera alla 18 korten och ha dem till hands", "I före"). Metoden som importerar verktygets kort med sitt eget fält har
 // dem här (vid i src/lib/lardig.ts).
 const kortenTillHands = (k: { vid: string; antal: number; allaAntal: number }, kort: string, en: string, knappar: string) => k.vid === 'fore' ? `<p>${esc(`Skriv ut och laminera alla ${talText(k.allaAntal)} ${kort} och ha dem till hands. Metoden börjar med ${k.antal === 1 ? 'ett' : `de ${talText(k.antal)}`}, och de andra tar du fram när en lektion behöver en annan ${en}.`)}</p>${knappar}` : '';
-const strukturkortenTillHands = () => { const k = data.strukturkort; return k ? kortenTillHands(k, 'strukturkort', 'struktur', strukturkortensKnappar(k)) : ''; };
+const strukturkortenTillHands = () => { const k = data.strukturkort; return !k ? '' : k.egna && k.vid === 'fore' ? `<p>${medSaker(k.text)}</p>${strukturkortensKnappar(k)}` : kortenTillHands(k, 'strukturkort', 'struktur', strukturkortensKnappar(k)); };
 const strategikortenTillHands = () => { const k = data.strategikort; return k ? kortenTillHands(k, 'strategikort', 'strategi', strategikortensKnappar(k)) : ''; };
 // I slaget strategier bygger läraren på med korten när grunden sitter, så de står efter stegen, med metodens egen text (slagensOrd i standarden).
 const strukturkortenEfter = () => { const k = data.strukturkort; return k?.vid === 'efter' ? `<section class="pl-block" aria-labelledby="ld-kort-rubrik"><h3 id="ld-kort-rubrik">Strukturkorten</h3><p>${esc(k.text)}</p>${strukturkortensKnappar(k)}</section>` : ''; };
@@ -438,7 +453,7 @@ function steget(v: PlanVecka, utanVidare = false): string {
   // Ett verktyg som steget eller passet nämner har sin knapp med verktygets korta namn, och står inte en gång till bland sakerna.
   const stegetsTexter = [rad.rubrik, rad.eleverna ?? '', rad.roll ?? '', ...rutiner.flatMap((r) => [r.namn, r.vad, ...r.steg, r.forsta ?? ''])];
   const verktygen = data.verktyg.filter((x) => [...stegetsTexter, ...passen.map((p) => p.text)].some((t) => t.includes(x.namn)));
-  const knappar = `<p class="pl-andra-knappar">${knapplank(f.lektionskort.adress, 'Lektionskortet', 'lektionskort')}${utfallen}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${veckansSaker(v, stegetsTexter).filter((s) => !verktygen.some((x) => x.adress === s.adress)).map((s) => knapplank(s.adress, s.namn, 'sak')).join('')}${verktygen.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}${knapplank(`${data.sida}#vecka-${v.innehall}`, 'Veckan i metoden', 'veckan-i-metoden')}</p>`;
+  const knappar = `<p class="pl-andra-knappar">${knapplank(f.lektionskort.adress, 'Lektionskortet', 'lektionskort')}${utfallen}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${veckansSaker(v, stegetsTexter).filter((s) => !verktygen.some((x) => x.adress === s.adress)).map((s) => knapplank(s.adress, s.namn, 'sak')).join('')}${verktygen.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}${knapplank(`${data.sida}#${veckansAnkare(v.innehall, data.veckornasVariant)}`, 'Veckan i metoden', 'veckan-i-metoden')}</p>`;
   // Den första hela lektionen i veckan metoden säger, med metodens mening, när den kommer efter vecka 1 (strukturerna).
   const hela = data.forstaHela && data.forstaHela.vecka === v.innehall && !gangen(plan, v) ? `<div class="pl-nasta"><p class="pl-etikett">${esc(data.forstaHela.namn)}</p><p>${medSaker(data.forstaHela.text)}</p></div>` : '';
   // En vecka till för steget är samma sak som svaret Inte än i veckan, så att två knappar aldrig ger två veckor (granskningen
@@ -545,6 +560,9 @@ function renderaVecka(nr: number, s: LarDigSammanstallning, o: Set<string>): str
 }
 
 // ---------- Efter ----------
+// En variant som börjar efter metodens veckor, som En egen del var, börjar i Efter stegen, med metodens mening om varianten och
+// lektionen i tidsschemat (andra ögat 2026-12-02, nr 2).
+const variantenEfter = () => { const v = valdVariant(); return v?.fran ? `<div class="pl-nasta"><p class="pl-etikett">${esc(`${v.namn} börjar efter stegen`)}</p><p>${esc(mening(v.text))}</p>${v.lektion ? `<p>Tidsschemat har <a href="${esc(v.lektion.adress)}" ${goat('variantens-lektion', v.lektion.namn)}>${esc(`lektionen för ${v.lektion.namn}`)}</a>.</p>` : ''}</div>` : ''; };
 function renderaEfter(s: LarDigSammanstallning, o: Set<string>): string {
   const efterVeckor = s.veckor.map((w, i) => ({ w, i })).filter((x) => x.w.efter);
   const nu = s.fas === 'efter' ? efterVeckor.find((x) => x.w.nr === s.nu) : undefined;
@@ -562,7 +580,7 @@ function renderaEfter(s: LarDigSammanstallning, o: Set<string>): string {
   const efterRader = avslutad ? [] : plan.uppfoljning.filter((u) => u.typ === 'efter' && u.tillfallen.length);
   const uppf = efterRader.length ? `<section class="pl-block" aria-labelledby="ld-uppf-rubrik"><h3 id="ld-uppf-rubrik">Metodens uppföljning efter stegen</h3>${uppfMedVeckan(efterRader)}</section>` : '';
   const las = data.lasMer.length ? `<section class="pl-block" aria-labelledby="ld-lasmer-rubrik"><h3 id="ld-lasmer-rubrik">Läs mer</h3><ul class="ld-lasmer">${data.lasMer.map((l) => `<li>${l.adress ? `<a href="${esc(l.adress)}" rel="noopener" ${goat('las-mer', l.titel)}>${esc(l.titel)}</a>` : `<span class="ld-lasmer-titel">${esc(l.titel)}</span>`}${l.upphov || l.ar ? `<span class="ld-upphov">${esc([l.upphov, l.ar].filter(Boolean).join(', '))}</span>` : ''}${l.text ? `<p>${esc(l.text)}</p>` : ''}</li>`).join('')}</ul></section>` : '';
-  return `<section class="ld-fas ld-efter" aria-labelledby="ld-vy-rubrik"><h2 id="ld-vy-rubrik" tabindex="-1">Efter stegen</h2><p class="ld-ingress">${s.avslut ? esc(`${larDigetsAvslutText(s.avslut)} Det du förde in står i sammanställningen.`) : `Klasserna har rutinerna, och du har övat dragen. Nu skattar du ${esc(efterStegensTakt())}, så att linjerna visar hela din utveckling, och läser vidare när du vill.`}</p>${tillSamman(s)}${borjar}${o2 ? obesvaradRuta(o2) : ''}${avslutad ? '' : lagretsVecka({ efter: true })}${stund}${motet}${hall}${strukturkortenEfter()}${strategikortenEfter()}${uppf}${las}<p class="pl-bladdra"><button type="button" class="pl-textknapp" data-vy="${plan.veckor.length}">‹ Sista steget</button><span></span></p></section>`;
+  return `<section class="ld-fas ld-efter" aria-labelledby="ld-vy-rubrik"><h2 id="ld-vy-rubrik" tabindex="-1">Efter stegen</h2><p class="ld-ingress">${s.avslut ? esc(`${larDigetsAvslutText(s.avslut)} Det du förde in står i sammanställningen.`) : `Klasserna har rutinerna, och du har övat dragen. Nu skattar du ${esc(efterStegensTakt())}, så att linjerna visar hela din utveckling, och läser vidare när du vill.`}</p>${tillSamman(s)}${borjar}${o2 ? obesvaradRuta(o2) : ''}${avslutad ? '' : variantenEfter()}${avslutad ? '' : lagretsVecka({ efter: true })}${stund}${motet}${hall}${strukturkortenEfter()}${strategikortenEfter()}${uppf}${las}<p class="pl-bladdra"><button type="button" class="pl-textknapp" data-vy="${plan.veckor.length}">‹ Sista steget</button><span></span></p></section>`;
 }
 
 // ---------- Sammanställningen ----------
@@ -703,7 +721,13 @@ $('ld-vyn').addEventListener('click', (e) => {
     const vv = bas.varianter, v = vv?.find((x) => x.id === b.dataset.variant);
     if (!vv || !v || variantenLast() || valdVariant()?.id === v.id) return;
     const ny = v.id === vv[0].id ? undefined : v.id;
-    andra(() => { const { version: _, ...utan } = aktiv.val; aktiv.val = { ...utan, langd: larDigetsForval(mpAv(variantensData(ny)), idag).langd, ...(ny ? { version: ny } : {}) }; }, () => `Din variant: ${v.namn}.`, true);
+    // Låset prövas igen när en annan fliks plan är hämtad (Codex 2026-12-02, nr 1), och veckan Mitt i räknas om i varianten, som
+    // har andra veckor (nr 4: Mitt i stod kvar i metodens vecka 3).
+    andra(() => {
+      if (variantenLast() || valdVariant()?.id === v.id) { rendera(); return false; }
+      const { version: _v, mitt: _m, ...utan } = aktiv.val;
+      aktiv.val = { ...utan, langd: larDigetsForval(mpAv(variantensData(ny)), idag).langd, ...(ny ? { version: ny } : {}) };
+    }, () => `Din variant: ${v.namn}.`, true);
     return;
   }
   if (b.dataset.mal !== undefined) {
@@ -718,7 +742,14 @@ $('ld-vyn').addEventListener('click', (e) => {
   }
   if (b.dataset.lovvecka) {
     const k = b.dataset.lovvecka;
-    andra(() => { const lov = new Set(aktiv.val.lov ?? []); if (lov.has(k)) lov.delete(k); else lov.add(k); aktiv.val = { ...aktiv.val, lov: [...lov].sort() }; }, () => ((aktiv.val.lov ?? []).includes(k) ? 'Veckan är lov, och det som kommer efter flyttar fram.' : 'Lovet är borttaget.'), true);
+    // Beskedet säger vad trycket flyttade: Före till en tidigare vecka, första lektionen, eller det som kommer efter (andra ögat
+    // 2026-12-02, nr 3: ett lov i Före-veckan sa att det efter flyttade fram, och Ahmed: "Lovet är borttaget" sa inte vart).
+    const foreFore = plan.fore?.mandag, forstaFore = forstaLektionen(plan);
+    andra(() => { const lov = new Set(aktiv.val.lov ?? []); if (lov.has(k)) lov.delete(k); else lov.add(k); aktiv.val = { ...aktiv.val, lov: [...lov].sort() }; }, () => {
+      const lagt = (aktiv.val.lov ?? []).includes(k), forsta = forstaLektionen(plan), foreNu = plan.fore?.mandag;
+      const flytt = [foreNu && foreNu !== foreFore ? `Det du gör före start står i ${kalendervecka(isoVecka(foreNu).vecka)}.` : '', forsta && forsta !== forstaFore ? forstaLektionensMening(data.startNamn, forsta, idag) : ''].filter(Boolean);
+      return [lagt ? 'Veckan är lov.' : 'Lovet är borttaget.', ...(flytt.length ? flytt : [lagt ? 'Det som kommer efter flyttar fram.' : 'Det som kommer efter flyttar tillbaka.'])].join(' ');
+    }, true);
     return;
   }
   if (b.dataset.gick && b.dataset.mandag) { gickDet(b.dataset.mandag, b.dataset.gick === 'inte' ? 'inte' : 'ja'); return; }
@@ -904,7 +935,8 @@ $<HTMLInputElement>('ld-fil').addEventListener('change', async (e) => {
   // En plan per lärare och metod: planen i filen ersätter metodens plan i webbläsaren, och Ångra tar tillbaka den.
   const valen = lasVal(p.val)?.val;
   if (!valen) { visaBesked('Filen är inte en nedladdad plan.'); return; }
-  p.schema = schemaAv(planera(mp, valen), valen);
+  // Schemat räknas i filens variant, så att listan med planerna visar variantens steg (Codex 2026-12-02, nr 5).
+  p.schema = schemaAv(planera(mpAv(variantensData(valen.version)), valen), valen);
   const forut = lasPlaner().planer;
   const finns = minaPlaner()[0];
   // En fil som skulle ersätta en plan som har ändrats efter den frågar först, som i Planera insatsen (filenErsatterNyare).

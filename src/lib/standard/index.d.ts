@@ -150,6 +150,8 @@ export declare const julensText: (veckor: string[], vad: string, plats: string) 
 export declare function lovveckornaAttValja(plan: Plan, val: Val, fran: string, idag?: string): string[];
 /** Etiketten på en vecka i lovets rad: Före för veckan där det som görs före start står. */
 export declare const lovetsEtikett: (plan: Plan, mandag: string) => string;
+export declare function foreVeckanUtanLov(plan: Plan, val: Val, fran: string): string;
+export declare function forensFlytt(plan: Plan, val: Val, fran: string, vad: string, idag?: string): string;
 /** Samlingens led i statistikens namn. */
 export declare const SAMLINGARNAS_LED: Readonly<{ stodundervisning: string; metoder: string }>;
 /** Skolveckan i ord: "v. 47, 16–20 nov". */
@@ -1008,10 +1010,12 @@ export declare const metodensFilmnamn: (d: { film?: unknown; filmer?: { nr: numb
 /** Första lektionens delar med minuterna och de en eller två fraser läraren säger; den första delen har rutinens repliker. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function forstaLektionensMinuter(d: Record<string, any>, nar?: string): { fas: string; tid: string; fraser: string[] }[];
+/** Ankaret för en vecka på metodens sida, i metodens veckor eller en variants egna. */
+export declare const veckansAnkare: (vecka: string | number, variant?: string) => string;
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess nar. */
 export declare const variantensAnkare: (nar: string) => string;
 /** Metodens varianter i valets ordning, där den första är metoden själv (K-836). */
-export declare const metodensVarianter: (d: any) => { id: string; namn: string; text: string; horTill?: string | { id: string; namn: string }; fran?: string; lektion?: string; tid?: string; period?: string; progression?: any; checklista?: any; uppfoljning?: any[] }[];
+export declare const metodensVarianter: (d: any) => { id: string; namn: string; text: string; horTill?: string | { id: string; namn: string }; fran?: string; lektion?: string; tid?: string; period?: string; progression?: any; checklista?: any; rutiner?: any; passen?: any; utvardering?: any; uppfoljning?: any[] }[];
 /** Formen som varianten hör till, med namnet när metoden ger det. */
 export declare const variantensForm: (v: { horTill?: string | { id: string; namn: string } }) => { id: string; namn: string } | undefined;
 /** Metoden i varianten: metodens fält med variantens ovanpå. */
