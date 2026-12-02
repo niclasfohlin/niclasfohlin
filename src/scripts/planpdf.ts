@@ -4,7 +4,7 @@
 // kopieras till dokumentationen har inga namn. Typsnittet är pdf:ens eget (Helvetica). Ett tecken som det inte har skrivs
 // utan sina accenter, så att utskriften aldrig går sönder (Niclas: "Ł, Ş och č är så ovanliga att du kan hoppa över dem").
 import type { PDFFont, PDFPage } from 'pdf-lib';
-import { valetsText, antaletsText, beslutensRader, lektionernasMal, datumspann, datumText, decimal, elevensResultat, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, elevenHarNagot, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
+import { valetsText, antaletsText, beslutensRader, lektionernasMal, datumspann, datumText, elevensResultat, gangensText, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, elevenHarNagot, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
 
 const A4: [number, number] = [595.28, 841.89];
 const KANT = 50;
@@ -223,7 +223,7 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
       r.varden.forEach((v, i) => {
         const x = x0 + i * steg;
         if (typeof v === 'number') {
-          const t = (v - 1) / 4;
+          const t = (v - 1) / (SKALAN.length - 1);
           sida.drawRectangle({ x: x + 2, y: y - radH + 2, width: steg - 4, height: radH - 4, color: rgb(farg.ljusRgb[0] + (farg.accentRgb[0] - farg.ljusRgb[0]) * (0.2 + 0.8 * t), farg.ljusRgb[1] + (farg.accentRgb[1] - farg.ljusRgb[1]) * (0.2 + 0.8 * t), farg.ljusRgb[2] + (farg.accentRgb[2] - farg.ljusRgb[2]) * (0.2 + 0.8 * t)) });
           sida.drawText(String(v), { x: x + steg / 2 - fet.widthOfTextAtSize(String(v), 8.5) / 2, y: y - 12, size: 8.5, font: fet, color: t >= 0.5 ? rgb(1, 1, 1) : farg.text });
         } else if (v) {
@@ -388,12 +388,14 @@ export async function gruppPdf(plan: Plan, s: Sammanstallning, info: PdfInfo, id
   const rader = [
     ...(s.gjorda ? [{ namn: 'Bockade pass', varden: s.veckor.map((v) => (v.varit ? `${v.gjorda}/${v.planerade}` : '')) }] : []),
     ...(planens ? visas.map((e) => ({ namn: e.namn, varden: elevensVarden(s, e), sist: narvaro(e) })) : []),
-    ...(veckorna.length ? [{ namn: 'Veckan', varden: s.veckor.map((v) => v.skattning) }] : []),
+    // Hur veckan gick står som tal utan ton, med sin egen skala under, så att en vecka som gick okej inte läses som en
+    // skattning mot målet (svar-utskrifter 2026-12-02: Okej stod som en 3:a i målets färgskala).
+    ...(veckorna.length ? [{ namn: 'Hur veckan gick', varden: s.veckor.map((v) => (v.skattning ? String(v.skattning) : undefined)) }] : []),
   ];
   if (rader.length) {
     p.matris(veckoetiketter(s), rader, { sist: visas.some((e) => narvaro(e)) ? 'Närvaro' : undefined, mitt: s.mitt });
     if (planens && visas.length) skalan(p, info, 4);
-    if (veckorna.length) p.not(`Veckans skattning av ${vemsOrd(s.enElev).den}, medel ${decimal(s.veckomedel)} av 5.`);
+    if (veckorna.length) p.not(gangensText(s, true));
   }
   if (planens && utan.length) p.text(s.grupp ? `${vemsOrd(s.enElev).Den} är inte skattad än.` : `Inte skattade än: ${utan.map((e) => e.namn).join(', ')}.`, { luft: 8 });
   // Utvecklingen elev för elev: riktningen och metodens resultat före och efter.

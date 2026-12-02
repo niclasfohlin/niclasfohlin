@@ -653,6 +653,10 @@ export declare const avslutenFore: (x: unknown) => Avslutet[];
 /** Hur många avslut planen minns. */
 export declare const AVSLUTENS_LANGD: number;
 export declare const SKALAN: readonly string[];
+/** Veckans gång, Dåligt till Mycket bra, med en egen skala och inte målets. */
+export declare const GANG: readonly string[];
+/** Hur veckorna gick i en mening: skalan, de skattade veckorna och medlet, eller kort skalan och medlet. */
+export declare function gangensText(s: { veckor: { nr: number; vecka: number; innehall: number; gang?: number; skattning?: number }[]; veckomedel: number | null }, kort?: boolean): string;
 export declare const skattningsfragan: (grupp?: boolean) => string;
 /** Etiketten som en rad i ett fält börjar med, ur metodens radetiketter, som den står i raden. */
 export declare const radensEtikett: (rad: string, etiketter: readonly string[] | undefined) => string | undefined;

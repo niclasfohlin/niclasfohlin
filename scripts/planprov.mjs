@@ -1687,6 +1687,8 @@ const DRIFT = [
   // Planens namn med dagarna, ur samma avsnitt som texten till åtgärdsprogrammet (C3).
   [/\.map\(\(?\w*\)? ?=?>? ?veckodagKort(?:\(\w+\))?\)\.join\(/, 'dagarna i planens namn tas med planensDagar(), som säger dagarna före och efter ett byte'],
   // Lagningen av sammanställningen inför Planera 1.0 (svar-rot-fable 2026-12-02, nr 3): närvaron står där roten säger det.
+  // Skalorna 1 till 5 ur SKALAN och GANG, och aldrig som tal i en text (svar-rot-fable nr 14).
+  [/\b(?:av|till) 5\b/, 'skalan för målet tas med SKALAN och skattningenText(), och veckans gång med GANG och gangensText()'],
   [/^(?!.*harNarvaro\().*narvaron(?:Text|Kort)\(\w/, 'elevens närvaro visas när harNarvaro() säger det, så att en elev som kom till i dag inte får "med i 0 av 0 pass"'],
 ];
 // Raderna som är rötterna själva, i standardens plan.js; text.js är roten för texten och talen.
@@ -2248,6 +2250,9 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('elevens pdf: perioden, närvaron, resultatet och gruppens beslut', elev.includes(s.datumspann(p.forstaPass, p.sistaPass)) && elev.includes(s.narvaronText(sm.elever[0], sm)) && (!efter || elev.includes('Efter insatsen, v.')) && elev.includes('Avstämning mitt i insatsen, vecka 3 (v. 47)') && elev.includes('Fortsätt som planerat. Ska en elev få mer tid?') && !elev.includes('Ska Bea') && elev.includes('Utvärdering efter insatsen') && elev.includes('Avsluta insatsen.'), elev.slice(-700));
     // Besluten i samma ordning och med samma etiketter på sidan, i båda pdf:erna och i texterna (svar-rot-fable nr 7, K-651).
     const besluten = s.beslutensRader(p, sm);
+    // Veckans gång med sin egen skala, i ord, och i gruppens pdf som tal utan målets ton (svar-utskrifter och svar-rot-fable nr 14).
+    const tvaVeckor = { ...sm, veckor: sm.veckor.map((v, i) => (i === 1 ? { ...v, skattning: 4 } : v)), veckomedel: 3.5 };
+    ska('hur veckan gick: en egen skala i ord, lika på sidan, i pdf:en och i texten', s.GANG.length === 5 && s.gangensText(sm) === 'Hur veckorna gick, 1 dåligt till 5 mycket bra: vecka 1 (v. 45): 3 okej.' && s.gangensText(tvaVeckor) === 'Hur veckorna gick, 1 dåligt till 5 mycket bra: vecka 1 (v. 45): 3 okej, vecka 2 (v. 46): 4 bra. Medel 3,5.' && s.gangensText(tvaVeckor, true) === 'Hur veckorna gick, 1 dåligt till 5 mycket bra: medel 3,5.' && grupp.includes('Hur veckan gick') && grupp.includes(s.gangensText(sm, true)) && !grupp.includes('Veckans skattning av') && s.sammanstallningstext({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader }, p, sm).split('\n').includes(s.gangensText(sm)) && s.gangensText({ veckor: [], veckomedel: null }) === '' && drift('x.ts', 'const m = `medel ${x} av 5.`;').length === 1, [s.gangensText(tvaVeckor), grupp.match(/Hur veckorna gick[^.]*\./)?.[0]]);
     ska('besluten ur en rot: samma etiketter och ordning i gruppens pdf, elevens pdf och texten som kopieras', besluten.map((r) => r.etikett).join('|') === 'Avstämning mitt i insatsen, vecka 3 (v. 47)|Utvärdering efter insatsen' && grupp.includes('Besluten') && !grupp.includes('Avstämning och utvärdering') && grupp.indexOf('Avstämning mitt i insatsen, vecka 3') < grupp.indexOf('Utvärdering efter insatsen') && besluten.every((r) => s.sammanstallningstext({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader }, p, sm).split('\n').includes(s.utanNamn(s.radText(r), sm.namnen))) && s.beslutensRader(p, sm, sm.elever[0]).every((r, i) => r.etikett === besluten[i].etikett), besluten);
   }
   // Ett avslut tidigare, i avstämningens vecka, står i båda pdf:erna och i texten som kopieras med anledningen, perioden slutar
@@ -2444,7 +2449,10 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const apSparr = (k) => /function sparaTyst\(\) \{\s*if \(!spara\(\)\) sparfel\(\);\s*renderaSamman\(\);\s*renderaAptext\(\);/.test(k) && /function renderaAptext\(\) \{ \$<HTMLTextAreaElement>\('pl-aptext'\)\.value = plan\.pass\.length \? vanligText\(atgardstext\(\)\) : ''; \}/.test(k) && (k.match(/\('pl-aptext'\)\.value =/g) ?? []).length === 1;
     ska('rotprovet, Codex fynd 5: rutan med texten till åtgärdsprogrammet görs om när en mening sparas', apSparr(sidKod) && !apSparr(sidKod.replace(/renderaSamman\(\);\s*renderaAptext\(\);/, 'renderaSamman();')));
     const skalSparr = (a, b) => ![a, b].some((k) => /\[1, 2, 3, 4, 5\]|[nxv] \/ 5\) \* h|v <= 5; v\+\+|1 till 5: \$\{SKALAN/.test(k));
-    const gangSparr = (k) => /const skalan = o\.skala \?\? SKALAN, hogst = skalan\.length;/.test(k) && /namn: 'Hur veckorna gick, 1 till 5', skala: GANG \}/.test(k);
+    // Veckans gång har sin skala i standarden, GANG, som sidan, pdf:en och texterna läser (K-651, svar-rot-fable nr 14).
+    const gangSparr = (k) => /const skalan = o\.skala \?\? SKALAN, hogst = skalan\.length;/.test(k) && /namn: 'Hur veckorna gick', skala: GANG \}/.test(k) && !/const GANG = /.test(k)
+      // I gruppens pdf står veckans gång som tal utan målets ton (svar-utskrifter 2026-12-02).
+      && /namn: 'Hur veckan gick', varden: s\.veckor\.map\(\(v\) => \(v\.skattning \? String\(v\.skattning\)/.test(pdfKod);
     ska('rotprovet, Codex fynd 6: staplarna på sidan och i pdf:en har standardens skala, och veckans gång sin egen', skalSparr(sidKod, pdfKod) && gangSparr(sidKod) && !skalSparr(`${sidKod}[1, 2, 3, 4, 5]`, pdfKod) && !skalSparr(sidKod, `${pdfKod}(x / 5) * h`) && !gangSparr(sidKod.replace(", skala: GANG })", ' })')));
   }
   // R4: en fil med en plan för en annan sida öppnas på sin sida med samma besked och varningar från båda lagren, och sidan frågar
