@@ -2551,6 +2551,15 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sparr = (k) => k.includes('uppfoljningensMarke(uppfNamn(u.rad))') && k.includes('...[...new Set(uppfoljningI(v).map(');
     ska('märket: sidan sätter märkena ur roten, och en vecka har varje märke en gång', sparr(sidKod) && !sparr(sidKod.replace('uppfoljningensMarke(uppfNamn(u.rad))', 'uppfNamn(u.rad)')) && !sparr(sidKod.replace('...[...new Set(uppfoljningI(v).map(', '...[...(uppfoljningI(v).map(')));
   }
+  // 4. Före leder till valet som kartläggningen avgör: nivån, och i en serie var gruppen börjar, som Börja på redan gör (användbarhetsprovet
+  // inför 1.0: Före sa "Välj gruppens nivå så att alla klarar fråga 1" utan en väg till valet). Knapparna är veckans, och valet går
+  // genom samma funktioner. Metoderna som har ett val att göra är de som har nivåer eller ingångar.
+  {
+    const medNiva = planbara.filter(({ d }) => (d.nivaer ?? []).length || d.bank?.nivaer?.length || d.nivaTabell || d.plan?.nivaval);
+    ska('Före: metoder med nivåer finns, så att valet i Före har något att visa', medNiva.length >= 2, medNiva.map((m) => m.id));
+    const sparr = (k) => k.includes("nivaval(nivaerFore, 'fore', oppna, aktiv.val.niva)") && k.includes('lektionsknapp(1, x, `${i.namn}: ${x.namn}`, x.nr === forsta)') && k.includes('aria-pressed=\"${n.slug === vald}\"');
+    ska('Före: nivån och ingången är knappar i Före, med det valda markerat, ur veckans byggstenar', sparr(sidKod) && !sparr(sidKod.replace("nivaval(nivaerFore, 'fore', oppna, aktiv.val.niva)", "nivaval(nivaerFore, 'fore', oppna)")) && !sparr(sidKod.replace('x.nr === forsta)', 'false)')));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i

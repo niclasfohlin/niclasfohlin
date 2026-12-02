@@ -1266,7 +1266,7 @@ const nivastod = (plats: string, oppna?: Set<string>) => {
   kopia.toggleAttribute('open', !!oppna?.has(`nivastod-${plats}`));
   return kopia.outerHTML;
 };
-const nivaval = (nivaer: { slug: string; farg: string; namn: string }[], plats: string, oppna?: Set<string>) => `<div class="sk-nivaknappar pl-nivaer">${nivaer.map((n) => `<button type="button" class="sk-niva" data-valj-niva="${esc(n.slug)}" style="--niva:${esc(n.farg)}" aria-pressed="false">${esc(n.namn)}</button>`).join('')}</div>${nivastod(plats, oppna)}`;
+const nivaval = (nivaer: { slug: string; farg: string; namn: string }[], plats: string, oppna?: Set<string>, vald?: string) => `<div class="sk-nivaknappar pl-nivaer">${nivaer.map((n) => `<button type="button" class="sk-niva" data-valj-niva="${esc(n.slug)}" style="--niva:${esc(n.farg)}" aria-pressed="${n.slug === vald}">${esc(n.namn)}</button>`).join('')}</div>${nivastod(plats, oppna)}`;
 const beslutsknappar = (slag: 'avstamning' | 'utvardering') => `<div class="pl-beslut" role="group" aria-label="${slag === 'avstamning' ? 'Avstämningens beslut' : 'Utvärderingens beslut'}">${BESLUTEN[slag].map((b) => `<button type="button" class="knapp sekundar liten" data-beslut="${slag}|${b}" aria-pressed="${aktiv.foljd[slag]?.beslut === b}">${esc(BESLUT[b as keyof typeof BESLUT])}</button>`).join('')}</div>`;
 // Resultaten i metodens uppföljning för en elev: det första resultatet före, och i utvärderingen varje resultat efter
 // insatsen och i avstämningen de som har gjorts under insatsen, efter datum (de kalla testarna 2026-10-27: "Två veckor
@@ -1776,6 +1776,16 @@ function foreDelar(oppna: Set<string>): string[] {
     const hjalp = borjaval.parentElement?.querySelector('.pl-hjalp:not(.pl-varning)')?.textContent ?? '';
     const steg = [...borjaval.options].map((o) => `<option value="${esc(o.value)}"${Number(o.value) === (aktiv.val.borja ?? 1) ? ' selected' : ''}>${esc(o.textContent ?? '')}</option>`).join('');
     delar.push(`<section class="pl-block pl-borja"><h3><label for="pl-borja-fore">Börja på</label></h3><p>${esc(hjalp)}</p><select class="pl-falt" id="pl-borja-fore" data-borja${last ? ' disabled' : ''}>${steg}</select><p class="pl-not">${esc(last ? $('pl-borja-not').textContent ?? '' : 'Steget går att ändra tills du har bockat ett pass eller skattat.')}</p></section>`);
+  }
+  // Nivån och var gruppen börjar väljs efter det som görs före, och Före leder dit (användbarhetsprovet inför 1.0: Före sa "Välj
+  // gruppens nivå så att alla klarar fråga 1" utan en väg till valet, som låg i Ändra planen). Knapparna är veckans och formulärets,
+  // och valet går genom samma funktioner; Börja på är lika.
+  const nivaerFore = data.bank?.nivaer ?? data.nivaer ?? [];
+  if (nivaerFore.length) delar.push(`<section class="pl-block pl-valet-fore"><h3>Välj nivån</h3><p>Välj efter det du såg före insatsen. Nivån går att byta under Ändra planen.</p>${nivaval(nivaerFore, 'fore', oppna, aktiv.val.niva)}</section>`);
+  const ingangarFore = serien?.lektionsval?.ingangar ?? [];
+  if (serien && ingangarFore.length) {
+    const forsta = (aktiv.val.lektioner ?? [])[0];
+    delar.push(`<section class="pl-block pl-valet-fore"><h3>Var börjar gruppen?</h3><p>Välj efter det du såg före insatsen. Ingången är lektionen i vecka 1, och den går att byta under Ändra planen.</p>${knappraden(ingangarFore.flatMap((i) => { const x = lektionen(i.lektion); return x ? [lektionsknapp(1, x, `${i.namn}: ${x.namn}`, x.nr === forsta)] : []; }))}</section>`);
   }
   if (data.forstaChecklista && data.checklista.length) delar.push(`<section class="pl-block"><h3>${esc(data.checklistaRubrik ?? 'Före första passet')}</h3><ol class="pl-checklista">${data.checklista.map((x) => `<li>${lankad(x)}</li>`).join('')}</ol></section>`);
   if (data.principer) delar.push(`<section class="pl-block pl-principer"><h3>${esc(data.principer.rubrik)}</h3><p>${lankad(mening(data.principer.text))}</p></section>`);
