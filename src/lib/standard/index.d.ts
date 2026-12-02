@@ -127,6 +127,8 @@ export declare const dagAv: (d: unknown) => string;
 export declare function veckornaMedDatum(text: string, plan: Plan): string;
 /** Ritas linjen: den har två kryss. */
 export declare const linjenRitas: (l: { varden: (number | undefined)[] }) => boolean;
+/** Lärarens linje i en mening när den inte ritas, på sidan och i pdf:en. Tom när linjen ritas. */
+export declare const linjensText: (l: { varden: (number | undefined)[]; skala: { till: number } }, axel: { text: string }[]) => string;
 /** Ett tal med lika många decimaler som de andra i en kolumn. */
 export declare const medDecimaler: (n: number, decimaler?: number) => string;
 /** Läsvägen före första lektionen: delarna med ankarna och tiden i minuter. */
@@ -432,6 +434,8 @@ export declare const larDigetsKvar: (s: { kvar: { nummer: number; steg: number |
 export declare const medVardet: <T>(tabell: Record<string, Record<string, T>> | undefined, rad: string, kolumn: string, varde: T | undefined) => Record<string, Record<string, T>>;
 /** Svaret på Gick det? med stegets fråga: "… Ja." eller "… Inte än." */
 export declare const gickDetSvaret: (fraga: string | undefined, svar: 'ja' | 'inte') => string;
+/** En vecka under Kommentarerna i sammanställningen, färdig för sidan och pdf:en: rubriken och raderna, med klassen på klassernas rader. */
+export declare const veckansKommentarer: (w: { namn: { Text: string }; steg?: number | null; efter: boolean; gick?: 'ja' | 'inte'; kommentar?: string; noter: { namn: string; text: string }[] }, rubriker: string[], fragor: string[]) => { rubrik: string; rader: { klass?: string; text: string }[] };
 /** Meningen sist i Lär dig metodens sammanställning. */
 export declare const SKATTNINGARNAS_GRANS: string;
 /** Frågan vid klassens knappar: "Hur gick det i 7B den här veckan?" */

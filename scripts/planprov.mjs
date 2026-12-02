@@ -888,6 +888,17 @@ if (tsMp) {
     ska('Lär dig metoden: stegen och veckorna efter stegen varannan vecka, med en infört vecka utanför takten', veckorna === '1/11-09 2/11-16 2 igen/11-23 3/11-30 4/12-07 efter/12-14 efter/12-28 efter/01-11' && esm.fas === 'efter' && esm.nu === 8 && esm.stegen.map((x) => x.veckor).join() === '1,2,1,1', veckorna);
     ska('Lär dig metoden: två linjer, och regeln under 5 i två veckor i rad', esm.linjer.length === 2 && esm.linjer[0].varden.slice(0, 3).join() === '4,3,' && esm.linjer[0].varden[7] === 7 && esm.linjer[0].galler[1].join() === '0' && !esm.linjer[0].galler[0].length && !esm.linjer[1].galler.some((g) => g.length) && s.larDigetsRegler(esm, eu.uppfoljning.rader).map((x) => x.text).join() === 'Om du är osäker på metoden: under 5 i två veckor i rad, till och med vecka 2 (v. 47)' && s.larDigetsRegler(esm, eu.uppfoljning.rader)[0].rad === esm.linjer[0].regler[0].rad && s.regelnIVeckan(esm.linjer[0], 1) === esm.linjer[0].regler[0] && s.regelnIVeckan(esm.linjer[0], 0) === undefined, esm.linjer.map((l) => [l.varden, l.galler]));
     ska('Lär dig metoden: veckans svar, kommentar och klassernas rader i sammanställningen', esm.veckor[0].gick === 'ja' && esm.veckor[1].gick === 'inte' && esm.veckor[0].kommentar === 'Signalen satt på onsdagen.' && esm.veckor[0].noter.map((x) => `${x.namn}: ${x.text}`).join() === '2A: Lugnt' && !esm.veckor[1].noter.length && esm.klassernasRubrik === 'Klasserna' && s.larDigSammanstallning(lp, lang, s.rensaFoljd({ klasser: [{ id: 'k1', namn: '4A' }] }), '2027-01-20').klassernasRubrik === 'Klassen');
+    // Rotprovet 2026-12-02, nr 32: kommentarerna i sammanställningen ur en rot för sidan och pdf:en, med punkt sist och klassen på
+    // klassens rad (veckansKommentarer); nr 6: en linje med ett kryss i en mening (linjensText); och utskrifterna (P3): ett steg
+    // med svaret Ja i sin sista vecka pågår inte, också samma fredag.
+    {
+      const k0 = s.veckansKommentarer(esm.veckor[0], ['Signalen', 'Två', 'Tre', 'Fyra'], ['Sitter signalen?', '', '', '']);
+      const kEfter = s.veckansKommentarer({ namn: { Text: 'Efter stegen (v. 2)' }, steg: null, efter: true, gick: 'ja', kommentar: 'Bra', noter: [] }, [], []);
+      const ettKryss = { varden: [undefined, 6, undefined], skala: { till: 10 } }, tvaKryss = { varden: [4, 6], skala: { till: 10 } };
+      const fredag = s.plusDagar(ep.veckor[1].mandag, 4);
+      const jaSamma = s.larDigSammanstallning(ep, eval0, s.rensaFoljd({ gick: { [ep.veckor[1].mandag]: 'ja' } }), fredag), utanSvar = s.larDigSammanstallning(ep, eval0, s.rensaFoljd({}), fredag);
+      ska('Lär dig metoden: kommentarerna, en linje med ett kryss och ett steg med svaret Ja, ur rötterna för sidan och pdf:en', k0.rubrik === `${esm.veckor[0].namn.Text}, Signalen` && JSON.stringify(k0.rader) === '[{"text":"Sitter signalen? Ja."},{"text":"Signalen satt på onsdagen."},{"klass":"2A","text":"Lugnt."}]' && JSON.stringify(kEfter) === '{"rubrik":"Efter stegen (v. 2)","rader":[{"text":"Bra."}]}' && s.linjensText(ettKryss, [{ text: 'a' }, { text: 'vecka 2 (v. 3)' }]) === 'Skattad en gång, vecka 2 (v. 3): 6 av 10.' && s.linjensText({ varden: [], skala: { till: 10 } }, []) === 'Inte skattad än.' && s.linjensText(tvaKryss, []) === '' && JSON.stringify(jaSamma.stegen.map((x) => [x.nummer, x.pagar])) === '[[1,false],[2,false]]' && s.stegetsRad(jaSamma.stegen[1], ['a', 'b']) === 'Steg 2: b, en vecka.' && utanSvar.stegen[1].pagar === true, [k0, kEfter, jaSamma.stegen, utanSvar.stegen]);
+    }
     const efterLov = s.efterStegen(lp, { ...lang, lov: ['2026-52', '2026-53'] }, s.rensaFoljd({}), '2027-01-20');
     ska('Lär dig metoden: veckorna efter stegen hoppar över lovet', efterLov.join() === '2026-12-14,2027-01-11' && s.efterStegen(lp, lang, s.rensaFoljd({}), '2026-12-01').length === 0, efterLov);
     ska('Lär dig metoden: före, under och efter stegen', s.larDigetsFas(lp, '2026-11-06') === 'fore' && s.larDigetsFas(lp, '2026-11-25') === 'under' && s.larDigetsNu(lp, s.larDigetsVeckor(lp, lang, ef, '2026-11-25'), '2026-11-25') === 3 && s.larDigetsFas(lp, '2026-12-14') === 'efter' && s.larDigetsNu(lp, s.larDigetsVeckor(lp, lang, ef, '2026-11-06'), '2026-11-06') === null);
@@ -1223,8 +1234,9 @@ if (tsMp) {
       delete globalThis.localStorage;
     }
     const pdfKod = readFileSync(join(rot, 'src/scripts/lardigpdf.ts'), 'utf8');
-    const k3Sparr = (ld, pdf) => !/skrivPlaner\(forut\)/.test(ld) && /bytPlanen\(/.test(ld) && /larDigetsStart\(aktiv\.val, m\)/.test(ld) && /Skattad en gång, \$\{s\.veckor\[i\]\.namn\.text\}/.test(pdf);
-    ska('nr 1, 5 och 7: spärren i koden', k3Sparr(ldKod, pdfKod) && !k3Sparr(ldKod + 'skrivPlaner(forut)', pdfKod) && !k3Sparr(ldKod, pdfKod.replace('Skattad en gång, ${s.veckor[i].namn.text}', 'Skattad en gång')));
+    // Nr 7, och rotprovet 2026-12-02, nr 6: en linje med ett kryss är en mening ur samma rot på sidan och i pdf:en (linjensText).
+    const k3Sparr = (ld, pdf) => !/skrivPlaner\(forut\)/.test(ld) && /bytPlanen\(/.test(ld) && /larDigetsStart\(aktiv\.val, m\)/.test(ld) && /if \(!linjenRitas\(l\)\) \{ p\.text\(linjensText\(l, s\.axel\)/.test(pdf) && /\$\{linjenRitas\(l\) \? `<div class="pl-grafruta">/.test(ld) && /esc\(linjensText\(l, s\.axel\)\)/.test(ld);
+    ska('nr 1, 5 och 7: spärren i koden', k3Sparr(ldKod, pdfKod) && !k3Sparr(ldKod + 'skrivPlaner(forut)', pdfKod) && !k3Sparr(ldKod, pdfKod.replace('p.text(linjensText(l, s.axel)', "p.text('Skattad en gång'")) && !k3Sparr(ldKod.replace('${linjenRitas(l) ? `<div class="pl-grafruta">', '${l.varden.some((x) => x !== undefined) ? `<div class="pl-grafruta">'), pdfKod));
     // Lagning 2, granskningen inför lanseringen (B11 till B17): tabellen och raden Klasserna med en borttagen klass, Efter
     // efter ett avslut, axeln som slutar vid avslutet, tiden kring första lektionen, klasslistans besked, jul och nyår ur
     // samma rot som Planera insatsen och pdf:ens datumrad ur planens spann. Prövade åt andra hållet.

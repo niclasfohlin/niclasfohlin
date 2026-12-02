@@ -1028,6 +1028,14 @@ export const stegetsNamn = (skala, x) => skala.steg.find((s) => x >= s.fran && x
 export const iSkalan = (x, skala) => Number.isInteger(x) && /** @type {number} */ (x) >= skala.fran && /** @type {number} */ (x) <= skala.till;
 /** Ritas linjen: den har två kryss, så att den säger mer än ett tal, lika på sidan och i pdf:en, och Vad linjerna säger står bara då (den kalla läsaren 2026-10-30, nr 5). @param {{ varden: (number | undefined)[] }} l */
 export const linjenRitas = (l) => l.varden.filter((x) => x !== undefined).length >= 2;
+/**
+ * Lärarens linje i en mening när den inte ritas (linjenRitas), i sammanställningen på sidan och i pdf:en: "Skattad en gång,
+ * vecka 1 (v. 3): 6 av 10." med ett kryss och "Inte skattad än." utan. Tom när linjen ritas (rotprovet 2026-12-02, nr 6:
+ * sammanställningen på sidan ritade linjen med ett kryss, och pdf:en skrev meningen).
+ * @param {{ varden: (number | undefined)[], skala: { till: number } }} l
+ * @param {{ text: string }[]} axel veckornas namn på linjens axel
+ */
+export const linjensText = (l, axel) => { if (linjenRitas(l)) return ''; const i = l.varden.findIndex((x) => x !== undefined); return i >= 0 ? `Skattad en gång, ${axel[i]?.text ?? ''}: ${l.varden[i]} av ${l.skala.till}.` : 'Inte skattad än.'; };
 /** Regeln som gällde i en vecka på linjen, den första när två gäller, eller ingen (granskningen rot-3, fynd 9). @param {{ regler: (Regel & { rad: number })[], galler: number[][] }} l @param {number} i veckans plats */
 export const regelnIVeckan = (l, i) => (l.galler[i]?.length ? l.regler[l.galler[i][0]] : undefined);
 export const skattningensGranser = (s) => [...new Set(s.regler.flatMap((r) => ('grans' in r ? [r.grans] : [])))].sort((a, b) => a - b);
@@ -1683,7 +1691,10 @@ export function larDigSammanstallning(plan, val, f, idag) {
   const iSteget = fas === 'under' && nu ? st.nummer(plan.veckor[nu - 1]) : undefined;
   /** @type {{ nummer: number, steg: number | null, veckor: number, pagar: boolean }[]} */
   const stegen = [];
-  for (const v of veckor.filter((x) => !x.efter && x.mandag <= dag)) { const nummer = st.nummer(v), g = stegen.find((x) => x.nummer === nummer); if (g) g.veckor += 1; else stegen.push({ nummer, steg: st.rad(v), veckor: 1, pagar: !f.avslut && nummer === iSteget }); }
+  // Ett steg som läraren har svarat Ja på i stegets sista vecka pågår inte, också samma fredag (utskrifterna 2026-12-02, P3: pdf:en
+  // sa "pågår" om ett steg med svaret Ja, och sidan sa nästa vecka).
+  const klart = (/** @type {{ nr?: number, steg?: number | null }} */ v) => { const sv = stegetsSistaVecka(plan, v); return !!sv && f.gick?.[sv.mandag] === 'ja'; };
+  for (const v of veckor.filter((x) => !x.efter && x.mandag <= dag)) { const nummer = st.nummer(v), g = stegen.find((x) => x.nummer === nummer); if (g) g.veckor += 1; else stegen.push({ nummer, steg: st.rad(v), veckor: 1, pagar: !f.avslut && nummer === iSteget && !klart(v) }); }
   /** @type {{ nummer: number, steg: number | null }[]} */
   const kvar = [];
   for (const v of veckor.filter((x) => !x.efter && x.mandag > dag)) { const nummer = st.nummer(v); if (!stegen.some((x) => x.nummer === nummer) && !kvar.some((x) => x.nummer === nummer)) kvar.push({ nummer, steg: st.rad(v) }); }
@@ -1756,6 +1767,22 @@ export const stegetsRad = (x, rubriker) => `Steg ${x.nummer}: ${x.steg !== null 
 export const klassernasSkalaText = () => mening(`Hur det gick i klassen: ${skalansAndarText(KLASSERNAS_SKALA, KLASSERNAS_SKALA)}`);
 /** Svaret på Gick det? med stegets fråga, i sammanställningen och pdf:en: "Visar nästan alla på signalen inom tio sekunder? Ja." @param {string | undefined} fraga @param {'ja' | 'inte'} svar */
 export const gickDetSvaret = (fraga, svar) => `${fraga || 'Gick det?'} ${svar === 'ja' ? 'Ja.' : 'Inte än.'}`;
+/**
+ * En vecka under Kommentarerna i sammanställningen, färdig för sidan och pdf:en (rotprovet 2026-12-02, nr 32, och K-846: sidan
+ * skrev kommentaren och klassens rad som de var, och pdf:en med punkt sist och klassen före): rubriken med veckan och stegets
+ * namn, och raderna, svaret på Gick det? med stegets fråga, veckans kommentar och klassernas rader med klassen, som meningar.
+ * @param {{ namn: { Text: string }, steg?: number | null, efter: boolean, gick?: 'ja' | 'inte', kommentar?: string, noter: { namn: string, text: string }[] }} w
+ * @param {string[]} rubriker stegens namn i progressionens ordning
+ * @param {string[]} fragor stegens fråga till Gick det? i samma ordning
+ * @returns {{ rubrik: string, rader: { klass?: string, text: string }[] }}
+ */
+export const veckansKommentarer = (w, rubriker, fragor) => {
+  const steg = w.steg ?? null;
+  return {
+    rubrik: `${w.namn.Text}${steg !== null && rubriker[steg] ? `, ${rubriker[steg]}` : ''}`,
+    rader: [...(w.gick && !w.efter ? [{ text: gickDetSvaret(steg !== null ? fragor[steg] : undefined, w.gick) }] : []), ...(w.kommentar ? [{ text: mening(w.kommentar) }] : []), ...w.noter.map((x) => ({ klass: x.namn, text: mening(x.text) }))],
+  };
+};
 /** Meningen sist i sammanställningen, på sidan och i pdf:en. */
 export const SKATTNINGARNAS_GRANS = 'Skattningarna är dina egna och stöder dina beslut vecka för vecka. En förändring i dem visar inte metodens effekt.';
 /** Frågan vid klassens knappar. @param {string} namn klassens namn */
