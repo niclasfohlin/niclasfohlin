@@ -3947,6 +3947,17 @@ export const datumspann = (fran, till) => `${fran.slice(0, 4) === till.slice(0, 
 /** "måndag, onsdag och fredag". @param {string[]} ord */
 export const uppraknat = (ord) => (ord.length <= 1 ? ord.join('') : `${ord.slice(0, -1).join(', ')} och ${ord[ord.length - 1]}`);
 /**
+ * Meningen när ett pass är kortare än det behöver vara, som Gruppstärkande aktiviteters gruppreflektion på 30 minuter i pass på 20:
+ * i passets ruta, vid uppföljningen i passet och i Planen när planen görs, så att tiden bokas före dagen och inte först på den
+ * (användbarhetsprovet inför 1.0: varningen stod bara i passets ruta på dagen). Med passens nummer säger den vilka pass det gäller.
+ * @param {number} behover minuter som passet behöver
+ * @param {number} langd minuter som passet är
+ * @param {number[]} [nr] passen som behöver det, i Planen
+ */
+export const passetBehoverText = (behover, langd, nr) => (nr
+  ? `${passnummerText(nr)} behöver minst ${behover} minuter, och ${nr.length === 1 ? 'passet' : 'passen'} är ${langd}. Boka längre tid ${nr.length === 1 ? 'den dagen' : 'de dagarna'}.`
+  : `Det här passet behöver minst ${behover} minuter, och passet är ${langd}. Boka längre tid den dagen.`);
+/**
  * Passens nummer i en text, "Pass 4–6", och med luckan när ett pass är struket före ett pass som står kvar: "Pass 4 och 6".
  * Passen behåller sina nummer när insatsen avslutas tidigare (Codex 2026-10-25), så numren läses aldrig som ett spann.
  * @param {number[]} nr

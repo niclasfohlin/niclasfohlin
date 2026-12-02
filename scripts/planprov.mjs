@@ -2560,6 +2560,14 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sparr = (k) => k.includes("nivaval(nivaerFore, 'fore', oppna, aktiv.val.niva)") && k.includes('lektionsknapp(1, x, `${i.namn}: ${x.namn}`, x.nr === forsta)') && k.includes('aria-pressed=\"${n.slug === vald}\"');
     ska('Före: nivån och ingången är knappar i Före, med det valda markerat, ur veckans byggstenar', sparr(sidKod) && !sparr(sidKod.replace("nivaval(nivaerFore, 'fore', oppna, aktiv.val.niva)", "nivaval(nivaerFore, 'fore', oppna)")) && !sparr(sidKod.replace('x.nr === forsta)', 'false)')));
   }
+  // 5. Ett pass som är kortare än det behöver vara sägs när planen görs, och i passets ruta och vid uppföljningen med samma mening ur
+  // roten (användbarhetsprovet inför 1.0: Gruppstärkande aktiviteters gruppreflektion på 30 minuter i pass på 20 stod först i
+  // passets ruta på dagen).
+  {
+    ska('passet som är för kort: meningen för ett pass och för flera i Planen', s.passetBehoverText(30, 20) === 'Det här passet behöver minst 30 minuter, och passet är 20. Boka längre tid den dagen.' && s.passetBehoverText(30, 20, [4]) === 'Pass 4 behöver minst 30 minuter, och passet är 20. Boka längre tid den dagen.' && s.passetBehoverText(30, 20, [3, 6, 9]) === 'Pass 3, 6 och 9 behöver minst 30 minuter, och passen är 20. Boka längre tid de dagarna.', s.passetBehoverText(30, 20, [3, 6, 9]));
+    const sparr = (k) => !k.includes('behöver minst ${') && k.split('passetBehoverText(').length - 1 === 3 && k.includes('kortaPassen, kortare, langre]') && k.includes('plan.pass.filter((x) => x.datum >= idag)');
+    ska('passet som är för kort: passets ruta, uppföljningen och Planen säger det ur roten, och Planen räknar bara pass som kommer', sparr(sidKod) && !sparr(sidKod.replace('passetBehoverText(behover, passetsMinuter(p))', 'x')) && !sparr(sidKod.replace('kortaPassen, kortare, langre]', 'kortare, langre]')) && !sparr(sidKod.replace('plan.pass.filter((x) => x.datum >= idag)', 'plan.pass')), sidKod.split('passetBehoverText(').length - 1);
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
