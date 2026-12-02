@@ -724,7 +724,14 @@ if (tsMp) {
   ska('en förlängd insats har kvar avstämningens vecka', s.mittVeckan(s.planera(tsMp, { ...val, langd: 8, mitt: 3 })) === 3 && s.lasVal(`#${s.kodaVal({ ...val, langd: 8, mitt: 3 })}`).val.mitt === 3);
   const f = { gjorda: ['2026-11-02', '2026-11-04', '2026-11-06'], elever: [{ id: 'a1', namn: 'Ali' }, { id: 'b2', namn: 'Bea' }], franvaro: { '2026-11-04': ['b2'] }, vecka: { '2026-11-02': { varde: 3, not: 'Gruppen kom igång' } }, skattning: { '2026-11-02': { a1: 2, b2: 3 }, '2026-11-09': { a1: 3, b2: 3 } }, resultat: { '0-2026-11-02': { a1: '4 av 8' } }, avstamning: { beslut: 'fortsatt' } };
   const sm = s.sammanstallning(p, f, '2026-11-18');
-  ska('sammanställningen räknar passen', sm.gjorda === 3 && sm.varit === 8 && sm.planerade === 18 && !sm.slut);
+  // M12 (K-525, K-850): onsdag 18 november är en passdag. Dagens pass har varit när läraren har bockat det, och annars först i
+  // morgon, så att raden om passen som har varit inte räknar ett pass som läraren inte har haft än.
+  ska('sammanställningen räknar passen', sm.gjorda === 3 && sm.varit === 7 && sm.planerade === 18 && !sm.slut);
+  {
+    const bockat = s.sammanstallning(p, { ...f, gjorda: [...f.gjorda, '2026-11-18'] }, '2026-11-18'), dagenEfter = s.sammanstallning(p, f, '2026-11-19');
+    ska('M12: dagens pass har varit när det är bockat, och annars först i morgon', s.passetHarVarit('2026-11-17', '2026-11-18', false) && !s.passetHarVarit('2026-11-18', '2026-11-18', false) && s.passetHarVarit('2026-11-18', '2026-11-18', true) && !s.passetHarVarit('2026-11-19', '2026-11-18', true)
+      && sm.veckor[2].varit === 1 && bockat.varit === 8 && bockat.gjordaVarit === 4 && bockat.veckor[2].varit === 2 && dagenEfter.varit === 8 && dagenEfter.gjordaVarit === 3 && s.passensLage(sm) === '3 av de 7 pass som har varit är bockade. Planen har 18 pass.' && s.passensLage(bockat) === '4 av de 8 pass som har varit är bockade. Planen har 18 pass.', [sm.varit, bockat.varit, dagenEfter.varit, s.passensLage(sm)]);
+  }
   ska('närvaron räknas inte när läraren inte noterar den', sm.elever.every((e) => e.narvaro === null) && !sm.narvaro);
   const smN = s.sammanstallning(p, { ...f, narvaro: true }, '2026-11-18');
   ska('närvaron räknas på de bockade passen', smN.narvaro && smN.elever.find((e) => e.id === 'b2').narvaro === 2 && smN.elever.find((e) => e.id === 'a1').narvaro === 3);
@@ -732,7 +739,7 @@ if (tsMp) {
   ska('veckans gång', sm.veckor[0].skattning === 3 && sm.veckor[0].not === 'Gruppen kom igång' && sm.veckomedel === 3);
   const info = { titel: ts.titel, mal: ts.mal.overgripande, uppfoljning: ts.uppfoljning.rader };
   const text = s.sammanstallningstext(info, p, smN);
-  ska('sammanställningens text', text.includes('Mål: Kunna läsa mellan raderna, säga vad man tror och visa ledtråden i texten.') && text.includes('Pass: 3 av de 8 pass som har varit är bockade. Planen har 18 pass.') && text.includes('Närvaro i de bockade passen: 1 av 2 elever var med i alla; en elev missade 1 pass.') && text.includes('av hur väl eleverna klarar målet på egen hand: medel 2,5 vid första skattningen och 3 vid den senaste. 1 av 2 elever med två skattningar eller fler har gått framåt.') && text.includes('Avstämning mitt i insatsen, vecka 3 (v. 47): Fortsätt som planerat.'), text);
+  ska('sammanställningens text', text.includes('Mål: Kunna läsa mellan raderna, säga vad man tror och visa ledtråden i texten.') && text.includes('Pass: 3 av de 7 pass som har varit är bockade. Planen har 18 pass.') && text.includes('Närvaro i de bockade passen: 1 av 2 elever var med i alla; en elev missade 1 pass.') && text.includes('av hur väl eleverna klarar målet på egen hand: medel 2,5 vid första skattningen och 3 vid den senaste. 1 av 2 elever med två skattningar eller fler har gått framåt.') && text.includes('Avstämning mitt i insatsen, vecka 3 (v. 47): Fortsätt som planerat.'), text);
   ska('sammanställningens text har inga namn', !/Ali|Bea/.test(text));
   ska('utan närvaro säger texten inget om den', !s.sammanstallningstext(info, p, sm).includes('Närvaro'));
   const medNamn = s.sammanstallningstext(info, p, s.sammanstallning(p, { ...f, vecka: { '2026-11-02': { varde: 3, not: 'Alis och Beas par byggde vidare' } }, avstamning: { beslut: 'fortsatt', not: 'Bea behöver mer stöd vid stoppet' } }, '2026-11-18'));

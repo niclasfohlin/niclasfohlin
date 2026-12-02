@@ -4463,6 +4463,14 @@ export function dokumentationsrader(info, plan, val, o) {
  */
 export const passetsDag = (p) => p.flyttatFran ?? p.datum;
 /**
+ * Har passet varit? Dagen före i dag, eller i dag när läraren har bockat det. Planen vet dagen och inte klockan, så dagens pass
+ * har varit först när det är bockat, och annars i morgon: raden om passen som har varit räknar inte ett pass som läraren inte
+ * har haft än (Planera 1.0, M12, sajtens K-525 och K-850: klockan 9 räknades passet klockan 13.15 samma dag som varit, "6 av
+ * de 7 pass som har varit är bockade"). En rot för sammanställningens tal, på sidan, i pdf:erna och i texterna.
+ * @param {string} datum passets dag @param {string} idag @param {boolean} gjort passet är bockat
+ */
+export const passetHarVarit = (datum, idag, gjort) => datum < idag || (datum === idag && gjort);
+/**
  * Passet som redan ligger på en dag i veckan, utom passet som flyttas: en dag har ett pass, så en flytt dit görs inte, och
  * planen säger varför (buggjakten inför lanseringen, C18: Ändra passet till en dag med ett pass gjorde ingenting och sa inget).
  * @param {{ pass: Pass[] }} plan @param {PlanVecka} v @param {string} datum @param {string} utom passets dag före flytten
@@ -4763,7 +4771,7 @@ export function sammanstallning(plan, f, idag, lektioner) {
       // innehall är veckans nummer i planen, som veckans rubrik (planvecka), också när planen börjar på ett senare steg.
       ...(lektioner?.[v.nr - 1] ? { lektion: lektioner[v.nr - 1].namn } : {}),
       nr: v.nr, mandag: v.mandag, vecka: v.vecka.vecka, innehall: planvecka(plan, v), igen: v.igen, gang: gangen(plan, v), pass: pass.map((p) => ({ nr: p.nr, dag: passetsDag(p), datum: p.datum, gjort: gjort(p) })),
-      gjorda: pass.filter(gjort).length, planerade: pass.length, varit: pass.filter((p) => p.datum <= idag).length,
+      gjorda: pass.filter(gjort).length, planerade: pass.length, varit: pass.filter((p) => passetHarVarit(p.datum, idag, gjort(p))).length,
       installda: v.bortfall.filter((b) => b.varfor === 'installt').length, helgdagar: v.bortfall.filter((b) => b.varfor === 'helgdag').length,
       // De som faller på en helgdag som inte har varit än, så att raden säger faller och inte föll (verifieringen av K-559
       // 2026-10-26: "Ett föll på en helgdag" i december om trettondagen).
@@ -4805,7 +4813,7 @@ export function sammanstallning(plan, f, idag, lektioner) {
   return {
     veckor, elever, grupp: !lista.length, ...(plan.enElev ? { enElev: /** @type {const} */ (true) } : {}), narvaro, ...(lektionerna.length ? { lektioner: lektionerna } : {}),
     // Det extra passet före pass 1 räknas med, när planen har det (Codex 2026-10-27).
-    planerade: plan.pass.length + extra.length, gjorda: passGjorda.length + extraGjort.length, varit: plan.pass.filter((p) => p.datum <= idag).length + extra.filter((x) => x <= idag).length,
+    planerade: plan.pass.length + extra.length, gjorda: passGjorda.length + extraGjort.length, varit: plan.pass.filter((p) => passetHarVarit(p.datum, idag, gjort(p))).length + extra.filter((x) => passetHarVarit(x, idag, gjorda.has(x))).length,
     // De bockade bland passen som har varit, så att ett pass som är bockat i förväg inte ger ett minustal (buggjakten).
     gjordaVarit: passGjorda.filter((p) => p.datum <= idag).length + extraGjort.filter((x) => x <= idag).length,
     veckomedel: medel(veckor.filter((v) => v.skattning).map((v) => v.skattning)),

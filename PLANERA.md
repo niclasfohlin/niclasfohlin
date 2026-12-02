@@ -187,6 +187,7 @@ Det som händer en lärare med en grupp under en insats, på ett ställe. Planpr
 | S45 | Läraren gör avstämningen mitt i insatsen och avslutar sedan insatsen samma vecka, eller har avstämningens vecka som planens sista | `M10: planens sista vecka har ingen avstämning, ur roten, och en avstämning som redan är gjord står kvar när insatsen avslutas i veckan`; `pdf:erna och texten efter ett avslut: avslutet med anledningen, perioden till sista passet och avstämningen som redan är gjord` |
 | S46 | Läraren skriver ett år långt bort i fältet för första dagen, i Planera insatsen eller Lär dig metoden | `M11: startdatumets gränser i en rot, som länken och fältet för första dagen i båda lagren läser` |
 | S47 | Ett pass behöver längre tid än planens pass för det eleverna fyller i, som gruppreflektionen varannan vecka, och läraren hämtar kalenderfilen | `M9: passen som behöver längre tid än planens pass, ur metodens fält, i planens ruta och med sin längd i kalendern`; `M15: passets längd i planen ur en rot`; `kalenderfilen har ett pass som behöver längre tid med sin längd, och säger det` |
+| S48 | Läraren öppnar sammanställningen på morgonen en dag med ett pass senare samma dag | `M12: dagens pass har varit när det är bockat, och annars först i morgon`; `sammanställningen räknar passen` |
 
 ## Agenterna och uppdragen
 
@@ -384,6 +385,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Lär dig metoden i ett lager: lärarens lektion i skala med veckans ställen, som remsan i del 2 också ritar, greppen inne i lärarens lektion, meningen om minuterna, ställets tid, frågan och svaret i stunden, tabellen Lektionerna med ställena och spärren (K-739, K-741, K-743) | `lagretAv`, `GREPPETS_TID`, `LARARENS_TID`, `lagretsSkala`, `lagretsSkalaHtml`, `lagretsMening`, `stalletsTid`, `delensMinuter`, `LAGRETS_VAR`, `lagretsFel`, `lagretIFilen`, `lagretsNya`, `lagretsRutiner`, `inlagdaFragan`, `vaxlaInlagt`, `MINA_LEKTIONER`, `klassensEtikett`, `stallenasTabell` och `STALLENAS_TABELL` |
 | Byggstenarna i båda lagrens sidor: lovknappen, listorna, rutorna som fälls ut, Vad linjen säger, raden överst och avslutet | `lovknapp`, `etikettlista`, `fallut`, `linjensRegler`, `knappraden`, `lagesraden`, `avslutaKnappen`, `ANGRA_AVSLUTET`, `avslutsrutan`, `avslutsformularet`, `goatFor` och `remsansKnapp` i `src/scripts/byggstenar.ts`, och samlingens led i statistiken, `SAMLINGARNAS_LED` |
 | Passen och besluten, och avstämningen i sammanställningen och texten till åtgärdsprogrammet | `passensRad`, `passensLage`, `narvaronText`, `narvaronKort`, `passensNarvaro`, `beslutText`, `avstamningensRad` och `BESLUTEN` |
+| Ett pass som har varit, dagen före i dag eller i dag när det är bockat, i sammanställningens tal | `passetHarVarit` |
 | Diagrammet | `stapelnsKant` och `prickarna` |
 | Målet | `malText`, `malensMening` och `kortetsMalFel` |
 | Saker med nummer, "Bildserie 2–6" | `sakspann` |

@@ -732,6 +732,8 @@ export declare const AVSLUTAS_EFTER: number;
 export declare const insatsenSlut: (sistaPass: string | undefined, idag: string) => boolean;
 /** Passet med ett nummer; numren kan ha en lucka i en plan som avslutas tidigare. */
 export declare const passetMedNr: (plan: { pass: Pass[] }, nr: number) => Pass | undefined;
+/** Har passet varit: dagen före i dag, eller i dag när läraren har bockat det. */
+export declare const passetHarVarit: (datum: string, idag: string, gjort: boolean) => boolean;
 /** Passets plats i planen, "v3d3": veckans nummer i planen och veckodagen passet låg på innan det flyttades. Platsen är passet självt i det som sparas om ett pass. */
 export declare const passetsPlats: (p: Pass) => string;
 /** Är värdet ett pass plats i en plan, som "v3d3"? */
