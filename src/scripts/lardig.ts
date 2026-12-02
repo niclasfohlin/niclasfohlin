@@ -19,7 +19,7 @@ import {
   rutinensRubrik, stor, talText, uppraknat, veckansPass, veckonyckel, vidareMening, granslinjensText, obesvaradVecka, skalansAndar, svaraGickDet, KLASSENS_NAMN, KLASSLISTANS_LANGD, KLASSNOTENS_LANGD, KOMMENTARENS_LANGD, type Foljd, type LarDigSammanstallning, type Plan, type PlanVecka, type Val,
 } from '../lib/standard/index.js';
 import type { LarDigData } from '../lib/lardig';
-import { BESKEDETS_NYCKEL, laggTillbaka, NYARE_SEDAN, skrivMetodensPlan, taBortPlanen, idagLokalt, iSamlingen, kopiansAlder, kopiansText, lagringenArNyare, lasPlaner, NYARE_VERSION, nyttId, planenUrFaltet, planfilen, samlingen, schemaAv, skrivPlaner, skrivPlanen, sparadPlan, bytPlanen, filenErsatterNyare, filensFraga, flikensPlan, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, SAMLINGENS_ORD, type SparadPlan } from './insatser-lagring';
+import { BESKEDETS_NYCKEL, laggTillbaka, NYARE_SEDAN, skrivMetodensPlan, taBortPlanen, idagLokalt, iSamlingen, kopiansAlder, kopiansText, lagringenArNyare, lasPlaner, NYARE_VERSION, EJ_SPARAT_NYARE, INTE_EN_PLAN, nyttId, planenUrFaltet, planfilen, samlingen, schemaAv, skrivPlaner, skrivPlanen, sparadPlan, bytPlanen, filenErsatterNyare, filensFraga, flikensPlan, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, SAMLINGENS_ORD, type SparadPlan } from './insatser-lagring';
 import { laddaNer, linjegraf, pdfOrd, skalansAndarRad, skalansKnappar, visaPdf } from './skattning';
 import { $, ANGRA_AVSLUTET, fragaForst, lovknappLast, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, filensSkal, goatFor, knappen, lagesraden, linjensRegler, lovknapp, notisen, remsansKnapp, vidTryck, markeraAnledningen, webblasarensRad, webblasarensTryck } from './byggstenar';
 import { larDigPdf } from './lardigpdf';
@@ -89,7 +89,7 @@ function spara(): boolean {
   // Har en annan flik sparat under tiden, visar fliken planen med båda flikarnas ändringar, och kopian av datumen räknas ur de
   // sammanslagna valen (flikensPlan; rotprovet 2026-10-31, Codex fynd 1).
   const ok = minne.skriv(sparadAv(), (ihop) => { aktiv = franSparad(ihop); rakna(); return sparadAv(); });
-  if (!ok) visaBesked(lagringenArNyare() ? NYARE_VERSION : 'Planen gick inte att spara i den här webbläsaren. Ladda ner den som fil, så finns den kvar.');
+  if (!ok) visaBesked(lagringenArNyare() ? EJ_SPARAT_NYARE : 'Planen gick inte att spara i den här webbläsaren. Ladda ner den som fil, så finns den kvar.');
   return ok;
 }
 // Det läraren skriver sparas en stund efter sista tangenten, och direkt när sidan lämnas.
@@ -942,7 +942,7 @@ $<HTMLInputElement>('ld-fil').addEventListener('change', async (e) => {
   }
   // En plan per lärare och metod: planen i filen ersätter metodens plan i webbläsaren, och Ångra tar tillbaka den.
   const valen = lasVal(p.val)?.val;
-  if (!valen) { visaBesked('Filen är inte en nedladdad plan.'); return; }
+  if (!valen) { visaBesked(INTE_EN_PLAN); return; }
   // Schemat räknas i filens variant, så att listan med planerna visar variantens steg (Codex 2026-12-02, nr 5).
   p.schema = schemaAv(planera(mpAv(variantensData(valen.version)), valen), valen);
   const forut = lasPlaner().planer;

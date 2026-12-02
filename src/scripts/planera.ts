@@ -27,7 +27,7 @@ import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 import { infort, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD } from '../lib/standard/index.js';
 import { antalBockade, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
-import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, forstaPassetsText, type SparadPlan } from './insatser-lagring';
+import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, EJ_SPARAT_NYARE, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, forstaPassetsText, type SparadPlan } from './insatser-lagring';
 import { tidrad } from './tidrad';
 import { elevPdf, gruppPdf } from './planpdf';
 // Skalans knappar, linjen och nedladdningen, som Lär dig metoden ritar lika (K-628).
@@ -190,8 +190,11 @@ const harInfort = () => infortNu().nagot;
 const harIPlanen = () => infortNu().iPlanen;
 // Gick det inte att spara, säger beskedet vad som håller: filen när läraren har fört in något, eftersom länken bara bär planen,
 // och annars länken.
+// Har en nyare version sparat planerna skriver sidan inget, och beskedet säger att det läraren just gjorde inte sparades, med
+// knappen som laddar om (EJ_SPARAT_NYARE; planfilerna inför 1.0).
+const nyareBesked = (text: string) => visaBesked(text, { text: 'Ladda om sidan', gor: () => location.reload(), kvar: true });
 function sparfel() {
-  if (lagringenArNyare()) visaBesked(NYARE_VERSION, { text: 'Ladda om sidan', gor: () => location.reload(), kvar: true });
+  if (lagringenArNyare()) nyareBesked(EJ_SPARAT_NYARE);
   else if (harInfort()) visaBesked('Det gick inte att spara i den här webbläsaren. Ladda ner planen som fil, så finns det du har fört in kvar.', { text: PLANKNAPPAR.laddaNer, gor: sparaKopia, kvar: true });
   else visaBesked('Planen gick inte att spara i den här webbläsaren. Kopiera länken, så finns planen kvar.', { text: 'Kopiera länken', gor: () => void kopieraLanken(), kvar: true });
 }
@@ -3015,7 +3018,7 @@ function renderaKopia() {
 function sparaKopia() {
   listanKlar();
   // En nyare version har sparat planerna: den här sidan laddas om först, så att filen får allt (K-851, Codex A2).
-  if (lagringenArNyare()) { sparfel(); return; }
+  if (lagringenArNyare()) { nyareBesked(NYARE_VERSION); return; }
   aktiv.kopia = idag;
   // Planen sparas med samma rot som varje ändring (spara, med flikens minne), så att filen och lagringen får det en annan flik
   // har sparat sedan, och inget av det skrivs över (K-851, Codex A4).
