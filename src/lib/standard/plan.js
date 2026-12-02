@@ -3924,7 +3924,11 @@ export function utanNamn(text, elever, kvar = []) {
     const monster = new RegExp(`(^|[^\\p{L}\\p{N}])${skyddaRegex(n)}(s?)(?![\\p{L}\\p{N}])`, 'giu');
     ut = ut.replace(monster, (_, fore, s) => `${fore}${s ? 'en elevs' : 'en elev'}`);
   }
-  return ut.replace(/(^|[.!?:]\s+)en elev/g, (_, fore) => `${fore}En elev`).replace(/\u0000(\d+)\u0000/g, (_, i) => gomda[Number(i)]);
+  // Två eller flera namn i rad blir ett antal, så att "Ali och Bea visade ledtråden" blir "Två elever visade ledtråden" och inte
+  // "En elev och en elev" (svar-utskrifter 2026-12-02).
+  const antal = new Set();
+  ut = ut.replace(/(^|[^\p{L}\p{N}])en elev((?:, en elev)* och en elev)(?![\p{L}\p{N}])/gu, (hel, fore, fler) => { const n = talText(fler.split('en elev').length); antal.add(n); return `${fore}${n} elever`; });
+  return ut.replace(new RegExp(`(^|[.!?:]\\s+)(en elev|(?:${[...antal].join('|') || 'en'}) elever)`, 'gu'), (_, fore, x) => `${fore}${stor(x)}`).replace(/\u0000(\d+)\u0000/g, (_, i) => gomda[Number(i)]);
 }
 
 /** "2 november 2026". @param {string} s */

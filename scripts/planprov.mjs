@@ -167,6 +167,11 @@ if (tsMp) {
   ska('namnen som texterna tvättar bort: eleverna och de som har stått i listan', JSON.stringify(medBorttagna.borttagna) === '["Bea","Sebastian Ek"]' && s.elevernasNamn(medBorttagna).map((x) => x.namn).join() === 'Ali,Bea,Sebastian Ek' && s.elevernasNamn(undefined).length === 0 && !('borttagna' in s.rensaFoljd({})), medBorttagna);
   ska('namnen ur en text skyddar de elever som står kvar', s.utanNamn('Ali S klarade uppgiften. Ali var borta, och Alis par läste.', [{ namn: 'Ali' }], [{ namn: 'Ali S' }]) === 'Ali S klarade uppgiften. En elev var borta, och en elevs par läste.', s.utanNamn('Ali S klarade uppgiften. Ali var borta, och Alis par läste.', [{ namn: 'Ali' }], [{ namn: 'Ali S' }]));
   ska('namnen ur en text', s.utanNamn('Bea behöver mer stöd. Alis par läste med bea, inte Alibaba.', [{ namn: 'Bea' }, { namn: 'Ali Test' }]) === 'En elev behöver mer stöd. En elevs par läste med en elev, inte Alibaba.', s.utanNamn('Bea behöver mer stöd. Alis par läste med bea, inte Alibaba.', [{ namn: 'Bea' }, { namn: 'Ali Test' }]));
+  // svar-utskrifter 2026-12-02: två eller flera namn i rad blir ett antal, och inte "En elev och en elev".
+  {
+    const tre = [{ namn: 'Ali' }, { namn: 'Bea' }, { namn: 'Cem' }], t = s.utanNamn('Ali och Bea hjälpte Cem in i leken. Bea, Cem och Ali läste. Alis och Beas par läste.', tre);
+    ska('namnen i rad blir ett antal i texten utan namn', t === 'Två elever hjälpte en elev in i leken. Tre elever läste. En elevs och en elevs par läste.' && s.utanNamn('alla elever läser.', tre) === 'alla elever läser.', t);
+  }
   // Texten till åtgärdsprogrammet.
   const plan = s.planera(tsMp, val);
   const steg = ts.progression.rader.map((r) => r.rubrik ?? s.postensRad(r.fokus, 80));
