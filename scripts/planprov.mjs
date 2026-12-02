@@ -848,6 +848,11 @@ if (tsMp) {
     const efterAlla = s.sammanstallning(npl, s.rensaFoljd({ gjorda: bockade, narvaro: true, elever: [{ id: 'a1', namn: 'Ali' }, { id: 'f1', namn: 'Filip', fran: npl.pass[7].datum }], franvaro: { [bockade[1]]: ['a1'] }, listan: '2026-10-28' }), '2026-12-01');
     const efterText = s.sammanstallningstext({ titel: ga.titel, uppfoljning: ga.uppfoljning.rader }, npl, efterAlla);
     ska('gruppens närvarorad och prickarnas förklaring med en elev som kom till senare', efterText.includes('0 av 1 elever var med i alla') && s.prickarnasText({ fran: '2026-11-16' }).endsWith('streck inte bockat eller före eleven kom till.') && s.prickarnasText({}).endsWith('streck inte bockat.') && s.rensaFoljd({ listan: '2026-10-28' }).listan === '2026-10-28' && s.rensaFoljd({ listan: 'x' }).listan === undefined, efterText);
+    // svar-rot-fable 2026-12-02, nr 3: en elev som kom till i dag, efter de bockade passen, har ingen närvaro att visa, så varken
+    // "med i 0 av 0 pass" på sidan och i pdf:en eller "Var med i 0 av 0" i texterna, och eleven har inget infört.
+    const idagNy = s.sammanstallning(npl, s.rensaFoljd({ gjorda: bockade, narvaro: true, elever: [{ id: 'a1', namn: 'Ali' }, { id: 'n1', namn: 'Nora', fran: '2026-12-01' }], franvaro: { [bockade[1]]: ['a1'] } }), '2026-12-01');
+    const nora = idagNy.elever[1], noraText = s.sammanstallningstext({ titel: ga.titel, uppfoljning: ga.uppfoljning.rader }, npl, idagNy);
+    ska('en elev som kom till i dag har ingen närvaro att visa, i någon av sammanställningens texter', nora.passen === 0 && !s.harNarvaro(idagNy, nora) && s.harNarvaro(idagNy, idagNy.elever[0]) && !s.elevenHarNagot(idagNy, nora) && !s.elevtext({ uppfoljning: ga.uppfoljning.rader }, npl, idagNy, 'n1').includes('Var med i') && noraText.includes('Närvaro i de bockade passen: 0 av 1 elever var med i alla') && !/0 av 0/.test(noraText), [nora, noraText]);
   }
   // Lär dig metoden (K-628; Niclas 2026-10-30: "En rot på allt, men som en egen harness för metoder"): piloten Explicit
   // undervisning går att planera med samlingens ord för lektionen, lärarens två skattningar läses som gruppens med linjen och
@@ -1676,6 +1681,8 @@ const DRIFT = [
   [/Planen tar sedan ett steg/, 'stegens takt skrivs med stegensTakt(), ur progressionens veckor'],
   // Planens namn med dagarna, ur samma avsnitt som texten till åtgärdsprogrammet (C3).
   [/\.map\(\(?\w*\)? ?=?>? ?veckodagKort(?:\(\w+\))?\)\.join\(/, 'dagarna i planens namn tas med planensDagar(), som säger dagarna före och efter ett byte'],
+  // Lagningen av sammanställningen inför Planera 1.0 (svar-rot-fable 2026-12-02, nr 3): närvaron står där roten säger det.
+  [/^(?!.*harNarvaro\().*narvaron(?:Text|Kort)\(\w/, 'elevens närvaro visas när harNarvaro() säger det, så att en elev som kom till i dag inte får "med i 0 av 0 pass"'],
 ];
 // Raderna som är rötterna själva, i standardens plan.js; text.js är roten för texten och talen.
 const ROTRAD = /^(?:export )?const (?:MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit) = /;
@@ -1699,7 +1706,8 @@ const drift = (fil, text) => {
   return fynd;
 };
 ska('spärren mot drift hittar en vecka, ett datum, en veckodag, ett klockslag, stor bokstav och HTML-skyddet som skrivs ut för sig', drift('x.ts', 'const a = `v. ${n}`;').length === 1 && drift('x.ts', 'const b = `Vecka ${v.innehall}`;').length === 1 && drift('x.ts', "const m = ['januari', 'februari'];").length === 1 && drift('x.ts', 'const c = kalendervecka(n);').length === 0
-  && drift('x.ts', "const d = ['Mån', 'Tis'];").length === 1 && drift('x.ts', "const t = String(m).padStart(2, '0');").length === 1 && drift('x.ts', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 1 && drift('x.ts', 'const e = s.replace(/[&<>"]/g, f);').length === 1 && drift('x.ts', "const k = r.split(':')[0];").length === 1 && drift('x.ts', 'const o = [...p].sort((a, b) => (a.datum < b.datum ? -1 : 1));').length === 1 && drift('src/lib/standard/text.js', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 0);
+  && drift('x.ts', "const d = ['Mån', 'Tis'];").length === 1 && drift('x.ts', "const t = String(m).padStart(2, '0');").length === 1 && drift('x.ts', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 1 && drift('x.ts', 'const e = s.replace(/[&<>"]/g, f);').length === 1 && drift('x.ts', "const k = r.split(':')[0];").length === 1 && drift('x.ts', 'const o = [...p].sort((a, b) => (a.datum < b.datum ? -1 : 1));').length === 1 && drift('src/lib/standard/text.js', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 0
+  && drift('x.ts', 'const n = elev && e.narvaro !== null ? narvaronKort(e, s) : "";').length === 1 && drift('x.ts', 'const n = harNarvaro(s, e) ? narvaronKort(e, s) : "";').length === 0);
 const driftfynd = MODULENS_FILER.flatMap((f) => drift(f, readFileSync(join(rot, f), 'utf8')));
 // Knappen som öppnar planer, med filfältet och filernas slag under, står i en komponent som planens sidor, bankerna och appens
 // sida läser (OppnaPlaner.astro; Niclas 2026-10-31: "Tänk på en rot. Därför så viktigt för att inte få drift på modulen").

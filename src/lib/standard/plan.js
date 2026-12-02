@@ -4599,7 +4599,7 @@ export function sammanstallning(plan, f, idag, lektioner) {
  * @param {{ gjorda: number }} s
  * @param {{ id: string, skattningar: unknown[], resultat: Record<string, string>, narvaro: number | null, passen?: number }} e
  */
-export const elevenHarNagot = (s, e) => e.skattningar.length > 0 || Object.values(e.resultat ?? {}).some(Boolean) || (e.id !== GRUPPEN && e.narvaro !== null && (e.passen ?? s.gjorda) > 0);
+export const elevenHarNagot = (s, e) => e.skattningar.length > 0 || Object.values(e.resultat ?? {}).some(Boolean) || harNarvaro(s, e);
 /** Riktningen från första till senaste skattningen: upp, samma eller ned, och null med färre än två. @param {{ forsta: { varde: number } | null, senaste: { varde: number } | null, skattningar: unknown[] }} e */
 export const riktning = (e) => (e.skattningar.length < 2 || !e.forsta || e.forsta === e.senaste ? null : e.senaste.varde > e.forsta.varde ? 'upp' : e.senaste.varde < e.forsta.varde ? 'ned' : 'samma');
 const RIKTNING = { upp: 'framåt', samma: 'som förut', ned: 'bakåt' };
@@ -4772,6 +4772,14 @@ export function passensLage(s) {
   const varit = s.varit === 1 ? `Passet som har varit är ${s.gjordaVarit ? 'bockat' : 'inte bockat'}` : `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade`;
   return `${varit}${forvag}. Planen har ${s.planerade} pass.`;
 }
+/**
+ * Har eleven närvaro att visa: läraren noterar närvaron, och eleven har kunnat vara med i ett bockat pass, så att en elev som
+ * kom till i dag inte får "med i 0 av 0 pass" och står lika på sidan, i pdf:erna och i texterna (svar-rot-fable 2026-12-02,
+ * nr 3). En rot för dem och elevenHarNagot.
+ * @param {{ gjorda: number }} s
+ * @param {{ id: string, narvaro: number | null, passen?: number }} e
+ */
+export const harNarvaro = (s, e) => e.id !== GRUPPEN && e.narvaro !== null && (e.passen ?? s.gjorda) > 0;
 /** Elevens närvaro i en mening: "Var med i 5 av 6 bockade pass." @param {{ narvaro: number | null }} e @param {{ gjorda: number }} s */
 export const narvaronText = (e, s) => `Var med i ${e.narvaro} av ${e.passen ?? s.gjorda} bockade pass.`;
 /** Närvaron kort, på elevens rad: "med i 3 av 4 pass", från dagen eleven kom till. @param {{ narvaro: number | null, passen?: number }} e @param {{ gjorda: number }} s */
@@ -4962,10 +4970,10 @@ export function sammanstallningstext(info, plan, s) {
     for (const x of elevensResultat(plan, s.elever[0]?.resultat ?? {})) rader.push(mening(resultatText(plan, info, x)));
     if (t.regler.length) rader.push(`Regler som gällde: ${t.regler.join('; ')}.`);
   }
-  if (s.narvaro && s.gjorda && elever.some((e) => (e.passen ?? s.gjorda) > 0)) {
-    // Eleverna som har kunnat vara med i något pass, så att en elev som kom till efter de bockade passen inte räknas som en som
-    // var med i alla (Codex 2026-10-26).
-    const medPass = elever.filter((e) => (e.passen ?? s.gjorda) > 0);
+  // Eleverna som har kunnat vara med i något pass, så att en elev som kom till efter de bockade passen inte räknas som en som
+  // var med i alla (Codex 2026-10-26), ur roten harNarvaro.
+  const medPass = s.narvaro ? elever.filter((e) => harNarvaro(s, e)) : [];
+  if (medPass.length) {
     const borta = medPass.filter((e) => e.narvaro < (e.passen ?? s.gjorda));
     rader.push(borta.length ? `Närvaro i de bockade passen: ${medPass.length - borta.length} av ${medPass.length} elever var med i alla; ${borta.length === 1 ? 'en elev' : `${borta.length} elever`} missade ${uppraknat(borta.map((e) => String((e.passen ?? s.gjorda) - e.narvaro)))} pass.` : `Närvaro i de bockade passen: alla elever var med i alla.`);
   }
@@ -4997,7 +5005,7 @@ export function elevtext(info, plan, s, id) {
   const delar = [];
   if (info.mal) delar.push(`Mål: ${malText(info.mal)}`);
   if (lektionernasMal(s, e)) delar.push(lektionernasMal(s, e));
-  if (e.narvaro !== null && s.gjorda) delar.push(narvaronText(e, s));
+  if (harNarvaro(s, e)) delar.push(narvaronText(e, s));
   if (e.skattningar.length) delar.push(`${stor(skattningenText('eleven', false))}: ${skattningarna(s, e)}.`);
   for (const t of elevensResultat(plan, e.resultat)) delar.push(mening(resultatText(plan, info, t)));
   // Utvärderingen, med avslutet och anledningen när insatsen avslutades tidigare, står också i elevens rad (K-542; Niclas

@@ -734,6 +734,8 @@ export declare function passensRad(s: { planerade: number; gjorda: number; varit
 export declare function bockadePass(plan: Plan, gjorda: string[] | undefined, idag: string): { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean };
 export declare function passensLage(s: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean }): string;
 /** Elevens närvaro i en mening. */
+/** Har eleven närvaro att visa: närvaron noteras och eleven har kunnat vara med i ett bockat pass. */
+export declare const harNarvaro: (s: { gjorda: number }, e: { id: string; narvaro: number | null; passen?: number }) => boolean;
 export declare const narvaronText: (e: { narvaro: number | null }, s: { gjorda: number }) => string;
 /** Delarna i en mätnings resultat, med semikolon mellan i metodens fält. */
 export declare const resultatetsDelar: (resultat: string | undefined) => string[];

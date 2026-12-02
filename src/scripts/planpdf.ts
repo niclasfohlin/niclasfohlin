@@ -4,7 +4,7 @@
 // kopieras till dokumentationen har inga namn. Typsnittet är pdf:ens eget (Helvetica). Ett tecken som det inte har skrivs
 // utan sina accenter, så att utskriften aldrig går sönder (Niclas: "Ł, Ş och č är så ovanliga att du kan hoppa över dem").
 import type { PDFFont, PDFPage } from 'pdf-lib';
-import { valetsText, antaletsText, BESLUT, beslutText, lektionernasMal, datumspann, datumText, decimal, elevensResultat, elevensVarden, GRUPPEN, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, elevenHarNagot, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, uppehalletsText, utanNamn, utvarderingenText, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
+import { valetsText, antaletsText, BESLUT, beslutText, lektionernasMal, datumspann, datumText, decimal, elevensResultat, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, elevenHarNagot, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, uppehalletsText, utanNamn, utvarderingenText, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
 
 const A4: [number, number] = [595.28, 841.89];
 const KANT = 50;
@@ -383,7 +383,7 @@ export async function gruppPdf(plan: Plan, s: Sammanstallning, info: PdfInfo, id
   // veckans skattning av gruppen, när läraren har gjort den.
   const visas = s.elever.filter((e) => elevenHarNagot(s, e)), utan = s.elever.filter((e) => !elevenHarNagot(s, e));
   const planens = !s.rakningen && (!s.skattningar.length || visas.length > 0);
-  const narvaro = (e: (typeof s.elever)[number]) => (e.id !== GRUPPEN && e.narvaro !== null && s.gjorda ? narvaronKort(e, s).replace(/^med i /, '') : '');
+  const narvaro = (e: (typeof s.elever)[number]) => (harNarvaro(s, e) ? narvaronKort(e, s).replace(/^med i /, '') : '');
   const veckorna = skattadeVeckor(s);
   const rader = [
     ...(s.gjorda ? [{ namn: 'Bockade pass', varden: s.veckor.map((v) => (v.varit ? `${v.gjorda}/${v.planerade}` : '')) }] : []),
@@ -425,13 +425,14 @@ export async function elevPdf(plan: Plan, s: Sammanstallning, id: string, info: 
   malet(p, info, s, e);
   p.rubrik('Vecka för vecka', 180);
   skalan(p, info, 6);
-  const narvaro = s.narvaro && e.narvaro !== null && s.gjorda > 0;
-  const pass = narvaro ? passensNarvaro(s, e, franvaro) : undefined;
+  // Prickarna när läraren noterar närvaron, och närvaron i en mening när eleven har kunnat vara med i ett bockat pass (harNarvaro).
+  const prickar = s.narvaro && e.narvaro !== null && s.gjorda > 0;
+  const pass = prickar ? passensNarvaro(s, e, franvaro) : undefined;
   p.staplar(elevensVarden(s, e), veckoetiketter(s), { hojd: 110, mitt: s.mitt, pass });
-  if (narvaro) p.text(prickarnasText(e), { farg: p.farg.svag, storlek: 8.5, luft: 6 });
+  if (prickar) p.text(prickarnasText(e), { farg: p.farg.svag, storlek: 8.5, luft: 6 });
   p.rubrik('Utvecklingen');
   p.text(`${riktningText(e)}.`);
-  if (narvaro) p.text(narvaronText(e, s));
+  if (harNarvaro(s, e)) p.text(narvaronText(e, s));
   for (const t of elevensResultat(plan, e.resultat)) p.text(mening(resultatText(plan, info, t)));
   // Utvärderingen med lärarens mening, och avslutet med anledningen när insatsen avslutades tidigare (K-542; Niclas
   // 2026-10-25: "kommer med på totala sammaställningen och för varje elev"). Meningen gäller gruppen, så de andra elevernas
