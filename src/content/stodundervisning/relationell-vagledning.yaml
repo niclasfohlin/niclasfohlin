@@ -295,19 +295,19 @@ progression:
     - vecka: 3–4
       rubrik: "Tecknet"
       fokus: "Eleven börjar visa tecknet när det behövs (del 2)."
-      roll: "Du påminner om tecknet före det svåra och säger vad du ser när det börjar. Varje gång eleven visar tecknet svarar ni vuxna tyst: ”Gå du.”"
+      roll: "Du påminner om tecknet före det svåra och säger vad du ser när det börjar. Varje gång eleven visar tecknet svarar ni vuxna tyst: ”Gå du.” Del 1 gäller varje dag."
       eleverna: "Att visa sitt tecken i tid, gå till sin lugna plats och komma tillbaka."
       vidare: "eleven har visat tecknet i verkliga lägen två veckor i rad"
     - vecka: 5–8
       rubrik: "Ett problem i taget"
       fokus: "I samtal utanför stunden, 15–25 minuter och högst tio i F–⁠3, löser du och eleven det som kommer igen, ett problem i taget (del 8)."
-      roll: "Du bjuder in till samtalet och lyssnar först. Det du och eleven kommer överens om skriver ni gärna på bladet Vår överenskommelse. Har eleven visat tecknet i verkliga lägen, svarar ni vuxna nu med en nick. I vecka 8 säger du att stunden inte slutar efter vecka 10."
+      roll: "Du bjuder in till samtalet och lyssnar först. Det du och eleven kommer överens om skriver ni gärna på bladet Vår överenskommelse. Har eleven visat tecknet i verkliga lägen, svarar ni vuxna nu med en nick. I vecka 8 säger du att stunden inte slutar efter vecka 10. Del 1 gäller varje dag."
       eleverna: "Att säga vad som är svårt i ett lugnt samtal, föreslå en lösning och pröva den."
       vidare: "det oftast räcker med en nick, och en överenskommelse har hållit i två veckor"
     - vecka: "9–10"
       rubrik: "Eleven själv"
       fokus: "Eleven visar tecknet och går utan att vänta. Du nickar ändå."
-      roll: "Du säger efteråt vad du såg. Den sista fredagen läser du elevens mål i bemötandeplanen med eleven. Tar eleven själv upp något svårt, föreslår eleven en lösning först (del 8)."
+      roll: "Du säger efteråt vad du såg. Den sista fredagen läser du elevens mål i bemötandeplanen med eleven. Tar eleven själv upp något svårt, föreslår eleven en lösning först (del 8). Del 1 gäller varje dag."
       eleverna: "Att gå själv i tid, och själv säga med ord när något är svårt. Att säga vad som har blivit lättare och vad hen vill ha kvar."
 uppfoljning:
   rubrik: "Så ser du att det hjälper"
@@ -345,7 +345,7 @@ checklista:
   punkter:
     - "Pratat med elevhälsan och rektor om insatsen, upp till tre timmar i veckan, och läst skolans rutiner för fara och kränkningar."
     - "Bestämt vem som håller i insatsen, vem som tar stunden när hen är borta, och stundens längd, plats och två tider. Också vem som tar klassen när hen har stunden, övar tecknet eller har samtal."
-    - "Ringt vårdnadshavarna och frågat vad eleven tycker om, vad som lugnar och vad de märker innan det brister."
+    - "Ringt vårdnadshavarna och frågat vad som lugnar, vad de märker innan det brister och vad eleven tycker om att prata om och göra."
     - "Räknat de svåra stunderna och lösningarna under en vecka och frågat eleven hur det är i skolan."
     - "Skrivit bemötandeplanen på en gemensam träff runt eleven och gett planen till alla vuxna som möter eleven, också vikarier."
     - "Låtit eleven välja ett tecken och en lugn plats, om hen var med (del 2)."
@@ -372,7 +372,7 @@ ramar:
             - rubrik: "Tanken"
               text: "En elev som ofta får höra vad hen gör fel räknar med att vuxna vill något av hen. Sikta därför på fem vänliga ord för varje tillsägelse. Var nyfiken på vem eleven är. Dina frågor blir till samtal, och i samtalen lär du känna eleven så väl att du kan förutse vad som blir svårt och se det hen gör som ett försvar. Du bygger relationen när du inte vill något: du hälsar, har roligt med eleven och kommer tillbaka också efter en dålig dag. Delad glädje gör att eleven vill vara med dig. Kraven står kvar, och relationen gör dem lättare att ta emot. Räkna med att eleven prövar dig i veckor."
             - rubrik: "Gör så här"
-              text: "1. Hälsa med namnet varje dag. Gör det lika varmt dagen efter en svår dag: ”Hej Nora, bra att du är här.”\n2. Ha stunden 10–30 minuter två gånger i veckan. Då väljer eleven vad ni gör, och du följer med och har roligt. Säg tid och plats enskilt till eleven, och ställ inte in stunden efter en dålig dag. Hur den går till står under Stunden.\n3. Lär känna eleven, och låt eleven lära känna dig. Ta två minuter de dagar ni inte har stunden. Fråga om det som är elevens: det hen tycker om och det som händer i hens liv, och inte om skolarbetet. ”Hur gick matchen?” Vet du inte vad eleven tycker om, lyssnar du efter det eller frågar hemmet. När eleven berättar något, kan du kort berätta något eget, men inget tungt: en dröm, något du var rädd för i hens ålder eller något du tänker på.\n4. Säg det du ser: ”Du bygger högt.” I stunden och de två minuterna rättar du inte, ger inga råd, ställer inga krav och tar inte upp det som har gått fel.\n5. Håll i när eleven stöter bort dig. Ett ”töntigt” eller en axelryckning betyder inte nej. Sitt kvar tiden ut när eleven går eller inte kommer, och säg utan förebråelse att du var där. Har eleven inte kommit på tre veckor, fråga vad som passar bättre."
+              text: "1. Hälsa med namnet varje dag. Gör det lika varmt dagen efter en svår dag: ”Hej Nora, bra att du är här.”\n2. Ha stunden 10–30 minuter två gånger i veckan. Då väljer eleven vad ni gör, och du följer med och har roligt. Säg tid och plats enskilt till eleven, och ställ inte in stunden efter en dålig dag. Hur den går till står under Stunden.\n3. Lär känna eleven, och låt eleven lära känna dig. Ta två minuter de dagar ni inte har stunden. Fråga om det som är elevens: det hen tycker om och det som händer i hens liv, och inte om skolarbetet. ”Hur gick matchen?” Vet du inte vad eleven tycker om, lyssnar du efter det eller frågar hemmet. När eleven berättar något, kan du kort berätta något eget, men inget tungt: en dröm, något du var rädd för i hens ålder eller något du tänker på.\n4. Säg det du ser: ”Du bygger högt.” I stunden och de två minuterna rättar du inte, ger inga råd, ställer inga krav och tar inte upp det som har gått fel. Fredagens två minuter, utanför stunden, handlar om veckan och om vad eleven gjorde när det blev svårt.\n5. Håll i när eleven stöter bort dig. Ett ”töntigt” eller en axelryckning betyder inte nej. Sitt kvar tiden ut när eleven går eller inte kommer, och säg utan förebråelse att du var där. Har eleven inte kommit på tre veckor, fråga vad som passar bättre."
             - rubrik: "Caset"
               kursiv: true
               text: "Nora i åk 8 lämnar lektioner när det blir för mycket, och hon litar inte på lärare. Mentorn Samir säger, när ingen annan hör: ”Tisdagar och torsdagar efter lunch har vi tjugo minuter i musiksalen. Du bestämmer vad vi gör.” På tisdagen kommer hon och säger: ”Det här är töntigt.” Efter tre minuter går hon. ”Vi ses på torsdag”, säger Samir.\nPå torsdagen kommer hon inte. Samir sitter kvar tiden ut. Nästa morgon säger han: ”Hej Nora. Jag satt där i går. Vi ses på tisdag.” På måndagen frågar han hur det gick på matchen, som han har hört henne prata om, och får en axelryckning. Veckan efter kommer hon inte heller, och han säger samma sak.\nDen tredje veckan står hon i dörren och pekar på högtalaren: ”Får man spela vad man vill?” Hon sätter på en låt och sitter kvar. ”Den börjar lugnt och blir större. Vem är det?” säger Samir. ”Min kusin.” Samir berättar att han i åttan drömde om att bli trummis och övade på kastruller. Nora skrattar, och de lyssnar på två låtar till."
