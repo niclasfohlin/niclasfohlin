@@ -1203,6 +1203,10 @@ if (tsMp) {
     const linjeKod = readFileSync(join(rot, 'src/scripts/planpdf.ts'), 'utf8');
     const talSparr = (k) => /const ovanLinjen = \(q: \{ y: number \}\) => o\.granser\.some\(\(g\) => yv\(g\) >= q\.y \+ 3 && yv\(g\) <= q\.y \+ 13\);/.test(k) && /y: ovanLinjen\(q\) \? q\.y - 11 : q\.y \+ 5/.test(k);
     ska('pdf:ernas linje: talet står fritt från den streckade linjen', talSparr(linjeKod) && !talSparr(linjeKod.replace('y: ovanLinjen(q) ? q.y - 11 : q.y + 5', 'y: q.y + 5')));
+    // K-845: "Klasserna lär sig" när läraren har en klass. Veckans etiketter och sammanställningens rad läser samma rot
+    // (klassernasOrd). Prövat åt andra hållet.
+    const ordSparr = (ld) => ld.includes('${klassernasOrd(aktivaKlasser().length)} lär sig') && ld.includes('${klassernasOrd(klasser.length)}, om du vill') && !ld.includes('>Klasserna lär sig<');
+    ska('K-845: Klassen eller Klasserna efter antalet klasser, i veckan och i sammanställningen', s.klassernasOrd(1) === 'Klassen' && s.klassernasOrd(0) === 'Klasserna' && s.klassernasOrd(3) === 'Klasserna' && ordSparr(ldEtikett) && !ordSparr(ldEtikett.replace('${klassernasOrd(aktivaKlasser().length)} lär sig', 'Klasserna lär sig')));
     // K-690: en post i Läs mer ur referenslistan har året, som på metodens sida. Prövat åt andra hållet.
     const arSparr = (lib) => lib.includes('const ar = x.ar ? Number(x.ar) : Number(/\\((\\d{4})\\)/.exec(strang(k?.text))?.[1]) || undefined;') && lib.includes('...(ar ? { ar } : {})');
     ska('K-690: Läs mer har året ur referensen', arSparr(libLardig) && !arSparr(libLardig.replace('...(ar ? { ar } : {})', "...(x.ar ? { ar: Number(x.ar) } : {})")) && Number(/\((\d{4})\)/.exec('Rosenshine, B. (2012). Principles of instruction.')?.[1]) === 2012);

@@ -442,6 +442,8 @@ export declare const veckansKommentarer: (w: { namn: { Text: string }; steg?: nu
 export declare const SKATTNINGARNAS_GRANS: string;
 /** Frågan vid klassens knappar: "Hur gick det i 7B den här veckan?" */
 export declare const klassensFraga: (namn: string) => string;
+/** Klassen när läraren har en klass och Klasserna annars. */
+export declare const klassernasOrd: (antal: number) => 'Klassen' | 'Klasserna';
 /** Klasserna vecka för vecka, med talen och klassens medel. */
 export declare function klassernasTabell(veckor: { mandag: string }[], f: Foljd): Klasstabell;
 /** Lektionerna där läraren lade in ställena i ett lager, vecka för vecka: veckornas plats i sammanställningen, och en rad per klass, och Mina lektioner, med Ja i veckorna (K-741). */

@@ -1739,7 +1739,7 @@ export function larDigSammanstallning(plan, val, f, idag) {
     spann: larDigetsSpann(plan, f),
     klasserna: larDigetsKlasser(f),
     // Rubriken för raden, Klassen när läraren har en klass och Klasserna annars (Lina, kall läsare 2026-11-08: "Klasserna 4A.").
-    klassernasRubrik: (f.klasser ?? []).length === 1 ? 'Klassen' : 'Klasserna',
+    klassernasRubrik: klassernasOrd((f.klasser ?? []).length),
     klasstabell: klassernasTabell(axeln, f),
     stallentabell: stallenasTabell(axeln, f),
     mitt,
@@ -1805,6 +1805,11 @@ export const veckansKommentarer = (w, rubriker, fragor) => {
 export const SKATTNINGARNAS_GRANS = 'Skattningarna är dina egna och stöder dina beslut vecka för vecka. En förändring i dem visar inte metodens effekt.';
 /** Frågan vid klassens knappar. @param {string} namn klassens namn */
 export const klassensFraga = (namn) => `Hur gick det i ${namn} den här veckan?`;
+/**
+ * Klassen när läraren har en klass och Klasserna annars, en rot för sammanställningens rad och veckans etiketter (Lina, kall
+ * läsare 2026-11-08: "Klasserna 4A.", och K-845: "Klasserna lär sig" med en klass). @param {number} antal
+ */
+export const klassernasOrd = (antal) => (antal === 1 ? 'Klassen' : 'Klasserna');
 /**
  * Klasserna vecka för vecka, till sammanställningen på sidan och i pdf:en: varje klass med minst en skattning, också en
  * borttagen, med talen i veckorna där någon klass är skattad och klassens medel (medel). Inget tal sägs bara med en färg.
