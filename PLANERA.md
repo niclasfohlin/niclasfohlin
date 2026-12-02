@@ -189,6 +189,7 @@ Det som händer en lärare med en grupp under en insats, på ett ställe. Planpr
 | S47 | Ett pass behöver längre tid än planens pass för det eleverna fyller i, som gruppreflektionen varannan vecka, och läraren hämtar kalenderfilen | `M9: passen som behöver längre tid än planens pass, ur metodens fält, i planens ruta och med sin längd i kalendern`; `M15: passets längd i planen ur en rot`; `kalenderfilen har ett pass som behöver längre tid med sin längd, och säger det` |
 | S48 | Läraren öppnar sammanställningen på morgonen en dag med ett pass senare samma dag | `M12: dagens pass har varit när det är bockat, och annars först i morgon`; `sammanställningen räknar passen` |
 | S49 | Läraren gör en ny plan veckan före jul, eller har redan valt skolans lov i en annan plan | `M13: förslaget börjar efter jul och nyår och efter sommarlovet, och en ny plan har loven ur lärarens andra planer` |
+| S50 | Läraren gör planen i veckan före start, eller helgen före, och hämtar kalenderfilen, eller öppnar kalenderns händelse för uppföljningen efter insatsen | `M14: uppföljningen efter insatsen leder till Efter insatsen, och Före första passet står på dagarna som är kvar` |
 
 ## Agenterna och uppdragen
 

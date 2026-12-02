@@ -3741,7 +3741,7 @@ export const lektionsbytetsBesked = (veckan, lektionen, skattad) => `${veckan} t
  * Valen som länk: allt som avgör planen, lärarens eget mål när det finns och planens id, men aldrig gruppens eller
  * elevernas namn. Länken står efter # och skickas därför aldrig till servern eller till besöksstatistiken.
  * @param {Val} val
- * @param {{ id?: string, visa?: number | 'fore' }} [extra]
+ * @param {{ id?: string, visa?: number | 'fore' | 'efter' }} [extra]
  */
 export function kodaVal(val, extra = {}) {
   const delar = [`s=${val.start}`, `d=${[...val.dagar].sort().join('')}`, `l=${val.langd}`];
@@ -3776,7 +3776,7 @@ export function kodaVal(val, extra = {}) {
  * Valen ur en länk, eller null när länken inte är en plan. Ett värde som inte går att läsa tas bort, så att en trasig
  * länk aldrig ger en felaktig plan.
  * @param {string} hash
- * @returns {{ val: Val, id?: string, visa?: number | 'fore' } | null}
+ * @returns {{ val: Val, id?: string, visa?: number | 'fore' | 'efter' } | null}
  */
 export function lasVal(hash) {
   const p = new URLSearchParams(String(hash ?? '').replace(/^#/, ''));
@@ -3791,7 +3791,8 @@ export function lasVal(hash) {
   const borja = Number(p.get('b'));
   const minuter = Number(p.get('m'));
   const id = p.get('p') ?? '';
-  const visa = p.get('v') === 'fore' ? 'fore' : Number(p.get('v'));
+  // Vyn som länken öppnar: en vecka i planen, Före första passet eller Efter insatsen.
+  const visa = p.get('v') === 'fore' || p.get('v') === 'efter' ? /** @type {'fore' | 'efter'} */ (p.get('v')) : Number(p.get('v'));
   const mal = rentMal(p.get('mal'));
   const mitt = Number(p.get('a'));
   // Slutet är platsen för insatsens sista pass, "v3d3", och i en länk från före Planera 1.0 passets nummer (passetsPlats).
@@ -3823,7 +3824,7 @@ export function lasVal(hash) {
     ...(arPlats(slut) || (Number.isInteger(slut) && /** @type {number} */ (slut) >= 1 && /** @type {number} */ (slut) <= 999) ? { slut } : {}),
     ...(fore.length ? { fore } : {}),
   };
-  return { val, ...(/^[a-z0-9]{4,12}$/.test(id) ? { id } : {}), ...(visa === 'fore' || (Number.isInteger(visa) && visa >= 1 && visa <= 2 * LANGSTA) ? { visa } : {}) };
+  return { val, ...(/^[a-z0-9]{4,12}$/.test(id) ? { id } : {}), ...(visa === 'fore' || visa === 'efter' || (Number.isInteger(visa) && /** @type {number} */ (visa) >= 1 && /** @type {number} */ (visa) <= 2 * LANGSTA) ? { visa } : {}) };
 }
 
 /**
@@ -5321,7 +5322,7 @@ export function extraPassetsDag(plan, val) {
  * Kortskrivnings första pass på 25 minuter bokades på 15).
  * @param {{ titel: string, uppfoljning: { nar: string }[], fokus: (string | null)[], passet?: (p: Pass) => string, minuter?: (p: Pass) => number, langd?: (p: Pass) => number, extraPass?: { datum: string, text: string } }} info
  * @param {Plan} plan
- * @param {{ id: string, lank: (vecka?: number | 'fore') => string, namn?: string, nu: Date, tider?: Val['tider'], passtider?: Val['passtider'], elever?: { namn: string, fran?: string }[], minuter?: number }} o minuter: planens passlängd utan klockslag
+ * @param {{ id: string, lank: (vecka?: number | 'fore' | 'efter') => string, namn?: string, nu: Date, tider?: Val['tider'], passtider?: Val['passtider'], elever?: { namn: string, fran?: string }[], minuter?: number, idag?: string }} o minuter: planens passlängd utan klockslag; idag: dagen filen görs, i lärarens tid
  */
 export function kalenderfil(info, plan, o) {
   const stamp = o.nu.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -5372,7 +5373,18 @@ export function kalenderfil(info, plan, o) {
     // Raden heter som på sidan, Efter insatsen för den första efter insatsen (buggjakten 2026-10-25: kalendern sa "efter sista
     // passet" där sidan sa Efter insatsen).
     const nar = uppfoljningensNamn(plan, info, u.rad).toLocaleLowerCase('sv');
-    handelse(`${o.id}-u${u.rad}-${i + 1}`, !fore && u.typ !== 'efter' && uppfoljningenIVeckan(plan) ? mandagen(t.datum) : t.datum, `${info.titel}: ${fore ? `före första passet, ${nar}` : `uppföljning, ${nar}`}${vem}`, `${fore ? 'Före första passet' : 'Uppföljningen'} i planen: ${o.lank(fore ? 'fore' : t.vecka ?? undefined)}`, o.lank(fore ? 'fore' : t.vecka ?? undefined), undefined, (fore && u.typ !== 'extra') || u.typ === 'efter' || uppfoljningenIVeckan(plan) ? 5 : 1);
+    // Händelsen leder till sin vy i planen: Före första passet, veckan, och för uppföljningen efter insatsen Efter insatsen
+    // (M14, sajtens K-527: den ledde till planen utan vy).
+    const vy = fore ? 'fore' : u.typ === 'efter' ? 'efter' : t.vecka ?? undefined;
+    const veckan = (fore && u.typ !== 'extra') || u.typ === 'efter' || uppfoljningenIVeckan(plan);
+    // Görs planen i veckan före start, eller helgen före, står Före första passet på dagarna som är kvar före första passet och
+    // inte på dagar som har varit (M14, sajtens K-526). När första passet har varit står händelsen kvar på sin vecka.
+    const kvar = fore && u.typ !== 'extra' && !!o.idag && !!plan.forstaPass && o.idag > t.datum && o.idag < plan.forstaPass;
+    const borjan = kvar ? /** @type {string} */ (o.idag) : !fore && u.typ !== 'efter' && uppfoljningenIVeckan(plan) ? mandagen(t.datum) : t.datum;
+    // Dagarna som är kvar: till och med veckans fredag, eller på helgen fram till första passet.
+    const lordag = kvar ? plusDagar(mandagen(borjan), 5) : '', forsta = /** @type {string} */ (plan.forstaPass);
+    const dagar = kvar ? dagarMellan(borjan, borjan < lordag && lordag < forsta ? lordag : forsta) : veckan ? 5 : 1;
+    handelse(`${o.id}-u${u.rad}-${i + 1}`, borjan, `${info.titel}: ${fore ? `före första passet, ${nar}` : `uppföljning, ${nar}`}${vem}`, `${fore ? 'Före första passet' : 'Uppföljningen'} i planen: ${o.lank(vy)}`, o.lank(vy), undefined, dagar);
   });
   rader.push('END:VCALENDAR');
   return rader.map(vik).join('\r\n') + '\r\n';

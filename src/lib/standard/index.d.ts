@@ -580,8 +580,8 @@ export declare function veckanFor(plan: Plan, datum: string): PlanVecka | null;
 export declare function nastaPass(plan: Plan, datum: string): Pass | null;
 /** Nästa pass som inte är bockat, från och med datumet, och de bockade före det. */
 export declare function nastaObockade(plan: Plan, datum: string, gjort: (p: Pass) => boolean): { pass: Pass | null; bockade: Pass[] };
-export declare function kodaVal(val: Val, extra?: { id?: string; visa?: number | 'fore' }): string;
-export declare function lasVal(hash: string): { val: Val; id?: string; visa?: number | 'fore' } | null;
+export declare function kodaVal(val: Val, extra?: { id?: string; visa?: number | 'fore' | 'efter' }): string;
+export declare function lasVal(hash: string): { val: Val; id?: string; visa?: number | 'fore' | 'efter' } | null;
 /** Planens största längd i veckor eller pass, i länken och vid en förlängning. */
 export declare const LANGSTA: number;
 export declare const VECKODAGAR: string[];
@@ -616,7 +616,7 @@ export declare const versionsform: (s: string | undefined) => string;
 export declare function lektionernaPaVeckorna(fore: Plan, efter: Plan, lektioner: number[], minne?: Record<string, number>): { lektioner: number[]; minne: Record<string, number> };
 export declare function antalBockade(plan: Plan, gjorda: string[] | undefined): number;
 export declare function extraPassetsDag(plan: Plan, val: Val): string | undefined;
-export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: string }[]; fokus: (string | null)[]; passet?: (p: Pass) => string; minuter?: (p: Pass) => number; langd?: (p: Pass) => number; extraPass?: { datum: string; text: string } }, plan: Plan, o: { id: string; lank: (vecka?: number | 'fore') => string; namn?: string; nu: Date; tider?: Val['tider']; passtider?: Val['passtider']; elever?: { namn: string; fran?: string }[]; minuter?: number }): string;
+export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: string }[]; fokus: (string | null)[]; passet?: (p: Pass) => string; minuter?: (p: Pass) => number; langd?: (p: Pass) => number; extraPass?: { datum: string; text: string } }, plan: Plan, o: { id: string; lank: (vecka?: number | 'fore' | 'efter') => string; namn?: string; nu: Date; tider?: Val['tider']; passtider?: Val['passtider']; elever?: { namn: string; fran?: string }[]; minuter?: number; idag?: string }): string;
 /** Passens tider, rensade: veckodag till början och slut, som "09:20" och "10:00". */
 export declare function rentaTider(tider: unknown): Record<string, [string, string]>;
 export declare function rentaPasstider(passtider: unknown): Record<string, [string, string] | [string, string, number | string]>;

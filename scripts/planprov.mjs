@@ -265,6 +265,16 @@ if (tsMp) {
   const langtIcs = langKalender(30), kortareTider = langKalender(60);
   ska('kalenderfilen har ett pass som behöver längre tid med sin längd, och säger det', langtIcs.includes('DTSTART:20261102T092000') && langtIcs.includes('DTEND:20261102T101500') && !langtIcs.includes('DTEND:20261102T100000') && langtIcs.includes('DTEND:20261109T100000') && langtIcs.join('').includes('Passet behöver 55 minuter den här dagen. Händelsen är så lång.') && langtIcs.filter((r) => r.includes('Passet behöver')).length === 1
     && kortareTider.includes('DTEND:20261102T100000') && kortareTider.join('').includes('Passet behöver minst 55 minuter. Boka längre tid den dagen.') && langKalender().includes('DTEND:20261102T100000'), langtIcs.filter((r) => r.startsWith('DTEND')).slice(0, 3));
+  // M14 (K-526 och K-527): uppföljningen efter insatsen leder till Efter insatsen i planen, och när planen görs i veckan före
+  // start, eller helgen före, står Före första passet på dagarna som är kvar före första passet.
+  {
+    const handelsen = (uid, idag) => { const rader = s.kalenderfil({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader, fokus: [] }, plan, { id: 'ab12cd', lank: (v) => `https://niclasfohlin.se/x#v=${v ?? ''}`, nu: new Date(Date.UTC(2026, 9, 24, 12)), ...(idag ? { idag } : {}) }).replace(/\r\n /g, '').split('\r\n'); const h = rader.slice(rader.indexOf(`UID:ab12cd-${uid}@niclasfohlin.se`)); return h.slice(0, h.indexOf('END:VEVENT')).filter((r) => /^(DTSTART|DTEND|URL)/.test(r)).join(' '); };
+    const efterRad = plan.uppfoljning.find((u) => u.typ === 'efter').rad, foreRad = plan.uppfoljning.find((u) => u.typ === 'fore').rad;
+    ska('M14: uppföljningen efter insatsen leder till Efter insatsen, och Före första passet står på dagarna som är kvar', handelsen(`u${efterRad}-1`).endsWith('URL:https://niclasfohlin.se/x#v=efter') && handelsen(`u${foreRad}-1`) === 'DTSTART;VALUE=DATE:20261026 DTEND;VALUE=DATE:20261031 URL:https://niclasfohlin.se/x#v=fore' && handelsen('v2d1').endsWith('#v=2')
+      && handelsen(`u${foreRad}-1`, '2026-10-28').startsWith('DTSTART;VALUE=DATE:20261028 DTEND;VALUE=DATE:20261031') && handelsen(`u${foreRad}-1`, '2026-10-31').startsWith('DTSTART;VALUE=DATE:20261031 DTEND;VALUE=DATE:20261102') && handelsen(`u${foreRad}-1`, '2026-11-01').startsWith('DTSTART;VALUE=DATE:20261101 DTEND;VALUE=DATE:20261102')
+      && handelsen(`u${foreRad}-1`, '2026-10-20') === handelsen(`u${foreRad}-1`) && handelsen(`u${foreRad}-1`, '2026-10-26') === handelsen(`u${foreRad}-1`) && handelsen(`u${foreRad}-1`, '2026-11-04') === handelsen(`u${foreRad}-1`)
+      && s.kodaVal(val, { id: 'ab12cd', visa: 'efter' }).endsWith('&p=ab12cd&v=efter') && s.lasVal(`#${s.kodaVal(val, { visa: 'efter' })}`)?.visa === 'efter' && s.lasVal(`#${s.kodaVal(val, { visa: 'fore' })}`)?.visa === 'fore' && s.lasVal(`#${s.kodaVal(val)}&v=annat`)?.visa === undefined, [handelsen(`u${efterRad}-1`), handelsen(`u${foreRad}-1`, '2026-10-28'), handelsen(`u${foreRad}-1`, '2026-10-31')]);
+  }
   // M15 (Codex A13): passets längd i planen har en rot, som veckans längsta pass, sammanfattningen, rutan och kalendern läser.
   // M9: det eleverna fyller i under passet säger hur långt passet behöver vara, ur metodens fält, och planen säger vilka pass
   // som behöver längre tid när den görs.
