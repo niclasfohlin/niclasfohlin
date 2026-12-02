@@ -1219,6 +1219,8 @@ if (tsMp) {
     ska('K-639: metoderna som metoden hör ihop med är länkar i Lär dig metodens texter', relSparr(libLardig, sidaLd) && !relSparr(libLardig, sidaLd.replace(', await relateradeMetoder(m.data)', '')) && s.sakernasText('Den som behöver mer stöd får Textsamtal i grupp.', [{ namn: 'Textsamtal i grupp', adress: '/stodundervisning/textsamtal-i-grupp', versal: true }], (x, t) => `[${t}](${x.adress})`, (t) => t) === 'Den som behöver mer stöd får [Textsamtal i grupp](/stodundervisning/textsamtal-i-grupp).');
     // K-766 och K-754: rubriken Dina klasser, eftersom en grupp i metoden kan vara tre elever vid en tavla, och undervisningsgruppen
     // i hjälptexten.
+    // K-845: rubriken över stödet vid skattningen säger vad som står under den.
+    ska('K-845: Stöd när du skattar', ldEtikett.includes('<summary>Stöd när du skattar</summary>') && !ldEtikett.includes('>Det du tänker med<'));
     ska('K-766: Dina klasser, med undervisningsgruppen i hjälpen', ldEtikett.includes('<h4 id="ld-klasser-rubrik">Dina klasser</h4>') && !ldEtikett.includes('Dina klasser och grupper') && ldEtikett.includes('Skriv klassens eller undervisningsgruppens namn'));
     // K-694: i en metod där läraren läser delarna under vecka 1, som Formativ bedömning, står Läs in dig också i stegets första
     // vecka, ur samma byggsten som under Före. Prövat åt andra hållet.

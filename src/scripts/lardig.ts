@@ -361,8 +361,8 @@ function obesvaradRuta(o: PlanVecka): string {
 // ---------- Veckans stund ----------
 // Stödet vid frågorna (riggens standard, avsnitt 16): under Hur säker kärnans kryss i dåtid, och under Hur väl fungerar den
 // Så syns lärandet i klassen. Frågorna står i den ordningen i alla metoder. Metodens egen text om skattningen säger samma
-// sak som frågor, så den står i stället för listan när metoden har den, och båda står under Det du tänker med, så att
-// stunden är kort (granskningen 2026-10-30).
+// sak som frågor, så den står i stället för listan när metoden har den, och båda står under Stöd när du skattar, så att
+// stunden är kort (granskningen 2026-10-30; K-845: rubriken Det du tänker med sa inte vad som stod under den).
 const stodet = (j: number) => (j === 0 ? { rubrik: 'Kärnan, att tänka med', rader: data.karna.flatMap((k) => (k.kryss ? [k.kryss] : [])) } : { rubrik: data.larandet.rubrik, rader: data.larandet.rader });
 
 function skattningen(j: number, w: LarDigSammanstallning['veckor'][number], i: number, s: LarDigSammanstallning, o: Set<string>, medGick: boolean): string {
@@ -376,7 +376,7 @@ function skattningen(j: number, w: LarDigSammanstallning['veckor'][number], i: n
   // sak och ingen knapp avgörs av rådets ordalydelse (K-690, K-636: rådets egen knapp för en vecka till lästes ur rådets text).
   const regeln = regelRad ? `<div class="pl-paminn pl-regel"><p><b>${esc(mening(regelRad.nar))}</b> ${medSaker(veckornaMedDatum(mening(regelRad.vad), plan))}</p></div>` : '';
   const st = stodet(j);
-  const underlag = `<details class="pl-fallut" data-ruta="stod-${j}"${oppen(o, `stod-${j}`)}><summary>Det du tänker med</summary>${sk.text ? `<p>${esc(sk.text)}</p>` : st.rader.length ? `<p class="pl-etikett">${esc(st.rubrik)}</p><ul class="ld-stodlista">${st.rader.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<p class="pl-etikett">${esc(rader[egen.rad]?.nar ?? '')}</p><p>${esc(rader[egen.rad]?.vad ?? '')}</p></details>`;
+  const underlag = `<details class="pl-fallut" data-ruta="stod-${j}"${oppen(o, `stod-${j}`)}><summary>Stöd när du skattar</summary>${sk.text ? `<p>${esc(sk.text)}</p>` : st.rader.length ? `<p class="pl-etikett">${esc(st.rubrik)}</p><ul class="ld-stodlista">${st.rader.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<p class="pl-etikett">${esc(rader[egen.rad]?.nar ?? '')}</p><p>${esc(rader[egen.rad]?.vad ?? '')}</p></details>`;
   // Linjen när den har två kryss: ett kryss säger inget mer än knappen (som staplarna i Planera insatsen).
   const grafen = linjenRitas(linje) ? `<div class="pl-grafruta">${linjegraf(g, linje.varden, s.axel, { ring: varde === undefined ? i : undefined, undan: true, vidgas: true })}</div>${granslinjensText(linje.regler) ? `<p class="pl-not">${esc(granslinjensText(linje.regler))}</p>` : ''}` : '';
   const andar = skalansAndar(sk.namn, j);
