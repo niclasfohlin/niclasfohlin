@@ -90,7 +90,7 @@ const MATNING = `<script>document.fonts.ready.then(() => {
  * Korten som en sida att skriva ut. Förvalt: för varje kort ett A4 med framsidan och ett med baksidan, kortet på den
  * övre halvan. Med tvaOchTva två kort på varje A4, i arkens ordning ur standarden (strukturkortensArk), som filen med
  * alla kort: Chrome skriver ut den i ett svep, så att typsnittet och varje bild finns en gång i filen.
- * @param {{ id: string, namn: string, slag: 'par'|'grupp'|'klass', steg: string[], bild: string }[]} kort  bild är bildens adress
+ * @param {{ id: string, namn: string, slag: 'par'|'grupp'|'klass'|'kamratlarande', steg: string[], bild: string }[]} kort  bild är bildens adress
  * @param {{ typsnitt: string, tvaOchTva?: boolean, titel?: string }} o  typsnitt är mappen med Fredoka, som adress
  */
 export function kortenHtml(kort, { typsnitt, tvaOchTva = false, titel = 'Strukturkort' }) {

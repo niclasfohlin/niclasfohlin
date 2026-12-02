@@ -374,6 +374,7 @@ export const planensTexter = (d) => [
   ...(d.plan?.langdval ? [/** @type {[string, string]} */ (['Planens längdval', d.plan.langdval.text])] : []),
   ...(d.plan?.veckoval ? [/** @type {[string, string]} */ (['Planens veckoval', d.plan.veckoval.text])] : []),
   ...(d.plan?.versionsval ? [/** @type {[string, string]} */ (['Planens versionsval', d.plan.versionsval.text])] : []),
+  ...(d.plan?.variantval ? [/** @type {[string, string]} */ (['Planens variantval', d.plan.variantval.text])] : []),
   ...(d.plan?.versionsval?.versioner ?? []).flatMap((v) => (v.fore ?? []).map((t) => /** @type {[string, string]} */ ([`Planens version "${v.namn}", fore`, t]))),
   ...(d.plan?.lektionsval ? [/** @type {[string, string]} */ (['Planens lektionsval', d.plan.lektionsval.text])] : []),
   ...(d.plan?.lektionsval?.klar ? [/** @type {[string, string]} */ (['Planens lektionsval, klar', d.plan.lektionsval.klar])] : []),
@@ -2278,7 +2279,7 @@ export const planFel = (d) => [...metodplan(d).fel, ...planensRamFel(d), ...plan
  * läraren går in och planerar; den andra ökar med en ny förmåga, en tredje när ett fel lagas. Versionerna står i sajtens
  * METODER.md under Planera insatsen.
  */
-export const PLANERA = Object.freeze({ namn: 'Planera', version: '0.12.0', beta: true });
+export const PLANERA = Object.freeze({ namn: 'Planera', version: '0.13.0', beta: true });
 
 // Filnamnen på det som laddas ner ur planen, lika för alla metoder (sajtens K-519; Niclas 2026-10-25: "Kan du standardisera
 // dess namn? Alltså elevens namn, metod och datum som placeholders för den. Annars heter alla sammanställningar samma"):
@@ -3979,23 +3980,33 @@ export const julveckorna = (dagar, idag) => [...new Set(dagar.filter((d) => iJul
  */
 export const julensText = (veckor, vad, plats) => (veckor.length ? `Planen har ${vad} i ${uppraknat(veckor)}, vid jul och nyår, när de flesta skolor har jullov. Är det lov hos er, tryck på ${veckor.length > 1 ? 'veckorna' : 'veckan'} ${plats}.` : '');
 /**
- * Veckorna som går att trycka som lov i båda lagren (granskningen rot-3, fynd 21): från en måndag till veckan efter planen,
- * eller till metodens sista uppföljning när den kommer senare, förbi sommarlovet, och en vecka till i var ände när den är lov,
- * så att ett lov på flera veckor går att trycka in (Niclas 2026-10-25). Högst 70 veckor.
+ * Veckorna som går att trycka som lov i båda lagren (granskningen rot-3, fynd 21): från Före-veckan, där ett lov flyttar det
+ * som görs före start en vecka tidigare (plan.fore), till veckan efter planen, eller till metodens sista uppföljning när den
+ * kommer senare, förbi sommarlovet, och en vecka till efter den sista när den är lov, så att ett lov på flera veckor går att
+ * trycka in (Niclas 2026-10-25: "markera 52 som lov ... så finns ingen till vecka som knapp efter"). Raden börjar aldrig före
+ * Före-veckan och aldrig i en vecka före planen som redan har varit: förut började Planera insatsen två veckor före planen, också
+ * med veckor som hade varit, och raden växte bakåt med en vecka för varje lov först i den, så att veckorna såg ut att flytta bakåt
+ * fast planen flyttade fram (Niclas 2026-12-02: "det fanns veckor innan starten i datum och om man tog bort vecka 1 flyttades
+ * veckan bakåt istället för framåt"). Före-veckan heter Före på knappen (lovetsEtikett). Högst 70 veckor.
  * @param {Plan} plan
  * @param {Val} val
- * @param {string} fran planens första måndag eller före
+ * @param {string} fran måndagen i veckan planen börjar, som valen säger den
+ * @param {string} [idag] dagens datum: veckor före planen som har varit står inte i raden
  */
-export function lovveckornaAttValja(plan, val, fran) {
+export function lovveckornaAttValja(plan, val, fran, idag) {
   const lov = new Set(val.lov ?? []);
-  let forsta = fran, sista = plusDagar(plan.efter, 7);
+  const fore = plan.fore?.mandag;
+  let forsta = fore && fore < fran ? fore : fran;
+  if (idag) { const nu = mandagen(idag); const tidigast = nu < fran ? nu : fran; if (forsta < tidigast) forsta = tidigast; }
+  let sista = plusDagar(plan.efter, 7);
   const sistaUppf = plan.uppfoljning.flatMap((u) => u.tillfallen.map((t) => mandagen(t.datum))).reduce((a, b) => (b > a ? b : a), '');
   if (sistaUppf > sista) sista = sistaUppf;
   for (let i = 0; i < 10 && iSommarlovet(sista); i++) sista = plusDagar(sista, 7);
-  for (let i = 0; i < 10 && lov.has(veckonyckel(forsta)); i++) forsta = plusDagar(forsta, -7);
   for (let i = 0; i < 10 && lov.has(veckonyckel(sista)); i++) sista = plusDagar(sista, 7);
   return mandagarna(forsta, sista).slice(0, 70);
 }
+/** Etiketten på en vecka i lovets rad: Före för veckan där det som görs före start står (plan.fore), och annars ingen. @param {Plan} plan @param {string} mandag */
+export const lovetsEtikett = (plan, mandag) => (plan.fore?.mandag === mandag ? 'Före' : '');
 export const skolveckansText = (mandag) => `${kalendervecka(isoVecka(mandag).vecka)}, ${spannKort(mandag, skolveckan(mandag).till)}`;
 /**
  * Hur lång en period är i ord, som Före i Lär dig metoden: dagarna upp till fem, och sedan omkring så många veckor, aldrig färre

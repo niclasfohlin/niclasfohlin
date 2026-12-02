@@ -8,8 +8,9 @@
 //               "en topplista över de 5 mest tittade på och nedladdade strukturerna i verktyget", och 2026-11-01 "Vi kör
 //               sex", så att korten fyller hela rader i telefonen och på datorn; TOPPLISTANS_ANTAL i standarden). Bygget skriver
 //               listan som den var (src/data/strukturer-topp.json), och sidan visar den.
-//   Raderna     Par, Grupp och Klass som rader i slagets färg som fälls ut, med korten i två spalter i telefonen och tre på
-//               en bred skärm (formen som valdes i fas 0, underlag/prov/strukturer/granskning/ide-*.md).
+//   Raderna     Par, Grupp, Klass och Kamratlärande (en metods egna kort, K-835) som rader i slagets färg som fälls ut,
+//               med korten i två spalter i telefonen och tre på en bred skärm (formen som valdes i fas 0,
+//               underlag/prov/strukturer/granskning/ide-*.md).
 //   Bocken      Varje kort har en bock som lägger strukturen i listan Att skriva ut (Kortlistan.astro), som på Ta fram
 //               en aktivitet.
 //   Alla        Filen med alla kort, två på varje A4, i radernas ordning (scripts/strukturer/kort.mjs).
@@ -19,15 +20,23 @@ import Kortet from '../../components/Strukturkortet.astro';
 import { strukturerna, strukturernasMetod, ALLA_KORTENS_ADRESS, allaKortensStorlek, topplistanIBygget, slagensStil, SLAGEN, TVA_PA_A4 } from '../../lib/strukturer';
 import { symbol } from '../../../scripts/strukturer/symboler.mjs';
 import { TOPPLISTANS_ANTAL } from '../../lib/standard/index.js';
+import { publicerade } from '../../lib/innehall';
 
 const alla = await strukturerna();
 const medId = new Map(alla.map((s) => [s.id, s]));
 const topp = topplistanIBygget(new Set(medId.keys())).map((id) => medId.get(id)!);
 const metoden = await strukturernasMetod();
-const rader = SLAGEN.map((s) => ({ ...s, strukturer: alla.filter((x) => x.data.slag === s.slag) }));
+// En kategori med en metods egna kort leder till metoden (kalla.metod, K-835).
+const metoderna = await publicerade('undervisningsmetoder');
+const rader = SLAGEN.map((s) => {
+  const strukturer = alla.filter((x) => x.data.slag === s.slag);
+  const id = strukturer.map((x) => ('metod' in x.data.kalla ? x.data.kalla.metod : '')).find(Boolean);
+  const m = id ? metoderna.find((x) => x.id === id) : undefined;
+  return { ...s, strukturer, metod: m ? { id: m.id, titel: m.data.titel } : undefined };
+}).filter((r) => r.strukturer.length);
 const PIL = '<svg class="st-hylla-pil" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const titel = 'Strukturer';
-const beskrivning = `${alla.length} strukturer för samarbete i par, i grupp och i hela klassen, med stegen, förslag på användning och strukturkort att skriva ut, två på varje A4.`;
+const beskrivning = `${alla.length} strukturer för samarbete i par, i grupp och i hela klassen och för kamratlärande, med stegen, förslag på användning och strukturkort att skriva ut, två på varje A4.`;
 ---
 
 <Base title={titel} description={beskrivning} tryckText="© Niclas Fohlin · niclasfohlin.se/strukturer">
@@ -36,7 +45,7 @@ const beskrivning = `${alla.length} strukturer för samarbete i par, i grupp och
       <header>
         <p class="meta brodsmula"><a href="/metoder">Metoder</a>{metoden && <> · <a href={`/metoder/${metoden.id}`}>{metoden.data.titel}</a></>} · Strukturer</p>
         <h1>{titel}</h1>
-        <p class="ingress">Kort för samarbete i par, i grupp och i hela klassen. Tryck på en struktur för stegen och förslag på användning, och på bocken för att lägga kortet i listan att skriva ut.</p>
+        <p class="ingress">Kort för samarbete i par, i grupp och i hela klassen, och för kamratlärande. Tryck på en struktur för stegen och förslag på användning, och på bocken för att lägga kortet i listan att skriva ut.</p>
         {/* Syftet först (Niclas 2026-11-01: "någon text i hela att viktigast inte att pressa på med strukturer. Utan att
             undervisningen syfte är det viktiga. Strukturer kan däremot hjälpa läraren effektivisera samarbete och hjälpa eleverna
             ha fokus på lärandet än hur de ska samarbeta. Särskilt när de känner igen strukturen från förut"). */}
@@ -61,7 +70,7 @@ const beskrivning = `${alla.length} strukturer för samarbete i par, i grupp och
         <details class="st-hylla" data-slag={r.slag} style={slagensStil(r.slag)} open={i === 0}>
           <summary><Fragment set:html={symbol(r.slag)} /><span class="st-hylla-namn">{r.namn}</span><span class="st-hylla-antal">{r.strukturer.length} strukturer</span><Fragment set:html={PIL} /></summary>
           <div class="st-hylla-inne">
-            <p class="st-hylla-text">{r.text}</p>
+            <p class="st-hylla-text">{r.text}{r.metod && <>{" "}Korten hör till metoden <a href={`/metoder/${r.metod.id}`}>{r.metod.titel}</a>.</>}</p>
             <ol class="st-kort-lista">
               {r.strukturer.map((s) => <Kortet s={s} />)}
             </ol>
@@ -70,7 +79,7 @@ const beskrivning = `${alla.length} strukturer för samarbete i par, i grupp och
       ))}
 
 
-      <p class="upphov">Strukturerna kommer ur Niclas Fohlins bank för kooperativt lärande. Bilderna och korten © Niclas Fohlin.</p>
+      <p class="upphov">Strukturerna kommer ur Niclas Fohlins bank för kooperativt lärande, och korten under Kamratlärande ur metoden Kamratlärande. Bilderna och korten © Niclas Fohlin.</p>
     </article>
     <Kortlistan verktyg="strukturer" />
   </div>

@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parse } from 'yaml';
-import { undervisningsmetodensFel, metodensFilmnamn, lagretsFel, lagretIFilen } from '../src/lib/standard/index.js';
+import { undervisningsmetodensFel, metodensFilmnamn, lagretsFel, lagretIFilen, bildtextFel } from '../src/lib/standard/index.js';
 
 const args = process.argv.slice(2);
 const id = args.find((a) => !a.startsWith('--'));
@@ -25,6 +25,13 @@ const text = readFileSync(fil, 'utf8');
 const d = parse(text);
 // 1. Fälten, med standardens prov, som sajtens schema också kör (src/lib/standard/undervisningsmetod.js).
 const fel = undervisningsmetodensFel(d);
+// Samma mening två gånger i rad i ett fält (Kamratlärande 2026-12-02: karna.text och karna.grundregel hade var sin mening
+// dubbel efter en språkrunda, och ingen kontroll såg det).
+const texterna = (x, v = '') => (typeof x === 'string' ? [[v, x]] : Array.isArray(x) ? x.flatMap((y, i) => texterna(y, `${v}[${i}]`)) : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, y]) => texterna(y, v ? `${v}.${k}` : k)) : []);
+for (const [falt, t] of texterna(d)) {
+  const m = t.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length > 15);
+  for (let i = 1; i < m.length; i++) if (m[i] === m[i - 1]) fel.push(`${falt} har samma mening två gånger i rad: "${m[i].slice(0, 70)}"`);
+}
 // Lagret i lärarens lektion, som sajtens bygge prövar med sajtens datafil (src/lib/innehall.ts): en metod med grepp eller ställen
 // som sidan inte kan rita stannar här, före leveransen, och inte först i sajtens bygge (K-743).
 const lagretsData = JSON.parse(readFileSync(new URL('../src/data/lagret.json', import.meta.url), 'utf8'));
@@ -65,7 +72,16 @@ else {
   }
 }
 
-// 3. Filmerna.
+// 3. Bildtexterna i riggens pabordet.json, som sidan och Word-filen visar under bladen och under tabellerna (idébilderna):
+// sajtens bygge stannar på en bildtext som bryter mot regeln, så leveransprovet gör det också (STIL.md under Bildtexter;
+// Kamratlärande 2026-12-02, där bilden Så sätter du paren hade 277 tecken och stoppade sajtens bygge först).
+const pabordet = join(ut, 'pabordet.json');
+if (existsSync(pabordet)) {
+  const p = JSON.parse(readFileSync(pabordet, 'utf8'));
+  for (const b of Array.isArray(p) ? p : p.bilder ?? []) { const f = bildtextFel(b, { blad: String(b.rubrik ?? '').startsWith('Blad: ') }); if (f.length) fel.push(`pabordet.json, bild ${b.nr ?? '?'} ("${b.rubrik ?? ''}"): ${f.join('; ')}`); }
+}
+
+// 4. Filmerna.
 for (const namn of metodensFilmnamn(d)) for (const ext of ['', '-1', '-2', '-3', '-4']) if (!existsSync(join(ut, `${namn}${ext}.svg`))) fel.push(`out/${id}/${namn}${ext}.svg saknas${namn === 'film' ? '' : ` (extrafilm ${namn.slice(4)})`}`);
 
 if (fel.length) { console.error(`metodriggprov: ${id}, ${fel.length} fel:\n  ${fel.join('\n  ')}`); process.exit(1); }

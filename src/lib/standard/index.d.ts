@@ -147,7 +147,9 @@ export declare const iJulen: (datum: string) => boolean;
 export declare const julveckorna: (dagar: string[], idag: string) => string[];
 export declare const julensText: (veckor: string[], vad: string, plats: string) => string;
 /** Veckorna som går att trycka som lov. */
-export declare function lovveckornaAttValja(plan: Plan, val: Val, fran: string): string[];
+export declare function lovveckornaAttValja(plan: Plan, val: Val, fran: string, idag?: string): string[];
+/** Etiketten på en vecka i lovets rad: Före för veckan där det som görs före start står. */
+export declare const lovetsEtikett: (plan: Plan, mandag: string) => string;
 /** Samlingens led i statistikens namn. */
 export declare const SAMLINGARNAS_LED: Readonly<{ stodundervisning: string; metoder: string }>;
 /** Skolveckan i ord: "v. 47, 16–20 nov". */
@@ -1008,6 +1010,14 @@ export declare const metodensFilmnamn: (d: { film?: unknown; filmer?: { nr: numb
 export declare function forstaLektionensMinuter(d: Record<string, any>, nar?: string): { fas: string; tid: string; fraser: string[] }[];
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess nar. */
 export declare const variantensAnkare: (nar: string) => string;
+/** Metodens varianter i valets ordning, där den första är metoden själv (K-836). */
+export declare const metodensVarianter: (d: any) => { id: string; namn: string; text: string; horTill?: string | { id: string; namn: string }; fran?: string; lektion?: string; tid?: string; period?: string; progression?: any; checklista?: any; uppfoljning?: any[] }[];
+/** Formen som varianten hör till, med namnet när metoden ger det. */
+export declare const variantensForm: (v: { horTill?: string | { id: string; namn: string } }) => { id: string; namn: string } | undefined;
+/** Metoden i varianten: metodens fält med variantens ovanpå. */
+export declare function metodIVarianten<T>(d: T, id: string | undefined): T;
+/** Felen i metodens varianter och i stödet för valet (plan.variantval). */
+export declare function metodensVarianterFel(d: any): string[];
 /** Vägen till måndag när den första hela lektionen kommer efter vecka 1: vecka 1 ur forsta.text, den korta formen och veckorna för den hela lektionen. Null i ett lektionsförlopp. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function vagenTillMandag(d: Record<string, any>): { vecka1: string; kort: { nar: string; rubrik: string; ankare: string; minuter: { fas: string; tid: string; fraser: string[] }[] } | null; hel: { namn: string; nar: string } } | null;
@@ -1016,7 +1026,7 @@ export declare function vagenTillMandag(d: Record<string, any>): { vecka1: strin
 export declare function lathundensSidor(d: Record<string, any>): LathundSida[];
 
 /** Strukturernas slag med namnet för läsaren och färgen, en rot för kortet, filtret, sidan och symbolerna (K-650). */
-export declare const STRUKTURENS_SLAG: Readonly<Record<'par' | 'grupp' | 'klass', { namn: string; farg: string; ljus: string }>>;
+export declare const STRUKTURENS_SLAG: Readonly<Record<'par' | 'grupp' | 'klass' | 'kamratlarande', { namn: string; farg: string; ljus: string }>>;
 /** Gränserna för en struktur: stegens antal och längd, förslagens antal och meningar, områdena och årskurserna. */
 export declare const STRUKTURENS_GRANSER: Readonly<{
   steg: Readonly<{ minst: number; 'högst': number; tecken: number; allaTecken: number }>;
@@ -1026,8 +1036,9 @@ export declare const STRUKTURENS_GRANSER: Readonly<{
 }>;
 /** Kontrollsumman över bankens fält i en struktur: namnet, andra namn, syftet och stegen. */
 export declare function strukturensSumma(s: { namn?: string; andra?: string[]; syfte?: string; steg?: string[] }): string;
+export declare function metodkortetsSumma(s: { namn?: string; andra?: string[]; syfte?: string; steg?: string[]; slag?: string; bild?: { scen?: string; alt?: string }; forslag?: { omrade: string; arskurs: string; amne?: string; text: string }[] }): string;
 /** Felen i en struktur, som en lista. Ett utkast får sakna bild, förslag och prövning. */
-export declare function strukturensFel(s: { namn?: string; andra?: string[]; syfte?: string; kalla?: { summa: string }; slag?: string; steg?: string[]; bild?: { scen?: string; alt?: string }; forslag?: { omrade: string; arskurs: string; amne?: string; text: string }[]; provad?: { datum: string; svar: string }; utkast?: boolean }): string[];
+export declare function strukturensFel(s: { namn?: string; andra?: string[]; syfte?: string; kalla?: { summa: string; metod?: string }; slag?: string; steg?: string[]; bild?: { scen?: string; alt?: string }; forslag?: { omrade: string; arskurs: string; amne?: string; text: string }[]; provad?: { datum: string; svar: string }; utkast?: boolean }): string[];
 /** Arken när strukturkort skrivs ut två och två: framsidorna och sedan baksidorna i samma ordning, med kortens platser. */
 export declare function strukturkortensArk(antal: number): { del: 'fram' | 'bak'; uppe: number; nere: number | null }[];
 /** Kontrollsumman över det ett strukturkort visar: namnet, slaget, stegen och scenens fil. */

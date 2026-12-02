@@ -26,6 +26,8 @@ const UNDANTAG = [
   [/^(tid|period)$/, 'faktan, som sidan skriver i fast form (faktaIFastForm i standarden)'],
   [/^uppfoljning\.rader\.tid$/, 'uppföljningens tid, som planen läser (tolkaTid) och läsaren ser i rubriken nar'],
   [/^(planeringsmall|observation)\.|^karna\.komponenter\.kryss$/, 'de tomma mallarna, som står på sidan som bilder av bladen'],
+  // Varianterna (K-836): det som bara Lär dig metoden läser, som riggens paritet (build/paritet.mjs, UNDANTAG) hoppar över.
+  [/^varianter\.(namn|horTill|fran|lektion|tid|period|checklista|uppfoljning)(\.|$)|^varianter\.progression\.rader\.(fraga|fokus|led)$/, 'det i varianterna som bara Lär dig metoden läser'],
 ];
 // Texter som riggens pdf med allt ännu inte har, fast sidan visar dem, med postens nummer:
 // [/metodens id: fältets väg/, 'vad', 'K-nnn']. Raden tas bort när riggen har byggt om, och provet stannar då på varje text

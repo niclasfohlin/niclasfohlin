@@ -10,12 +10,16 @@ import { meningarna } from './text.js';
  * står i en form samtidigt, grupp när kärnan kräver tre eller fler vid sitt bord, par när kärnan sker i par. Färgerna är
  * skilda från ämnenas och hämtade ur bildernas färger, och färgen bär aldrig slaget ensam: symbolen och ordet gör det, också
  * i svartvitt.
- * @type {Readonly<Record<'par' | 'grupp' | 'klass', { namn: string, farg: string, ljus: string }>>}
+ * @type {Readonly<Record<'par' | 'grupp' | 'klass' | 'kamratlarande', { namn: string, farg: string, ljus: string }>>}
  */
 export const STRUKTURENS_SLAG = Object.freeze({
   par: Object.freeze({ namn: 'Par', farg: '#2a7a96', ljus: '#dcedf3' }),
   grupp: Object.freeze({ namn: 'Grupp', farg: '#a8730e', ljus: '#f6ead2' }),
   klass: Object.freeze({ namn: 'Klass', farg: '#b8475f', ljus: '#f6e0e5' }),
+  // En metods egna kort, i en egen kategori (Niclas 2026-12-01 om Kamratlärandes kort: "Nya ska inte in i grundbokens
+  // bank. De kan däremot finns på struktursidan sen på sajten under "Kamratlärande" som kategori"). Färgen är bildernas
+  // lila, mörkare, skild från Skrivnings plommon.
+  kamratlarande: Object.freeze({ namn: 'Kamratlärande', farg: '#6a55a3', ljus: '#ebe6f5' }),
 });
 
 /**
@@ -27,7 +31,9 @@ export const STRUKTURENS_SLAG = Object.freeze({
 export const STRUKTURENS_GRANSER = Object.freeze({
   steg: Object.freeze({ minst: 4, högst: 8, tecken: 140, allaTecken: 720 }),
   forslag: Object.freeze({ antal: 4, meningar: Object.freeze([3, 5]) }),
-  omraden: Object.freeze(['lasning', 'skrivning', 'matematik', 'socialt']),
+  // Ämnen för förslag i ämnen utan läsning, skrivning eller räkning i kärnan, som idrott, musik och slöjd (riggens
+  // Kamratlärande, kortet En gör, en coachar, 2026-12-02), med samma namn som området i Metoders metodkort.
+  omraden: Object.freeze(['lasning', 'skrivning', 'matematik', 'socialt', 'amnen']),
   arskurser: Object.freeze(['F–3', '4–6', '7–9']),
 });
 
@@ -39,10 +45,26 @@ export const STRUKTURENS_GRANSER = Object.freeze({
  * @returns {string}
  */
 export function strukturensSumma(s) {
-  const t = JSON.stringify([s.namn ?? '', s.andra ?? [], s.syfte ?? '', s.steg ?? []]);
+  return fnv(JSON.stringify([s.namn ?? '', s.andra ?? [], s.syfte ?? '', s.steg ?? []]));
+}
+/** FNV-1a på 32 bitar, som åtta hexadecimala tecken. @param {string} t */
+function fnv(t) {
   let h = 0x811c9dc5;
   for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
+}
+
+/**
+ * Kontrollsumman för en metods egna kort (kalla.metod), som Kamratlärandes: allt i kortet kommer ur metoden hos riggen,
+ * också slaget, bilden och förslagen, så summan räknas över dem alla. Intaget (scripts/strukturer/intag.mjs --metod)
+ * skriver den, och schemat stannar bygget när kortet har ändrats för hand: ändra kortet i metoden och ta in det igen.
+ * @param {{ namn?: string, andra?: string[], syfte?: string, steg?: string[], slag?: string, bild?: { scen?: string, alt?: string }, forslag?: { omrade: string, arskurs: string, amne?: string, text: string }[] }} s
+ * @returns {string}
+ */
+export function metodkortetsSumma(s) {
+  const bild = s.bild ? { scen: s.bild.scen ?? '', alt: s.bild.alt ?? '' } : null;
+  const forslag = (s.forslag ?? []).map((f) => [f.omrade, f.arskurs, f.amne, f.text]);
+  return fnv(JSON.stringify([s.namn ?? '', s.andra ?? [], s.syfte ?? '', s.steg ?? [], s.slag ?? '', bild, forslag]));
 }
 
 /**
@@ -66,7 +88,9 @@ export function strukturkortetsInnehall(s, scen) {
  * verktyget Strukturer, i den ordning de skrivs ut. Korten skrivs ut två och två, så att ett jämnt antal fyller arken (Niclas
  * samma dag: "eftersom de skrivs ut två och två bör du välja ut en till så det blir 6st"). Sajten prövar att varje id finns.
  */
-export const METODENS_STRUKTURKORT = Object.freeze({ minst: 2, högst: 8 });
+// Högst 16: Niclas 2026-12-01 om Kamratlärandes egna kort, "Minst 12 till max 16 kort". Den förra gränsen, åtta, kom
+// till med Kooperativt lärandes sex kort och hade inget eget skäl.
+export const METODENS_STRUKTURKORT = Object.freeze({ minst: 2, högst: 16 });
 /**
  * Felen i en metods fält strukturkort, som en lista; tomt när fältet saknas.
  * @param {unknown} sk
@@ -152,14 +176,16 @@ export function strukturnamnetI(namn, text) {
 /**
  * Felen i en struktur, som en lista. En struktur som är utkast får sakna bild och förslag; en struktur som visas har
  * båda, och bilden har sitt textalternativ.
- * @param {{ namn?: string, andra?: string[], syfte?: string, slag?: string, steg?: string[], kalla?: { summa: string }, bild?: { scen?: string, alt?: string }, forslag?: { omrade: string, arskurs: string, amne?: string, text: string }[], utkast?: boolean }} s
+ * @param {{ namn?: string, andra?: string[], syfte?: string, slag?: string, steg?: string[], kalla?: { summa: string, metod?: string }, bild?: { scen?: string, alt?: string }, forslag?: { omrade: string, arskurs: string, amne?: string, text: string }[], utkast?: boolean }} s
  * @returns {string[]}
  */
 export function strukturensFel(s) {
   const fel = [];
   const g = STRUKTURENS_GRANSER;
   if (!s.namn) fel.push('Strukturen har inget namn.');
-  if (s.kalla && s.kalla.summa !== strukturensSumma(s)) fel.push(`Namnet, andra namn, syftet eller stegen i ${s.namn} skiljer sig från bankens post vid intaget: ändra dem i grundbokens bank och kör node scripts/strukturer/intag.mjs, inte i filen.`);
+  if (s.kalla && 'metod' in s.kalla) {
+    if (s.kalla.summa !== metodkortetsSumma(s)) fel.push(`${s.namn} skiljer sig från kortet i metoden ${s.kalla.metod} vid intaget: ändra kortet i metoden och kör node scripts/strukturer/intag.mjs --metod ${s.kalla.metod}, inte i filen.`);
+  } else if (s.kalla && s.kalla.summa !== strukturensSumma(s)) fel.push(`Namnet, andra namn, syftet eller stegen i ${s.namn} skiljer sig från bankens post vid intaget: ändra dem i grundbokens bank och kör node scripts/strukturer/intag.mjs, inte i filen.`);
   if (!(s.slag in STRUKTURENS_SLAG)) fel.push(`Slaget ${s.slag} finns inte: ${Object.keys(STRUKTURENS_SLAG).join(', ')}.`);
   const steg = s.steg ?? [];
   if (steg.length < g.steg.minst || steg.length > g.steg.högst) fel.push(`Strukturen har ${steg.length} steg; ett kort har ${g.steg.minst} till ${g.steg.högst}.`);

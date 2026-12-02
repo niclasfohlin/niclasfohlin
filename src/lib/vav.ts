@@ -15,7 +15,7 @@ import { CENTRALA, lasbarAdress, tolkaTextplats, type Central } from './centrala
 import { passar, sammaRubrik, tolkaEfter, type FilmPlats } from './film';
 import { bildensAdress, slagensStil, strukturensAdress, strukturernaAv } from './strukturer';
 import { strategiernaAv, strategiensAdress, strategiernasStil } from './strategier';
-import { METODERS_SADD } from './metodersadd';
+import { METODERS_SADD, metodersInte } from './metodersadd';
 import { INNEHALL, INNEHALLETS_ADRESS, INNEHALLETS_BILD, INNEHALLETS_STIL } from './innehallsverktyg';
 import { strukturnamnetI } from './standard/index.js';
 
@@ -65,6 +65,12 @@ const raderFor = (metod: string, c: Central, bank: Bank = 'stodundervisning'): R
 };
 
 type MetodForVav = { centrala?: { id: string; efterText: string }[] };
+/** Namnen som metoden nämner utan att använda verktygets del, med skälet (inte i registret), i båda bankerna. */
+const inteFor = (sak: string, metod: string, bank: Bank): Record<string, string> => {
+  if (bank === 'undervisningsmetoder') return metodersInte(sak, metod);
+  const ja = saker[sak]?.ja?.[metod];
+  return typeof ja === 'object' ? (ja as { inte?: Record<string, string> }).inte ?? {} : {};
+};
 function vavAv(metod: string, d: MetodForVav, c: Central, r: Rad, bank: Bank = 'stodundervisning'): Vav {
   const delar = DELAR[c.id]?.(r.delar ?? [], `${bank === 'undervisningsmetoder' ? `sådden i Metoder, ${c.id}` : `src/data/sadd.json, ${c.id}`}, ${metod}`, r) ?? [];
   return {
@@ -74,7 +80,8 @@ function vavAv(metod: string, d: MetodForVav, c: Central, r: Rad, bank: Bank = '
     delar,
     // Nämner metoden ingen av delarna, arbetar eleverna i samma form utan att metoden säger det, och etiketten säger det.
     // Ett kort som är verktyget självt, som Innehåll, är aldrig en del som metoden nämner: etiketten säger delen av lektionen.
-    namngivna: !delar.length || delar.some((x) => x.id !== c.id && [x.namn, ...x.andra].some((n) => namnetI(n, d, c.id === 'strategier'))),
+    // Ett namn i registrets inte nämner metoden utan att använda delen, som verbet Turas om först i en cell (K-840).
+    namngivna: !delar.length || delar.some((x) => x.id !== c.id && [x.namn, ...x.andra].some((n) => !(n in inteFor(c.id, metod, bank)) && namnetI(n, d, c.id === 'strategier'))),
     om: r.om,
     slag: r.slag ?? 'form',
     // Knappen står redan på platsen när metoden visar verktyget där med fältet centrala (src/lib/centrala.ts).
@@ -84,10 +91,11 @@ function vavAv(metod: string, d: MetodForVav, c: Central, r: Rad, bank: Bank = '
   };
 }
 /**
- * Det som vävs in i en metod i Metoder (K-702; Niclas 2026-11-03: "Du får ju sådda även denna med små bilder på strategierna
- * på rätt ställe från verktyget"): metoderna där har inga filmplatser, så platsen är sidans egen form, som filmerna i Metoder
- * anger den (steg N för lektionens del N, karna: <komponent>, tabell: <rubrik> och arbetsomradet), och rutan är densamma som
- * i Stödundervisning (Vavruta.astro). Platserna står i sajtens register, src/data/strategier-i-metoder.json.
+ * Det som vävs in i en metod i Metoder (K-702; Niclas 2026-11-03: "Du får ju sådda även denna med små bilder på
+ * strategierna på rätt ställe från verktyget"): metoderna där har inga filmplatser, så platsen är sidans egen form, som
+ * filmerna i Metoder anger den (steg N för lektionens del N, karna: <komponent>, tabell: <rubrik>, exempel: <amne> och
+ * arbetsomradet), och rutan är densamma som i Stödundervisning (Vavruta.astro). Platserna står i sajtens register,
+ * src/data/strategier-i-metoder.json.
  */
 export function vavtIMetoder(metod: string, d: object): (Vav & { efter: string })[] {
   return vavda().flatMap((c) => raderFor(metod, c, 'undervisningsmetoder').map((r) => ({ ...vavAv(metod, d as MetodForVav, c, r, 'undervisningsmetoder'), efter: r.efter })));

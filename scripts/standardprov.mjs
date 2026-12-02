@@ -29,7 +29,7 @@ for (const f of readdirSync(mapp).filter((x) => /\.(js|d\.ts)$/.test(x))) {
   }
 }
 
-const { delarnaAv, friTabellensPlats, hanvisadeMetodersFel, lagretsVagTillMandag, planerasNamn, planerasRad, relateradeAv, slagensOrd, utfallensGranser, undervisningsmetodensFel, EFFEKTENS_GRANSER, effektensSkala, platsenAv100, UNDERVISNINGSMETODENS_DELAR, delarnasText, laget, NIVAORD, NIVAERNAS_FORKLARING, bankensVal, bankensRutor, bankensValPassar, bankensValUr, BANKENS_LAGEN, spannUr, spannText, SYFTEN, ANVANDS_I, STODETS_GRUPPER, SVARIGHETENS_GRUPPER, svarighetensNiva, kostnadensNiva, SVARIGHETENS_ORD, KOSTNADENS_ORD, larandetIKort, lathundensSidor, MED_DIG_PA_VAGEN, forstaLektionensMinuter, meningarna, slugAv, UPPTAGNA_LED, innehallstaggar, postensRad, postFel, databasFel, hamtplan, fastaAntal, fohlinHanvisningar, mojligaUpplagg, faktaIFastForm, meningarI, bildtextFel, primaraOmraden, PRIMARA_REGELN, forstaLektionensForm, SLAGENS_FORM, veckansRubrik, vagenTillMandag, variantensAnkare, LARANDETS_OMRADEN, ARBETSLAGETS_MOTEN, arbetslagetsMoten, litenForsta, utanRadbrytning, metodensFilmnamn, FAKTANS_MATERIAL, OMRADENAS_RAD, STRUKTURENS_SLAG, strukturensFel, strukturensSumma, strukturkortensArk, strukturkortensFel, strukturernasTopplista, strukturnamnetI, strategiensFel, strategikortensFel, mening, rutinensRubrik, utfallsord, utfallensRegel, exempletsEtiketter, utfallensPar } = await import(pathToFileURL(join(mapp, 'index.js')).href);
+const { delarnaAv, friTabellensPlats, hanvisadeMetodersFel, lagretsVagTillMandag, planerasNamn, planerasRad, relateradeAv, slagensOrd, utfallensGranser, undervisningsmetodensFel, EFFEKTENS_GRANSER, effektensSkala, platsenAv100, UNDERVISNINGSMETODENS_DELAR, delarnasText, laget, NIVAORD, NIVAERNAS_FORKLARING, bankensVal, bankensRutor, bankensValPassar, bankensValUr, BANKENS_LAGEN, spannUr, spannText, SYFTEN, ANVANDS_I, STODETS_GRUPPER, SVARIGHETENS_GRUPPER, svarighetensNiva, kostnadensNiva, SVARIGHETENS_ORD, KOSTNADENS_ORD, larandetIKort, lathundensSidor, MED_DIG_PA_VAGEN, forstaLektionensMinuter, meningarna, slugAv, UPPTAGNA_LED, innehallstaggar, postensRad, postFel, databasFel, hamtplan, fastaAntal, fohlinHanvisningar, mojligaUpplagg, faktaIFastForm, meningarI, bildtextFel, primaraOmraden, PRIMARA_REGELN, forstaLektionensForm, SLAGENS_FORM, veckansRubrik, vagenTillMandag, variantensAnkare, LARANDETS_OMRADEN, ARBETSLAGETS_MOTEN, arbetslagetsMoten, litenForsta, utanRadbrytning, metodensFilmnamn, FAKTANS_MATERIAL, OMRADENAS_RAD, STRUKTURENS_SLAG, strukturensFel, strukturensSumma, metodkortetsSumma, metodensVarianterFel, metodIVarianten, strukturkortensArk, strukturkortensFel, strukturernasTopplista, strukturnamnetI, strategiensFel, strategikortensFel, mening, rutinensRubrik, utfallsord, utfallensRegel, exempletsEtiketter, utfallensPar } = await import(pathToFileURL(join(mapp, 'index.js')).href);
 const fall = [
   ['Två lösningar', 'tva-losningar'], ['Lärarens sida', 'lararens-sida'], ['Bas', 'bas'], ['Problem och lösning', 'problem-och-losning'],
   ['Café Über', 'cafe-uber'], ['  –Äpple, år 3–  ', 'apple-ar-3'], ['Venndiagrammet', 'venndiagrammet'], ['Ö', 'o'],
@@ -254,6 +254,27 @@ for (const [n, vantat] of [[28, '5|6-13|14'], [22, '4|5-10|11'], [25, '5|6-12|13
   trasig.hinder.kort = `Ett. Två. Tre ${'x'.repeat(220)}.`;
   const f1 = undervisningsmetodensFel(trasig).join(' | ');
   for (const v of ['kolon utan citattecken', 'fler än 80 tecken', 'frågetecken', 'inte är en rad i uppföljningen', 'i rad"', 'inget mål', 'hinder.kort har fler än 2 meningar', 'hinder.kort har fler än 220 tecken']) if (!f1.includes(v)) fel.push(`undervisningsmetodensFel fångar inte ${v}`);
+  // Varianterna (K-836): metoden i en variant har variantens fält och metodens andra, och felen stannar på en första variant
+  // med egna fält, en lektion som tidsschemat inte har, en uppföljningsrad som metoden inte har och ett stöd som inte citerar.
+  {
+    const citat = meningarna(pilot.inledning[0])[0];
+    const med = structuredClone(pilot);
+    med.varianter = [{ id: 'bas', namn: 'Bas', text: 'Metoden som den står.' }, { id: 'kort', namn: 'Kort', text: 'En kortare form.', checklista: { rubrik: 'Före första lektionen', punkter: ['Bestäm dagen.'] } }];
+    med.plan.variantval = { text: citat, mer: pilot.tabeller?.[0]?.rubrik ?? pilot.tidsschema.rubrik };
+    const fv = metodensVarianterFel(med);
+    if (fv.length) fel.push(`metodensVarianterFel ger fel i en metod med rätt varianter: ${fv.slice(0, 3).join('; ')}`);
+    if (metodIVarianten(med, 'kort').checklista.punkter[0] !== 'Bestäm dagen.' || metodIVarianten(med, 'kort').tid !== med.tid) fel.push('metodIVarianten lägger inte variantens fält över metodens');
+    if (metodIVarianten(med, 'bas') !== med || metodIVarianten(med, 'finns-inte') !== med) fel.push('metodIVarianten ger inte metoden själv för den första varianten och ett okänt id');
+    const trasiga = structuredClone(med);
+    trasiga.varianter[0].tid = '10 minuter';
+    trasiga.varianter[1].lektion = 'en lektion som inte finns';
+    trasiga.varianter[1].uppfoljning = [{ id: 'finns-inte', nar: 'Vecka 8', tid: 'vecka 8', vad: 'Något.' }];
+    trasiga.plan.variantval.text = 'Välj det som känns bäst för dig.';
+    const ft = metodensVarianterFel(trasiga).join(' | ');
+    for (const v of ['är metoden själv', 'inte är en variant i tidsschemat', 'byter uppföljningens rad', 'som inte står så i metoden']) if (!ft.includes(v)) fel.push(`metodensVarianterFel fångar inte "${v}": ${ft.slice(0, 200)}`);
+    const utanStod = structuredClone(med); delete utanStod.plan.variantval;
+    if (!metodensVarianterFel(utanStod).some((f) => f.includes('plan.variantval'))) fel.push('metodensVarianterFel fångar inte en metod med varianter utan stöd för valet');
+  }
   const utanKort = structuredClone(pilot); delete utanKort.hinder.kort;
   if (!undervisningsmetodensFel(utanKort).some((f) => f.startsWith('hinder.kort saknas'))) fel.push('undervisningsmetodensFel fångar inte en metod utan hinder.kort');
   // Rutinens rubrik: bara namnet när det redan säger rutinen, och "Rutinen T-kortet" med namnets stora bokstav kvar.
@@ -472,6 +493,13 @@ kallad.kalla.summa = strukturensSumma(kallad);
 if (strukturensFel(kallad).length) fel.push(`strukturensFel ger fel på en struktur med rätt kontrollsumma: ${strukturensFel(kallad)}`);
 if (strukturensFel({ ...kallad, steg: [...steg4.slice(0, 3), 'Eleverna delar med hela klassen.'] }).length !== 1) fel.push('strukturensFel släpper igenom ett steg som är ändrat för hand');
 if (strukturensSumma({ namn: 'a' }) === strukturensSumma({ namn: 'b' })) fel.push('strukturensSumma ger samma summa för olika namn');
+// En metods egna kort (K-835): summan tar med slaget, bilden och förslagen, eftersom allt i kortet är metodens.
+const metodkort = { ...hel, slag: 'kamratlarande', andra: [], syfte: 'Läsaren läser högt.', kalla: { metod: 'kamratlarande', fil: 'methods/kamratlarande/strukturkort.yaml', commit: 'abc', summa: '' } };
+metodkort.kalla.summa = metodkortetsSumma(metodkort);
+if (strukturensFel(metodkort).length) fel.push(`strukturensFel ger fel på en metods kort med rätt kontrollsumma: ${strukturensFel(metodkort)}`);
+if (strukturensFel({ ...metodkort, forslag: [{ ...forslag4[0], text: 'Fyra. Fem. Sex.' }, ...forslag4.slice(1)] }).length !== 1) fel.push('strukturensFel släpper igenom ett förslag i en metods kort som är ändrat för hand');
+if (strukturensFel({ ...metodkort, forslag: [{ ...forslag4[0], omrade: 'amnen' }, ...forslag4.slice(1)], kalla: { ...metodkort.kalla, summa: metodkortetsSumma({ ...metodkort, forslag: [{ ...forslag4[0], omrade: 'amnen' }, ...forslag4.slice(1)] }) } }).length) fel.push('strukturensFel godtar inte området amnen');
+if (strukturkortensFel({ text: 'Korten.', strukturer: Array.from({ length: 16 }, (_, i) => `k${i}`) }).length || strukturkortensFel({ text: 'Korten.', strukturer: Array.from({ length: 18 }, (_, i) => `k${i}`) }).length !== 1) fel.push('strukturkortensFel har inte gränsen 16 kort i en metod');
 // Topplistan (K-665): en utskrift väger som fem besök, och filen med alla kort och listan räknas inte per kort.
 { const t = strukturernasTopplista([{ path: '/strukturer/epa', count: 3 }, { path: 'utskrift:strukturer/epa', count: 2 }, { path: '/strukturer/visa', count: 9 }, { path: 'utskrift:strukturer/alla', count: 40 }, { path: 'utskrift:strukturer/listan', count: 7 }, { path: '/metoder', count: 99 }]);
   if (t.map((x) => `${x.id}:${x.antal}`).join() !== 'epa:13,visa:9') fel.push(`strukturernasTopplista räknar fel: ${JSON.stringify(t)}`); }
@@ -538,7 +566,7 @@ for (const [sk, n] of [[undefined, 0], [{ text: 'Korten.', strukturer: ['epa', '
 // Arken två och två: framsidorna och sedan baksidorna i samma ordning, och en tom nedre halva vid ett udda antal.
 const arken = (n) => strukturkortensArk(n).map((a) => `${a.del}:${a.uppe}/${a.nere ?? '-'}`).join(' ');
 for (const [n, vantat] of [[0, ''], [1, 'fram:0/- bak:0/-'], [2, 'fram:0/1 bak:0/1'], [3, 'fram:0/1 bak:0/1 fram:2/- bak:2/-']]) if (arken(n) !== vantat) fel.push(`strukturkortensArk(${n}) ger "${arken(n)}", inte "${vantat}"`);
-if (Object.keys(STRUKTURENS_SLAG).join() !== 'par,grupp,klass') fel.push('STRUKTURENS_SLAG har inte slagen par, grupp och klass i den ordningen');
+if (Object.keys(STRUKTURENS_SLAG).join() !== 'par,grupp,klass,kamratlarande') fel.push('STRUKTURENS_SLAG har inte slagen par, grupp, klass och kamratlarande i den ordningen');
 
 // Planens spärr mot metodens delar (K-779): planensDelarFel, som planFel kör, stoppar varje fält som pekar på något metoden
 // inte har, och släpper samma fält när metoden har det, så att riggen kan lita på att funktionen stoppar.

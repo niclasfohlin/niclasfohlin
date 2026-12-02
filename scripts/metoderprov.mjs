@@ -877,8 +877,11 @@ try {
             k.landar = Math.round(mal.getBoundingClientRect().top);
             // Knappen med sakens egen fil, efter landningen och högst tre skärmar ned, i bilagan Att skriva ut.
             const fil = hemmen[i]?.fil;
-            k.knappen = [...del.querySelectorAll('a.knapp, a.sekundar, .knapp a')].filter((x) => (x.getAttribute('href') ?? '').split('?')[0] === fil).map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().top - mal.getBoundingClientRect().top)]).find(([, avstand]) => avstand >= 0 && avstand <= 3 * innerHeight) ?? null;
-            k.iBilagan = del.contains(mal);
+            // En fri tabell med egen fil, som Parlistan i Kamratlärande, har knappen under sig var den står (K-834), och kortet
+            // leder dit; annars står saken och knappen i bilagan Att skriva ut.
+            const tabellen = mal.matches('.um-fritabell') && !del.contains(mal) ? mal : null;
+            k.knappen = [...(tabellen ?? del).querySelectorAll('a.knapp, a.sekundar, .knapp a')].filter((x) => (x.getAttribute('href') ?? '').split('?')[0] === fil).map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().top - mal.getBoundingClientRect().top)]).find(([, avstand]) => avstand >= 0 && avstand <= 3 * innerHeight) ?? null;
+            k.iBilagan = del.contains(mal) || !!tabellen;
             k.bilder = mal.querySelectorAll('img').length;
             // En tabell vars rader pekar ut bladen i en bank, som Fyrfältarna i Tänkande klassrum (K-761), står som bildkort, och
             // varje kort leder till bladets egen sida, där knappen som skriver ut bladet står.

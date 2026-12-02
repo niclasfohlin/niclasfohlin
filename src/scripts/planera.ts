@@ -20,7 +20,7 @@ import {
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -279,16 +279,16 @@ function renderaVal() {
   // (de kalla läsarna 2026-10-24: fältet sa 26 oktober när planen började 27 oktober eller 2 november).
   $('pl-forsta-pass').textContent = plan.forstaPass ? `Första passet: ${dagText(plan.forstaPass)}.` : '';
   renderaTider();
-  // Lovet: planens veckor och två till, som knappar med veckans datum. En lovvecka flyttar planen fram. Är veckan först
-  // eller sist i raden lov kommer en vecka till, så att ett lov på flera veckor går att trycka in (Niclas 2026-10-25:
-  // "markera 52 som lov ... så finns ingen till vecka som knapp efter").
+  // Lovet: planens veckor och en till, som knappar med veckans datum. En lovvecka flyttar planen fram. Är den sista veckan i
+  // raden lov kommer en vecka till, så att ett lov på flera veckor går att trycka in (Niclas 2026-10-25: "markera 52 som lov
+  // ... så finns ingen till vecka som knapp efter"), och raden växer aldrig bakåt (lovveckornaAttValja i standarden).
   const lov = new Set(aktiv.val.lov ?? []);
-  // Veckorna att trycka som lov, lika i båda lagren (lovveckornaAttValja i standarden): från två veckor före planen till veckan
-  // efter den eller metodens sista uppföljning, förbi sommarlovet och ett lov i var ände.
+  // Veckorna att trycka som lov, lika i båda lagren (lovveckornaAttValja i standarden): från Före-veckan till veckan efter
+  // planen eller metodens sista uppföljning, förbi sommarlovet och ett lov sist, och aldrig en vecka före planen som har varit.
   // Förlängningens uppehåll är inget lov att trycka bort (C14).
-  const veckor = lovveckornaAttValja(plan, aktiv.val, plusDagar(forstaMandagen(aktiv.val), -14)).filter((m) => !(aktiv.val.uppehall ?? []).includes(veckonyckel(m)));
+  const veckor = lovveckornaAttValja(plan, aktiv.val, forstaMandagen(aktiv.val), idag).filter((m) => !(aktiv.val.uppehall ?? []).includes(veckonyckel(m)));
   const sista = sistaInfort(aktiv.foljd, plan);
-  $('pl-lovveckor').innerHTML = veckor.map((m) => lovknapp(m, lov, sista)).join('');
+  $('pl-lovveckor').innerHTML = veckor.map((m) => lovknapp(m, lov, sista, lovetsEtikett(plan, m))).join('');
   $('pl-lov-not').hidden = !veckor.some((m) => lovetLast(m, sista));
   foljruta.checked = aktiv.folj;
   // I en metod med en elev finns ingen elevlista (K-816).

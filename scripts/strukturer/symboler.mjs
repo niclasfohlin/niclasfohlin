@@ -1,7 +1,8 @@
-// Symbolerna för strukturernas slag, Par, Grupp och Klass (K-650): en rot för kortet, filtret och strukturens sida.
-// De är ritade i bildernas stil, med runda huvuden och tunn mörk linje, men så enkla att de syns i 16 punkter och i
-// svartvitt: två huvuden för Par, fyra runt ett bord för Grupp och sju i två rader för Klass. Färgen är slagets och
-// bär aldrig slaget ensam, eftersom korten ofta skrivs ut i svartvitt.
+// Symbolerna för strukturernas slag, Par, Grupp, Klass och Kamratlärande (K-650, K-835): en rot för kortet, filtret och
+// strukturens sida. De är ritade i bildernas stil, med runda huvuden och tunn mörk linje, men så enkla att de syns i 16
+// punkter och i svartvitt: två huvuden för Par, fyra runt ett bord för Grupp, sju i två rader för Klass och två huvuden
+// med en pratbubbla med en bock för Kamratlärande. Färgen är slagets och bär aldrig slaget ensam, eftersom korten ofta
+// skrivs ut i svartvitt.
 //
 //   import { SLAGEN, symbol } from './symboler.mjs'
 //   symbol('par')            svg med viewBox 0 0 48 48, i slagets färg
@@ -29,6 +30,11 @@ export function symbol(slag, { farg, klass = 'st-symbol' } = {}) {
     // Fyra huvuden runt ett bord, sett uppifrån.
     inne = `<rect x="15" y="15" width="18" height="18" rx="3" fill="${f}" stroke="${LINJE}" stroke-width="2.2"/>`
       + huvud(24, 7.5, 5.5, ljus) + huvud(24, 40.5, 5.5, ljus) + huvud(7.5, 24, 5.5, ljus) + huvud(40.5, 24, 5.5, ljus);
+  } else if (slag === 'kamratlarande') {
+    // Två figurer i par, och mellan huvudena en pratbubbla med en bock: den ena hjälper den andra, och det blev rätt.
+    const bubbla = `<path d="M15 4.5h18a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6l-3 4-3-4h-6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z" fill="#ffffff" stroke="${LINJE}" stroke-width="2"/>`
+      + `<path d="M18.5 11.8l3.6 3.4 7.4-7" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    inne = axlar(11, 38, 9.5, f) + huvud(11, 26, 6.5, ljus) + axlar(37, 38, 9.5, f) + huvud(37, 26, 6.5, ljus) + bubbla;
   } else {
     // Sju huvuden i två rader, med axlarna i slagets färg.
     const rad = (y, xs, r) => xs.map((x) => axlar(x, y + r * 1.2, r * 1.25, f) + huvud(x, y, r, ljus)).join('');

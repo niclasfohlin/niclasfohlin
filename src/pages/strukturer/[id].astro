@@ -17,8 +17,8 @@ const { s } = Astro.props;
 const d = s.data;
 const slag = SLAGEN.find((x) => x.slag === d.slag)!;
 const forslag = d.forslag ?? [];
-const metoden = await strukturernasMetod();
-const beskrivning = `${d.syfte}. Strukturen ${d.namn} för ${slag.namn.toLowerCase() === 'klass' ? 'hela klassen' : slag.namn.toLowerCase() === 'grupp' ? 'grupper' : 'par'}, med stegen, förslag på användning och kortet att skriva ut.`;
+const metoden = await strukturernasMetod(s);
+const beskrivning = `${d.syfte}. Strukturen ${d.namn} för ${({ klass: 'hela klassen', grupp: 'grupper', par: 'par', kamratlarande: 'kamratlärande i par' } as const)[d.slag]}, med stegen, förslag på användning och kortet att skriva ut.`;
 ---
 
 <Base title={`${d.namn}: struktur`} description={beskrivning} tryckText={`© Niclas Fohlin · niclasfohlin.se${strukturensAdress(s.id)}`}>

@@ -2,7 +2,7 @@
 // visar ur metodens fil, som JSON till sidans skript (src/scripts/lardig.ts), och bygget stannar på en metod vars plan inte
 // går att räkna. Motorn och allt som räknar står i standarden (src/lib/standard/plan.js, under Lär dig metoden), och
 // formen och faserna i underlag/prov/metoder/PLANERA-LAGRET.md och riggens standard för undervisningsmetoder, avsnitt 16.
-import { arbetslagetsMoten, dagAv, forstaHelaLektionen, forstaLektionensForm, forstaVeckansNamn, lasvagen, planensStart, rentText, slagensOrd, somLista } from './standard/index.js';
+import { arbetslagetsMoten, dagAv, forstaHelaLektionen, forstaLektionensForm, forstaVeckansNamn, lasvagen, metodensVarianter, metodIVarianten, planensStart, rentText, slagensOrd, slugAv, somLista, variantensAnkare, variantensForm } from './standard/index.js';
 import { lagretI, materialetsNamn, metodensAdress, stegetsAnkare, utfalletsAnkare, undervisningsmetodensSaker, type Um } from './undervisningsmetod';
 import type { Lagret } from './standard/index.js';
 import { metodensStrukturer, metodensKortAdress, ALLA_KORTENS_ADRESS, kortensVersion, allaKortensAntal, allaKortensStorlek, TVA_PA_A4 } from './strukturer';
@@ -83,6 +83,12 @@ export interface LarDigData {
    * plats och tid, veckornas ställen och varje ställes kort på metodens sida (lagretI, ur samma rot som remsan i del 2). */
   // regel är metodens regel för valet (tidsschema.efter) och forsta texten för första lektionen ur tidsschemats variant (K-743).
   lagret?: Lagret & { adresser: Record<string, string>; regel: string; forsta: string };
+  /** Metodens varianter (K-836; riggens fält varianter): namnet, metodens mening, formen den hör till, lektionen i tidsschemats
+   *  variant med adressen, när den börjar (fran) och det som skiljer som data att lägga över sidans, som plan.versionsval i
+   *  Planera insatsen. Den första är metoden själv, och valet sparas som version i planens val. */
+  varianter?: { id: string; namn: string; text: string; form?: string; lektion?: { namn: string; adress: string }; fran?: string; data: Partial<LarDigData> }[];
+  /** Stödet för valet av variant (plan.variantval), i formen för stödet i Planera insatsen. */
+  variantval?: { text: string; mer: { namn: string; adress: string } };
 }
 
 
@@ -102,8 +108,33 @@ export const metodensSidor = (id: string, d: Um) => [
   ...(d.lathund ? [{ text: 'Lathund', href: `${metodensAdress(id)}/lathund`, klass: 'lathund-lank', mejl: `fyra sidor att ha bredvid dig när du börjar, med metoden, vägen till måndag, ${slagensOrd(d).lathunden} och de första veckorna` }] : []),
 ];
 
-/** Planens data ur metodens fil. */
+/**
+ * Planens data ur metodens fil, och för en metod med varianter också varje variants data: metoden i varianten
+ * (metodIVarianten i standarden) med bara det som skiljer från metodens, så att sidans skript lägger den över sidans data när
+ * läraren väljer varianten (K-836).
+ */
 export function larDigData(id: string, d: Um): LarDigData {
+  const bas = larDigDataFor(id, d);
+  const varianter = metodensVarianter(d);
+  if (varianter.length < 2) return bas;
+  const sida = metodensAdress(id);
+  const lektioner = somLista(d.tidsschema?.varianter).map((x) => strang((x as { nar?: string }).nar).trim());
+  const mer = strang(d.plan?.variantval?.mer);
+  return {
+    ...bas,
+    varianter: varianter.map((v, i) => {
+      const full = i ? larDigDataFor(id, metodIVarianten(d, v.id)) : bas;
+      const data = Object.fromEntries(Object.entries(full).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify((bas as unknown as Record<string, unknown>)[k]))) as Partial<LarDigData>;
+      const form = variantensForm(v)?.namn;
+      const lektion = v.lektion && lektioner.includes(v.lektion.trim()) ? { namn: v.lektion.trim(), adress: `${sida}#${variantensAnkare(v.lektion.trim())}` } : undefined;
+      return { id: v.id, namn: v.namn, text: v.text, ...(form ? { form } : {}), ...(lektion ? { lektion } : {}), ...(v.fran ? { fran: v.fran } : {}), data };
+    }),
+    ...(d.plan?.variantval ? { variantval: { text: strang(d.plan.variantval.text), mer: { namn: mer, adress: `${sida}#${slugAv(mer)}` } } } : {}),
+  };
+}
+
+/** Planens data ur metodens fil, för metoden eller för metoden i en variant. */
+function larDigDataFor(id: string, d: Um): LarDigData {
   const sida = metodensAdress(id);
   const kallor = new Map(somLista(d.kallor).map((k) => [strang((k as { id?: string }).id), k as { titel?: string; text?: string; adress?: string }]));
   const filer = metodensFiler(id);

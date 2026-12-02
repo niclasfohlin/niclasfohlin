@@ -18,7 +18,11 @@ export type Struktur = CollectionEntry<'strukturer'>;
 export type Slag = keyof typeof STRUKTURENS_SLAG;
 
 /** Metoden som verktyget hör till, i Metoder, som brödsmulorna leder till när den är publicerad. */
-export const strukturernasMetod = async () => (await publicerade('undervisningsmetoder')).find((m) => m.id === 'kooperativt-larande');
+// En metods egna kort, som Kamratlärandes, hör till sin metod (kalla.metod); de andra till Kooperativt lärande.
+export const strukturernasMetod = async (s?: Struktur) => {
+  const id = s && 'metod' in s.data.kalla ? s.data.kalla.metod : 'kooperativt-larande';
+  return (await publicerade('undervisningsmetoder')).find((m) => m.id === id);
+};
 
 /** Verktygets sida. */
 export const STRUKTURERNAS_ADRESS = '/strukturer';
@@ -39,6 +43,8 @@ export const SLAGEN: { slag: Slag; namn: string; farg: string; ljus: string; tex
   { slag: 'par', ...STRUKTURENS_SLAG.par, text: 'Eleverna arbetar två och två.' },
   { slag: 'grupp', ...STRUKTURENS_SLAG.grupp, text: 'Tre eller fler arbetar ihop vid sitt bord.' },
   { slag: 'klass', ...STRUKTURENS_SLAG.klass, text: 'Hela klassen rör sig eller står i en form samtidigt.' },
+  // Metoden Kamratlärandes egna kort (K-835), med metodens ord: "Eleverna arbetar i par med något du har undervisat".
+  { slag: 'kamratlarande', ...STRUKTURENS_SLAG.kamratlarande, text: 'Eleverna hjälper varandra i par att förstå och öva det du har undervisat.' },
 ];
 
 /** Slagets färg som css-variabel, för style på kortet, raden och sidan. */
@@ -50,6 +56,7 @@ export const OMRADENA = {
   skrivning: { namn: 'Skrivning', farg: 'var(--farg-skrivning)' },
   matematik: { namn: 'Matematik', farg: 'var(--farg-accent)' },
   socialt: { namn: 'Socialt', farg: 'var(--farg-socialt)' },
+  amnen: { namn: 'Ämnen', farg: 'var(--farg-amnen)' },
 } as const;
 
 type Manifest = Record<string, { innehall?: string; summa?: string; kb: number; kort?: string[] }>;

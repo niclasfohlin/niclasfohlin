@@ -10,6 +10,8 @@ import { dokument } from './planpdf';
 
 export interface LarDigPdfInfo {
   metod: string;
+  /** Lärarens variant, när metoden har varianter (K-836). */
+  variant?: string;
   /** Progressionens rubriker, stegens namn i metodens ordning. */
   steg: string[];
   /** Stegens fråga till Gick det? i samma ordning, eller tom när steget inte har någon. */
@@ -28,6 +30,7 @@ export async function larDigPdf(s: LarDigSammanstallning, info: LarDigPdfInfo, i
   // (larDigetsSpann i standarden; filerna inför lanseringen, B17: raden slutade på i dag mitt i planen).
   p.huvudet('Lär dig metoden', info.metod, s.spann ? datumspann(s.spann.fran, s.spann.till) : '', idag);
   if (s.avslut) { p.rubrik('Avslutet', 30); p.text(larDigetsAvslutText(s.avslut), { luft: 2 }); }
+  if (info.variant) { p.rubrik('Din variant', 30); p.text(info.variant, { luft: 2 }); }
   if (s.mal) { p.rubrik('Ditt mål', 30); p.text(mening(s.mal), { luft: 2 }); }
   // Klasserna i listan och de borttagna som står kvar med det läraren förde in, som tabellen visar (larDigetsKlasser; B11).
   if (s.klasserna) { p.rubrik(s.klassernasRubrik, 30); p.text(s.klasserna, { luft: 2 }); }

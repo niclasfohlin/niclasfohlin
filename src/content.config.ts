@@ -15,7 +15,7 @@ import { arskursFel } from './lib/tackning';
 import { metodensTaggfel } from './lib/upplagg';
 import { uppslagsordFel } from './lib/uppslag';
 import { faktaFel } from './lib/kortfakta';
-import { allaTexter, lararensFragorFel, FAKTANS_MATERIAL, INNEHALLSTAGGAR, RUTORNAS_RUBRIKER, STRUKTURENS_GRANSER, strategiensFel, strukturensFel, tidsschematsFel, undervisningsmetodensFel, varianternasFel } from './lib/standard/index.js';
+import { allaTexter, lararensFragorFel, FAKTANS_MATERIAL, INNEHALLSTAGGAR, RUTORNAS_RUBRIKER, STRUKTURENS_GRANSER, STRUKTURENS_SLAG, strategiensFel, strukturensFel, tidsschematsFel, undervisningsmetodensFel, varianternasFel } from './lib/standard/index.js';
 import { SAMLINGAR, UTAN_SIDA } from './lib/samlingar';
 
 // Registren är den enda sanningen om vilka taggar och publikationer som finns.
@@ -1205,8 +1205,12 @@ const strukturer = defineCollection({
     andra: z.array(text).default([]),
     syfte: text,
     steg: z.array(text),
-    slag: z.enum(['par', 'grupp', 'klass']),
-    kalla: z.strictObject({ rubrik: text, commit: text, summa: text }),
+    slag: z.enum(Object.keys(STRUKTURENS_SLAG) as [keyof typeof STRUKTURENS_SLAG, ...(keyof typeof STRUKTURENS_SLAG)[]]),
+    // Källan: grundbokens bank (rubrik), eller en metods egna kort hos riggen (metod och fil), som Kamratlärandes (K-835).
+    kalla: z.union([
+      z.strictObject({ rubrik: text, commit: text, summa: text }),
+      z.strictObject({ metod: text, fil: text, commit: text, summa: text }),
+    ]),
     bild: z.strictObject({ scen: text, alt: text }).optional(),
     forslag: z.array(z.strictObject({
       omrade: z.enum(STRUKTURENS_GRANSER.omraden as unknown as [string, ...string[]]),

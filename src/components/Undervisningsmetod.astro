@@ -8,7 +8,7 @@
 import Planeringsblad from './Planeringsblad.astro';
 import Film from './Film.astro';
 import Filmbilder from './Filmbilder.astro';
-import { friTabellensPlats, planerasNamn, planerasRad, slagensOrd, slugAv, stor, liten, litenForsta, talText, uppraknat, UTFALLEN, MED_DIG_PA_VAGEN, effektensSkala, forstaLektionensMinuter, forstaLektionensForm, veckansRubrik, EXEMPLETS_ETIKETTER, exempletsEtiketter, variantensAnkare, LARANDETS_OMRADEN, arbetslagetsMoten } from '../lib/standard/index.js';
+import { friTabellensPlats, metodensVarianter, planerasNamn, planerasRad, slagensOrd, slugAv, stor, liten, litenForsta, talText, uppraknat, UTFALLEN, MED_DIG_PA_VAGEN, effektensSkala, forstaLektionensMinuter, forstaLektionensForm, veckansRubrik, EXEMPLETS_ETIKETTER, exempletsEtiketter, variantensAnkare, LARANDETS_OMRADEN, arbetslagetsMoten } from '../lib/standard/index.js';
 import { metodensDelar, medSaker, KALLGRUPPER, OMRADESORD, SLAGORD, effektensDelar, kallansLank, karnanI, lagretI, tidsschematsRad, exempletsAmne, planensAmne, bladetsAnkare, stegetsAnkare, rutinensAnkare, utfalletsAnkare, utfallensElever, utfalletsText, utfallensRegel, UM_NAMN, METODKORTET, STRUKTURKORTEN, kortensKolumner, type Um } from '../lib/undervisningsmetod';
 import type { MetodFilm } from '../lib/film';
 import type { MetodSak } from '../lib/metodsaker';
@@ -108,7 +108,7 @@ const fallgropFor = (namn: string) => tabellens.filter((f) => f.komponent === na
 const sorteradeKallor = (grupp: string) => (d.kallor ?? []).filter((x: { grupp: string }) => x.grupp === grupp);
 const lasMerKalla = (x: { kalla?: string }) => (x.kalla ? (d.kallor ?? []).find((y: { id: string }) => y.id === x.kalla) : undefined);
 const LASGRUPPER = [
-  { namn: 'Att läsa', text: 'Texter på svenska, fria att läsa.', slag: ['text'] },
+  { namn: 'Att läsa', text: 'Texter, fria att läsa.', slag: ['text'] }, // Inte "på svenska": också engelska texter står här (riggens förslag i Kamratlärande 2026-12-02, K-837)
   { namn: 'Böcker och artiklar', text: 'För den som vill gå på djupet.', slag: ['bok', 'artikel', 'kalla'] },
   { namn: 'Att se', text: 'Filmer från klassrummen.', slag: ['film'] },
 ];
@@ -303,6 +303,9 @@ const moten = arbetslagetsMoten(d);
         {huvud.remsa && <ol class="um-ex-remsa" style={`--kolumner: ${kortensKolumner(huvud.remsa.length)}`}>{huvud.remsa.map((x: string, i: number) => <li><span class="um-kort-nr" aria-hidden="true">{i + 1}</span><span class="visually-hidden">Kärnan {i + 1}, {komp[i]?.namn}: </span><span set:html={k(x)} /></li>)}</ol>}
         {(huvud.scen ?? []).map((x: string) => <p set:html={k(x)} />)}
         {huvud.notera && <p class="um-notera" set:html={k(huvud.notera)} />}
+        {/* Strukturerna för exemplets ämne, sådda vid exemplet (exempel: <amne>; Niclas 2026-12-02 om Kamratlärandes kort: "Ex 6
+            där som passar, 4 för som passar, 2 här", och "Alla 16 kort ska finnas på minst ett ställe i metodens text"). */}
+        {vavtVidPlats(`exempel: ${huvud.amne}`).map((v, i, a) => <Vavruta v={v} titel={d.titel} sist={!a.slice(i + 1).some((w) => w.vav.id === v.vav.id)} />)}
         {/* Lektionens plan står vid lektionen den planerar, så att del 3 inte har två ifyllda planer i rad med lektion 3 före
             den första (riggens brev om Kooperativt lärande, punkt 20). */}
         {huvud.plan && (
@@ -323,6 +326,7 @@ const moten = arbetslagetsMoten(d);
           </dl>
           {(Array.isArray(e.scen) ? e.scen : [e.scen]).map((x: string) => <p set:html={k(x)} />)}
           {e.notera && <p class="um-notera" set:html={k(e.notera)} />}
+          {vavtVidPlats(`exempel: ${e.amne}`).map((v, i, a) => <Vavruta v={v} titel={d.titel} sist={!a.slice(i + 1).some((w) => w.vav.id === v.vav.id)} />)}
         </article>
       </details>
     ))}
@@ -382,7 +386,7 @@ const moten = arbetslagetsMoten(d);
         <table class="m-tabell stapla um-tabell um-minuter">
           <caption>{forstaL.namn}, minut för minut{lagret && minuternasSlut > 0 ? `, i en lektion på ${minuternasSlut} minuter` : ''}</caption>
           <thead><tr><th scope="col">Delen</th><th scope="col">Minuterna</th><th scope="col">Du säger</th></tr></thead>
-          <tbody>{minuterna.map((x) => <tr><th scope="row" data-rubrik="Delen">{x.fas}</th><td data-rubrik="Minuterna">{x.tid}</td><td data-rubrik="Du säger">{x.fraser.map((f) => `”${f}”`).join(' ')}</td></tr>)}</tbody>
+          <tbody>{minuterna.map((x) => <tr><th scope="row" data-rubrik="Delen">{x.fas}</th><td data-rubrik="Minuterna">{x.tid}</td><td data-rubrik="Du säger" set:html={k(x.fraser.map((f) => `”${f}”`).join(' '))} /></tr>)}</tbody>
         </table>
       )}
       {rutinerFor('1').map((r: Record<string, any>) => (
@@ -441,6 +445,27 @@ const moten = arbetslagetsMoten(d);
         </article>
       ))}
       <UmFriaTabeller d={d} id={id} plats="efter-progression" k={k} saker={saker} filer={tabellfiler} vavt={vavt} />
+      {/* En variants egna veckor (K-836; riggens fält varianter, standard 7), som Äldre med yngre: veckorna i Kamratlärande, på
+          samma plats som i riggens Word, efter tabellerna efter veckorna, och i veckornas form. Lär dig metoden visar dem vecka för
+          vecka när läraren väljer varianten. */}
+      {metodensVarianter(d).filter((v) => v.progression?.rader?.length).map((v) => (
+        <details class="um-rad um-variantens-veckor" id={slugAv(v.progression.rubrik ?? v.namn)}>
+          <summary><span>{v.progression.rubrik ?? v.namn}</span></summary>
+          <div class="um-rad-inne">
+            {v.progression.text && <p set:html={k(v.progression.text)} />}
+            {v.progression.rader.map((w: Record<string, string>) => (
+              <article class="um-vecka" id={`${v.id}-vecka-${w.vecka}`}>
+                <h4>{veckansRubrik(w)}</h4>
+                <dl class="um-vecka-fakta">
+                  <div><dt>Klassen lär sig</dt><dd set:html={k(w.eleverna)} /></div>
+                  <div><dt>Du övar</dt><dd set:html={k(w.roll)} /></div>
+                  {w.vidare && <div><dt>Gå vidare när</dt><dd set:html={k(mening(stor(w.vidare)))} /></div>}
+                </dl>
+              </article>
+            ))}
+          </div>
+        </details>
+      ))}
     </section>
   )}
   <section class="um-avsnitt" id="efter-de-forsta-veckorna">

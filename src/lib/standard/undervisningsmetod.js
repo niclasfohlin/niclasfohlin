@@ -3,8 +3,8 @@
 // utfallens gränser för en klass (avsnitt 7), metodkortets nivåer (avsnitt 15) och lathundens fyra sidor (avsnitt 14).
 // Riggen läser modulen genom build/standarden.mjs.
 
-import { esc, litenForsta, meningarna, stor, talText } from './text.js';
-import { larDigetsMetodplan, uppraknat } from './plan.js';
+import { esc, litenForsta, meningarna, somLista, stor, talText } from './text.js';
+import { larDigetsMetodplan, NIVAVALETS_LANGD, planensCitatFel, stodetsPlats, uppraknat } from './plan.js';
 import { periodensLangd, slugAv } from './index.js';
 import { strukturkortensFel } from './strukturer.js';
 import { strategikortensFel } from './strategier.js';
@@ -433,6 +433,7 @@ export function undervisningsmetodensFel(d) {
     if (r.fraga && !/\?$/.test(r.fraga)) fel.push(`progression vecka ${r.vecka}.fraga slutar inte med frågetecken`);
   }
   fel.push(...larDigetsMetodplan({ tid: d.tid, period: d.period, progression: d.progression, uppfoljning: d.uppfoljning, passen: d.plan?.passen ?? [], skattningar: d.plan?.skattningar ?? [] }).fel.map((f) => `planen i Lär dig metoden: ${f}`));
+  fel.push(...metodensVarianterFel(d));
   const rader = d.uppfoljning?.rader ?? [];
   for (const u of rader) if (!u.id) fel.push(`uppfoljning "${u.nar}" saknar id`);
   const uppf = new Set(rader.map((/** @type {{ id: string }} */ r) => r.id));
@@ -1336,4 +1337,90 @@ export function bankensRutor(valen) {
     stod,
     svarighet: skiljer((v) => [v.svarighet], SVARIGHETENS_GRUPPER.map((g) => g.id)),
   };
+}
+
+/**
+ * Metodens varianter (sajtens K-836, riggens standard 7, fältet varianter; Niclas 2026-12-01 om Kamratlärande: "Båda varianterna
+ * ska finnas med och som val senare för Lär dig metoden"): i valets ordning, där den första är metoden själv. En variant har bara
+ * det som skiljer: tid, period, progression, checklista, uppföljningens rader med samma id och lektionen ur tidsschemats
+ * varianter (lektion), och för en variant som kommer efter metodens veckor när den börjar (fran). horTill säger formen som
+ * varianten hör till, som En som kan mer och en som kan mindre, som ett id eller { id, namn }. Läraren väljer variant i Lär dig
+ * metoden, och valet sparas som version i planens val, som plan.versionsval i Planera insatsen.
+ * @param {any} d
+ * @returns {{ id: string, namn: string, text: string, horTill?: string | { id: string, namn: string }, fran?: string, lektion?: string, tid?: string, period?: string, progression?: any, checklista?: any, uppfoljning?: any[] }[]}
+ */
+export const metodensVarianter = (d) => somLista(d?.varianter).filter((v) => v && typeof v === 'object' && typeof v.id === 'string');
+/** Formen som varianten hör till: ett id, formens namn, som riggens "En som kan mer och en som kan mindre", eller { id, namn }.
+ *  @param {{ horTill?: string | { id: string, namn: string } }} v */
+export const variantensForm = (v) => (typeof v.horTill === 'string' ? (/^[a-z0-9-]+$/.test(v.horTill) ? { id: v.horTill, namn: '' } : { id: slugAv(v.horTill), namn: v.horTill }) : v.horTill && typeof v.horTill === 'object' ? { id: String(v.horTill.id ?? ''), namn: String(v.horTill.namn ?? '') } : undefined);
+
+/**
+ * Metoden i varianten: metodens fält med variantens ovanpå. Den första varianten, och ett id som metoden inte har, är metoden
+ * själv. Lär dig metoden räknar planen ur den, så att veckorna, tiden och checklistan följer valet (src/lib/lardig.ts).
+ * @template T
+ * @param {T} d
+ * @param {string | undefined} id
+ * @returns {T}
+ */
+export function metodIVarianten(d, id) {
+  const v = metodensVarianter(d).find((x, i) => i > 0 && x.id === id);
+  if (!v) return d;
+  const m = /** @type {any} */ (d);
+  const byt = new Map(somLista(v.uppfoljning).map((r) => [r?.id, r]));
+  return /** @type {T} */ ({
+    ...m,
+    ...(v.tid ? { tid: v.tid } : {}),
+    ...(v.period ? { period: v.period } : {}),
+    ...(v.progression ? { progression: v.progression } : {}),
+    ...(v.checklista ? { checklista: v.checklista } : {}),
+    ...(byt.size ? { uppfoljning: { ...m.uppfoljning, rader: somLista(m.uppfoljning?.rader).map((r) => byt.get(r?.id) ?? r) } } : {}),
+  });
+}
+
+/**
+ * Felen i metodens varianter och i stödet för valet (plan.variantval, i formen för plan.nivaval: ett ordagrant citat ur metoden
+ * om vad varianterna skiljer sig i och vad som avgör valet, högst tre meningar och 250 tecken, och mer, rubriken i metoden med
+ * resten; STIL.md under Stöd för ett val). Varje variant räknas som en egen plan i Lär dig metoden.
+ * @param {any} d
+ * @returns {string[]}
+ */
+export function metodensVarianterFel(d) {
+  const varianter = metodensVarianter(d);
+  const fel = [];
+  if (!varianter.length) return d?.plan?.variantval ? ['plan.variantval finns, men metoden har inga varianter att välja mellan (fältet varianter).'] : [];
+  if (somLista(d.varianter).length !== varianter.length) fel.push('varianter har en post utan id.');
+  if (varianter.length < 2) fel.push('varianter har en variant; ett val har minst två, och den första är metoden själv.');
+  const ids = varianter.map((v) => v.id);
+  for (const id of ids) if (!/^[a-z0-9-]+$/.test(id)) fel.push(`varianter: "${id}" är inget id (a-z, 0-9 och bindestreck).`);
+  if (new Set(ids).size !== ids.length) fel.push('varianter har samma id två gånger.');
+  const forsta = varianter[0];
+  const utover = Object.keys(forsta).filter((k) => !['id', 'namn', 'text'].includes(k));
+  if (utover.length) fel.push(`varianter: den första, ${forsta.id}, är metoden själv och har bara id, namn och text, inte ${utover.join(', ')}.`);
+  const lektioner = new Set(somLista(d.tidsschema?.varianter).map((x) => String(x?.nar ?? '').trim()));
+  const rader = new Set(somLista(d.uppfoljning?.rader).map((r) => r?.id));
+  for (const v of varianter) {
+    for (const f of ['namn', 'text']) if (typeof v[f] !== 'string' || !v[f].trim()) fel.push(`varianten ${v.id} saknar ${f}.`);
+    if (v.lektion && !lektioner.has(String(v.lektion).trim())) fel.push(`varianten ${v.id} har lektionen "${v.lektion}", som inte är en variant i tidsschemat (tidsschema.varianter[].nar).`);
+    if (v.horTill !== undefined && !variantensForm(v)?.id) fel.push(`varianten ${v.id} har horTill utan id.`);
+    for (const r of somLista(v.uppfoljning)) if (!rader.has(r?.id)) fel.push(`varianten ${v.id} byter uppföljningens rad "${r?.id}", som metoden inte har.`);
+    if (v === forsta) continue;
+    const m = /** @type {any} */ (metodIVarianten(d, v.id));
+    for (const r of somLista(m.progression?.rader)) {
+      for (const f of ['rubrik', 'eleverna', 'roll', 'fraga']) if (typeof r?.[f] !== 'string' || !r[f].trim()) fel.push(`varianten ${v.id}, vecka ${r?.vecka}: ${f} saknas (steget i Lär dig metoden).`);
+      if (!/^\d+$/.test(String(r?.vecka ?? '').trim())) fel.push(`varianten ${v.id}, vecka ${r?.vecka} är inte en vecka.`);
+      if (r?.fraga && !/\?$/.test(r.fraga)) fel.push(`varianten ${v.id}, vecka ${r.vecka}: frågan slutar inte med frågetecken.`);
+    }
+    fel.push(...larDigetsMetodplan({ tid: m.tid, period: m.period, progression: m.progression, uppfoljning: m.uppfoljning, passen: m.plan?.passen ?? [], skattningar: m.plan?.skattningar ?? [] }).fel.map((f) => `planen i Lär dig metoden, varianten ${v.id}: ${f}`));
+  }
+  const s = d.plan?.variantval;
+  if (!s) fel.push('Metoden har varianter, och Lär dig metoden har då ett stöd för valet i plan.variantval: text, ett citat ur metoden om vad varianterna skiljer sig i och vad som avgör valet, och mer, rubriken i metoden med resten (STIL.md under Stöd för ett val).');
+  else {
+    const t = String(s.text ?? '').trim();
+    if (!t) fel.push('plan.variantval saknar text.');
+    if (t.length > NIVAVALETS_LANGD) fel.push(`plan.variantval har ${t.length} tecken. Stödet för valet har högst ${NIVAVALETS_LANGD} (STIL.md under Stöd för ett val).`);
+    if (meningarna(t).length > 3) fel.push(`plan.variantval har ${meningarna(t).length} meningar. Stödet för valet har högst tre (STIL.md under Stöd för ett val).`);
+    if (!s.mer || !stodetsPlats(d, s.mer)) fel.push(`plan.variantval.mer säger "${s.mer ?? ''}", som inte är en tabell, ett avsnitt eller en ram i metoden.`);
+    fel.push(...planensCitatFel({ ...d, plan: { variantval: s } }));
+  }
+  return fel;
 }

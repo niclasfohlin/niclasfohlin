@@ -1,5 +1,11 @@
 # Ändringar i standarden
 
+## 0.71.0, 2026-12-02
+
+- `undervisningsmetod.js` (sajtens K-836; riggens standard 7 och Niclas 2026-12-01 om Kamratlärande: "Båda varianterna ska finnas med och som val senare för Lär dig metoden"): `metodensVarianter(d)`, `variantensForm(v)`, `metodIVarianten(d, id)` och `metodensVarianterFel(d)`, som `undervisningsmetodensFel` kör. En variant har bara det som skiljer, och varje variant prövas som en egen plan i Lär dig metoden. `plan.variantval` är stödet för valet, i nivåvalets form.
+- `plan.js` (samma): `planensTexter` har `plan.variantval`, så att `planensCitatFel` prövar att stödet citerar metoden.
+- `strukturer.js` (sajtens K-835; Niclas 2026-12-01: "De kan däremot finns på struktursidan sen på sajten under "Kamratlärande" som kategori"): slaget `kamratlarande`, området `amnen` i förslagen, `metodkortetsSumma` för en metods egna kort med `kalla.metod`, och `METODENS_STRUKTURKORT` högst 16 (Niclas samma dag: "Minst 12 till max 16 kort").
+
 ## 0.70.0, 2026-11-25
 
 - `plan.js` (sajtens K-831; riggens förslag 2026-11-25, när stunden i Relationell vägledning blev 10–30 minuter): `variantensNar` läser "en stund på tio minuter" som "ett pass på tio minuter", så att en metod som kallar passet stunden skriver sina varianter för passets längd med sitt eget ord. Metodens sida, Word och planen skriver då "En stund på tio minuter: börja 0–1 minuter, eleven leder 1–8 och avsluta 8–10."
