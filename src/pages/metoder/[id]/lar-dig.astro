@@ -4,13 +4,14 @@
 // behöver (undervisningsmetodensFel i standarden, som riggen också kör före leveransen), så att en lärare aldrig får en plan
 // som räknar fel.
 import LarDig from '../../../components/LarDig.astro';
-import { publicerade } from '../../../lib/innehall';
+import { publicerade, relateradeMetoder } from '../../../lib/innehall';
 import { harLarDig, larDigData } from '../../../lib/lardig';
 import type { Um } from '../../../lib/undervisningsmetod';
 
 export async function getStaticPaths() {
   const metoder = (await publicerade('undervisningsmetoder')).filter((m) => harLarDig(m.data as Um));
-  const data = metoder.map((m) => larDigData(m.id, m.data as Um));
+  // Metoderna som metoden hör ihop med blir länkar i planens texter, som på metodens sida och i lathunden (K-639).
+  const data = await Promise.all(metoder.map(async (m) => larDigData(m.id, m.data as Um, await relateradeMetoder(m.data))));
   return data.map((d) => ({ params: { id: d.id }, props: { data: d } }));
 }
 

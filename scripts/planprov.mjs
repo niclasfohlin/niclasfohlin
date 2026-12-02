@@ -1207,6 +1207,11 @@ if (tsMp) {
     // (klassernasOrd). Prövat åt andra hållet.
     const ordSparr = (ld) => ld.includes('${klassernasOrd(aktivaKlasser().length)} lär sig') && ld.includes('${klassernasOrd(klasser.length)}, om du vill') && !ld.includes('>Klasserna lär sig<');
     ska('K-845: Klassen eller Klasserna efter antalet klasser, i veckan och i sammanställningen', s.klassernasOrd(1) === 'Klassen' && s.klassernasOrd(0) === 'Klasserna' && s.klassernasOrd(3) === 'Klasserna' && ordSparr(ldEtikett) && !ordSparr(ldEtikett.replace('${klassernasOrd(aktivaKlasser().length)} lär sig', 'Klasserna lär sig')));
+    // K-639: en metod som metoden hör ihop med och som planens text nämner, som Textsamtal i grupp efter stegen i Reciprok
+    // undervisning, är en länk, som på metodens sida och i lathunden (relateradeMetoder som saker). Prövat åt andra hållet.
+    const sidaLd = readFileSync(join(rot, 'src/pages/metoder/[id]/lar-dig.astro'), 'utf8');
+    const relSparr = (lib, sida) => sida.includes('larDigData(m.id, m.data as Um, await relateradeMetoder(m.data))') && lib.includes('...relaterade.map((r) => ({ namn: r.titel, adress: r.href, versal: true }))');
+    ska('K-639: metoderna som metoden hör ihop med är länkar i Lär dig metodens texter', relSparr(libLardig, sidaLd) && !relSparr(libLardig, sidaLd.replace(', await relateradeMetoder(m.data)', '')) && s.sakernasText('Den som behöver mer stöd får Textsamtal i grupp.', [{ namn: 'Textsamtal i grupp', adress: '/stodundervisning/textsamtal-i-grupp', versal: true }], (x, t) => `[${t}](${x.adress})`, (t) => t) === 'Den som behöver mer stöd får [Textsamtal i grupp](/stodundervisning/textsamtal-i-grupp).');
     // K-690: en post i Läs mer ur referenslistan har året, som på metodens sida. Prövat åt andra hållet.
     const arSparr = (lib) => lib.includes('const ar = x.ar ? Number(x.ar) : Number(/\\((\\d{4})\\)/.exec(strang(k?.text))?.[1]) || undefined;') && lib.includes('...(ar ? { ar } : {})');
     ska('K-690: Läs mer har året ur referensen', arSparr(libLardig) && !arSparr(libLardig.replace('...(ar ? { ar } : {})', "...(x.ar ? { ar: Number(x.ar) } : {})")) && Number(/\((\d{4})\)/.exec('Rosenshine, B. (2012). Principles of instruction.')?.[1]) === 2012);
