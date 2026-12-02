@@ -116,9 +116,9 @@ profil:
 inledning:
   - "I kamratlärande arbetar eleverna i par med något du har undervisat, och målet är att båda ska förstå. Båda arbetar, och de turas om kring uppgifterna. Den ena kan bygga med material medan den andra skriver i matteboken, eller läsa högt medan den andra följer med i texten. De tänker högt inför varandra: ”Jag tänker … därför att … Vad tänker du?” Två fastnar sällan på samma sak samtidigt, så de blir växelvis ett stöd för varandra. Ibland kan den ena mer om något och guidar den andra, som när en äldre elev läser med en yngre, eller när var och en har lärt sig en egen del och lär kamraten den. I båda fallen lär du eleverna hur man hjälper."
   - "Lektionen växlar mellan alla, par och enskilt. Du börjar med att gå igenom det nya och tänka högt, så att eleverna hör hur du tänker och vad som ligger bakom ett svar. Sedan arbetar paren i rundorna, och de är klara när båda kan förklara. Den som hjälper följer hjälpens trappa på hjälpkortet när kamraten fastnar. Hen väntar först, pekar sedan eller ger en ledtråd, och säger det rätta när ledtråden inte räcker. Kamraten gör om själv och får beröm. Efter pararbetet gör var och en en uppgift själv. Sist frågar du klassen vad som hjälpte, och lottar några som får berätta hur de tänkte i paret. Då hör du om paren har försökt förstå tillsammans eller bara gjort uppgifterna."
-  - "Tänk dig en lektion i svenska i åk 3, där klassen läser en kapitelbok. Du läser första stycket högt och säger hur du tänker om det som händer. Med en elev visar du hur man hjälper en kamrat som läser fel. Först säger du ordet direkt, och klassen ser att eleven inte hann tänka. Sedan väntar du och pekar på ordet, så att eleven hittar det själv. Paren läser varje stycke högt efter varandra. På bordet har de hjälpkortet och strukturkortet Läsa tillsammans, som säger rollerna och stegen. Efter varje stycke frågar kamraten vad som hände, och läsaren berättar med egna ord. Du går runt och lyssnar på ett par i taget. Sist läser var och en ett nytt stycke själv, och när klassen samlas berättar några vad de kom fram till."
+  - "Tänk dig en lektion i svenska i åk 3, där klassen läser en kapitelbok. Du läser första stycket högt och säger hur du tänker om det som händer. Rollerna och stegen går du igenom med strukturkortet Läsa tillsammans på tavlan. Med en elev visar du hur man hjälper en kamrat som läser fel. Först säger du ordet direkt, och klassen ser att eleven inte hann tänka. Sedan väntar du och pekar på ordet, så att eleven hittar det själv. Paren har hjälpkortet på bordet och läser varje stycke högt efter varandra. Efter varje stycke frågar kamraten vad som hände, och läsaren berättar med egna ord. Du går runt och lyssnar på ett par i taget. Sist läser var och en ett nytt stycke själv, och när klassen samlas berättar några vad de kom fram till."
   - "I par tappas ingen bort, och alla har någon att ställa sina frågor till. Att ha en kamrat bredvid sig är en fantastisk källa till kunskap, och den som hjälper lär sig också när hen förklarar hur hen tänker."
-  - "Under de första fem veckorna har klassen kamratlärande minst två lektioner i veckan. De två första veckorna övar klassen att tänka högt och hjälpa varandra på sådant som eleverna redan kan. Metoden har sexton strukturkort, som Förhöra varandra inför provet och Bygga och skriva tal, och från vecka 5 använder du och klassen dem i fler ämnen. Efter fem veckor kan paren tänka högt och hjälpa varandra i flera ämnen, också med en ny kamrat, och du vet vad var och en klarar själv. Du väljer mellan två varianter: jämbördiga par som stöttar varandra, eller en som kan mer och en som kan mindre, där den som kan mer guidar. Äldre med yngre, när två klasser möts, tar åtta veckor i stället för fem."
+  - "Under de första fem veckorna har klassen kamratlärande minst två lektioner i veckan. De två första veckorna övar klassen att tänka högt och hjälpa varandra på sådant som eleverna redan kan. Metodens sexton strukturkort, som Förhöra varandra inför provet och Bygga och skriva tal, hjälper dig att planera. Från vecka 5 använder du dem i fler ämnen. Efter fem veckor kan paren tänka högt och hjälpa varandra i flera ämnen, också med en ny kamrat, och du vet vad var och en klarar själv. Du väljer mellan två varianter: jämbördiga par som stöttar varandra, eller en som kan mer och en som kan mindre, där den som kan mer guidar. Äldre med yngre, när två klasser möts, tar åtta veckor i stället för fem."
 karna:
   rubrik: "Kärnan: fast och fritt"
   text: Effekten hänger på hur paren hjälper varandra. Därför visar du hur man tänker högt och hjälper, sätter paren och lyssnar på dem. Sist visar var och en vad hen kan själv.
@@ -180,7 +180,7 @@ tidsschema:
   rader:
     - { tid: Före lektionen, fas: Före lektionen, vad: "Välj strukturkortet efter det den som hjälper kan ha framför sig, och gör i ordning facit eller kort med svaret, namnpinnar att lotta med och parlistan." }
     - { tid: 0–⁠10 min, fas: Genomgång, form: Läraren visar, vad: "Du tänker högt när du går igenom dagens innehåll, och visar med en elev hur paret turas om och hjälper." }
-    - { tid: 10–⁠30 min, fas: Rundorna, form: I par, vad: "Paren tänker högt och turas om där strukturkortet säger, och de är klara när båda kan förklara. Du lyssnar på den som hjälper, ett par i taget." }
+    - { tid: 10–⁠30 min, fas: Rundorna, form: I par, vad: "Paren tänker högt och turas om som du visade, och de är klara när båda kan förklara. Du lyssnar på den som hjälper, ett par i taget." }
     - { tid: 30–⁠38 min, fas: Själv, form: Enskilt, vad: "Var och en gör en uppgift utan kamraten, och du ser hur många som kan." }
     - { tid: 38–⁠45 min, fas: Vad hjälpte?, form: Gemensamt, vad: "Du lottar några som berättar hur de tänkte i paret, och var och en säger vad kamraten gjorde som hjälpte." }
     - { tid: Efter lektionen, fas: Efter lektionen, vad: "Sortera uppgifterna från Själv i tre högar: Kan, Nästan och Inte än, där Nästan har ett litet fel. Högarna och parlistan visar vad paren övar nästa gång och var du börjar." }
@@ -216,7 +216,7 @@ tidsschema:
         - { fas: Rundorna, tid: 5–⁠25 min }
         - { fas: Själv, tid: 25–⁠30 min }
         - { fas: Vad hjälpte?, tid: 30–⁠35 min }
-  efter: Minuterna är hållpunkter, och paren sätter sig ihop på rundornas tid. Strukturkortet säger när paret byter, och klockan säger när rundorna slutar.
+  efter: Minuterna är hållpunkter, och paren sätter sig ihop på rundornas tid. Du visar i genomgången när paret byter, och klockan säger när rundorna slutar.
 steg:
   rader:
     - namn: Genomgång
@@ -228,7 +228,8 @@ steg:
         - "Gå igenom dagens innehåll och tänk högt, så att eleverna hör vad som ligger bakom svaret."
         - "Visa ett steg i trappan med en elev. Säg först svaret direkt, och fråga ”Vad blev fel nu?” Från vecka 4 räcker en påminnelse."
         - Visa sedan rätt sätt, där du väntar, pekar och låter eleven göra om.
-        - "Säg vem som börjar, och låt varje par säga sitt mål: vad båda ska kunna förklara."
+        - Säg vem som börjar och när paret byter, och peka på strukturkortet om det står på tavlan.
+        - "Låt varje par säga sitt mål: vad båda ska kunna förklara."
       fraser: ["Vad gör den som hjälper först när det blir fel?", "Jag tänker … därför att …"]
     - namn: Rundorna
       fraga: Väntar den som hjälper, och gör kamraten om själv?
@@ -345,7 +346,7 @@ amnesexempel:
       egen: "Ljudaren säger r-⁠ä-⁠v, och skrivaren skriver en bokstav per ljud. Hjälpens fel: ljudaren skriver själv."
       visar: Var och en skriver en egen mening om utflykten och lämnar in den.
     scen:
-      - Tänk dig en lektion i svenska i åk 1, dagen efter utflykten till skogen. Paren har kortet Skriva ord och meningar tillsammans och en bokstavskarta mellan sig. Ljudaren säger räv ljud för ljud, och när skrivaren inte hittar ä, väntar ljudaren och pekar sedan i kartan.
+      - Tänk dig en lektion i svenska i åk 1, dagen efter utflykten till skogen. Paren har en bokstavskarta mellan sig och arbetar efter kortet Skriva ord och meningar tillsammans. Ljudaren säger räv ljud för ljud, och när skrivaren inte hittar ä, väntar ljudaren och pekar sedan i kartan.
       - Paren byter efter varje ord och läser sist meningen med fingret under orden. I Själv skriver var och en en mening om utflykten. Fyra av 26 har ord där ett ljud saknas. Nästan alla kan, och nästa gång börjar du hos de fyra.
     notera: Notera vad som hände. Kartan och väntan gjorde att skrivaren hittade bokstaven själv. Hade sju haft fel, hade paren skrivit samma slags meningar igen nästa gång.
   - amne: matematik
@@ -356,7 +357,7 @@ amnesexempel:
       egen: "2/7 + 3/7 = 5/7. Felet: att addera nämnarna, så att det blir 5/14."
       visar: Var och en räknar tre uppgifter själv och lämnar in dem.
     scen:
-      - "Tänk dig en lektion i matematik i åk 5. Du har visat addition av bråk med samma nämnare, och paren arbetar med kortet Räkna med stödfrågor. Spelaren räknar, och coachen frågar: ”Är nämnarna lika? Vad blir täljarna tillsammans?” och jämför med facit."
+      - "Tänk dig en lektion i matematik i åk 5. Du har visat addition av bråk med samma nämnare, och paren arbetar efter kortet Räkna med stödfrågor. Spelaren räknar, och coachen frågar: ”Är nämnarna lika? Vad blir täljarna tillsammans?” och jämför med facit."
       - "En spelare skriver 5/14. Coachen väntar och pekar sedan på nämnaren, och spelaren ser att det fortfarande är sjundedelar och skriver 5/7. På nästa uppgift tänker spelaren högt: ”Nämnarna är lika, därför lägger jag bara ihop täljarna.” I Själv räknar var och en tre uppgifter, och 15 av 28 har fel på minst en. Hälften eller färre kan, så du visar en gång till med bråkstavar innan paren övar igen."
     notera: Notera vad som hände. Felet syntes hos ett par i rundorna, men först i Själv såg du hur många som hade det. Hade högst fem haft fel, hade du visat addition med olika nämnare i nästa genomgång.
   - amne: so-no
@@ -367,7 +368,7 @@ amnesexempel:
       egen: "Begreppen urbanisering, emigration och folkrörelse. Felet: att blanda ihop emigration och urbanisering."
       visar: Var och en skriver tre begrepp på en lapp.
     scen:
-      - Tänk dig en lektion i historia i åk 8, två veckor före provet om industrialiseringen. Paren har kortet Förhöra varandra inför provet och tolv begreppskort, med förklaringen på framsidan och begreppet på baksidan. Du ställer klockan på åtta minuter.
+      - Tänk dig en lektion i historia i åk 8, två veckor före provet om industrialiseringen. Paren arbetar efter kortet Förhöra varandra inför provet. De har tolv begreppskort, med förklaringen på framsidan och begreppet på baksidan. Du ställer klockan på åtta minuter.
       - "Förhöraren håller upp ett kort med förklaringen att människor flyttar från landet till städerna. Kamraten läser den och svarar emigration. Förhöraren ger en ledtråd, ”inom landet”, och väntar. Kamraten säger emigration igen. Då säger förhöraren urbanisering, och kamraten säger det tre gånger. När klockan ringer byter de."
       - I Själv läser du tre förklaringar, och var och en skriver begreppen på en lapp. Fyra av 28 har något fel. Nästan alla kan, och nästa lektion förhör de fyra varandra en gång till med dig.
     notera: Notera vad som hände. Med ledtråden och det rätta tre gånger kunde kamraten begreppet före provet. Hade tio haft fel, hade paren förhört samma kort igen.
@@ -439,7 +440,8 @@ varianter:
         - "Bestäm med kollegan i den andra klassen när klasserna möts, minst två gånger i veckan, och i vilka rum."
         - "Välj tillsammans böcker till en låda, lite för svåra för de yngre att läsa själva och lätta för de äldre."
         - "Gör parlistan tillsammans: rangordna båda klasserna och para dem i samma ordning, så att den äldre läser säkrare."
-        - "Skriv ut hjälpkortet och kortet Läsa med en yngre kamrat till varje par, och ge paret ett häfte som läslogg."
+        - "Skriv ut hjälpkortet till varje par och strukturkortet Läsa med en yngre kamrat till tavlan eller paren."
+        - "Ge varje par ett häfte som läslogg."
         - "Boka två lektionsbesök, ett med specialläraren."
         - "Bestäm samma signal för stoppet och samma ord för rollerna med kollegan."
         - "Bestäm med kollegan vad ni säger till klasserna om varför både den äldre och den yngre lär sig."
@@ -489,14 +491,14 @@ uppfoljning:
     - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "Ni ses igen med parlistorna, reflekterar och bestämmer hur ni fortsätter." }
     - { id: stodet, nar: Efter perioden, tid: efter, vad: "Du lägger strukturkorten i ämnenas lektioner, och en kollega lyssnar på hjälpen varje månad. Elever som ofta har fel i Själv får stödundervisning, och du tar deras uppgifter till specialläraren." }
     - { id: sexveckor, nar: Sex skolveckor efter de första veckorna, tid: efter 6 veckor, vad: "Räkna samma saker som varje vecka och jämför med vecka 5. Hur många klarar Själv, väntar den som hjälper, och kan de lottade förklara?" }
-    - { id: nastatermin, nar: Nästa termin, tid: nästa termin, vad: "Räkna igen och jämför med vecka 5. Se också om klassen använder korten i fler ämnen." }
+    - { id: nastatermin, nar: Nästa termin, tid: nästa termin, vad: "Räkna igen och jämför med vecka 5. Se också om paren hjälper varandra i fler ämnen." }
     - { id: osaker, nar: Om du är osäker på metoden, tid: villkor, vad: "Står skattningen ”Hur säker är jag på metoden?” under 5 i två veckor i rad, gör om veckan och be en kollega lyssna på hjälpen." }
     - { id: klassenstar, nar: Om det inte fungerar, tid: villkor, vad: "Står skattningen ”Hur väl fungerar den i praktiken?” under 5 i två veckor i rad, eller har hälften fel i Själv, undervisa innehållet igen och be specialläraren se en lektion." }
 checklista:
   rubrik: Före första lektionen
   punkter:
     - Välj ett strukturkort efter det den som hjälper har framför sig, helst Läsa tillsammans, och ett innehåll klassen kan.
-    - Skriv ut lektionskortet och parlistan från metodens sida, och hjälpkortet och strukturkortet till varje par.
+    - Skriv ut lektionskortet, parlistan, hjälpkortet till varje par och strukturkortet till tavlan eller paren.
     - "Gör parlistan: rangordna klassen grovt och blanda paren, men para inte den som kan mest med den som har svårast."
     - Bestäm vilka lektioner i veckan kamratlärandet ligger i, minst två och gärna tre, och när perioden slutar.
     - Boka två lektionsbesök, ett med specialläraren.
@@ -516,7 +518,7 @@ forsta:
     lektion: 1 av 4 i träningen
     mal: läsa en text tillsammans och hjälpa genom att vänta och peka
     belagg: att lyssnaren väntar och läsaren gör om, och en mening om ett nytt stycke
-    blad: hjälpkortet, strukturkortet Läsa tillsammans och en text klassen har läst
+    blad: hjälpkortet, en text klassen har läst och kortet Läsa tillsammans på tavlan
     forberett: orden i texten, med dem som behöver
     fore:
       kortet: Läsa tillsammans
@@ -550,8 +552,8 @@ rutiner:
       forsta: I första lektionen visar du hela trappan, och sedan ett steg i varje genomgång i vecka 1–⁠3, med en elev som gör fel med flit. I rundorna under träningen gör den som övar ett fel med flit i varje stycke eller uppgift, så att alla som hjälper får öva dagens steg. Säg till klassen att felen är med flit.
     - namn: Bytet och stoppet
       vecka: 3
-      vad: Paret byter där kortet säger, och alla stannar en minut på din signal mitt i rundorna.
-      steg: ["Byt där kortet säger.", "Var tysta vid signalen och titta på läraren.", "Fortsätt där ni var."]
+      vad: Paret byter roll så som du visade, och alla stannar en minut på din signal mitt i rundorna.
+      steg: ["Byt roll så som läraren visade.", "Var tysta vid signalen och titta på läraren.", "Fortsätt där ni var."]
       forsta: Klassen har övat signalen sedan första lektionen. I vecka 3 övar paren att stanna och fortsätta snabbt, så att stoppet tar en minut.
     - namn: Vad hjälpte?
       vecka: 4
@@ -641,12 +643,12 @@ hallFast:
 # Bilaga A Att skriva ut
 ramar:
   rubrik: Materialet för klassen
-  text: ["Utöver lektionskortet och strukturkorten finns hjälpkortet, ett blad med hjälpens trappa för varje par. Parlistan är din mall, en egen fil på metodens sida, och tabellen Parlistan visar ett ifyllt exempel."]
+  text: ["Lektionskortet och strukturkorten är ditt stöd, och paren har hjälpkortet med hjälpens trappa. Parlistan är din mall, en egen fil på metodens sida, och tabellen Parlistan visar ett ifyllt exempel."]
   ramar:
     - rubrik: Hjälpkortet
       text: ["Skriv ut ett blad per fyra par och klipp isär korten, så att varje par har ett kort på bordet i rundorna. Kortet har trappans fem steg med en kort replik för varje, och nederst står det som paret säger när de tänker högt. Kortet följer med den som hjälper, också när paret byter."]
 strukturkort:
-  text: "Här är metodens 16 kort, ett för varje situation i ämnena, ordnade efter det den som hjälper har framför sig: texten eller kartan, ett kort eller en lista med svaret, facit med stegen och sist kriterierna. Fråga dig först vad den som hjälper kan ha framför sig i din lektion i morgon, och välj sedan kortet. Ett nytt kort visar du med en elev på innehåll klassen kan, innan paren tar det. Lektionens syfte är det viktiga, och kortet är ett hjälpmedel: ta det när paren ska öva det du har undervisat."
+  text: "Här är metodens 16 kort, ett för varje situation i ämnena, ordnade efter det den som hjälper har framför sig: texten eller kartan, ett kort eller en lista med svaret, facit med stegen och sist kriterierna. Korten är ditt stöd när du planerar. De visar hur rollerna och hjälpens trappa fungerar i olika situationer, så att du kan tänka igenom hur eleverna ska hjälpa varandra i din lektion. I genomgången visar du kortet på tavlan eller beskriver hur paren ska samarbeta. Paren har hjälpkortet på bordet, och strukturkortet kan också ligga där som stöd. Lektionens syfte är det viktiga, och kortet är ett hjälpmedel."
   strukturer:
     - lasa-tillsammans
     - lasa-med-en-yngre

@@ -47,6 +47,6 @@
   },
   "kamratlarande": {
     "stycket": "hjälpkortet",
-    "saker": ["Hjälpkortet", { "namn": "Strukturkorten", "mening": "Fråga dig först" }, "Parlistan"]
+    "saker": ["Hjälpkortet", { "namn": "Strukturkorten", "mening": "Korten är ditt stöd" }, "Parlistan"]
   }
 }

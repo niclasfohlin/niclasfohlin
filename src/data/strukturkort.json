@@ -1,6 +1,6 @@
 {
   "_alla": {
-    "summa": "3d6aa6fb90d73530",
+    "summa": "ce081f853f56c637",
     "kort": [
       "anteckningspar",
       "ape",
@@ -108,7 +108,7 @@
     "kb": 4132
   },
   "_metod:formativ-bedomning": {
-    "summa": "537515bb03f5e0c5",
+    "summa": "81f7261efa298320",
     "kort": [
       "epa",
       "lyssna-och-skriv",
@@ -118,7 +118,7 @@
     "kb": 224
   },
   "_metod:kamratlarande": {
-    "summa": "a1ddf2ec4a707519",
+    "summa": "d199b0de8c000b97",
     "kort": [
       "lasa-tillsammans",
       "lasa-med-en-yngre",
@@ -140,7 +140,7 @@
     "kb": 364
   },
   "_metod:kooperativt-larande": {
-    "summa": "13f55e9e1d41bdba",
+    "summa": "d2e5ecbf11a04b39",
     "kort": [
       "ping-pong-prat",
       "epa",
@@ -152,16 +152,16 @@
     "kb": 223
   },
   "_metod:testbaserat-larande": {
-    "summa": "67be4a4fed5b7b6c",
+    "summa": "0411e6cfe04d8889",
     "kort": [
       "kontraster",
       "provet-tva-ganger"
     ],
-    "kb": 112
+    "kb": 133
   },
   "5-3-1": {
     "innehall": "ac3bdc17",
-    "summa": "993242eb011f6c28",
+    "summa": "cca2efa31d77fc41",
     "kb": 51,
     "bild": {
       "colours": 16,
@@ -179,7 +179,7 @@
   },
   "anteckningspar": {
     "innehall": "4a776a6d",
-    "summa": "6c50ff725e029351",
+    "summa": "f432fd9210abf3d8",
     "kb": 42,
     "bild": {
       "colours": 16,
@@ -197,7 +197,7 @@
   },
   "ape": {
     "innehall": "0e547c6c",
-    "summa": "0a99475bb48ee893",
+    "summa": "b0d7df6e774798f0",
     "kb": 42,
     "bild": {
       "colours": 16,
@@ -215,7 +215,7 @@
   },
   "beratta-mera": {
     "innehall": "1a6a8bb4",
-    "summa": "284207127768284b",
+    "summa": "43de9e8bde02cf95",
     "kb": 82,
     "bild": {
       "colours": 256,
@@ -233,7 +233,7 @@
   },
   "brainstorm": {
     "innehall": "059c1d39",
-    "summa": "8afe1ec056879c4e",
+    "summa": "872ff4c620fe7a32",
     "kb": 85,
     "bild": {
       "colours": 256,
@@ -251,7 +251,7 @@
   },
   "bygga-en-triangel": {
     "innehall": "6088cc8e",
-    "summa": "a906b1a4fd378945",
+    "summa": "0c1236d402f111b9",
     "kb": 116,
     "bild": {
       "colours": 256,
@@ -269,7 +269,7 @@
   },
   "bygga-och-skriva-tal": {
     "innehall": "c18df805",
-    "summa": "e96015a302d16a39",
+    "summa": "cc45ed6ceab734a9",
     "kb": 40,
     "bild": {
       "colours": 16,
@@ -287,7 +287,7 @@
   },
   "byt-och-sortera": {
     "innehall": "64244177",
-    "summa": "82a84b83b7756112",
+    "summa": "3503521351f312ab",
     "kb": 49,
     "bild": {
       "colours": 16,
@@ -305,7 +305,7 @@
   },
   "en-far-ga": {
     "innehall": "bf8e4265",
-    "summa": "6312751072af99cf",
+    "summa": "a90f626998e67434",
     "kb": 82,
     "bild": {
       "colours": 256,
@@ -323,7 +323,7 @@
   },
   "en-for-alla": {
     "innehall": "ff14df3d",
-    "summa": "69dbb5496467da0e",
+    "summa": "5d3ea743174debee",
     "kb": 52,
     "bild": {
       "colours": 16,
@@ -341,7 +341,7 @@
   },
   "en-gor-en-coachar": {
     "innehall": "65ffa295",
-    "summa": "805a09a67ad58a4f",
+    "summa": "677a59e320de1b55",
     "kb": 45,
     "bild": {
       "colours": 16,
@@ -359,7 +359,7 @@
   },
   "epa": {
     "innehall": "ffdffe20",
-    "summa": "f01645c7bd898b0b",
+    "summa": "881485cea54bf09b",
     "kb": 73,
     "bild": {
       "colours": 256,
@@ -377,7 +377,7 @@
   },
   "epk": {
     "innehall": "27d5efd5",
-    "summa": "7916a32e1c79f68c",
+    "summa": "91b914c5b98f0e03",
     "kb": 47,
     "bild": {
       "colours": 16,
@@ -395,7 +395,7 @@
   },
   "flashcardlek": {
     "innehall": "89d7b9be",
-    "summa": "256b5ef7cf111d56",
+    "summa": "c906ae96710d9f60",
     "kb": 43,
     "bild": {
       "colours": 16,
@@ -413,7 +413,7 @@
   },
   "folja-en-instruktion": {
     "innehall": "d284f501",
-    "summa": "3376f05607afaca2",
+    "summa": "a097814b43b19bd2",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -431,7 +431,7 @@
   },
   "forhora-varandra-infor-provet": {
     "innehall": "40e8234c",
-    "summa": "6914ca766de19a9b",
+    "summa": "23ac943c492cd344",
     "kb": 43,
     "bild": {
       "colours": 16,
@@ -449,7 +449,7 @@
   },
   "formulera-dela-lyssna-skapa": {
     "innehall": "17371dea",
-    "summa": "dcda967ead84e05d",
+    "summa": "7ee68af47d2c0920",
     "kb": 39,
     "bild": {
       "colours": 16,
@@ -467,7 +467,7 @@
   },
   "fraga-fraga-byt": {
     "innehall": "33ed4ea9",
-    "summa": "9122b6eb3e377b0c",
+    "summa": "7e72031c273d6b80",
     "kb": 82,
     "bild": {
       "colours": 256,
@@ -485,7 +485,7 @@
   },
   "fraga-och-forklara-varfor": {
     "innehall": "4df599e9",
-    "summa": "dfdfa3b9f6a0801b",
+    "summa": "06f66ecbe8bb5eef",
     "kb": 40,
     "bild": {
       "colours": 16,
@@ -503,7 +503,7 @@
   },
   "ga-igenom-laxan-i-par": {
     "innehall": "24347fe9",
-    "summa": "4fa16a89bd741ba8",
+    "summa": "3bef29303adae584",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -521,7 +521,7 @@
   },
   "ge-respons-pa-en-text": {
     "innehall": "e2ee1f55",
-    "summa": "3a732991a44405c7",
+    "summa": "9321a4fc9dba2c83",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -539,7 +539,7 @@
   },
   "gora-provfragor-at-varandra": {
     "innehall": "bd103813",
-    "summa": "6b523edc94f26678",
+    "summa": "11856bdf58651908",
     "kb": 38,
     "bild": {
       "colours": 16,
@@ -557,7 +557,7 @@
   },
   "hitta-en-kompis": {
     "innehall": "80543c2a",
-    "summa": "dc4f6d4e60f97431",
+    "summa": "fa257c71100aec7f",
     "kb": 77,
     "bild": {
       "colours": 256,
@@ -575,7 +575,7 @@
   },
   "hitta-min-regel": {
     "innehall": "9cbe21ae",
-    "summa": "e36f36ac3a6596f2",
+    "summa": "30eecd631638a8d1",
     "kb": 52,
     "bild": {
       "colours": 16,
@@ -593,7 +593,7 @@
   },
   "hor-vi-ihop": {
     "innehall": "8e371d4d",
-    "summa": "36ffb9a1b1ed8466",
+    "summa": "2aca80abe80396ec",
     "kb": 92,
     "bild": {
       "colours": 256,
@@ -611,7 +611,7 @@
   },
   "hornsamtal": {
     "innehall": "6cc5c1e2",
-    "summa": "c12b636199c53f09",
+    "summa": "7c4431fbd503c7ea",
     "kb": 93,
     "bild": {
       "colours": 256,
@@ -629,7 +629,7 @@
   },
   "huvuden-ihop": {
     "innehall": "aadab898",
-    "summa": "f7695c5554081036",
+    "summa": "f6b57f217ae8ef56",
     "kb": 47,
     "bild": {
       "colours": 16,
@@ -647,7 +647,7 @@
   },
   "inre-yttre-cirkel": {
     "innehall": "de8ed84b",
-    "summa": "fe5452871258accc",
+    "summa": "c835999df1697c82",
     "kb": 77,
     "bild": {
       "colours": 256,
@@ -665,7 +665,7 @@
   },
   "inspireras": {
     "innehall": "2dc56d3e",
-    "summa": "f81f48ebfec93020",
+    "summa": "bce2a48cb2e088d5",
     "kb": 42,
     "bild": {
       "colours": 16,
@@ -683,7 +683,7 @@
   },
   "karusellen": {
     "innehall": "40c02225",
-    "summa": "9de468b376df1d9c",
+    "summa": "d74c6ef5deba83da",
     "kb": 83,
     "bild": {
       "colours": 256,
@@ -701,7 +701,7 @@
   },
   "kims-prov": {
     "innehall": "c2237923",
-    "summa": "81f1b3979300aa1d",
+    "summa": "48029cf83265eb64",
     "kb": 87,
     "bild": {
       "colours": 256,
@@ -719,7 +719,7 @@
   },
   "kloka-pennan": {
     "innehall": "e65e80c6",
-    "summa": "378eeea25f253464",
+    "summa": "29644c81ce3f6f5a",
     "kb": 38,
     "bild": {
       "colours": 16,
@@ -737,7 +737,7 @@
   },
   "kommunicera": {
     "innehall": "b81e6b37",
-    "summa": "67e636d1b08066ed",
+    "summa": "b8b0e89e4f48bd02",
     "kb": 45,
     "bild": {
       "colours": 16,
@@ -755,7 +755,7 @@
   },
   "konstruktiv-debatt": {
     "innehall": "a1566557",
-    "summa": "7aaa017dd7d592dd",
+    "summa": "d9aea2a70b1fecf0",
     "kb": 82,
     "bild": {
       "colours": 256,
@@ -773,7 +773,7 @@
   },
   "kontraster": {
     "innehall": "0b3dc619",
-    "summa": "e4d2665cf0db1598",
+    "summa": "816cef88e9da0bc4",
     "kb": 46,
     "bild": {
       "colours": 16,
@@ -791,7 +791,7 @@
   },
   "kooperativ-fyrfaltare": {
     "innehall": "32a38fc7",
-    "summa": "c680fe4b695c7354",
+    "summa": "514d404c90b96881",
     "kb": 48,
     "bild": {
       "colours": 16,
@@ -809,7 +809,7 @@
   },
   "kooperativ-redovisning": {
     "innehall": "51948221",
-    "summa": "b65ffe06285cce5f",
+    "summa": "4377440be3b425a8",
     "kb": 100,
     "bild": {
       "colours": 256,
@@ -827,7 +827,7 @@
   },
   "krympa-stycket": {
     "innehall": "c4ea4280",
-    "summa": "cb3002e541953594",
+    "summa": "a1b3e5c658ea5975",
     "kb": 39,
     "bild": {
       "colours": 16,
@@ -845,7 +845,7 @@
   },
   "kunskapskedjan": {
     "innehall": "6bb3e182",
-    "summa": "32668ed28f3a7649",
+    "summa": "7dbd092f4bf0e87a",
     "kb": 79,
     "bild": {
       "colours": 256,
@@ -863,7 +863,7 @@
   },
   "lar-klassen": {
     "innehall": "7745f913",
-    "summa": "989aaf9ad2d52279",
+    "summa": "8fb156d6fc83c6f9",
     "kb": 95,
     "bild": {
       "colours": 256,
@@ -881,7 +881,7 @@
   },
   "lar-varandra": {
     "innehall": "5bafa985",
-    "summa": "7d6671814bab2c04",
+    "summa": "2c9b9b8819fbdda0",
     "kb": 87,
     "bild": {
       "colours": 256,
@@ -899,7 +899,7 @@
   },
   "las-med-roller": {
     "innehall": "f312bbc1",
-    "summa": "b71f7fbeb6505867",
+    "summa": "ed33ad749cba0db3",
     "kb": 46,
     "bild": {
       "colours": 16,
@@ -917,7 +917,7 @@
   },
   "las-och-fraga": {
     "innehall": "f87b45ae",
-    "summa": "0f164a33d3cc7619",
+    "summa": "18e342e3c2a6ab00",
     "kb": 42,
     "bild": {
       "colours": 16,
@@ -935,7 +935,7 @@
   },
   "las-rita-redovisa": {
     "innehall": "56c31c62",
-    "summa": "dfb4d543b476180a",
+    "summa": "33d42b7dcae6654b",
     "kb": 80,
     "bild": {
       "colours": 256,
@@ -953,7 +953,7 @@
   },
   "lasa-med-en-yngre": {
     "innehall": "87aba3c9",
-    "summa": "1169dda00a9d3ef4",
+    "summa": "993411432e067aac",
     "kb": 39,
     "bild": {
       "colours": 16,
@@ -971,7 +971,7 @@
   },
   "lasa-och-forklara-i-par": {
     "innehall": "740ea55b",
-    "summa": "52d1d4cb49f687f5",
+    "summa": "880beeeb732a1b80",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -989,7 +989,7 @@
   },
   "lasa-tillsammans": {
     "innehall": "4497cd35",
-    "summa": "559a83e3bddb0f16",
+    "summa": "e2ef07f41c755b0c",
     "kb": 40,
     "bild": {
       "colours": 16,
@@ -1007,7 +1007,7 @@
   },
   "laxkontroll-i-grupp": {
     "innehall": "a26b01ea",
-    "summa": "c0de09de3fa3240d",
+    "summa": "5018a04a7a4ed9de",
     "kb": 80,
     "bild": {
       "colours": 256,
@@ -1025,7 +1025,7 @@
   },
   "lika-och-olika": {
     "innehall": "5a1d7ed6",
-    "summa": "e66ef88b12162a7a",
+    "summa": "cfba2da3ae80aa95",
     "kb": 43,
     "bild": {
       "colours": 16,
@@ -1043,8 +1043,8 @@
   },
   "ljuda-och-lasa-ord": {
     "innehall": "d78246b2",
-    "summa": "d3cdd69f861f6ea5",
-    "kb": 33,
+    "summa": "6006443ccc883699",
+    "kb": 39,
     "bild": {
       "colours": 16,
       "kb": 14
@@ -1061,7 +1061,7 @@
   },
   "losa-problem-och-forklara": {
     "innehall": "12dc3eb8",
-    "summa": "24b2afa614b672e6",
+    "summa": "8b8cc27896daa215",
     "kb": 40,
     "bild": {
       "colours": 16,
@@ -1079,7 +1079,7 @@
   },
   "lyssna-och-skriv": {
     "innehall": "c0542a73",
-    "summa": "ae577118dbd2e739",
+    "summa": "827549380763a295",
     "kb": 83,
     "bild": {
       "colours": 256,
@@ -1097,7 +1097,7 @@
   },
   "mina-bilder-dina-bilder": {
     "innehall": "bd6fe2d1",
-    "summa": "57fb3e2e343e9c2f",
+    "summa": "94b2d711c0beb845",
     "kb": 46,
     "bild": {
       "colours": 16,
@@ -1115,7 +1115,7 @@
   },
   "mina-ord-dina-ord": {
     "innehall": "b8688123",
-    "summa": "6a237d2720f5c922",
+    "summa": "b8d36908117914bd",
     "kb": 46,
     "bild": {
       "colours": 16,
@@ -1133,7 +1133,7 @@
   },
   "motas-pa-mitten": {
     "innehall": "c348c85c",
-    "summa": "ca6d764ff8d7916c",
+    "summa": "0ba6890080d6614d",
     "kb": 78,
     "bild": {
       "colours": 256,
@@ -1151,7 +1151,7 @@
   },
   "ova-och-kontrollera-i-par": {
     "innehall": "e0d40dc1",
-    "summa": "7d57fc5d4c0be9bb",
+    "summa": "6503d097a7560e11",
     "kb": 47,
     "bild": {
       "colours": 16,
@@ -1169,7 +1169,7 @@
   },
   "pa-rad": {
     "innehall": "a3597740",
-    "summa": "9deec482b5f3ebf3",
+    "summa": "019c8b7e4a42b674",
     "kb": 98,
     "bild": {
       "colours": 256,
@@ -1187,7 +1187,7 @@
   },
   "pa-sightseeing": {
     "innehall": "cbb4b4aa",
-    "summa": "7b5a4b3f718d2b05",
+    "summa": "dd9dd6570c022cc0",
     "kb": 103,
     "bild": {
       "colours": 256,
@@ -1205,7 +1205,7 @@
   },
   "par-pussel": {
     "innehall": "d97688d3",
-    "summa": "a1b0377071ae74ea",
+    "summa": "f833201bfb77f191",
     "kb": 43,
     "bild": {
       "colours": 16,
@@ -1223,7 +1223,7 @@
   },
   "parrespons": {
     "innehall": "6a5405b5",
-    "summa": "c4b7bb2d6d7ae984",
+    "summa": "12e4a9aa590dbb2b",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -1241,7 +1241,7 @@
   },
   "ping-pong-prat": {
     "innehall": "0ab6fd4f",
-    "summa": "9c5dcfc78efe7260",
+    "summa": "e194bff9c54961e7",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -1259,7 +1259,7 @@
   },
   "ppt-par-pa-tid": {
     "innehall": "310cfc6d",
-    "summa": "3e6a42525d3cff93",
+    "summa": "d83f96de2dd0aba2",
     "kb": 42,
     "bild": {
       "colours": 16,
@@ -1277,7 +1277,7 @@
   },
   "provet-tva-ganger": {
     "innehall": "3e37e08e",
-    "summa": "f6347c4a101a53e9",
+    "summa": "65a00b787ae32a33",
     "kb": 91,
     "bild": {
       "colours": 256,
@@ -1295,7 +1295,7 @@
   },
   "pussel": {
     "innehall": "bf1b9189",
-    "summa": "70ee2b8f34e5e638",
+    "summa": "5827d157896e369d",
     "kb": 76,
     "bild": {
       "colours": 256,
@@ -1313,7 +1313,7 @@
   },
   "rakna-med-stodfragor": {
     "innehall": "f6f54443",
-    "summa": "418333dd45921ff5",
+    "summa": "c615aae945045b1b",
     "kb": 40,
     "bild": {
       "colours": 16,
@@ -1331,7 +1331,7 @@
   },
   "rita-byt-och-skriv": {
     "innehall": "261073ef",
-    "summa": "b7a0af76dbb82d10",
+    "summa": "50395c0f27ffeea1",
     "kb": 42,
     "bild": {
       "colours": 16,
@@ -1349,7 +1349,7 @@
   },
   "rondellen": {
     "innehall": "a0336c0d",
-    "summa": "beac579d92a68191",
+    "summa": "2c20934d853c1485",
     "kb": 43,
     "bild": {
       "colours": 16,
@@ -1367,7 +1367,7 @@
   },
   "rosta": {
     "innehall": "7448ef76",
-    "summa": "211d9c8efcfd2277",
+    "summa": "364393bc42b92367",
     "kb": 108,
     "bild": {
       "colours": 256,
@@ -1385,7 +1385,7 @@
   },
   "rubriceringsspel": {
     "innehall": "caa5e9ec",
-    "summa": "44d36ca4fa309f51",
+    "summa": "b9cd5c83b04a7157",
     "kb": 80,
     "bild": {
       "colours": 256,
@@ -1403,7 +1403,7 @@
   },
   "runda-bordet": {
     "innehall": "d23d8d3e",
-    "summa": "cfbdd92511534e88",
+    "summa": "3566adaf3786ebb4",
     "kb": 80,
     "bild": {
       "colours": 256,
@@ -1421,7 +1421,7 @@
   },
   "samtalsbingo": {
     "innehall": "ec1600a9",
-    "summa": "02eb1fd7b7c6c8b8",
+    "summa": "5cc905c87c2bcdc1",
     "kb": 46,
     "bild": {
       "colours": 16,
@@ -1439,7 +1439,7 @@
   },
   "samtalspromenad": {
     "innehall": "6445d91c",
-    "summa": "153a20e8f7845484",
+    "summa": "c9281c091a5dfd92",
     "kb": 45,
     "bild": {
       "colours": 16,
@@ -1457,7 +1457,7 @@
   },
   "samtalstrappan": {
     "innehall": "8f7b03f2",
-    "summa": "7ce65eba09b50314",
+    "summa": "e4b9c97dd29dad28",
     "kb": 43,
     "bild": {
       "colours": 16,
@@ -1475,7 +1475,7 @@
   },
   "sanningsjakten": {
     "innehall": "92274f78",
-    "summa": "77b36b95c9a885b0",
+    "summa": "20adcd8d91c59f34",
     "kb": 44,
     "bild": {
       "colours": 16,
@@ -1493,7 +1493,7 @@
   },
   "sant-eller-falskt": {
     "innehall": "8d7e728e",
-    "summa": "51f8493cf3d7a05f",
+    "summa": "f5255630090b77a4",
     "kb": 46,
     "bild": {
       "colours": 16,
@@ -1511,7 +1511,7 @@
   },
   "se-och-lar": {
     "innehall": "408e7c37",
-    "summa": "8a6a218b4bfa1df1",
+    "summa": "e453251c302a51e6",
     "kb": 79,
     "bild": {
       "colours": 256,
@@ -1529,7 +1529,7 @@
   },
   "sekvenser": {
     "innehall": "73dd414e",
-    "summa": "50502013f3f0ea66",
+    "summa": "9e14157538c51ef7",
     "kb": 75,
     "bild": {
       "colours": 256,
@@ -1547,7 +1547,7 @@
   },
   "skicka-ett-problem": {
     "innehall": "36cb848b",
-    "summa": "a9c4d41087267837",
+    "summa": "3e15044c56079826",
     "kb": 71,
     "bild": {
       "colours": 256,
@@ -1565,7 +1565,7 @@
   },
   "skissa-och-skriv": {
     "innehall": "d8743e32",
-    "summa": "c46c102d21414ae2",
+    "summa": "182bac3757ff1b7d",
     "kb": 48,
     "bild": {
       "colours": 16,
@@ -1583,7 +1583,7 @@
   },
   "skriv-byt-matcha": {
     "innehall": "b4b0d968",
-    "summa": "c598f3d2bbf27755",
+    "summa": "fa75a0da629e75b9",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -1601,7 +1601,7 @@
   },
   "skriva-med-en-skrivhjalpare": {
     "innehall": "33167550",
-    "summa": "d35f10e544da0d28",
+    "summa": "348079f3abd3e77a",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -1619,7 +1619,7 @@
   },
   "skriva-med-fokus": {
     "innehall": "ee1f7d9c",
-    "summa": "94cc2ae3abc36542",
+    "summa": "c5637d13bbb66174",
     "kb": 49,
     "bild": {
       "colours": 16,
@@ -1637,7 +1637,7 @@
   },
   "skriva-och-redigera-i-par": {
     "innehall": "13b1b4db",
-    "summa": "09b0dcf3da03c69b",
+    "summa": "3110b12b9e71c5b1",
     "kb": 42,
     "bild": {
       "colours": 16,
@@ -1655,7 +1655,7 @@
   },
   "skriva-ord-tillsammans": {
     "innehall": "dc014929",
-    "summa": "2c33c4564f62505c",
+    "summa": "d34959e5c5328fa3",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -1673,7 +1673,7 @@
   },
   "snobollar-i-mitten": {
     "innehall": "1b16a2b0",
-    "summa": "255c8928e4bf9829",
+    "summa": "a0a38b9dfdbf9e7c",
     "kb": 79,
     "bild": {
       "colours": 256,
@@ -1691,7 +1691,7 @@
   },
   "snobollen": {
     "innehall": "4d144ed4",
-    "summa": "381b9392808f7d3c",
+    "summa": "4b3959edc88f136f",
     "kb": 106,
     "bild": {
       "colours": 256,
@@ -1709,7 +1709,7 @@
   },
   "solfjader": {
     "innehall": "515f830c",
-    "summa": "8dd515328b9d11dd",
+    "summa": "8c4a56da26d3f9c9",
     "kb": 49,
     "bild": {
       "colours": 16,
@@ -1727,7 +1727,7 @@
   },
   "sortering": {
     "innehall": "7356191d",
-    "summa": "de5118712c064f42",
+    "summa": "7f367c1e5c54ec2a",
     "kb": 84,
     "bild": {
       "colours": 256,
@@ -1745,7 +1745,7 @@
   },
   "speed-dating": {
     "innehall": "6e34e356",
-    "summa": "b618c01986cdcc6e",
+    "summa": "3848a6f89cfb7e1f",
     "kb": 44,
     "bild": {
       "colours": 16,
@@ -1763,7 +1763,7 @@
   },
   "stall-en-fraga": {
     "innehall": "bdbcc246",
-    "summa": "da35431ff6d44b23",
+    "summa": "d407a65146111e4f",
     "kb": 49,
     "bild": {
       "colours": 16,
@@ -1781,7 +1781,7 @@
   },
   "stationssamtal": {
     "innehall": "318714dd",
-    "summa": "8d96a4e321624aa0",
+    "summa": "cbd79ec44d1fd87b",
     "kb": 89,
     "bild": {
       "colours": 256,
@@ -1799,7 +1799,7 @@
   },
   "talkort": {
     "innehall": "c6be38ce",
-    "summa": "be797b336380833f",
+    "summa": "2ead13c1d0515ae7",
     "kb": 47,
     "bild": {
       "colours": 16,
@@ -1817,7 +1817,7 @@
   },
   "tarningsquiz": {
     "innehall": "72768c64",
-    "summa": "3a7503608bcf13a4",
+    "summa": "248cf0c784449034",
     "kb": 41,
     "bild": {
       "colours": 16,
@@ -1835,7 +1835,7 @@
   },
   "topplistan": {
     "innehall": "a738b3f6",
-    "summa": "24ac6dfae51ed9bf",
+    "summa": "e40642eb399a784c",
     "kb": 48,
     "bild": {
       "colours": 16,
@@ -1853,7 +1853,7 @@
   },
   "trestegsintervju": {
     "innehall": "033912e1",
-    "summa": "0b645b1d0053977c",
+    "summa": "6ea97cb68a368738",
     "kb": 86,
     "bild": {
       "colours": 256,
@@ -1871,7 +1871,7 @@
   },
   "turas-om": {
     "innehall": "43d4be94",
-    "summa": "53f31534ea2aeace",
+    "summa": "728fffa0b02b4d54",
     "kb": 39,
     "bild": {
       "colours": 16,
@@ -1889,7 +1889,7 @@
   },
   "tva-loser-problem": {
     "innehall": "2c9559c0",
-    "summa": "09fb2c2b03215469",
+    "summa": "10939168f3cc8e7f",
     "kb": 43,
     "bild": {
       "colours": 16,
@@ -1907,7 +1907,7 @@
   },
   "vad-undrar-jag": {
     "innehall": "bae801d5",
-    "summa": "5516419f1d1b3d5a",
+    "summa": "25011f267a5cac03",
     "kb": 44,
     "bild": {
       "colours": 16,
@@ -1925,7 +1925,7 @@
   },
   "vandrande-reportern": {
     "innehall": "967c68db",
-    "summa": "4005cd05f96c6e0a",
+    "summa": "a821d2f4fe39df9d",
     "kb": 77,
     "bild": {
       "colours": 256,
@@ -1943,7 +1943,7 @@
   },
   "vem-ar-jag": {
     "innehall": "4e8e268b",
-    "summa": "09ca082a8567777e",
+    "summa": "a6a951d0def5827a",
     "kb": 47,
     "bild": {
       "colours": 16,
@@ -1961,7 +1961,7 @@
   },
   "vi-jamfor": {
     "innehall": "86c2c4b1",
-    "summa": "e76a8b5368b008c9",
+    "summa": "e5a05038226b3d09",
     "kb": 44,
     "bild": {
       "colours": 16,
@@ -1979,7 +1979,7 @@
   },
   "visa": {
     "innehall": "4a57e3ee",
-    "summa": "79e155c26b386381",
+    "summa": "8c055c217784588e",
     "kb": 46,
     "bild": {
       "colours": 16,
