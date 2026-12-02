@@ -252,6 +252,8 @@ export declare function elevernasFel(d: { plan?: unknown; progression?: { rader:
 /** Spärren för lärarens roll i en metod som kan planeras: ingen mening i `roll` börjar med "Läraren", eftersom planen visar den under Det du gör. */
 export declare function rollensFel(d: { plan?: unknown; progression?: { rader: { vecka: string; roll?: string }[] } }): string[];
 export declare function planFel(d: Parameters<typeof metodplan>[0] & MetodensTexter): string[];
+/** Felen i metodens form, i det planens spärrar och planmotorn läser: ett fält som inte är en text, en lista eller ett objekt, och en krävd text som saknas. */
+export declare function planensFormFel(d: unknown): string[];
 /** Felen i planens fält som pekar på metodens egna delar: tabellerna, veckans ram, versionerna, uppföljningen, skattningarnas blad, stödens rubriker och lektionsvalet (sajtens K-779). planFel kör dem. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function planensDelarFel(d: Record<string, any>): string[];

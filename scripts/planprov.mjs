@@ -302,6 +302,35 @@ if (tsMp) {
   ska('en förlängd plan går att läsa', s.lasVal(`#s=2026-11-02&d=135&l=${s.LANGSTA}`)?.val.langd === s.LANGSTA && s.lasVal(`#s=2026-11-02&d=135&l=${s.LANGSTA + 1}`) === null);
 }
 
+// Metodens form (metodfuzzen 2026-12-02): spärrarna säger fältet som har fel form i stället för att stanna på ett TypeError, så
+// att en metod som riggen levererar får ett besked som går att laga. Varje metod som ligger ute har rätt form.
+{
+  const kopia = () => structuredClone(ts);
+  const med = (andra) => { const d = kopia(); andra(d); return d; };
+  const alla = (d) => { try { return [...s.planFel(d), ...s.tidsschematsFel(d), ...(d.lathund ? s.varianternasFel(d, s.allaTexter(d.lathund), { lathund: !!d.tidsschema?.varianter?.length, var: 'Lathunden' }) : [])]; } catch (e) { return [`KASTAR: ${e?.message ?? e}`]; } };
+  const fall = [
+    ['en rad i tidsschemat utan fas', med((d) => { delete d.tidsschema.rader[1].fas; }), 'tidsschema.rader[1].fas saknas.'],
+    ['en rad i tidsschemat utan tid', med((d) => { delete d.tidsschema.rader[0].tid; }), 'tidsschema.rader[0].tid saknas.'],
+    ['tidsschemat utan rader som lista', med((d) => { d.tidsschema.rader = 'tre delar'; }), 'tidsschema.rader ska vara en lista.'],
+    ['en rad i uppföljningen med tomt namn', med((d) => { d.uppfoljning.rader[1].nar = ' '; }), 'uppfoljning.rader[1].nar är tom.'],
+    ['uppföljningens rader som text', med((d) => { d.uppfoljning.rader = 'före och efter'; }), 'uppfoljning.rader ska vara en lista.'],
+    ['en rad i progressionen som är tom', med((d) => { d.progression.rader[2] = null; }), 'progression.rader[2] saknar innehåll.'],
+    ['progressionens fokus som tal', med((d) => { d.progression.rader[0].fokus = 7; }), 'progression.rader[0].fokus ska vara en text.'],
+    ['planens pass som objekt', med((d) => { d.plan.passen = { nar: 'vecka 1' }; }), 'plan.passen ska vara en lista.'],
+    ['ett pass i planen som är tomt', med((d) => { d.plan.passen[0] = null; }), 'plan.passen[0] saknar innehåll.'],
+    ['undertiteln som lista', med((d) => { d.undertitel = ['a']; }), 'undertitel ska vara en text.'],
+    ['planen som text', med((d) => { d.plan = 'ja'; }), 'plan ska vara ett objekt med fält.'],
+    ['tidsschemat utan rader', med((d) => { delete d.tidsschema.rader; }), 'tidsschema.rader saknas.'],
+    ['progressionen utan rader', med((d) => { delete d.progression.rader; }), 'progression.rader saknas.'],
+    ['en rad i progressionen utan fokus', med((d) => { delete d.progression.rader[0].fokus; }), 'progression.rader[0].fokus saknas.'],
+    ['en lista i planen som är tom i filen', med((d) => { d.plan.utan = null; }), 'plan.utan ska vara en lista.'],
+    ['kolumnerna i ett pass som tal', med((d) => { d.plan.passen[0].ur = { tabell: 'Tabell', rad: 'Rad', kolumner: 5 }; }), 'plan.passen[0].ur.kolumner ska vara en lista.'],
+  ];
+  for (const [namn, d, vantat] of fall) ska(`metodens form: ${namn}`, alla(d).includes(vantat) && !alla(d).some((x) => x.startsWith('KASTAR')), alla(d).slice(0, 3));
+  const utlagda = readdirSync(join(rot, 'src/content/stodundervisning')).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).map((f) => [f, s.planensFormFel(metod(f.replace('.yaml', '')))]).filter(([, fel]) => fel.length);
+  ska('metodens form: varje metod som ligger ute har rätt form, och formens fel stannar spärrarna', utlagda.length === 0 && s.planensFormFel(null).join() === 'Metoden ska vara ett objekt med fält.' && s.planFel(med((d) => { d.plan.passen = 3; d.progression.rader = 3; })).join(' ') === 'progression.rader ska vara en lista. plan.passen ska vara en lista.' && s.minuterISpann(undefined) === null && s.minuterISpann(7) === null && s.minuterISpann('0–4 min')?.till === 4, utlagda.slice(0, 3));
+}
+
 // Följ insatsen: sammanställningen, riktningen, mitten och texterna utan namn.
 if (tsMp) {
   const val = { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom };
@@ -2107,7 +2136,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       // Planen visar progressionens roll under Det du gör, så den skrivs till läraren med du (verifieringen 2: "Läraren tänker
       // högt …" i Problemlösning i grupp). Spärren åt båda hållen: metodernas roller går igenom, och "Läraren" först i en mening
       // eller efter "och" stannar, men inte en annan lärare mitt i en mening eller i en metod som inte kan planeras.
-      const rollrad = (roll) => ({ plan: {}, progression: { rader: [{ vecka: '1', roll }] } });
+      const rollrad = (roll) => ({ plan: {}, progression: { rader: [{ vecka: '1', fokus: 'Veckans fokus', roll }] } });
       ska('spärren för lärarens roll: du till läraren, åt båda hållen', !s.rollensFel(pl).length && !s.rollensFel(rollrad('Du tänker högt. Fråga läraren i SO vilka texter klassen läser.')).length && !s.rollensFel(rollrad('Du ger klassläraren en kopia.')).length && !s.rollensFel({ progression: rollrad('Läraren gör först.').progression }).length
         && s.rollensFel(rollrad('Läraren gör först.')).some((f) => f.includes('Det du gör')) && s.rollensFel(rollrad('Eleven bygger, och läraren kontrollerar.')).length === 1 && s.rollensFel(rollrad('Du visar. Läraren frågar mer.')).length === 1 && s.planFel(rollrad('Läraren gör först.')).some((f) => f.includes('Det du gör')), [s.rollensFel(pl), s.rollensFel(rollrad('Eleven bygger, och läraren kontrollerar.'))]);
       // En regel utan hänvisning till Gå vidare när, som Läslistors före K-583.

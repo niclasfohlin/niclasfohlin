@@ -2275,8 +2275,53 @@ export function planensDelarFel(d) {
   return fel;
 }
 
-/** Felen som stoppar en metod som ska kunna planeras: planmotorns, texternas i planen, citatens, stödens och de fält i planen som pekar på metodens delar (planensDelarFel). @param {Parameters<typeof metodplan>[0] & MetodensTexter} d */
-export const planFel = (d) => [...metodplan(d).fel, ...planensRamFel(d), ...planensCitatFel(d), ...nivavaletsFel(d), ...langdvaletsFel(d), ...veckovaletsFel(d), ...versionsvaletsFel(d), ...utvarderingensFel(d), ...elevernasFel(d), ...rollensFel(d), ...resultatetsFel(d), ...planensDelarFel(d)];
+// Formen på det som planens spärrar och planmotorn läser i en metod i Stödundervisning: text, krävd text (inte tom), lista och
+// objekt med fält. Sajtens schema prövar samma sak i bygget; här står det för den som kör standarden utan schemat, som riggens
+// leveransprov.
+const FT = 'text', FK = 'krävd text';
+const FL = (/** @type {unknown} */ post) => ({ lista: post ?? null }), FO = (/** @type {Record<string, unknown>} */ falt) => ({ objekt: falt });
+/** En lista som måste finnas, som tidsschemats rader. */
+const FLK = (/** @type {unknown} */ post) => ({ lista: post ?? null, kravd: true });
+const PLANENS_FORM = {
+  undertitel: FT, tid: FT,
+  uppfoljning: FO({ text: FT, rader: FLK(FO({ nar: FK, vad: FK, tid: FT })) }),
+  progression: FO({ enhet: FT, rader: FLK(FO({ vecka: FT, fokus: FK, roll: FT, led: FT, rubrik: FT, eleverna: FT, vidare: FT })) }),
+  checklista: FO({ punkter: FL(FT) }),
+  tidsschema: FO({ text: FT, efter: FT, rader: FLK(FO({ tid: FK, fas: FK, vad: FK })), varianter: FL(FO({ nar: FK, text: FT, delar: FLK(FO({ fas: FK, tid: FK })) })) }),
+  ramar: FO({ ramar: FL(FO({ rubrik: FT })) }),
+  tabeller: FL(FO({ rubrik: FT, kolumner: FLK(FT), rader: FL(FL(null)) })),
+  nivaer: FL(FO({ namn: FK })),
+  plan: FO({ passen: FL(FO({ nar: FK, text: FT, kort: FT, tabell: FT, ur: FO({ tabell: FT, rad: FT, kolumner: FL(FT) }) })), versionsval: FO({ rubrik: FT, text: FT, mer: FT, versioner: FL(FO({ namn: FK, fore: FL(FT) })) }), nivaval: FO({ text: FT, mer: FT }), langdval: FO({ text: FT, mer: FT }), veckoval: FO({ text: FT, mer: FT }), lektionsval: FO({ text: FT, mer: FT }), fore: FL(FT), justera: FL(FT), utvardering: FL(FT), utan: FL(FT), upprepa: FT, atgard: FT, skattningar: FL(FO({ namn: FK, vem: FK, rad: FK, text: FT, regler: FL(FO({ om: FK, rad: FT, antal: FT, text: FT })), antal: FL(FO({ namn: FK, mot: FK, text: FT })) })) }),
+};
+/**
+ * Felen i metodens form, i det som planens spärrar och planmotorn läser: ett fält som ska vara en text, en lista eller ett
+ * objekt och är något annat, och en krävd text som saknas eller är tom, som en rad i tidsschemat utan fas. Spärrarna läste
+ * metodens fil som om formen redan var prövad och stannade på ett TypeError i stället för att säga vad som var fel i metoden
+ * (metodfuzzen 2026-12-02: 502 varianter där en spärr kastade). planFel och tidsschematsFel börjar här och säger fältet.
+ * @param {unknown} d metoden
+ * @returns {string[]}
+ */
+export function planensFormFel(d) {
+  /** @type {string[]} */
+  const fel = [];
+  const provaForm = (/** @type {string} */ vag, /** @type {unknown} */ x, /** @type {any} */ form) => {
+    if (form === null || x === undefined || (x === null && (form === FT || form === FK))) return;
+    if (form === FT || form === FK) {
+      if (typeof x !== 'string') fel.push(`${vag} ska vara en text.`);
+      else if (form === FK && !x.trim()) fel.push(`${vag} är tom.`);
+    } else if ('lista' in form) {
+      if (!Array.isArray(x)) fel.push(`${vag} ska vara en lista.`);
+      else x.forEach((y, i) => (y === undefined || y === null ? fel.push(`${vag}[${i}] saknar innehåll.`) : provaForm(`${vag}[${i}]`, y, form.lista)));
+    } else if (x === null || typeof x !== 'object' || Array.isArray(x)) fel.push(`${vag} ska vara ett objekt med fält.`);
+    else for (const [k, f] of Object.entries(form.objekt)) { const v = /** @type {Record<string, unknown>} */ (x)[k]; if ((f === FK || /** @type {any} */ (f)?.kravd) && (v === undefined || v === null)) fel.push(`${vag}.${k} saknas.`); else provaForm(`${vag}.${k}`, v, f); }
+  };
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return ['Metoden ska vara ett objekt med fält.'];
+  for (const [k, f] of Object.entries(PLANENS_FORM)) provaForm(k, /** @type {Record<string, unknown>} */ (d)[k], f);
+  return fel;
+}
+
+/** Felen som stoppar en metod som ska kunna planeras: formens (planensFormFel), som stannar spärrarna innan de läser fälten, och annars planmotorns, texternas i planen, citatens, stödens och de fält i planen som pekar på metodens delar (planensDelarFel). @param {Parameters<typeof metodplan>[0] & MetodensTexter} d */
+export const planFel = (d) => { const form = planensFormFel(d); return form.length ? form : [...metodplan(d).fel, ...planensRamFel(d), ...planensCitatFel(d), ...nivavaletsFel(d), ...langdvaletsFel(d), ...veckovaletsFel(d), ...versionsvaletsFel(d), ...utvarderingensFel(d), ...elevernasFel(d), ...rollensFel(d), ...resultatetsFel(d), ...planensDelarFel(d)]; };
 
 // ---------- Modulen ----------
 
@@ -3286,8 +3331,12 @@ const tiderILoptext = (t) => (/\bminut/i.test(t) || /\d\s*min\b/i.test(t)) && SP
  * @returns {string[]}
  */
 export function tidsschematsFel(d) {
+  // Tidsschemats form först, så att spärren säger raden som saknar tid, fas eller vad i stället för att stanna på den
+  // (planensFormFel; metodfuzzen 2026-12-02).
+  const form = planensFormFel(d).filter((x) => x.startsWith('tidsschema') || x.startsWith('Metoden'));
+  if (form.length) return form;
   const fel = [];
-  const t = d.tidsschema;
+  const t = d?.tidsschema;
   if (!t) return fel;
   const minuter = tidensMatt(d.tid ?? '').minuter;
   const schematsLangd = Math.max(0, ...t.rader.map((r) => minuterISpann(r.tid)?.till ?? 0));
@@ -3329,6 +3378,8 @@ export function tidsschematsFel(d) {
  * @returns {string[]}
  */
 export function varianternasFel(d, texter, o) {
+  // Ett tidsschema med fel form har redan sitt fel (planensFormFel i tidsschematsFel), och läses inte här.
+  if (planensFormFel(d).some((x) => x.startsWith('tidsschema') || x.startsWith('Metoden'))) return [];
   const varianter = d.tidsschema?.varianter ?? [];
   const meningar = varianter.map(variantensMening);
   const fel = [];
@@ -3932,7 +3983,7 @@ export const klockslag = (t) => `${tvasiffrigt(Math.floor(t / 60))}:${tvasiffrig
 /** Klockslaget m minuter efter, högst 23:59: "10:00" ur "09:20" och 40. @param {string} s @param {number} m */
 export const plusMinuter = (s, m) => { const t = minuterAv(s) + m; return t >= 24 * 60 ? '23:59' : klockslag(t); };
 /** Minuterna i ett spann i tidsschemat: "0–4 min" ger 0 och 4. @param {string} tid */
-export const minuterISpann = (tid) => { const m = tid.match(/(\d+)\s*[–-]\u2060?\s*(\d+)/); return m ? { fran: Number(m[1]), till: Number(m[2]) } : null; };
+export const minuterISpann = (tid) => { const m = typeof tid !== 'string' ? null : tid.match(/(\d+)\s*[–-]\u2060?\s*(\d+)/); return m ? { fran: Number(m[1]), till: Number(m[2]) } : null; };
 /**
  * Följer passets delar på varandra från minut 0, som "0–8 min" och "8–18 min"? Bara då är tiderna platser i passet, som
  * planen kan skriva som klockslag. En metod som säger hur lång varje del är, som Gruppstärkande aktiviteters "1–3 min" och
