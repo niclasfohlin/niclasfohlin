@@ -13401,28 +13401,28 @@
     "datum": "2026-11-17"
   },
   "relationell-vagledning": {
-    "word": "d4bff87379a61499c2f51064c870179b9a5b7bae01f3ee9820c32c5eb109de1a",
+    "word": "840e81dd2c253adbf0e388bed1b38b0e17ad699767191859008ec40b07e59282",
     "packare": "da4966c04520cb79",
-    "pdf": "dede366c1f2c51678dce73c9168d01fd1b24481d73144268dc141b994d000f59",
+    "pdf": "e5592b1663c223b76817799ee9dc0d8c7540b940aa3039cf5f209f68cb61aea6",
     "sidor": 34,
     "kB": 783,
-    "datum": "2026-11-25"
+    "datum": "2026-12-02"
   },
   "relationell-vagledning-metoden": {
-    "word": "47b944c23dcbf7b4fc3b34d01f6796296a129de6aa140551dfd8307c8c46f62e",
+    "word": "8bda10aa6c7b99c8cc4e98b27ad8a7ac9f10f28071aa7900e83c7f022267c810",
     "packare": "da4966c04520cb79",
-    "pdf": "4e6422801ea2a74d3c876c1eb4f56591a1e68fb0a0dce56596543db87303d025",
+    "pdf": "05a62c7f165902aa39cecc6f593b3b7454c89ead1ee8d00ce65a0abf88954632",
     "sidor": 21,
-    "kB": 564,
-    "datum": "2026-11-25"
+    "kB": 566,
+    "datum": "2026-12-02"
   },
   "relationell-vagledning-lathund-text": {
-    "word": "c1ba17c3260c652c8bad4f920f4e801ed92ddcf639007444f0f0950b5dc13545",
+    "word": "76fcb01aa3388285b5d473a08a7719c03eb05957963cec9ffa51046e72975b7b",
     "packare": "da4966c04520cb79",
-    "pdf": "195b40f336d8dbdb6292b6f5808dadecf5ca5040225a8a59c209131ef57011c0",
+    "pdf": "53033f75fa4e929ed72085b8d31c82aeaab669d5a8bbf854924d89dc15e5aed0",
     "sidor": 1,
-    "kB": 142,
-    "datum": "2026-11-25"
+    "kB": 143,
+    "datum": "2026-12-02"
   },
   "relationell-vagledning-blad-svara-stunder-vecka-for-vecka": {
     "word": "c588e63b3f9dc6ae865dd45603e0007d6823655e656d55a55c765d44a316feac",
@@ -13440,12 +13440,12 @@
     ]
   },
   "relationell-vagledning-del-1": {
-    "word": "f752212f1860148fa2eeb9a779d07cc73caa6208642084fcd30c42cf8e2006a0",
+    "word": "652b76a8cb8a35cf82dfe0f6cc426bf7a1638475273cdb88018721e4e0ae4dff",
     "packare": "da4966c04520cb79",
-    "pdf": "966d9c3816c830a87319cb4fe292299f48153483a91e7a8d77b417d8fed25682",
+    "pdf": "3ffff2788de033e841572e8eadbc738a04a5bb6c59894d5ec57b81b64d247a62",
     "sidor": 1,
     "kB": 239,
-    "datum": "2026-11-25"
+    "datum": "2026-12-02"
   },
   "relationell-vagledning-del-2": {
     "word": "11acae1d65527c6eaf684b31f71f58330615cc6210ad18fe281c6b2097a61b10",
@@ -13504,12 +13504,12 @@
     "datum": "2026-11-24"
   },
   "relationell-vagledning-alla-delar": {
-    "word": "b373af5b6f502f9e8583d73dee309739929d7326e621387c3a6763490fbf0af2",
+    "word": "8e402072dc3a7bcf31108eb043a6982a478afdb4b70d7c597549ade2d246e7c5",
     "packare": "da4966c04520cb79",
-    "pdf": "b67d6c9d1c662df66b4e706a0991029d298f49c78247c883b7a38b91ccb4879b",
+    "pdf": "1564cbc12a697a8b7de68230b39dbfa87a79839dbc026bbbff2b2e9f2e653fd7",
     "sidor": 8,
-    "kB": 325,
-    "datum": "2026-11-25"
+    "kB": 326,
+    "datum": "2026-12-02"
   },
   "relationell-vagledning-blad-bemotandeplanen": {
     "word": "fe88eb261b2ab8b18158a76f84a62cc3188e274c1ba7a6bfc027e2fe09d9ac67",
@@ -13536,11 +13536,11 @@
     "datum": "2026-11-23"
   },
   "relationell-vagledning-lektionskort": {
-    "word": "25c119ae055ad1cdbeca84965016829ae15afd5f147c414a1169174161ac1ae5",
+    "word": "9d54ed7a55b7f89014f53c9b4ac751e3120629d05dab4584cd379aae3c27539e",
     "packare": "da4966c04520cb79",
-    "pdf": "2e0dd45cca6d29ddda41d629e2a0a74f8f97d332a3ad9d44bfd1ad737c19330b",
+    "pdf": "9b3cad196ed2981f78e4ebc3b81c5f86f9211e492c6a272860e8ea0e88b0d935",
     "sidor": 1,
     "kB": 84,
-    "datum": "2026-11-25"
+    "datum": "2026-12-02"
   }
 }
