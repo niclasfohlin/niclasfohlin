@@ -302,7 +302,7 @@ export declare const SKATTNINGARNAS_VEM: readonly ['gruppen', 'eleverna', 'eleve
 /** Det läraren räknar om en elev varje vecka (vem: eleven, K-815): namnet, om antalet ska ned eller upp, och metodens ord om vad som räknas. */
 export type RaknadSak = { namn: string; mot: 'ned' | 'upp'; text?: string };
 /** Räkningen om eleven: varje sak med veckan före start och vecka för vecka, reglerna och vilka som gäller efter varje vecka. */
-export type Rakningen = { namn: string; rad: number; foreRad?: number; serier: (RaknadSak & { fore?: number; varden: (number | undefined)[] })[]; regler: (Regel & { antal: number; text: string })[]; galler: number[][] };
+export type Rakningen = { namn: string; rad: number; foreRad?: number; foreVecka?: string; serier: (RaknadSak & { fore?: number; varden: (number | undefined)[] })[]; regler: (Regel & { antal: number; text: string })[]; galler: number[][] };
 export declare const RAKNAS_FORE: 'fore';
 export declare const VALETS_NAMN: number;
 export declare const VALETS_LANGD: number;
@@ -316,6 +316,8 @@ export declare const rakningensRegel: (r: Rakningen, regel: Rakningen['regler'][
 export declare const antaletsText: (n: number) => string;
 export declare const uppfoljningenIVeckan: (p: { skattningar?: { vem: string }[] }) => boolean;
 export declare const rakningensLage: (r: Rakningen, i: number) => string;
+/** Den streckade linjen i räknediagrammet i ord, när veckan före start är räknad. */
+export declare const foreLinjensText: (r: { serier: { fore?: number }[] }) => string;
 export declare const rakningensJamforelse: (r: Rakningen, namnen: { kort: string; text: string }[]) => string[];
 export declare function rakningensText(r: Rakningen, namnen: { kort: string; text: string }[]): { serier: string[]; regler: string[]; reglerna: string };
 export declare function tolkaRegel(text: unknown): Regel | null;
@@ -608,6 +610,8 @@ export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: s
 export declare function rentaTider(tider: unknown): Record<string, [string, string]>;
 export declare function rentaPasstider(passtider: unknown): Record<string, [string, string] | [string, string, number]>;
 export declare const passetsEgenTid: (val: Val, p: Pass) => [string, string] | undefined;
+/** Etiketten för det eleverna arbetar med: "Eleven arbetar med", och i gruppens sammanställning "Eleverna arbetar med". */
+export declare const arbetarMed: (enElev?: boolean) => string;
 export declare const dokumentationsrader: (...a: Parameters<typeof dokumentationstext>) => { etikett?: string; text: string }[];
 export declare const radText: (r: { etikett?: string; text: string }) => string;
 /** Passets tid efter veckodagen det låg på innan det flyttades. */

@@ -2295,6 +2295,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const rtext = async (f) => text(await pdf.gruppPdf(rp, s.sammanstallning(rp, s.rensaFoljd(f), '2026-12-09'), rinfo, '2026-12-09'));
     const bara = await rtext({ resultat: { [`0-${fd}`]: { [s.GRUPPEN]: '45 min; 3' } } }), med = await rtext({ resultat: { [`0-${fd}`]: { [s.GRUPPEN]: '45 min; 3' } }, matt: { 'Svåra stunder': { fore: 15, [rp.veckor[0].mandag]: 5 }, 'Lösningar': { fore: 1 } } });
     ska('räkningen om en elev: pdf:en har resultaten också utan räknade veckor, och aldrig gruppen eller skalan 1 till 5', !!bara && !!med && [bara, med].every((t) => t.includes('längsta tiden tillbaka: 45 min, elevens siffra från 0 till 10: 3') && !/[Gg]ruppen|[Ee]leverna|1 till 5|på egen hand/.test(t)) && med.includes('15+') && med.includes('Svåra stunder, ska bli färre') && !bara.includes('ska bli färre'), [bara?.slice(0, 700), med?.slice(0, 900)]);
+    ska('räkningen om en elev: pdf:en säger vad den streckade linjen är', !!med?.includes(s.foreLinjensText({ serier: [{ fore: 15 }] })) && !bara?.includes('streckade'), med?.slice(0, 900));
     const medValet = text(await pdf.gruppPdf(rp, s.sammanstallning(rp, s.rensaFoljd({}), '2026-12-09'), { ...rinfo, valet: [['Tecknet', 'Handen på huvudet'], ['Den lugna platsen', 'Soffan i kapprummet']] }, '2026-12-09'));
     ska('det eleven väljer: pdf:en med sammanställningen har det valda under målet', !!medValet && /Tecknet: Handen på huvudet\.\s*Den lugna platsen: Soffan i kapprummet\./.test(medValet) && medValet.indexOf('Tecknet: Handen') > medValet.indexOf('Målet') && !(bara ?? '').includes('Tecknet:'), medValet?.slice(0, 600));
   }
@@ -2305,6 +2306,38 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const gf = s.rensaFoljd({ matt: { 'Lärarens skattning': { [gp.veckor[0].mandag]: 7, [gp.veckor[1].mandag]: 6, [gp.veckor[2].mandag]: 5 } } });
     const gtext = text(await pdf.gruppPdf(gp, s.sammanstallning(gp, gf, '2026-12-09'), { metod: ga.titel, grupp: '4B', mal: s.malText(ga.mal.overgripande), fragan: s.skattningsfragan(true), uppfoljning: ga.uppfoljning.rader }, '2026-12-09'));
     ska('gruppens pdf har metodens skattning av gruppen med skalan, linjen och regeln', !!gtext && gtext.includes('Lärarens skattning') && gtext.includes('1–2 fungerar inte') && gtext.includes('Det linjen sa: Linjen i Lärarens skattning nedåt två veckor i rad efter vecka 3'), gtext?.slice(0, 500));
+    // svar-utskrifter 2026-12-02: den streckade linjen förklaras i pdf:en, med samma mening som Lär dig metoden (granslinjensText),
+    // och veckan före start i räknediagrammet, och Före har sin kalendervecka.
+    ska('pdf:en säger vad den streckade linjen är', !!gtext && !!s.granslinjensText(gmp.skattningar.find((x) => x.skala).regler) && gtext.includes(s.granslinjensText(gmp.skattningar.find((x) => x.skala).regler)), s.granslinjensText(gmp.skattningar.find((x) => x.skala).regler));
+  }
+  // svar-konsistens och svar-utskrifter 2026-12-02: veckan före start har sin kalendervecka i räknediagrammet på sidan och i pdf:en,
+  // diagrammen står i tabellens kolumner, och gruppens pdf säger "Eleverna arbetar med".
+  {
+    const rv = metod('relationell-vagledning'), rmp = s.metodplan(rv).plan, rp = s.planera(rmp, { ...s.forval(rmp, '2026-10-26'), start: '2026-11-02' });
+    const rk = s.rakningen(rp, s.rensaFoljd({ matt: { 'Svåra stunder': { fore: 6, [rp.veckor[0].mandag]: 4 } } }), rmp.skattningar.find((x) => x.vem === 'eleven'));
+    const skatt2 = await import('../src/scripts/skattning.ts');
+    const pdfKoden2 = readFileSync(join(rot, 'src/scripts/planpdf.ts'), 'utf8');
+    const grupp2 = text(await pdf.gruppPdf(p, sm, { ...pinfo }, idag)), elev2 = text(await pdf.elevPdf(p, sm, 'a1', pinfo, idag, f.franvaro));
+    ska('Före med kalenderveckan, diagrammen i tabellens kolumner och vem som arbetar med innehållet', rk.foreVecka === s.kalendervecka(s.isoVecka(rp.fore.mandag).vecka) && skatt2.raknadGraf(rk, rp.veckor.map((v) => s.planveckansNamn(rp, v))).includes(`>${rk.foreVecka}</text>`) && /p\.linje\([^;]*kolumner \}\)/.test(pdfKoden2) && /p\.antalsstaplar\([^;]*kolumner \}\)/.test(pdfKoden2) && !!grupp2?.includes('Eleverna arbetar med') && !grupp2.includes('Eleven arbetar med') && !!elev2?.includes('Eleven arbetar med') && s.arbetarMed() === 'Eleven arbetar med', [rk.foreVecka, grupp2?.match(/Elev\w* arbetar med/)?.[0]]);
+  }
+  // svar-utskrifter 2026-12-02: en tabell som ryms på en sida står hel där, med sin rubrik, och tabellen med eleverna står på samma
+  // sida som skalan under den.
+  {
+    const sidor = (bytes) => {
+      const fil = join(tmpdir(), `planprov-${process.pid}-${Math.random().toString(36).slice(2)}.pdf`);
+      writeFileSync(fil, bytes);
+      try { return [1, 2].map((n) => execFileSync('pdftotext', ['-enc', 'UTF-8', '-f', String(n), '-l', String(n), fil, '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\s+/g, ' ')); } catch { return null; } finally { rmSync(fil, { force: true }); }
+    };
+    const d = await pdf.dokument('prov');
+    for (let i = 0; i < 43; i++) d.text(`Fyllnad ${i}`);
+    d.rubrikOchTabell('Besluten', [{ etikett: 'Raden A', text: 'Ett' }, { etikett: 'Raden B', text: 'Två' }, { etikett: 'Raden C', text: 'Tre' }]);
+    const t = sidor(await d.avsluta('fot'));
+    const m = await pdf.dokument('prov');
+    for (let i = 0; i < 40; i++) m.text(`Fyllnad ${i}`);
+    m.matris(sm.veckor.map(s.veckansNamn), ['Ali', 'Bea', 'Cem', 'Dana', 'Emil', 'Fia'].map((namn) => ({ namn, varden: [3] })), { efter: 30 });
+    m.text('Skalan under tabellen');
+    const tm = sidor(await m.avsluta('fot'));
+    ska('pdf:en: en tabell som ryms på en sida står hel med sin rubrik, och skalan står med tabellen', !!t && !t[0].includes('Besluten') && ['Besluten', 'Raden A', 'Raden C'].every((x) => t[1].includes(x)) && !!tm && !tm[0].includes('Ali') && ['Ali', 'Fia', 'Skalan under tabellen'].every((x) => tm[1].includes(x)), [t?.[1]?.slice(0, 120), tm?.[1]?.slice(0, 160)]);
   }
   if (grupp !== null && elev !== null) {
     ska('gruppens pdf: perioden, passens rad, riktningen och närvaron som på sidan', grupp.includes(s.datumspann(p.forstaPass, p.sistaPass)) && grupp.includes(s.passensRad(sm)) && grupp.includes(`${s.riktningText(sm.elever[0])}.`) && grupp.includes(s.narvaronKort(sm.elever[0], sm).replace(/^med i /, '')), grupp.slice(0, 600));

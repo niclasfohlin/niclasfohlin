@@ -1170,7 +1170,8 @@ export function rakningen(plan, f, s) {
     while (fran > 0 && alla[fran - 1] !== undefined) fran--;
     return regelnGaller(r, /** @type {number[]} */ (alla.slice(fran))) ? [j] : [];
   }));
-  return { namn: s.namn, rad: s.rad, ...(s.fore !== undefined ? { foreRad: s.fore } : {}), serier, regler: s.antalsregler ?? [], galler };
+  // Kalenderveckan för veckan före start, under Före i diagrammen, som veckorna (svar-konsistens 2026-12-02).
+  return { namn: s.namn, rad: s.rad, ...(s.fore !== undefined ? { foreRad: s.fore } : {}), ...(s.fore !== undefined && plan.fore?.mandag ? { foreVecka: kalendervecka(isoVecka(plan.fore.mandag).vecka) } : {}), serier, regler: s.antalsregler ?? [], galler };
 }
 /**
  * Görs uppföljningen under veckan och inte i passet: i en metod där läraren räknar om en elev är passet elevens, och
@@ -1193,6 +1194,12 @@ export const rakningensLage = (r, i) => r.serier.flatMap((x) => { const nu = x.v
 // och svar-special 2026-12-02: sidan och texten skrev samma tal på två sätt).
 const foreIOrd = (/** @type {{ fore?: number }} */ x) => (x.fore === undefined ? [] : [`${antaletsText(x.fore)} före start`]);
 const veckornaIOrd = (/** @type {{ varden: (number | undefined)[] }} */ x, /** @type {{ text: string }[]} */ namnen) => x.varden.flatMap((v, i) => (v === undefined ? [] : [`${antaletsText(v)} i ${namnen[i].text}`]));
+/**
+ * Den streckade linjen i diagrammet över det läraren räknar, i ord, när veckan före start är räknad, lika på sidan och i
+ * pdf:en (svar-utskrifter 2026-12-02: linjen stod utan förklaring i pdf:en).
+ * @param {{ serier: { fore?: number }[] }} r
+ */
+export const foreLinjensText = (r) => (r.serier.some((x) => x.fore !== undefined) ? 'Den streckade linjen är veckan före start, som veckorna jämförs med.' : '');
 /**
  * De två sista räknade veckorna mot veckan före start, som metodens utvärdering jämför: "Svåra stunder: 6 före start, och de två
  * senaste veckorna 3 i vecka 9 och 2 i vecka 10." Är fler veckor räknade säger meningen att det är de två senaste, så att
@@ -4196,6 +4203,12 @@ export const skattningenText = (vem, varjeVecka = true, mal = 'målet') => `skat
  * @param {Parameters<typeof dokumentationsrader>[3]} o
  */
 export const dokumentationstext = (info, plan, val, o) => dokumentationsrader(info, plan, val, o).map(radText).join('\n');
+/**
+ * Etiketten för det eleverna arbetar med, i texten till åtgärdsprogrammet, som gäller en elev, och i gruppens sammanställning
+ * (svar-utskrifter 2026-12-02: "Eleven arbetar med" i gruppens pdf).
+ * @param {boolean} [enElev]
+ */
+export const arbetarMed = (enElev = true) => `${enElev ? 'Eleven' : 'Eleverna'} arbetar med`;
 /** En rad med etikett som text, "Omfattning: 18 pass …", eller bara texten. @param {{ etikett?: string, text: string }} r */
 export const radText = (r) => (r.etikett ? `${r.etikett}: ${r.text}` : r.text);
 /**
@@ -4246,13 +4259,13 @@ export function dokumentationsrader(info, plan, val, o) {
   // klarar, så texten säger inte lektioner som inte är valda.
   if (o.lektioner) {
     const valda = o.lektioner.map((g) => `${g.namn} (${kalenderveckornaFor(g.datum)})`);
-    rader.push({ etikett: 'Eleven arbetar med', text: `${valda.length ? `${valda.join('; ')}. ` : ''}${o.lektionerSedan ? `${valda.length ? 'Lektionerna efter' : 'Lektionerna'} väljs vecka för vecka efter vad gruppen klarar.` : ''}`.trim() });
+    rader.push({ etikett: arbetarMed(), text: `${valda.length ? `${valda.join('; ')}. ` : ''}${o.lektionerSedan ? `${valda.length ? 'Lektionerna efter' : 'Lektionerna'} väljs vecka för vecka efter vad gruppen klarar.` : ''}`.trim() });
   } else if (innehall.length) {
     // Passen efter metodens sista steg, som en förlängnings veckor, har inget eget steg i metoden, och raden säger att insatsen
     // fortsätter med stegen de veckorna (lagning-4, M3: förlängningens veckor räknades inte in).
     const sistaSteget = grupper.map((g) => g.steg !== null).lastIndexOf(true);
     const efter = grupper.slice(sistaSteget + 1).flatMap((g) => g.datum);
-    rader.push({ etikett: 'Eleven arbetar med', text: `${[...innehall, ...(efter.length ? [`fortsättning på stegen (${kalenderveckornaFor(efter)})`] : [])].join('; ')}.` });
+    rader.push({ etikett: arbetarMed(), text: `${[...innehall, ...(efter.length ? [`fortsättning på stegen (${kalenderveckornaFor(efter)})`] : [])].join('; ')}.` });
   }
   // Uppföljningens rader ur roten, som sammanfattningen och sammanställningen (uppfoljningensRader).
   const tider = uppfoljningensRader(plan, info, o.resultat, gruppens?.rad);
@@ -5255,7 +5268,7 @@ export function kalenderfil(info, plan, o) {
  * @typedef {{ typ: 'nedat' | 'uppat', veckor: number } | { typ: 'under', grans: number, veckor: number } | { typ: 'underIRad', grans: number, veckor: number } | { typ: 'minst', grans: number, veckor: number }} Regel
  * @typedef {{ fran: number, till: number, tabell: string, steg: { fran: number, till: number, namn: string }[] }} Skala
  * @typedef {{ namn: string, vem: 'gruppen' | 'eleverna' | 'eleven' | 'lararen', rad: number, skala?: Skala, regler: (Regel & { rad: number })[], text?: string, antal?: { namn: string, mot: 'ned' | 'upp', text?: string }[], antalsregler?: (Regel & { antal: number, text: string })[], fore?: number }} Skattning
- * @typedef {{ namn: string, rad: number, foreRad?: number, serier: { namn: string, mot: 'ned' | 'upp', text?: string, fore?: number, varden: (number | undefined)[] }[], regler: (Regel & { antal: number, text: string })[], galler: number[][] }} Rakningen
+ * @typedef {{ namn: string, rad: number, foreRad?: number, foreVecka?: string, serier: { namn: string, mot: 'ned' | 'upp', text?: string, fore?: number, varden: (number | undefined)[] }[], regler: (Regel & { antal: number, text: string })[], galler: number[][] }} Rakningen
  * @typedef {{ start: string, enhet: 'veckor' | 'pass', borja: number, forstaPass?: string, sistaPass?: string, sistaNr?: number, efter: string, pass: Pass[], veckor: PlanVecka[], lovveckor: string[], uppfoljning: { rad: number, typ: Tid['typ'], tillfallen: { datum: string, vecka: number | null }[], period?: true }[], fore: { mandag: string, overLov: boolean }, efterSteg?: number, mitt?: number, slut?: number, planerade?: number, struket?: { pass: Pass[], veckor: PlanVecka[] }, uppehall?: string[], skattningar?: Skattning[] }} Plan
  * @typedef {{ gjorda?: string[], elever?: { id: string, namn: string, utkast?: true }[], narvaro?: boolean, franvaro?: Record<string, string[]>, vecka?: Record<string, { varde?: number, not?: string }>, skattning?: Record<string, Record<string, number>>, resultat?: Record<string, Record<string, string>>, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, oppen?: string, borttagna?: string[], listan?: string, lamnade?: { id: string, namn: string, utkast?: true, fran?: string }[], matt?: Record<string, Record<string, number>>, lankar?: Record<string, { formular?: string, sammanstallning?: string }>, tidigareAvslut?: { pass: number, not?: string }[], valet?: { varden: Record<string, string>, fran?: string }, ovat?: string[] }} Foljd
  */

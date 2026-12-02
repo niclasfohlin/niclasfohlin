@@ -120,7 +120,8 @@ export function raknadGraf(r: Rakningen, etiketter: Veckonamn[], o: { nu?: numbe
     const nu = i === o.nu;
     return `${nu ? `<rect x="${cx - 11}" y="${ey - 12}" width="22" height="17" rx="8.5" class="pl-rakn-nu"/>` : ''}<text x="${cx}" y="${ey + 1}" class="pl-stapeletikett pl-planveckan${nu ? ' pl-rakn-nutext' : ''}">${esc(e.kort)}</text><text x="${cx}" y="${ey + 16}" class="pl-stapeletikett">${esc(e.kalender)}</text>`;
   }).join('');
-  const foretext = medFore ? `<text x="${(fore - 12) / 2}" y="${ey + 1}" class="pl-stapeletikett pl-planveckan">Före</text>` : '';
+  // Före med sin kalendervecka under, som veckorna (svar-konsistens 2026-12-02).
+  const foretext = medFore ? `<text x="${(fore - 12) / 2}" y="${ey + 1}" class="pl-stapeletikett pl-planveckan">Före</text>${r.foreVecka ? `<text x="${(fore - 12) / 2}" y="${ey + 16}" class="pl-stapeletikett">${esc(r.foreVecka)}</text>` : ''}` : '';
   const mitttext = o.mitt ? `<text x="${x0 + (o.mitt - 1) * steg + steg / 2}" y="${ey + 31}" class="pl-axel pl-mitttext">Mitt i</text>` : '';
   const text = r.serier.map((s) => `${s.namn}, ${riktningensOrd(s.mot)}: ${[...(s.fore === undefined ? [] : [`före start ${antaletsText(s.fore)}`]), ...s.varden.flatMap((v, i) => (v === undefined ? [] : [`${liten(etiketter[i].text)} ${antaletsText(v)}`]))].join(', ') || 'inte räknat än'}`).join('. ');
   const hel = y + under + (o.mitt ? 4 : -8);
