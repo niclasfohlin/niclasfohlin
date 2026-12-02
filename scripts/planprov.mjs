@@ -1903,6 +1903,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   ska('talen: i ord och ur ord, också sammansatta', s.talText(3) === 'tre' && s.talText(1, true) === 'en' && s.talText(13) === '13' && s.allaAntal(2) === 'båda' && s.allaAntal(4) === 'alla fyra' && s.talAv('fyra') === 4 && s.talAv('en') === 1 && s.talAv('tjugofem') === 25 && s.talAv('tjugo') === 20 && s.talAv('12') === 12 && Number.isNaN(s.talAv('många')) && s.ORDNINGSTAL[3] === 'tredje');
   ska('talen: i ett reguljärt uttryck', new RegExp(`^(${s.talIRegex(1, 7)})$`).test('sju') && !new RegExp(`^(${s.talIRegex(1, 7)})$`).test('åtta') && new RegExp(`^(${s.talIRegex(2, 99)})$`).test('trettiotvå') && new RegExp(`^(${s.talIRegex(1, 7)})$`).test('en'));
   ska('veckorna i en rubrik', JSON.stringify(s.veckorI('Vecka 1–2')) === '{"fran":1,"till":2}' && s.veckorI('vecka 3').till === 3 && s.veckorI('vecka 4–2') === null && s.veckorI('Veckorna') === null);
+  // svar-utskrifter och svar-konsistens 2026-12-02: ett hårt mellanslag i metodens "Vecka 5" är ett blanksteg, så att
+  // uppföljningen heter Vecka 5 i insatsen och inte läses som kalendervecka 5 bredvid v. 49.
+  {
+    const rv = metod('relationell-vagledning'), rp = s.planera(s.metodplan(rv).plan, { ...s.forval(s.metodplan(rv).plan, '2026-10-26'), start: '2026-11-02' });
+    const rad = rv.uppfoljning.rader.findIndex((r) => /^Vecka\s5$/u.test(r.nar));
+    ska('ett hårt mellanslag i en vecka är ett blanksteg', s.veckorI('Vecka 5')?.fran === 5 && rad >= 0 && s.uppfoljningensNamn(rp, { uppfoljning: rv.uppfoljning.rader }, rad).replace(/\s/gu, ' ') === 'Vecka 5 i insatsen', s.uppfoljningensNamn(rp, { uppfoljning: rv.uppfoljning.rader }, rad));
+  }
   ska('datumen', s.datumText('2026-11-02') === '2 november 2026' && s.dagOchManad('2026-11-02') === '2 november' && s.dagText('2026-11-02') === 'måndag 2 november' && s.dagKort('2026-11-04') === 'Ons 4/11' && s.datumspann('2026-11-02', '2026-12-11') === '2 november till 11 december 2026' && s.datumspann('2026-11-30', '2027-01-15') === '30 november 2026 till 15 januari 2027' && s.spannKort('2026-11-30', '2026-12-04') === '30 nov–4 dec');
   ska('veckodagarna', s.VECKODAGAR[0] === 'måndag' && s.veckodagKort(1) === 'mån' && s.stor(s.veckodagKort(5)) === 'Fre');
   ska('klockslagen', s.minuterAv('09:20') === 560 && s.klockslag(560) === '09:20' && s.plusMinuter('09:20', 40) === '10:00' && s.plusMinuter('23:40', 40) === '23:59' && JSON.stringify(s.minuterISpann('0–4 min')) === '{"fran":0,"till":4}' && s.minuterISpann('Före passet') === null);

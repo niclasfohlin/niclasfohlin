@@ -202,12 +202,14 @@ export function tolkaSteg(text) {
 
 /**
  * Veckorna i "vecka 3" och "vecka 1–2" som ett spann, { fran: 1, till: 2 }, eller null. Planens pass och metodens saker
- * läser dem lika (sajtens src/lib/metodsaker.ts).
+ * läser dem lika (sajtens src/lib/metodsaker.ts). Ett hårt mellanslag är ett blanksteg, så att metodens "Vecka 5" med ett hårt
+ * mellanslag heter "Vecka 5 i insatsen" och inte läses som kalendervecka 5 bredvid v. 49 (svar-utskrifter och svar-konsistens
+ * 2026-12-02: "Vecka 5, v. 4" i Relationell vägledning).
  * @param {unknown} text
  */
 export function veckorI(text) {
   if (typeof text !== 'string') return null;
-  const m = utanFogar(text).trim().toLowerCase().match(new RegExp(String.raw`^vecka (\d+)(?:${STRECK}(\d+))?$`, 'u'));
+  const m = utanFogar(text).replace(/\s+/gu, ' ').trim().toLowerCase().match(new RegExp(String.raw`^vecka (\d+)(?:${STRECK}(\d+))?$`, 'u'));
   if (!m) return null;
   const fran = Number(m[1]), till = Number(m[2] ?? m[1]);
   return till >= fran ? { fran, till } : null;
