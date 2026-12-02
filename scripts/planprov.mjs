@@ -2635,6 +2635,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const rot11 = (k) => !k.includes("const GANG = ") && k.includes('${VECKANS_GANG.map((x, i) =>') && k.includes('skala: VECKANS_GANG })') && k.includes('<h3>${AVSTAMNINGENS_NAMN}</h3>') && k.includes('<span class="pl-etikett">${AVSTAMNINGENS_NAMN}</span>');
     ska('veckans gång och avstämningens namn: sidan läser dem ur roten', rot11(sidKod) && !rot11(sidKod.replace('skala: VECKANS_GANG })', 'skala: GANG })')) && !rot11(sidKod.replace('<h3>${AVSTAMNINGENS_NAMN}</h3>', '<h3>Avstämning mitt i insatsen</h3>')) && !rot11(`const GANG = ['x'];${sidKod}`));
   }
+  // 12. Din insats på metodens sida har en rad per plan när metoden har flera (K-536: raden sa "2 grupper" men visade bara planen som
+  // pågår), ur samma rötter som listan i metodbanken.
+  {
+    const listKod12 = readFileSync(join(rot, 'src/scripts/insatser.ts'), 'utf8'), css12 = readFileSync(join(rot, 'src/styles/global.css'), 'utf8');
+    const spar12 = (k, c) => ['egna.map(rad).join(\'\')', 'ord.dina(egna.length)', 'skiljNamnen(egna.map(planensNamn))', 'const lage = lageAv(p, idag); return `<div class="pl-din-plan">'].every((x) => k.includes(x)) && c.includes('.pl-din-plan {') && !k.includes('ord.flera');
+    ska('Din insats: en rad per plan när metoden har flera, med läge och länk ur listans rötter', spar12(listKod12, css12) && !spar12(listKod12.replace("egna.map(rad).join('')", 'rad(egna[0], 0)'), css12) && !spar12(listKod12, css12.replace('.pl-din-plan {', '.x {')));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i

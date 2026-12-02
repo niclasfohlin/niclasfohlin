@@ -4108,6 +4108,9 @@ button.pl-veckoknapp:hover { background: var(--farg-ton-svag); }
 .pl-din p { margin: 0; line-height: 1.35; }
 .pl-din-etikett { display: block; font: var(--etikett); color: var(--farg-accent); }
 .pl-din-namn { overflow-wrap: anywhere; }
+/* Med flera planer för metoden står en rad per plan under rubriken (K-536). */
+.pl-din-rubrik { flex: 1 0 100%; }
+.pl-din-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 0.9rem; flex: 1 0 100%; }
 /* Beta: Planera är en beta så länge den prövas på några metoder, märkt där läraren går in och planerar (Niclas 2026-10-24:
    "en BETA tagg (likt lösning och skrivning) men sådan som man känner igen som BETA"). Formen är områdenas etikett, i en
    egen bärnstensfärg. */
