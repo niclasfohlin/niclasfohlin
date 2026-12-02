@@ -138,10 +138,10 @@ function pdfText(R, bytes) {
 const veckorad = (v) => `vecka ${v.nr} · ${v.mandag} (v. ${v.vecka?.vecka}, ${v.vecka?.ar}) · metodens vecka ${v.innehall}${v.igen ? ' igen' : ''} · steg ${v.steg ?? '–'} · pass ${v.pass?.join(', ') || '–'}${v.bortfall?.length ? ` · bortfall ${v.bortfall.map((b) => `${b.datum} ${b.varfor}${b.namn ? ` (${b.namn})` : ''}`).join(', ')}` : ''}`;
 const passrad = (p) => `pass ${p.nr} · ${p.datum} · vecka ${p.vecka} · steg ${p.steg ?? '–'}${p.flyttatFran ? ` · flyttat från ${p.flyttatFran}` : ''}`;
 /** Planen som motorn ger den: veckorna, passen med datum och nummer, före och efter, uppföljningens tillfällen och det strukna. */
-const planbild = (plan) => ({
+const planbild = (plan, slutpassetsNr) => ({
   spann: `första passet ${plan.forstaPass ?? '–'}, sista passet ${plan.sistaPass ?? '–'} (pass ${plan.sistaNr ?? '–'}), före ${plan.fore?.mandag}${plan.fore?.overLov ? ' över lov' : ''}, efter ${plan.efter}, börjar på vecka ${plan.borja}, räknad i ${plan.enhet}`,
   ...(plan.extraDag ? { extraDag: plan.extraDag } : {}), ...(plan.mitt ? { mitt: plan.mitt } : {}),
-  ...(plan.slut ? { slut: `pass ${plan.slut} av ${plan.planerade} planerade`, struket: [...(plan.struket?.pass ?? []).map(passrad), ...(plan.struket?.veckor ?? []).map(veckorad)] } : {}),
+  ...(plan.slut ? { slut: `pass ${slutpassetsNr ?? plan.slut} av ${plan.planerade} planerade`, struket: [...(plan.struket?.pass ?? []).map(passrad), ...(plan.struket?.veckor ?? []).map(veckorad)] } : {}),
   ...(plan.uppehall ? { uppehall: plan.uppehall } : {}), ...(plan.lovveckor?.length ? { lovveckor: plan.lovveckor } : {}), ...(plan.efterSteg !== undefined ? { efterSteg: plan.efterSteg } : {}),
   veckor: plan.veckor.map(veckorad),
   pass: plan.pass.map(passrad),
@@ -254,8 +254,9 @@ function stodetsMetod(R, d, u, mp) {
 async function stodetsFall(R, u, mp, f, o) {
   const { s, lagring, bygg, skatt } = R;
   const { idag } = f;
-  const val = f.val;
-  const foljd = s.rensaFoljd(f.foljd ?? {});
+  // Som sidan när planen räknas (passensPlatser i src/scripts/planera.ts): det som fallet sparar om ett pass med passets nummer,
+  // som en plan från före Planera 1.0, får passets plats, så att bilden också prövar att planen blir densamma.
+  const { val, foljd } = s.medPassensPlatser(mp, f.val, s.rensaFoljd(f.foljd ?? {}));
   const folj = f.folj ?? mp.skattningar.some((x) => (x.vem === 'gruppen' && !!x.skala) || (x.vem === 'eleven' && !!x.antal?.length));
   const namn = f.namn ?? '';
   const plan = s.planera(mp, val);
@@ -303,7 +304,7 @@ async function stodetsFall(R, u, mp, f, o) {
   const pdfInfo = () => ({ ...(valetsVarden.length ? { valet: valetsVarden } : {}), ...(ovningsRaden ? { ovning: ovningsRaden } : {}), metod: metodensNamn, grupp: namn || undefined, niva: nivaNamn, mal: s.malText(aktivtMal), fragan: s.skattningsfragan(!harElever), uppfoljning: u.uppfoljning.rader, ingress: u.ingress, undertitel: u.undertitel, insatsen: s.dokumentationsrader(...atgardsunderlag()) });
   const ut = delar({
     val: () => { const kod = s.kodaVal(val); const tillbaka = s.lasVal(`#${kod}`); return { lank: kod, sammaTillbaka: !!tillbaka && s.kodaVal(tillbaka.val) === kod, folj, namn }; },
-    plan: () => planbild(plan),
+    plan: () => planbild(plan, s.passetPa(plan, plan.slut)?.nr),
     laget: () => {
       const nasta = s.nastaPass(plan, idag), ob = s.nastaObockade(plan, idag, (p) => foljd.gjorda.includes(s.passetsDag(p))), v = s.veckanFor(plan, idag);
       return {

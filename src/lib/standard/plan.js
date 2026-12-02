@@ -2516,15 +2516,19 @@ export function planera(mp, val) {
   const lovveckor = [];
   let mandag = forstaMandagen(val);
   const nastaMandag = () => { while (lov.has(veckonyckel(mandag))) { lovveckor.push(mandag); mandag = plusDagar(mandag, 7); } const m = mandag; mandag = plusDagar(mandag, 7); return m; };
-  // En insats som avslutas tidigare slutar med passet med numret val.slut: passen efter dess dag, i veckan och i veckorna
+  // En insats som avslutas tidigare slutar med passet på platsen val.slut: passen efter dess dag, i veckan och i veckorna
   // efter, finns inte i planen (Niclas 2026-10-25: "Avsluta insatsen denna vecka ... då skrivs alla sammaställningar om med
   // den vecka man avslutar den som sista", och samma kväll: "Avsluta onsdagen"). Slutet är ett pass och inte ett datum, så
   // att det följer med när en ny start eller ett lov flyttar passen (buggjakten samma kväll: en ny start flyttade slutet,
-  // och planen krympte). Passets dag i planen utan slut är insatsens sista dag, så att ett flyttat pass står kvar eller
-  // stryks efter sitt datum (Codex samma kväll: ett pass som flyttats till fredagen stod kvar efter onsdagens slut).
-  const slut = Number.isInteger(val.slut) && /** @type {number} */ (val.slut) >= 1 ? /** @type {number} */ (val.slut) : null;
+  // och planen krympte), och passet är sin plats i planen och inte sitt nummer, så att slutet står kvar på sitt pass när ett
+  // pass före det ställs in (passetsPlats; Planera 1.0, M1: slutet flyttade från onsdagen till fredagen). Passets dag i
+  // planen utan slut är insatsens sista dag, så att ett flyttat pass står kvar eller stryks efter sitt datum (Codex samma
+  // kväll: ett pass som flyttats till fredagen stod kvar efter onsdagens slut). Har platsen inget pass längre, som när dagen
+  // inte är en passdag efter ett byte av dagar, slutar insatsen den dagen. Ett nummer ur en äldre plan läses som förut.
+  const slut = arPlats(val.slut) || (Number.isInteger(val.slut) && /** @type {number} */ (val.slut) >= 1) ? val.slut : null;
   const hel = slut ? planera(mp, { ...val, slut: undefined }) : null;
-  const slutDag = hel?.pass.find((p) => p.nr === slut)?.datum;
+  const slutpasset = hel ? passetPa(hel, slut) : undefined;
+  const slutDag = slutpasset?.datum ?? (hel && arPlats(slut) ? platsensDag(hel, slut) : undefined);
   if (hel && !slutDag) return hel;
   // Nästa vecka som inte är lov, utan att gå vidare.
   const kommande = () => { let m = mandag; while (lov.has(veckonyckel(m))) m = plusDagar(m, 7); return m; };
@@ -2721,7 +2725,8 @@ export function planera(mp, val) {
     skattningar: mp.skattningar ?? [],
     ...(mp.enElev ? { enElev: /** @type {const} */ (true) } : {}),
     // Passen planen hade före avslutet, så att texterna kan säga hur mycket tidigare insatsen slutade, och det som ströks.
-    ...(slut ? { slut, planerade, struket } : {}),
+    // Slutet är alltid passets plats, också när valen bar ett nummer ur en äldre plan.
+    ...(slut ? { slut: slutpasset ? passetsPlats(slutpasset) : slut, planerade, struket } : {}),
     // Förlängningens uppehåll, så att texterna kan säga det (uppehalletsText).
     ...(uppehall.size ? { uppehall: [...uppehall].sort() } : {}),
   };
@@ -2791,8 +2796,8 @@ function forlangdaValen(mp, val, n) {
   const hel = planera(mp, { ...val, slut: undefined });
   const mal = plan.veckor.length + n;
   // Planen slutar då med hela veckan, också passen efter avslutet i den vecka där insatsen slutade.
-  const sista = iDatumordning(hel.pass.filter((p) => p.vecka <= mal)).pop()?.nr;
-  if (mal < hel.veckor.length && sista) return { ...ut, slut: sista };
+  const sista = iDatumordning(hel.pass.filter((p) => p.vecka <= mal)).pop();
+  if (mal < hel.veckor.length && sista) return { ...ut, slut: passetsPlats(sista) };
   const { slut, ...utanSlut } = ut;
   return { ...utanSlut, langd: val.langd + steg(mal - hel.veckor.length) };
 }
@@ -2860,7 +2865,7 @@ export function utvarderingenText(plan, u, pagar = false, tidigare) {
   if (u?.beslut === 'avsluta') return [avslut, anledningen(u.not)].filter(Boolean).join(' ');
   // Anledningen till avslutet står kvar när ett annat beslut har kommit efter det (tidigareAvslut; verifieringen 3 inför
   // lanseringen: skälet försvann när läraren valde Förläng insatsen, fast avslutsrutan lovar att det står i varje sammanställning).
-  const anledning = anledningen(avslutenFore(tidigare).findLast((t) => t.pass === plan.slut)?.not);
+  const anledning = anledningen(avslutenFore(tidigare).findLast((t) => arSlutet(plan, t.pass))?.not);
   return [avslut, anledning, u?.beslut ? `Beslut: ${beslutet}` : beslutet].filter(Boolean).join(' ');
 }
 
@@ -2894,6 +2899,54 @@ export const allaPassInstallda = (v) => !v.pass.length && v.bortfall.some((b) =>
  * @param {number} nr
  */
 export const passetMedNr = (plan, nr) => plan.pass.find((p) => p.nr === nr);
+/**
+ * Passets plats i planen, "v3d3" för onsdagen i planens tredje vecka: veckans nummer i planen och veckodagen passet låg på
+ * innan det flyttades. Platsen är passet självt i allt som sparas om ett pass, avslutet (val.slut), passets egen tid
+ * (val.passtider), avsluten som ett annat beslut har kommit efter (Foljd.tidigareAvslut) och kalenderns id. Passets nummer
+ * är passets tur och innehåll och räknas om när ett pass före det ställs in eller en dag läggs till; platsen gör det inte,
+ * och den följer med passet när ett lov eller en ny start flyttar planen (Planera 1.0, M1 till M3: avslutet flyttade till
+ * ett annat pass och passets egen tid föll bort när ett pass ställdes in, och kalenderns händelser fick nya id).
+ * @param {Pass} p
+ */
+export const passetsPlats = (p) => `v${p.vecka}d${veckodag(passetsDag(p))}`;
+/** Är värdet ett pass plats i en plan, som "v3d3"? @param {unknown} x @returns {x is string} */
+export const arPlats = (x) => typeof x === 'string' && /^v[1-9]\d{0,2}d[1-7]$/.test(x);
+/** Dagen för en plats i planen, också när platsen inte har något pass, eller ingen när planen inte har veckan. @param {{ veckor: PlanVecka[] }} plan @param {string} plats */
+const platsensDag = (plan, plats) => { const [vecka, dag] = plats.slice(1).split('d').map(Number), v = plan.veckor[vecka - 1]; return v ? plusDagar(v.mandag, dag - 1) : undefined; };
+/**
+ * Passet som något sparat pekar på: passet på platsen, eller passet med numret i det som sparades före Planera 1.0, som en
+ * äldre länk eller plan bär och som läses som förut (medPassensPlatser gör om det till platsen när planen öppnas).
+ * @param {{ pass: Pass[] }} plan
+ * @param {unknown} hanvisning passets plats eller, ur en äldre plan, passets nummer
+ * @returns {Pass | undefined}
+ */
+export const passetPa = (plan, hanvisning) => (arPlats(hanvisning) ? plan.pass.find((p) => passetsPlats(p) === hanvisning) : Number.isInteger(hanvisning) ? passetMedNr(plan, /** @type {number} */ (hanvisning)) : undefined);
+/**
+ * Pekar något sparat på passet som insatsen slutar med efter ett avslut (plan.slut)? En rot för avsluten som planen minns, på
+ * sidan och i texterna. @param {Plan} plan @param {unknown} hanvisning passets plats eller, ur en äldre plan, passets nummer
+ */
+export const arSlutet = (plan, hanvisning) => { if (!plan.slut) return false; const p = passetPa(plan, hanvisning); return hanvisning === plan.slut || (!!p && passetsPlats(p) === plan.slut); };
+/**
+ * Valen och det införda med passens platser, när planen öppnas: det som en plan eller en länk från före Planera 1.0 sparade
+ * om ett pass med passets nummer, avslutet, passens egna tider och de tidigare avsluten, får passets plats, ur planen utan
+ * avslut, där numren är de som sparades. Det som inte pekar på något pass i planen står kvar som det är och läses som förut,
+ * så att inget som läraren har fört in försvinner. andrat säger om något gjordes om.
+ * @param {Metodplan} mp
+ * @param {Val} val
+ * @param {Foljd} [foljd]
+ * @returns {{ val: Val, foljd: Foljd | undefined, andrat: boolean }}
+ */
+export function medPassensPlatser(mp, val, foljd) {
+  const tider = rentaPasstider(val.passtider), avsluten = avslutenFore(foljd?.tidigareAvslut);
+  const gamla = Number.isInteger(val.slut) || Object.values(tider).some((t) => Number.isInteger(t[2])) || avsluten.some((t) => Number.isInteger(t.pass));
+  if (!gamla) return { val, foljd, andrat: false };
+  const hel = planera(mp, { ...val, slut: undefined });
+  const plats = (/** @type {unknown} */ x) => { const p = Number.isInteger(x) ? passetPa(hel, x) : undefined; return p ? passetsPlats(p) : x; };
+  const passtider = Object.fromEntries(Object.entries(tider).map(([dag, t]) => { const p = Number.isInteger(t[2]) ? hel.pass.find((x) => passetsDag(x) === dag && x.nr === t[2]) : undefined; return [dag, p ? [t[0], t[1], passetsPlats(p)] : t]; }));
+  const nyaVal = { ...val, ...(val.slut !== undefined ? { slut: plats(val.slut) } : {}), ...(Object.keys(passtider).length ? { passtider } : {}) };
+  const nyFoljd = foljd && avsluten.length ? { ...foljd, tidigareAvslut: avsluten.map((t) => ({ ...t, pass: plats(t.pass) })) } : foljd;
+  return { val: nyaVal, foljd: nyFoljd, andrat: JSON.stringify([nyaVal.slut, nyaVal.passtider, nyFoljd?.tidigareAvslut]) !== JSON.stringify([val.slut, val.passtider, foljd?.tidigareAvslut]) };
+}
 /** Det högsta passnumret, till "pass 6 av 8", som är antalet pass när numren inte har någon lucka. @param {{ pass: Pass[] }} plan */
 export const hogstaPassnr = (plan) => Math.max(0, ...plan.pass.map((p) => p.nr));
 
@@ -3635,7 +3688,8 @@ export function lasVal(hash) {
   const visa = p.get('v') === 'fore' ? 'fore' : Number(p.get('v'));
   const mal = rentMal(p.get('mal'));
   const mitt = Number(p.get('a'));
-  const slut = Number(p.get('e'));
+  // Slutet är platsen för insatsens sista pass, "v3d3", och i en länk från före Planera 1.0 passets nummer (passetsPlats).
+  const slut = arPlats(p.get('e')) ? /** @type {string} */ (p.get('e')) : Number(p.get('e'));
   // Veckodagarnas tider och ett enskilt pass tid: dagen eller passets dag, början och slut (tiderUrLanken).
   const tider = rentaTider(tiderUrLanken(punkter('t')));
   const passtider = rentaPasstider(tiderUrLanken(punkter('pt')));
@@ -3660,8 +3714,7 @@ export function lasVal(hash) {
     ...(Object.keys(passtider).length ? { passtider } : {}),
     ...(mal ? { mal } : {}),
     ...(Number.isInteger(mitt) && mitt >= 1 && mitt <= LANGSTA ? { mitt } : {}),
-    // Slutet är numret på insatsens sista pass.
-    ...(Number.isInteger(slut) && slut >= 1 && slut <= 999 ? { slut } : {}),
+    ...(arPlats(slut) || (Number.isInteger(slut) && /** @type {number} */ (slut) >= 1 && /** @type {number} */ (slut) <= 999) ? { slut } : {}),
     ...(fore.length ? { fore } : {}),
   };
   return { val, ...(/^[a-z0-9]{4,12}$/.test(id) ? { id } : {}), ...(visa === 'fore' || (Number.isInteger(visa) && visa >= 1 && visa <= 2 * LANGSTA) ? { visa } : {}) };
@@ -3685,17 +3738,19 @@ export const rentaTider = (tider) => rentaTidpar(tider, (d) => /^[1-5]$/.test(d)
  */
 export const rentaPasstider = (passtider) => rentaTidpar(passtider, arDatum);
 /**
- * Passets egen tid, när den hör till just det passet: passets dag och nummer, så att ett lov, en ny start eller ett byte av
- * dagar som lägger ett annat pass på dagen aldrig ger det passet tiden (Codex 2026-10-28).
+ * Passets egen tid, när den hör till just det passet: passets dag och plats i planen, så att ett lov eller en ny start som
+ * lägger ett annat pass på dagen aldrig ger det passet tiden (Codex 2026-10-28). Platsen är passet självt, så tiden står
+ * kvar när ett pass före det ställs in eller en dag läggs till mitt i insatsen (passetsPlats; Planera 1.0, M1 och M2: tiden
+ * krävde passets nummer, som räknas om). En tid ur en äldre plan bär passets nummer och läses som förut.
  * @param {Val} val @param {Pass} p
  * @returns {[string, string] | undefined}
  */
-export const passetsEgenTid = (val, p) => { const t = rentaPasstider(val.passtider)[passetsDag(p)]; return t && t[2] === p.nr ? [t[0], t[1]] : undefined; };
+export const passetsEgenTid = (val, p) => { const t = rentaPasstider(val.passtider)[passetsDag(p)]; return t && (arPlats(t[2]) ? t[2] === passetsPlats(p) : t[2] === p.nr) ? [t[0], t[1]] : undefined; };
 /**
- * Tider med en nyckel, veckodagen eller passets dag, och en början och ett slut, för ett enskilt pass också passets nummer:
- * det som inte går att läsa, och en tid som slutar innan den börjar, tas bort.
+ * Tider med en nyckel, veckodagen eller passets dag, och en början och ett slut, för ett enskilt pass också passets plats,
+ * eller passets nummer ur en äldre plan: det som inte går att läsa, och en tid som slutar innan den börjar, tas bort.
  * @param {unknown} tider @param {(d: string) => boolean} nyckel
- * @returns {Record<string, [string, string]>}
+ * @returns {Record<string, [string, string] | [string, string, number | string]>}
  */
 function rentaTidpar(tider, nyckel) {
   const klocka = (s) => (typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : null);
@@ -3703,7 +3758,7 @@ function rentaTidpar(tider, nyckel) {
   const ut = {};
   for (const [d, par] of Object.entries(tider && typeof tider === 'object' ? tider : {})) {
     const a = klocka(Array.isArray(par) ? par[0] : null), b = klocka(Array.isArray(par) ? par[1] : null);
-    const nr = Array.isArray(par) && Number.isInteger(par[2]) && par[2] > 0 ? par[2] : undefined;
+    const nr = Array.isArray(par) && (arPlats(par[2]) || (Number.isInteger(par[2]) && par[2] > 0)) ? par[2] : undefined;
     if (nyckel(d) && a && b && a < b) ut[d] = nr ? [a, b, nr] : [a, b];
   }
   return ut;
@@ -3715,7 +3770,7 @@ function rentaTidpar(tider, nyckel) {
  */
 const tiderILanken = (tider) => Object.entries(tider).sort().map(([d, [a, b, nr]]) => `${d}-${a.replace(':', '')}-${b.replace(':', '')}${nr ? `-${nr}` : ''}`).join('.');
 /** @param {string[]} punkterna @returns {Record<string, [string, string]>} */
-const tiderUrLanken = (punkterna) => Object.fromEntries(punkterna.map((x) => x.match(/^(.+)-(\d{2})(\d{2})-(\d{2})(\d{2})(?:-(\d+))?$/)).filter((m) => m !== null).map((m) => [m[1], m[6] ? [`${m[2]}:${m[3]}`, `${m[4]}:${m[5]}`, Number(m[6])] : [`${m[2]}:${m[3]}`, `${m[4]}:${m[5]}`]]));
+const tiderUrLanken = (punkterna) => Object.fromEntries(punkterna.map((x) => x.match(/^(.+)-(\d{2})(\d{2})-(\d{2})(\d{2})(?:-(\d+|v\d+d\d))?$/)).filter((m) => m !== null).map((m) => [m[1], m[6] ? [`${m[2]}:${m[3]}`, `${m[4]}:${m[5]}`, arPlats(m[6]) ? m[6] : Number(m[6])] : [`${m[2]}:${m[3]}`, `${m[4]}:${m[5]}`]]));
 /**
  * Passets tid, roten för allt som visar den (sidan, kalenderfilen, pdf:en, sammanfattningens längd och varianten efter
  * passets längd): passets egen tid när läraren har satt en, annars tiden för veckodagen det låg på innan det flyttades,
@@ -4262,7 +4317,7 @@ export function installtPass(plan, val, dag) {
   const pass = plan.pass.find((p) => passetsDag(p) === dag);
   const ordning = iDatumordning(plan.pass);
   const fore = pass ? ordning.filter((p) => efterDatum(p, pass) < 0).pop() : undefined;
-  if (plan.slut && pass && pass.nr === plan.slut) return fore ? { val: { ...ut, slut: fore.nr }, fore, avslutet: true } : null;
+  if (plan.slut && pass && passetsPlats(pass) === plan.slut) return fore ? { val: { ...ut, slut: passetsPlats(fore) }, fore, avslutet: true } : null;
   // Det sista passet i en period i veckor, utan avslut: insatsen slutar med passet före, och fore säger det, så att beskedet
   // kan säga det (verifieringen 4 inför lanseringen, fynd 7: beskedet sa bara "Passet är inställt."). I en period i pass får
   // kursen ett nytt pass sist, så där slutar insatsen inte tidigare.
@@ -4360,7 +4415,7 @@ export function rensaFoljd(f) {
   const varden = per(valet.varden, (k, v) => (text(k, VALETS_NAMN) && text(v, VALETS_LANGD) ? text(v, VALETS_LANGD) : undefined));
   const valetRent = Object.keys(varden).length ? { varden, ...(valet.fran === RAKNAS_FORE || arDatum(valet.fran) ? { fran: valet.fran } : {}) } : undefined;
   const ovat = [...new Set(lista(g.ovat).filter((x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}#[1-9]$/.test(x) && arDatum(x.slice(0, 10))))].sort();
-  const tidigare = avslutenFore(g.tidigareAvslut).slice(-AVSLUTENS_LANGD).flatMap((t) => { const x = obj(t), not = text(x.not, ANLEDNINGENS_LANGD); return Number.isInteger(x.pass) && x.pass > 0 ? [{ pass: x.pass, ...(not ? { not } : {}) }] : []; });
+  const tidigare = avslutenFore(g.tidigareAvslut).slice(-AVSLUTENS_LANGD).flatMap((t) => { const x = obj(t), not = text(x.not, ANLEDNINGENS_LANGD); return arPlats(x.pass) || (Number.isInteger(x.pass) && x.pass > 0) ? [{ pass: x.pass, ...(not ? { not } : {}) }] : []; });
   return {
     ...(tidigare.length ? { tidigareAvslut: tidigare } : {}),
     ...(allaKlasser.length ? { klasser: allaKlasser } : {}),
@@ -4682,7 +4737,7 @@ export function uppehalletsText(plan, tidigare) {
   const veckor = uppehalletsVeckor(plan), dagar = up.filter(arDatum).sort();
   // Avsluten som en förlängning har tagit bort: passet insatsen slutade med finns, det är inte planens slut nu, och planen har
   // pass efter det. De står i passens ordning.
-  const avsluten = avslutenFore(tidigare).filter((t) => !(plan.slut && plan.slut === t.pass) && plan.pass.some((p) => p.nr > t.pass)).map((t) => ({ t, pass: passetMedNr(plan, t.pass) })).filter((x) => x.pass).sort((a, b) => efterDatum(a.pass, b.pass));
+  const avsluten = avslutenFore(tidigare).filter((t) => !arSlutet(plan, t.pass)).map((t) => ({ t, pass: passetPa(plan, t.pass) })).filter((x) => x.pass && plan.pass.some((p) => p.nr > x.pass.nr)).sort((a, b) => efterDatum(a.pass, b.pass));
   if (!veckor.length && !dagar.length && !avsluten.length) return '';
   // Avsluten och uppehållen i datumordning, i delar: ett avslut börjar en ny del, och ett uppehåll efter ett pass också, så att
   // varje del säger sitt uppehåll och dagen insatsen började igen.
@@ -4706,7 +4761,7 @@ export function uppehalletsText(plan, tidigare) {
     const forlangdes = `Insatsen ${uppehall ? `hade uppehåll ${uppehall} och ` : ''}förlängdes${igen ? ` med pass från ${dagText(igen.datum)}` : ''}.`;
     if (!x) return [forlangdes];
     const v = plan.veckor[x.pass.vecka - 1];
-    return [`Insatsen avslutades${v ? ` i ${planveckansNamn(plan, v).text}` : ''}, efter ${plan.pass.filter((p) => p.nr <= x.t.pass).length} pass.`, anledningen(x.t.not), forlangdes].filter(Boolean);
+    return [`Insatsen avslutades${v ? ` i ${planveckansNamn(plan, v).text}` : ''}, efter ${plan.pass.filter((p) => p.nr <= x.pass.nr).length} pass.`, anledningen(x.t.not), forlangdes].filter(Boolean);
   }).join(' ');
 }
 /** Hur många avslut planen minns (Foljd.tidigareAvslut). */
@@ -5047,7 +5102,9 @@ export function extraPassetsDag(plan, val) {
  * tidszon, RFC 5545 3.3.5), och annars som heldagshändelse på passets dag (buggjakten 2026-10-24: en händelse per vecka
  * visade bara veckans första pass i kalendern). Dessutom en heldagshändelse för varje tillfälle i uppföljningen som har ett
  * datum. Varje händelse länkar till sin vecka i planen. Samma plan ger samma id (UID), så att en kalender som läser filen
- * igen kan känna igen händelserna; SEQUENCE växer med tiden, så att den senaste filen gäller. Beskrivningen har veckans hela
+ * igen kan känna igen händelserna; SEQUENCE växer med tiden, så att den senaste filen gäller. Ett pass id är passets plats i
+ * planen (passetsPlats) och inte passets nummer, så att de andra passen behåller sina id när ett pass ställs in eller en dag
+ * läggs till, och ett lov eller en ny start flyttar händelsen med passet (Planera 1.0, M3, sajtens K-830). Beskrivningen har veckans hela
  * fokus och, när sidan ger det, passets delar (info.passet), så att ett möte i andra meningen syns (de kalla testarna
  * 2026-10-24). Det som görs före första passet är en händelse över hela veckan före.
  * Ett pass som behöver mer tid än planens pass, som ett pass med egen tabell (info.minuter), säger det i händelsen (K-595:
@@ -5087,7 +5144,7 @@ export function kalenderfil(info, plan, o) {
     // Utan klockslag jämförs passet med sin längd i planen (användbarheten 2026-11-23: händelserna utan tid sa alla att passet
     // behövde längre tid).
     const langre = behover > (tid ? minuterAv(tid[1]) - minuterAv(tid[0]) : info.langd?.(p) ?? behover) ? `\nPasset behöver minst ${behover} minuter. Boka längre tid den dagen.` : '';
-    handelse(`${o.id}-p${p.nr}`, p.datum, `${info.titel}, pass ${p.nr} av ${hogstaPassnr(plan)}${vem}`, `Vecka ${planveckansNamn(plan, v).plan} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), tid);
+    handelse(`${o.id}-${passetsPlats(p)}`, p.datum, `${info.titel}, pass ${p.nr} av ${hogstaPassnr(plan)}${vem}`, `Vecka ${planveckansNamn(plan, v).plan} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), tid);
   }
   // En versions extra pass före pass 1, med passets klockslag den dagen (extraPassetsDag).
   if (info.extraPass) handelse(`${o.id}-extra`, info.extraPass.datum, `${info.titel}: det extra passet före pass 1${vem}`, `${hel(info.extraPass.text)}\nFöre första passet i planen: ${o.lank('fore')}`, o.lank('fore'), rentaTider(o.tider)[String(veckodag(info.extraPass.datum))]);
@@ -5113,13 +5170,13 @@ export function kalenderfil(info, plan, o) {
  * @typedef {{ typ: 'vecka', plats: number | 'sista' | 'ovriga' } | { typ: 'pass', fran: number, till?: number } | { typ: 'sista', efter?: number } | { typ: 'nastSista', efter?: number } | { typ: 'veckor', fran: number, till: number }} PassensNar
  * @typedef {PassensNar | { typ: 'minuter', minuter: number } | { typ: 'vecka', plats: number | 'sista' | 'ovriga', veckor: { fran: number, till: number } } | { typ: 'sista', veckor: { fran: number, till: number } }} VariantensNar
  * @typedef {{ nr?: number, sista?: boolean, nastSista?: boolean, vecka?: number, plats?: number, sistIVeckan?: boolean, minuter?: number }} PassetsLage
- * @typedef {{ start: string, dagar: number[], langd: number, lektioner?: number[], niva?: string, borja?: number, minuter?: number, lov?: string[], upprepa?: number[], flytta?: Record<string, string>, stryk?: string[], uppehall?: string[], tider?: Record<string, [string, string]>, passtider?: Record<string, [string, string] | [string, string, number]>, mal?: string, mitt?: number, slut?: number, fore?: { till: string, dagar: number[], fasta?: Record<string, number> }[] }} Val
+ * @typedef {{ start: string, dagar: number[], langd: number, lektioner?: number[], niva?: string, borja?: number, minuter?: number, lov?: string[], upprepa?: number[], flytta?: Record<string, string>, stryk?: string[], uppehall?: string[], tider?: Record<string, [string, string]>, passtider?: Record<string, [string, string] | [string, string, number | string]>, mal?: string, mitt?: number, slut?: string | number, fore?: { till: string, dagar: number[], fasta?: Record<string, number> }[] }} Val
  * @typedef {{ nr: number, datum: string, vecka: number, steg?: number | null, flyttatFran?: string }} Pass
  * @typedef {{ nr: number, innehall: number, igen: boolean, mandag: string, vecka: { ar: number, vecka: number }, pass: number[], bortfall: { datum: string, varfor: 'helgdag' | 'installt' | 'uppehall', namn?: string }[], steg?: number | null }} PlanVecka
  * @typedef {{ typ: 'nedat' | 'uppat', veckor: number } | { typ: 'under', grans: number, veckor: number } | { typ: 'underIRad', grans: number, veckor: number } | { typ: 'minst', grans: number, veckor: number }} Regel
  * @typedef {{ fran: number, till: number, tabell: string, steg: { fran: number, till: number, namn: string }[] }} Skala
  * @typedef {{ namn: string, vem: 'gruppen' | 'eleverna' | 'eleven' | 'lararen', rad: number, skala?: Skala, regler: (Regel & { rad: number })[], text?: string, antal?: { namn: string, mot: 'ned' | 'upp', text?: string }[], antalsregler?: (Regel & { antal: number, text: string })[], fore?: number }} Skattning
  * @typedef {{ namn: string, rad: number, foreRad?: number, serier: { namn: string, mot: 'ned' | 'upp', text?: string, fore?: number, varden: (number | undefined)[] }[], regler: (Regel & { antal: number, text: string })[], galler: number[][] }} Rakningen
- * @typedef {{ start: string, enhet: 'veckor' | 'pass', borja: number, forstaPass?: string, sistaPass?: string, sistaNr?: number, efter: string, pass: Pass[], veckor: PlanVecka[], lovveckor: string[], uppfoljning: { rad: number, typ: Tid['typ'], tillfallen: { datum: string, vecka: number | null }[], period?: true }[], fore: { mandag: string, overLov: boolean }, efterSteg?: number, mitt?: number, slut?: number, planerade?: number, struket?: { pass: Pass[], veckor: PlanVecka[] }, uppehall?: string[], skattningar?: Skattning[] }} Plan
+ * @typedef {{ start: string, enhet: 'veckor' | 'pass', borja: number, forstaPass?: string, sistaPass?: string, sistaNr?: number, efter: string, pass: Pass[], veckor: PlanVecka[], lovveckor: string[], uppfoljning: { rad: number, typ: Tid['typ'], tillfallen: { datum: string, vecka: number | null }[], period?: true }[], fore: { mandag: string, overLov: boolean }, efterSteg?: number, mitt?: number, slut?: string, planerade?: number, struket?: { pass: Pass[], veckor: PlanVecka[] }, uppehall?: string[], skattningar?: Skattning[] }} Plan
  * @typedef {{ gjorda?: string[], elever?: { id: string, namn: string, utkast?: true }[], narvaro?: boolean, franvaro?: Record<string, string[]>, vecka?: Record<string, { varde?: number, not?: string }>, skattning?: Record<string, Record<string, number>>, resultat?: Record<string, Record<string, string>>, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, oppen?: string, borttagna?: string[], listan?: string, lamnade?: { id: string, namn: string, utkast?: true, fran?: string }[], matt?: Record<string, Record<string, number>>, lankar?: Record<string, { formular?: string, sammanstallning?: string }>, tidigareAvslut?: { pass: number, not?: string }[], valet?: { varden: Record<string, string>, fran?: string }, ovat?: string[] }} Foljd
  */

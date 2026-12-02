@@ -117,10 +117,10 @@ export type PassetsLage = { nr?: number; sista?: boolean; nastSista?: boolean; v
 /** Metodens plan: hur ofta, passets längd, perioden, progressionens steg och uppföljningens tider. */
 export interface Metodplan { takt: { min: number; max: number }; minuter: { min: number; max: number }; period: { min: number; max?: number; enhet: 'veckor' | 'pass'; mer: boolean; hogst: boolean; perKurs: boolean }; stegEnhet: 'veckor' | 'pass' | 'nar'; steg: Steg[]; uppfoljning: { rad: number; tid: Tid; perElev?: true }[]; passen: { rad: number; nar: PassensNar | VariantensNar }[]; skattningar: Skattning[]; forvaldaVeckor?: number; foreVeckor?: number; sistaRaden?: true; extraPass?: true; enElev?: true }
 /** Lärarens val: första passet, dagarna (1 för måndag), antalet veckor eller pass, nivån, minuterna, lovveckorna (2026-52), veckorna som tas om, flyttade och inställda pass. */
-export interface Val { start: string; dagar: number[]; langd: number; lektioner?: number[]; niva?: string; version?: string; borja?: number; minuter?: number; lov?: string[]; upprepa?: number[]; flytta?: Record<string, string>; stryk?: string[]; uppehall?: string[]; tider?: Record<string, [string, string]>; passtider?: Record<string, [string, string] | [string, string, number]>; mal?: string; mitt?: number; slut?: number; fore?: { till: string; dagar: number[]; fasta?: Record<string, number> }[] }
+export interface Val { start: string; dagar: number[]; langd: number; lektioner?: number[]; niva?: string; version?: string; borja?: number; minuter?: number; lov?: string[]; upprepa?: number[]; flytta?: Record<string, string>; stryk?: string[]; uppehall?: string[]; tider?: Record<string, [string, string]>; passtider?: Record<string, [string, string] | [string, string, number | string]>; mal?: string; mitt?: number; slut?: string | number; fore?: { till: string; dagar: number[]; fasta?: Record<string, number> }[] }
 export interface Pass { nr: number; datum: string; vecka: number; steg?: number | null; flyttatFran?: string }
 export interface PlanVecka { nr: number; innehall: number; igen: boolean; mandag: string; vecka: { ar: number; vecka: number }; pass: number[]; bortfall: { datum: string; varfor: 'helgdag' | 'installt' | 'uppehall'; namn?: string }[]; steg?: number | null }
-export interface Plan { start: string; enhet: 'veckor' | 'pass'; borja: number; forstaPass?: string; sistaPass?: string; sistaNr?: number; efter: string; pass: Pass[]; veckor: PlanVecka[]; lovveckor: string[]; uppfoljning: { rad: number; typ: Tid['typ']; tillfallen: { datum: string; vecka: number | null }[]; period?: true; plats?: 'forsta' | 'sista' }[]; fore: { mandag: string; overLov: boolean }; efterSteg?: number; mitt?: number; slut?: number; planerade?: number; struket?: { pass: Pass[]; veckor: PlanVecka[] }; uppehall?: string[]; skattningar?: Skattning[]; enElev?: true; extraDag?: string }
+export interface Plan { start: string; enhet: 'veckor' | 'pass'; borja: number; forstaPass?: string; sistaPass?: string; sistaNr?: number; efter: string; pass: Pass[]; veckor: PlanVecka[]; lovveckor: string[]; uppfoljning: { rad: number; typ: Tid['typ']; tillfallen: { datum: string; vecka: number | null }[]; period?: true; plats?: 'forsta' | 'sista' }[]; fore: { mandag: string; overLov: boolean }; efterSteg?: number; mitt?: number; slut?: string; planerade?: number; struket?: { pass: Pass[]; veckor: PlanVecka[] }; uppehall?: string[]; skattningar?: Skattning[]; enElev?: true; extraDag?: string }
 /** Dagen ur ett datum i en metods fil, ÅÅÅÅ-MM-DD. */
 export declare const dagAv: (d: unknown) => string;
 /** Metodens veckor i en text som planens veckor med kalenderveckan. */
@@ -603,7 +603,7 @@ export declare function extraPassetsDag(plan: Plan, val: Val): string | undefine
 export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: string }[]; fokus: (string | null)[]; passet?: (p: Pass) => string; minuter?: (p: Pass) => number; langd?: (p: Pass) => number; extraPass?: { datum: string; text: string } }, plan: Plan, o: { id: string; lank: (vecka?: number | 'fore') => string; namn?: string; nu: Date; tider?: Val['tider']; passtider?: Val['passtider']; elever?: { namn: string; fran?: string }[] }): string;
 /** Passens tider, rensade: veckodag till början och slut, som "09:20" och "10:00". */
 export declare function rentaTider(tider: unknown): Record<string, [string, string]>;
-export declare function rentaPasstider(passtider: unknown): Record<string, [string, string] | [string, string, number]>;
+export declare function rentaPasstider(passtider: unknown): Record<string, [string, string] | [string, string, number | string]>;
 export declare const passetsEgenTid: (val: Val, p: Pass) => [string, string] | undefined;
 export declare const dokumentationsrader: (...a: Parameters<typeof dokumentationstext>) => { etikett?: string; text: string }[];
 export declare const radText: (r: { etikett?: string; text: string }) => string;
@@ -645,8 +645,8 @@ export declare const flyttatHit: (val: Val, datum: string) => string | undefined
 export declare function installtPass(plan: Plan, val: Val, dag: string): { val: Val; fore?: Pass; avslutet?: boolean } | null;
 /** Beskedet när läraren ställer in ett pass, ur installtPass: passet insatsen nu slutar med, och efter ett avslut att det som avslutet strök inte kommer tillbaka. */
 export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }) => string;
-/** Ett avslut som ett annat beslut har kommit efter: passet insatsen slutade med och lärarens anledning (Foljd.tidigareAvslut). */
-export interface Avslutet { pass: number; not?: string }
+/** Ett avslut som ett annat beslut har kommit efter: platsen för passet insatsen slutade med, eller passets nummer ur en plan från före Planera 1.0, och lärarens anledning (Foljd.tidigareAvslut). */
+export interface Avslutet { pass: string | number; not?: string }
 /** Avsluten som en lista i ordning, också ur ett enda avslut som en plan sparade före listan. */
 export declare const avslutenFore: (x: unknown) => Avslutet[];
 /** Hur många avslut planen minns. */
@@ -708,6 +708,16 @@ export declare const AVSLUTAS_EFTER: number;
 export declare const insatsenSlut: (sistaPass: string | undefined, idag: string) => boolean;
 /** Passet med ett nummer; numren kan ha en lucka i en plan som avslutas tidigare. */
 export declare const passetMedNr: (plan: { pass: Pass[] }, nr: number) => Pass | undefined;
+/** Passets plats i planen, "v3d3": veckans nummer i planen och veckodagen passet låg på innan det flyttades. Platsen är passet självt i det som sparas om ett pass. */
+export declare const passetsPlats: (p: Pass) => string;
+/** Är värdet ett pass plats i en plan, som "v3d3"? */
+export declare const arPlats: (x: unknown) => x is string;
+/** Passet som något sparat pekar på: passet på platsen, eller passet med numret ur en plan från före Planera 1.0. */
+export declare const passetPa: (plan: { pass: Pass[] }, hanvisning: unknown) => Pass | undefined;
+/** Pekar något sparat på passet som insatsen slutar med efter ett avslut (plan.slut)? */
+export declare const arSlutet: (plan: Plan, hanvisning: unknown) => boolean;
+/** Valen och det införda med passens platser i stället för passens nummer, när en plan från före Planera 1.0 öppnas. */
+export declare function medPassensPlatser<F extends Foljd | undefined>(mp: Metodplan, val: Val, foljd?: F): { val: Val; foljd: F; andrat: boolean };
 /** Det högsta passnumret, till "pass 6 av 8". */
 export declare const hogstaPassnr: (plan: { pass: Pass[] }) => number;
 /** Planens sista dag: sista passet, eller uppföljningen efter insatsen när den kommer senare. */

@@ -20,7 +20,7 @@ import {
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, medPassensPlatser, passetsPlats, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -77,7 +77,10 @@ function tillVersionen() {
   const v = bas.versionsval.versioner.find((x) => x.slug === aktiv.val.version) ?? bas.versionsval.versioner[0];
   if (v?.veckor && aktiv.val.langd !== v.veckor) aktiv.val.langd = v.veckor;
 }
-function rakna() { tillVersionen(); plan = planera(mp, aktiv.val); }
+// En plan eller en länk från före Planera 1.0 pekar på avslutets pass och på pass med egen tid med passets nummer. När planen
+// räknas får de passets plats, ur standardens rot, så att allt sidan sparar sedan pekar på passet självt (medPassensPlatser).
+function passensPlatser() { const u = medPassensPlatser(mp, aktiv.val, aktiv.foljd); if (u.andrat) { aktiv.val = u.val; aktiv.foljd = u.foljd; } }
+function rakna() { tillVersionen(); passensPlatser(); plan = planera(mp, aktiv.val); }
 // Dagens datum, som sidan läser om när ett nytt dygn har börjat medan den stod öppen (vidNyttDygn nedan).
 let idag = idagLokalt();
 // Uppföljningens rad med sitt namn ur standarden, som i raden, texterna och pdf:en: Efter insatsen, och en vecka som i planen.
@@ -146,6 +149,7 @@ try { lamnatBesked = sessionStorage.getItem('pl-besked') ?? ''; sessionStorage.r
   else aktiv = nyAktiv();
 }
 tillVersionen();
+passensPlatser();
 let plan: Plan = planera(mp, aktiv.val);
 
 // ---------- Lagringen och länken ----------
@@ -1375,8 +1379,9 @@ const slutpassI = (v: PlanVecka) => iDatumordning(veckansPass(plan, v)).filter((
 const sistaPassetText = () => (plan.sistaPass ? `Sista passet ${plan.sistaPass < idag ? 'var' : 'är'} ${plan.sistaPass === idag ? 'i dag, ' : ''}${dagText(plan.sistaPass)}.` : '');
 // Vad ett avslut med ett visst sista pass gör med planen, i formuläret innan läraren avslutar (K-542).
 function avslutaText(nr: number): string {
-  const prov = planera(mp, { ...aktiv.val, slut: nr });
-  if (!prov.slut || !prov.sistaPass) return '';
+  const sista = passetMedNr(plan, nr);
+  const prov = sista ? planera(mp, { ...aktiv.val, slut: passetsPlats(sista) }) : null;
+  if (!prov?.slut || !prov.sistaPass) return '';
   return `Insatsen slutar med pass ${prov.sistaNr}, ${dagText(prov.sistaPass)}. ${stor(struketText(prov))} stryks ur planen.`;
 }
 // Insatsen är avslutad: en bock som ritas fram när läraren just har avslutat den, vad som hände och vägen vidare. Allt i
@@ -2581,7 +2586,7 @@ $('pl-veckan').addEventListener('click', (e) => {
     andra(() => {
       aktiv.val.flytta = { ...(aktiv.val.flytta ?? {}), [ursprung]: ny };
       if (ny === ursprung) delete aktiv.val.flytta![ursprung];
-      if (egen && pass) aktiv.val.passtider = { ...rentaPasstider(aktiv.val.passtider), [ursprung]: [...egen, pass.nr] }; else utanEgenTid(ursprung);
+      if (egen && pass) aktiv.val.passtider = { ...rentaPasstider(aktiv.val.passtider), [ursprung]: [...egen, passetsPlats(pass)] }; else utanEgenTid(ursprung);
     }, nyDag ? `Passet flyttas till ${dagText(ny)}${klockan}.` : egen ? `Passet är nu${klockan}, bara den dagen.` : 'Passet har veckodagens tid igen.', true);
   }
 });
@@ -3330,7 +3335,7 @@ function avslutaKlar() {
   const not = $<HTMLInputElement>('pl-avsluta-not').value.trim().slice(0, ANLEDNINGENS_LANGD);
   andra(() => {
     aktiv.val.mitt ??= mittVeckan(plan) ?? undefined;
-    aktiv.val.slut = nr;
+    aktiv.val.slut = passetsPlats(sista);
     // Anledningen är det som står i fältet, också ett tömt fält (Codex 2026-10-25: den gamla meningen stod kvar).
     aktiv.foljd = { ...aktiv.foljd, utvardering: { ...(aktiv.foljd.utvardering ?? {}), beslut: 'avsluta', not } };
     visa = sista.vecka;

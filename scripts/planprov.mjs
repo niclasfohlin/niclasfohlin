@@ -191,6 +191,14 @@ if (tsMp) {
   ska('kalenderfilen har en händelse per pass och uppföljningen', logiska.filter((r) => r === 'BEGIN:VEVENT').length === 20 && logiska.filter((r) => r === 'END:VEVENT').length === 20, logiska.filter((r) => r === 'BEGIN:VEVENT').length);
   const uid = logiska.filter((r) => r.startsWith('UID:'));
   ska('varje händelse har ett eget id', new Set(uid).size === uid.length && uid.length === 20);
+  // M3 (sajtens K-830): ett pass id i kalendern är passets plats i planen, så att de andra passen behåller sina id när ett pass
+  // ställs in, och ett lov flyttar händelsen med passet. Med passets nummer fick varje pass efter det inställda ett annat id.
+  {
+    const handelser = (v) => { const rader = s.kalenderfil({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader, fokus: [] }, s.planera(tsMp, v), { id: 'ab12cd', lank: () => 'https://niclasfohlin.se/x', nu: new Date(Date.UTC(2026, 9, 24, 12)) }).replace(/\r\n /g, '').split('\r\n'); return new Map(rader.flatMap((r, i) => (r.startsWith('UID:ab12cd-v') ? [[r.slice(4), rader.slice(i).find((x) => x.startsWith('DTSTART'))?.slice(-8)]] : []))); };
+    const fore = handelser(val), installt = handelser({ ...val, stryk: ['2026-11-09'] }), medLov = handelser({ ...val, lov: ['2026-46'] });
+    ska('M3: kalenderns id är passets plats, och de andra passen behåller sina id när ett pass ställs in', fore.size === 18 && fore.get('ab12cd-v2d1@niclasfohlin.se') === '20261109' && fore.get('ab12cd-v3d3@niclasfohlin.se') === '20261118' && installt.size === 17 && !installt.has('ab12cd-v2d1@niclasfohlin.se') && [...installt].every(([id, dag]) => fore.get(id) === dag)
+      && medLov.size === 18 && medLov.get('ab12cd-v2d1@niclasfohlin.se') === '20261116' && medLov.get('ab12cd-v1d5@niclasfohlin.se') === '20261106', [[...installt].filter(([id, dag]) => fore.get(id) !== dag), medLov.get('ab12cd-v2d1@niclasfohlin.se')]);
+  }
   ska('utan tider är passen heldagar på passets dag', logiska.includes('DTSTART;VALUE=DATE:20261104') && logiska.includes('DTSTART;VALUE=DATE:20261211') && logiska.some((r) => r.startsWith('SUMMARY:Textsamtal i grupp\\, pass 18 av 18')));
   ska('kalenderns text är skyddad', logiska.some((r) => r.startsWith('SUMMARY:') && r.includes('Läsgrupp 2B\\, fredag\\; plats')), logiska.filter((r) => r.startsWith('SUMMARY:'))[0]);
   ska('heldagar med slutdag dagen efter', logiska.includes('DTSTART;VALUE=DATE:20261102') && logiska.includes('DTEND;VALUE=DATE:20261103'));
@@ -256,6 +264,50 @@ if (tsMp) {
   const flyttatEfter = s.planera(tsMp, { ...val, flytta: { '2026-11-16': '2026-11-20' }, slut: 8 }), flyttatFore = s.planera(tsMp, { ...val, flytta: { '2026-11-20': '2026-11-17' }, slut: 8 });
   ska('avslutet följer dagen för det valda passet, också med ett flyttat pass', flyttatEfter.sistaPass === '2026-11-18' && flyttatEfter.pass.length === 7 && flyttatEfter.struket?.pass.some((x) => x.flyttatFran === '2026-11-16') && flyttatFore.sistaPass === '2026-11-18' && flyttatFore.pass.length === 9, [flyttatEfter.sistaPass, flyttatEfter.pass.length, flyttatFore.sistaPass, flyttatFore.pass.length]);
   ska('slutet följer med när starten flyttas', s.planera(tsMp, { ...val, start: '2026-11-16', slut: 9 }).pass.length === 9 && s.planera(tsMp, { ...val, start: '2026-11-16', slut: 9 }).sistaPass === '2026-12-04');
+  // Planera 1.0, M1 till M3: det som sparas om ett pass pekar på passets plats i planen (passetsPlats), veckan i planen och
+  // veckodagen passet låg på innan det flyttades, och inte på passets nummer, som räknas om när ett pass före det ställs in
+  // eller en dag läggs till. Avslutet, passets egen tid, avsluten som planen minns och kalenderns id läser samma rot.
+  {
+    const m1 = { start: '2027-01-11', dagar: [1, 3, 5], langd: 6, ...tom };
+    const m1Hel = s.planera(tsMp, m1), attan = m1Hel.pass.find((p) => p.nr === 8), plats = s.passetsPlats(attan);
+    ska('passets plats är veckan i planen och veckodagen före en flytt', plats === 'v3d3' && attan.datum === '2027-01-27' && s.arPlats(plats) && !s.arPlats('v0d3') && !s.arPlats(8) && !s.arPlats('3-3') && s.passetPa(m1Hel, plats) === attan && s.passetPa(m1Hel, 8) === attan && s.passetPa(m1Hel, 'v9d3') === undefined && s.passetPa(m1Hel, undefined) === undefined
+      && s.passetsPlats(s.planera(tsMp, { ...m1, flytta: { '2027-01-27': '2027-01-28' } }).pass.find((p) => p.flyttatFran === '2027-01-27')) === plats, plats);
+    const m1Slut = { ...m1, slut: plats }, m1Plan = s.planera(tsMp, m1Slut);
+    const m1Inst = s.installtPass(m1Plan, m1Slut, '2027-01-25'), m1Efter = m1Inst ? s.planera(tsMp, m1Inst.val) : null;
+    // Codex A7: start 11 januari 2027, måndag, onsdag och fredag, sex veckor, avslut med pass 8, och passet 25 januari ställs in.
+    ska('M1: avslutet står kvar på sitt pass när ett pass före det ställs in', m1Plan.sistaPass === '2027-01-27' && m1Plan.slut === plats && m1Plan.pass.length === 8 && m1Inst?.val.slut === plats && !m1Inst.fore && m1Efter?.sistaPass === '2027-01-27' && m1Efter.slut === plats && m1Efter.sistaNr === 7 && m1Efter.pass.length === 7 && !m1Efter.pass.some((p) => p.datum > '2027-01-27') && s.arSlutet(m1Efter, plats) && !s.arSlutet(m1Efter, 'v3d1') && !s.arSlutet(m1Hel, plats), [m1Efter?.sistaPass, m1Efter?.slut, m1Efter?.pass.length]);
+    ska('M1: avslutets plats följer passet när ett lov eller en ny start flyttar planen', s.planera(tsMp, { ...m1Slut, lov: ['2027-03'] }).sistaPass === '2027-02-03' && s.planera(tsMp, { ...m1Slut, lov: ['2027-03'] }).pass.length === 8 && s.planera(tsMp, { ...m1Slut, start: '2027-01-25' }).sistaPass === '2027-02-10', [s.planera(tsMp, { ...m1Slut, lov: ['2027-03'] }).sistaPass, s.planera(tsMp, { ...m1Slut, start: '2027-01-25' }).sistaPass]);
+    // Har platsen inget pass längre, som när onsdagen inte är en passdag efter ett byte av dagar, slutar insatsen den dagen.
+    const m1Bytt = s.bytDagar(m1Slut, [1, 5], '2027-01-18', m1Plan), m1UtanOnsdag = s.planera(tsMp, m1Bytt);
+    ska('M1: ett avslut vars plats inte har något pass längre gäller dagen', m1UtanOnsdag.slut === plats && m1UtanOnsdag.sistaPass === '2027-01-25' && !m1UtanOnsdag.pass.some((p) => p.datum > '2027-01-27') && (m1UtanOnsdag.struket?.pass.length ?? 0) > 0 && s.planera(tsMp, { ...m1, slut: 'v9d3' }).slut === undefined, [m1UtanOnsdag.slut, m1UtanOnsdag.sistaPass]);
+    const m1Tid = { ...m1, tider: { 1: ['09:20', '10:00'] }, passtider: { '2027-01-27': ['08:00', '08:45', plats] } };
+    const tidPa = (v, dag) => { const x = s.planera(tsMp, v).pass.find((y) => s.passetsDag(y) === dag); return x ? s.passetsTid(v, x)?.join() ?? 'ingen tid' : 'inget pass'; };
+    ska('M1: passets egen tid står kvar när ett pass före det ställs in, och följer inte dagen till ett annat pass efter ett lov', tidPa(m1Tid, '2027-01-27') === '08:00,08:45' && tidPa({ ...m1Tid, stryk: ['2027-01-25'] }, '2027-01-27') === '08:00,08:45' && s.planera(tsMp, { ...m1Tid, stryk: ['2027-01-25'] }).pass.find((p) => p.datum === '2027-01-27')?.nr === 7
+      && tidPa({ ...m1Tid, lov: ['2027-03'] }, '2027-01-27') === 'ingen tid' && tidPa({ ...m1Tid, start: '2027-01-13' }, '2027-01-27') === '08:00,08:45' && tidPa({ ...m1Tid, passtider: { '2027-01-27': ['08:00', '08:45', 8] }, stryk: ['2027-01-25'] }, '2027-01-27') === 'ingen tid', [tidPa({ ...m1Tid, stryk: ['2027-01-25'] }, '2027-01-27'), tidPa({ ...m1Tid, lov: ['2027-03'] }, '2027-01-27')]);
+    // K-818 del 1: måndagens pass 16 november, flyttat till onsdagen med egen tid, får nummer 6 när tisdagen läggs till 10 november.
+    const m2 = { start: '2026-11-02', dagar: [1, 4], langd: 6, ...tom, flytta: { '2026-11-16': '2026-11-18' } };
+    const m2Pass = s.planera(tsMp, m2).pass.find((p) => p.flyttatFran === '2026-11-16');
+    const m2Val = { ...m2, passtider: { '2026-11-16': ['10:00', '10:30', s.passetsPlats(m2Pass)] } };
+    const m2Bytt = s.bytDagar(m2Val, [1, 2, 4], '2026-11-10', s.planera(tsMp, m2Val)), m2Efter = s.planera(tsMp, m2Bytt).pass.find((p) => p.flyttatFran === '2026-11-16');
+    ska('M2: ett flyttat pass behåller sin egen tid när en dag läggs till mitt i insatsen', m2Pass?.nr === 5 && m2Efter?.nr === 6 && m2Efter.datum === '2026-11-18' && s.passetsTid(m2Bytt, m2Efter)?.join() === '10:00,10:30' && s.passetsEgenTid({ ...m2Bytt, passtider: { '2026-11-16': ['10:00', '10:30', 5] } }, m2Efter) === undefined, [m2Pass, m2Efter, m2Efter && s.passetsTid(m2Bytt, m2Efter)]);
+    // Länken bär platsen, och ett nummer ur en äldre länk läses som förut.
+    const m1Lank = s.kodaVal({ ...m1Tid, slut: plats });
+    ska('länken bär avslutets och den egna tidens plats, och ett nummer ur en äldre länk läses som förut', m1Lank.includes('e=v3d3') && m1Lank.includes('pt=2027-01-27-0800-0845-v3d3') && s.lasVal(`#${m1Lank}`)?.val.slut === plats && JSON.stringify(s.lasVal(`#${m1Lank}`)?.val.passtider) === JSON.stringify(m1Tid.passtider) && s.kodaVal(s.lasVal(`#${m1Lank}`).val) === m1Lank
+      && s.lasVal('#s=2027-01-11&d=135&l=6&e=8&pt=2027-01-27-0800-0845-8')?.val.slut === 8 && s.lasVal('#s=2027-01-11&d=135&l=6&e=8&pt=2027-01-27-0800-0845-8')?.val.passtider['2027-01-27'][2] === 8 && s.lasVal('#s=2027-01-11&d=135&l=6&e=v0d3')?.val.slut === undefined && s.lasVal('#s=2027-01-11&d=135&l=6&e=v3d9')?.val.slut === undefined, m1Lank);
+    // En plan från före Planera 1.0 bär passens nummer. Den ger samma plan som förut, och när planen öppnas får avslutet, passens
+    // egna tider och avsluten som planen minns passets plats (medPassensPlatser). Det som inte pekar på något pass står kvar.
+    const gammal = { ...m1Tid, slut: 8, passtider: { '2027-01-27': ['08:00', '08:45', 8], '2027-01-29': ['08:00', '08:30', 3] } };
+    const upp = s.medPassensPlatser(tsMp, gammal, { gjorda: ['2027-01-11'], tidigareAvslut: [{ pass: 8, not: 'Skälet' }, { pass: 99 }] });
+    const somPlan = (v) => JSON.stringify([s.planera(tsMp, v), s.planera(tsMp, v).pass.map((p) => s.passetsTid(v, p))]);
+    ska('en plan från före 1.0: passens nummer läses som förut och blir passens platser när planen öppnas', somPlan(gammal) === somPlan({ ...gammal, slut: plats, passtider: { ...gammal.passtider, '2027-01-27': ['08:00', '08:45', plats] } }) && somPlan(upp.val) === somPlan(gammal) && upp.andrat && upp.val.slut === plats && upp.val.passtider['2027-01-27'][2] === plats && upp.val.passtider['2027-01-29'][2] === 3
+      && upp.foljd.tidigareAvslut[0].pass === plats && upp.foljd.tidigareAvslut[0].not === 'Skälet' && upp.foljd.tidigareAvslut[1].pass === 99 && upp.foljd.gjorda.join() === '2027-01-11' && !s.medPassensPlatser(tsMp, upp.val, upp.foljd).andrat && !s.medPassensPlatser(tsMp, m1Slut).andrat && s.medPassensPlatser(tsMp, m1Slut).val === m1Slut && s.medPassensPlatser(tsMp, { ...m1, slut: 40 }).val.slut === 40, upp);
+    // Avsluten som planen minns pekar på platsen, i rensningen, i utvärderingens mening och i förlängningens.
+    const m1Foljd = s.rensaFoljd({ tidigareAvslut: [{ pass: plats, not: 'Gruppen har nått målet' }, { pass: 'x' }, { pass: 0 }] });
+    const m1Forlangd = s.forlangdaVal(tsMp, m1Slut, 2, '2027-02-10'), m1ForlangdPlan = s.planera(tsMp, m1Forlangd);
+    ska('avsluten som planen minns pekar på passets plats, också efter en förlängning', JSON.stringify(m1Foljd.tidigareAvslut) === JSON.stringify([{ pass: plats, not: 'Gruppen har nått målet' }]) && s.utvarderingenText(m1Plan, { beslut: 'forlang', not: '' }, false, m1Foljd.tidigareAvslut).includes('Anledning: Gruppen har nått målet.') && s.utvarderingenText(m1Plan, { beslut: 'forlang', not: '' }, false, [{ pass: 'v3d1', not: 'Fel pass' }]).includes('Anledning') === false
+      && m1Forlangd.slut === 'v5d5' && m1ForlangdPlan.slut === 'v5d5' && s.uppehalletsText(m1ForlangdPlan, m1Foljd.tidigareAvslut).includes('Insatsen avslutades i vecka 3 (v. 4), efter 8 pass. Anledning: Gruppen har nått målet.') && s.uppehalletsText(m1ForlangdPlan, m1Foljd.tidigareAvslut) === s.uppehalletsText(m1ForlangdPlan, [{ pass: 8, not: 'Gruppen har nått målet' }])
+      && s.forlangdaVal(tsMp, m1Slut, 4, '2027-02-10').slut === undefined, [m1Foljd, s.uppehalletsText(m1ForlangdPlan, m1Foljd.tidigareAvslut), m1Forlangd.slut]);
+  }
   // Ett byte av dagar mitt i insatsen gäller från bytets dag, och passen före står kvar; på bytets dag står ett pass kvar
   // också när dagen inte är bland de nya (K-546; verifieringen 2026-10-25: tisdag och torsdag till onsdag och torsdag den
   // 26 november räknade om alla pass från starten).
@@ -2074,6 +2126,16 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   // Format 6 kom med Planera 1.0 (K-851) för flikarnas sammanslagning post för post och dagen före en flytt i kopian av passen: en
   // plan i format 5 är en plan i format 6 som den är, och en äldre flik ser lagringen som nyare och skriver inte i den.
   ska('planens format: en plan i format 5 öppnas i format 6 som den är', lagring.PLANFORMAT === 6 && JSON.stringify(lagring.konverteraPlan({ a: 1 }, 5)) === '{"plan":{"a":1},"varningar":[]}' && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.ovat?.length === 3);
+  // Planera 1.0 sparar det som pekar på ett pass med passets plats i planen (passetsPlats; M1 till M3): filerna som 1.0.0 skrev
+  // dem har avslutet, ett flyttat pass med egen tid och avsluten som planen minns så, och motorn ger planen ur dem. En plan från
+  // före 1.0 bär passens nummer i samma delar och läses som förut (provet en plan från före 1.0 i motorn).
+  {
+    const f100 = lagring.lasPlanfil(lasProvfil('plan-1.0.0.json'))?.plan, v100 = f100 ? s.lasVal(`#${f100.val}`)?.val : undefined, p100 = v100 ? s.planera(tsMp, v100) : null;
+    const flyttat = p100?.pass.find((p) => p.flyttatFran === '2026-12-07');
+    ska('planens format: provfilerna från 1.0.0 har passens platser i avslutet, passets egen tid och avsluten som planen minns', filerna.includes('plan-1.0.0.json') && filerna.includes('lagring-1.0.0.json') && lasProvfil('plan-1.0.0.json').v === 6 && lasProvfil('lagring-1.0.0.json').v === 6 && v100?.slut === 'v5d3' && v100.passtider['2026-12-07'][2] === 'v5d1' && f100.foljd.tidigareAvslut[0].pass === 'v3d3'
+      && p100.slut === 'v5d3' && p100.sistaPass === '2026-12-09' && p100.pass.length === 12 && !!flyttat && s.passetsTid(v100, flyttat)?.join() === '08:00,08:45' && s.uppehalletsText(p100, f100.foljd.tidigareAvslut).startsWith('Insatsen avslutades i vecka 3 (v. 47), efter 8 pass. Anledning: Skolans andra arbete tar över.') && !s.medPassensPlatser(tsMp, v100, f100.foljd).andrat
+      && JSON.stringify(lagring.schemaAv(p100, v100)) === JSON.stringify(f100.schema) && lasProvfil('lagring-1.0.0.json').planer.some((p) => p.id === 'ver100') && lagring.statusAv(f100, '2026-12-10') === 'avslutad', [v100?.slut, p100?.sistaPass, p100?.pass.length, f100 && lagring.statusAv(f100, '2026-12-10')]);
+  }
   for (const namn of filerna.filter((x) => x.startsWith('plan-'))) {
     const fil = lasProvfil(namn);
     const last = lagring.lasPlanfil(fil);
@@ -2463,14 +2525,15 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   // B2 (koordinatorns beslut samma dag): avslutet gäller dagen läraren valde. Ställs det sista passet in efter avslutet, slutar
   // insatsen med passet före, och inget pass som avslutet strök kommer tillbaka.
   {
-    const val = { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom, slut: 8 };
+    const val = { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom, slut: 'v3d3' };
     const p = s.planera(tsMp, val);
     const inst = s.installtPass(p, val, s.passetsDag(p.pass.find((x) => x.nr === 8)));
     const pn = inst ? s.planera(tsMp, inst.val) : null;
     const annat = s.installtPass(p, val, s.passetsDag(p.pass.find((x) => x.nr === 7)));
-    const utan = { ...val, slut: undefined }, ettPass = { ...val, slut: 1 };
-    ska('rotprovet, B2: det sista passet inställt efter ett avslut ger slutet till passet före, och inget struket pass kommer tillbaka', inst?.fore?.nr === 7 && inst.val.slut === 7 && inst.val.stryk.includes('2026-11-18') && pn?.sistaPass === '2026-11-16' && !pn.pass.some((x) => x.datum > '2026-11-16') && s.avslutetText(pn, true) === 'Insatsen avslutas i vecka 3 (v. 47), efter 7 av 17 planerade pass.'
-      && annat?.val.slut === 8 && !annat.fore && s.installtPass(s.planera(tsMp, utan), utan, '2026-11-18')?.val.slut === undefined && s.installtPass(s.planera(tsMp, ettPass), ettPass, '2026-11-02') === null, [inst, pn?.sistaPass]);
+    const utan = { ...val, slut: undefined }, ettPass = { ...val, slut: 'v1d1' };
+    // Avslutet pekar på passets plats i planen (passetsPlats), så ett inställt pass före det flyttar inte slutet (Planera 1.0, M1).
+    ska('rotprovet, B2: det sista passet inställt efter ett avslut ger slutet till passet före, och inget struket pass kommer tillbaka', p.slut === 'v3d3' && p.sistaPass === '2026-11-18' && inst?.fore?.nr === 7 && inst.val.slut === 'v3d1' && inst.val.stryk.includes('2026-11-18') && pn?.sistaPass === '2026-11-16' && !pn.pass.some((x) => x.datum > '2026-11-16') && s.avslutetText(pn, true) === 'Insatsen avslutas i vecka 3 (v. 47), efter 7 av 17 planerade pass.'
+      && annat?.val.slut === 'v3d3' && !annat.fore && s.planera(tsMp, annat.val).sistaPass === '2026-11-18' && s.installtPass(s.planera(tsMp, utan), utan, '2026-11-18')?.val.slut === undefined && s.installtPass(s.planera(tsMp, ettPass), ettPass, '2026-11-02') === null, [inst, pn?.sistaPass]);
     ska('rotprovet, B2: sidan ställer in med roten', /const inst = installtPass\(plan, aktiv\.val, ursprung\);/.test(sidKod) && !/aktiv\.val\.stryk = \[\.\.\.new Set\(\[\.\.\.\(aktiv\.val\.stryk \?\? \[\]\), ursprung\]\)\]/.test(sidKod));
   }
   // Modulens filer ur en rot, scripts/planera/modulen.mjs, som planprovet, liggaren och kroken läser (koordinatorn 2026-10-31):
