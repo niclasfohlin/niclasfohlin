@@ -24,5 +24,8 @@ node "{{skript}}" {{port}} <kommando> [argument]
 | `kopierat` | texten som sidan senast kopierade |
 | `filer` | filerna som sidan har hämtat, med var de ligger och början av textfilerna; en pdf läser du med Read |
 | `besked` | beskedet längst ned på skärmen och notisen överst |
+| `ladda-upp <nr eller etikett> <fil>` | väljer en fil i ett filfält, som när du öppnar en plan du har laddat ner; filen kan vara en du har hämtat (`filer` säger var den ligger) |
+| `lagring`, `lagring <nyckel>` | det sidan har sparat i webbläsaren: nycklarna och planerna under `insatser`, eller värdet under en annan nyckel |
+| `lagring-skriv <nyckel> <fil>` | skriver en fils text under nyckeln, som en äldre version av sidan eller en annan flik hade gjort; ladda sedan om (`ladda`) |
 
 Numren i `knappar` gäller tills sidan ändras; ta `knappar` igen efter ett tryck som ändrar sidan. Sidans text visar etiketter med versaler, så "Din insats" kan stå som DIN INSATS. En knapp som skriver ut öppnar en pdf, och ett lektionskort öppnas i en ny flik; verktyget visar inte det, så räkna inte det som ett fel, men skriv om knappen saknas eller leder till fel adress.

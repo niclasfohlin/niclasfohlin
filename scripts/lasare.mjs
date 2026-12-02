@@ -24,6 +24,10 @@
 //   kopierat                  texten som sidan senast kopierade
 //   filer                     filerna som sidan har hämtat, med var de ligger och början av textfilerna
 //   besked                    beskedet längst ned och notisen överst
+//   ladda-upp <nr | etikett> <fil>   väljer en fil i ett filfält, som när läraren öppnar en nedladdad plan (K-851)
+//   lagring [nyckel]          nycklarna i webbläsarens lagring och värdet under nyckeln, insatser om ingen anges
+//   lagring-skriv <nyckel> <fil>   skriver filens text under nyckeln, som en äldre version eller en annan flik hade gjort;
+//                             ladda sedan om sidan
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -200,7 +204,29 @@ ${await efter()}`; }
         return filer.length ? filer.map((f) => { const p = join(nedladdat, f); const s = statSync(p).size; return `${f} (${s} byte), i ${p.replace(/\\/g, '/')}${/\.(ics|json|txt)$/.test(f) ? `\n${readFileSync(p, 'utf8').slice(0, 1500)}` : ''}`; }).join('\n\n') : 'Inga hämtade filer.';
       }
       case 'besked': return efter();
-      default: return `Okänt kommando: ${kommando}. Kommandona: oppna, ladda, tillbaka, adress, telefon, dator, datum, text, knappar, tryck, skriv, valj, kryss, rulla, bild, kopierat, filer, besked.`;
+      case 'ladda-upp': {
+        const [vem, ...vag] = a;
+        const fil = resolve(vag.join(' '));
+        if (!existsSync(fil)) return `Filen finns inte: ${fil}`;
+        const r = await skicka('Runtime.evaluate', { expression: `(() => { const funnen = ${hitta(vem)} || document.querySelector('[data-lasare="${String(vem).replace(/"/g, '')}"]'); if (!funnen) return null; if (funnen.type === 'file') return funnen; return funnen.control?.type === 'file' ? funnen.control : funnen.querySelector?.('input[type=file]') ?? funnen.closest?.('label')?.querySelector('input[type=file]') ?? null; })()` });
+        const id = r.result?.result?.objectId;
+        if (!id) return 'Hittar inget filfält som heter så.';
+        await skicka('DOM.setFileInputFiles', { files: [fil], objectId: id });
+        return `Valde filen ${fil}\n${await efter()}`;
+      }
+      case 'lagring': {
+        const nyckel = a[0] ?? 'insatser';
+        return kor(`(() => { const ut = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ut.push(k + ' (' + (localStorage.getItem(k) || '').length + ' tecken)'); } const v = localStorage.getItem(${JSON.stringify(nyckel)}); let t = v; try { t = JSON.stringify(JSON.parse(v), null, 1); } catch {} return 'Nycklarna: ' + (ut.join(', ') || 'inga') + '\\n\\n' + ${JSON.stringify(nyckel)} + ':\\n' + String(t ?? '(saknas)').slice(0, 12000); })()`);
+      }
+      case 'lagring-skriv': {
+        const [nyckel, ...vag] = a;
+        const fil = resolve(vag.join(' '));
+        if (!nyckel || !existsSync(fil)) return `Skriv lagring-skriv <nyckel> <fil>; filen finns inte: ${fil}`;
+        const innehall = readFileSync(fil, 'utf8');
+        await kor(`localStorage.setItem(${JSON.stringify(nyckel)}, ${JSON.stringify(innehall)})`);
+        return `Skrev ${innehall.length} tecken under ${nyckel}. Ladda om sidan för att se vad den gör med det.`;
+      }
+      default: return `Okänt kommando: ${kommando}. Kommandona: oppna, ladda, tillbaka, adress, telefon, dator, datum, text, knappar, tryck, skriv, valj, kryss, rulla, bild, kopierat, filer, besked, ladda-upp, lagring, lagring-skriv.`;
     }
   };
   createServer((req, res) => {
