@@ -164,6 +164,10 @@ export declare const plusDagar: (s: string, n: number) => string;
 export declare const veckodag: (s: string) => number;
 export declare const mandagen: (s: string) => string;
 export declare const arDatum: (s: unknown) => boolean;
+/** Går datumet att börja en plan på: ett riktigt datum mellan år 2000 och 2099, åren som länken läser. */
+export declare const arStartdatum: (s: unknown) => s is string;
+/** Beskedet när fältet för första dagen har ett datum som inte går att börja på, i båda lagren. */
+export declare const startdatumetsBesked: (tomt: boolean) => string;
 export declare function isoVecka(s: string): { ar: number; vecka: number };
 export declare const veckonyckel: (s: string) => string;
 export declare function paskdagen(ar: number): string;

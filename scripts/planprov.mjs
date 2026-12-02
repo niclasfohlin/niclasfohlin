@@ -159,6 +159,15 @@ if (tsMp) {
   ska('länken åt båda hållen', tillbaka && s.kodaVal(tillbaka.val, { id: tillbaka.id, visa: tillbaka.visa }) === lank, [lank, tillbaka]);
   ska('länken har inget namn', !/namn|2B/.test(lank));
   for (const trasig of ['', '#', '#s=2026-02-30&d=135&l=6', '#s=2026-11-02&d=9&l=6', '#s=2026-11-02&d=135&l=0', '#s=2026-11-02&d=135&l=999', '#lista=bas-1']) ska(`trasig länk "${trasig}"`, s.lasVal(trasig) === null);
+  // M11: startdatumets gränser står i en rot, som länken och fältet för första dagen i båda lagren läser, så att sidan aldrig
+  // sparar ett datum som länken sedan inte läser. Ingen annan fil i modulen skriver gränserna.
+  {
+    const kod = (fil) => readFileSync(join(rot, fil), 'utf8');
+    const egnaGranser = MODULENS_FILER.filter((fil) => fil !== 'src/lib/standard/plan.js' && /2000-01-01|2099-12-31/.test(kod(fil)));
+    ska('M11: startdatumets gränser i en rot, som länken och fältet för första dagen i båda lagren läser', s.arStartdatum('2000-01-01') && s.arStartdatum('2099-12-31') && !s.arStartdatum('1999-12-31') && !s.arStartdatum('2100-01-01') && !s.arStartdatum('0026-11-02') && !s.arStartdatum('2026-02-30') && !s.arStartdatum('') && !s.arStartdatum(undefined)
+      && s.lasVal('#s=1999-12-31&d=135&l=6') === null && s.lasVal('#s=2100-01-01&d=135&l=6') === null && s.lasVal('#s=2099-12-31&d=135&l=6')?.val.start === '2099-12-31' && s.startdatumetsBesked(true) === 'Planen behöver ett datum, så den har kvar sitt.' && s.startdatumetsBesked(false) === 'Välj ett datum mellan år 2000 och 2099. Planen har kvar sitt datum.'
+      && !egnaGranser.length && /if \(!arStartdatum\(start\.value\)\) \{/.test(kod('src/scripts/planera.ts')) && /visaBesked\(startdatumetsBesked\(tomt\)\);/.test(kod('src/scripts/planera.ts')) && /if \(!arStartdatum\(m\)\) \{ t\.value = forstaLektionen\(plan\) \?\? aktiv\.val\.start; visaBesked\(startdatumetsBesked\(!m\)\); return; \}/.test(kod('src/scripts/lardig.ts')), egnaGranser);
+  }
   const halv = s.lasVal('#s=2026-11-02&d=135&l=6&lov=x,2026-47&u=0.3.99&f=2026-11-16~nej&x=2026-13-01&n=<b>&p=!&t=1-2500-1000.6-0900-1000.3-1000-0900.5-0920&mal=%20%0A');
   ska('trasiga delar tas bort', halv && halv.val.lov.join() === '' && halv.val.upprepa.join() === '3' && Object.keys(halv.val.flytta).length === 0 && halv.val.stryk.length === 0 && halv.val.niva === undefined && halv.id === undefined && halv.val.tider === undefined && halv.val.mal === undefined, halv);
   ska('tiderna i länken', JSON.stringify(s.lasVal('#s=2026-11-02&d=135&l=6&t=1-0920-1000.3-1300-1340')?.val.tider) === '{"1":["09:20","10:00"],"3":["13:00","13:40"]}');

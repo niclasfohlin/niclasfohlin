@@ -32,6 +32,15 @@ export const veckodag = (s) => ((new Date(tillTid(s)).getUTCDay() + 6) % 7) + 1;
 export const mandagen = (s) => plusDagar(s, 1 - veckodag(s));
 /** Är texten ett riktigt datum i formen ÅÅÅÅ-MM-DD? @param {unknown} s */
 export const arDatum = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && tillText(tillTid(s)) === s;
+/**
+ * Går datumet att börja en plan på: ett riktigt datum mellan år 2000 och 2099, åren som länken läser. En rot för länken
+ * (lasVal) och fältet för första dagen i båda lagren, så att sidan aldrig sparar ett datum som länken sedan inte läser
+ * (Planera 1.0, M11: gränserna stod i lasVal och i Planera insatsen var för sig, och Lär dig metoden prövade dem inte, så ett
+ * år långt bort sparades och valen lästes inte nästa gång). @param {unknown} s @returns {s is string}
+ */
+export const arStartdatum = (s) => arDatum(s) && /** @type {string} */ (s) >= '2000-01-01' && /** @type {string} */ (s) <= '2099-12-31';
+/** Beskedet när fältet för första dagen har ett datum som inte går att börja på, i båda lagren (arStartdatum). @param {boolean} tomt fältet är tomt */
+export const startdatumetsBesked = (tomt) => (tomt ? 'Planen behöver ett datum, så den har kvar sitt.' : 'Välj ett datum mellan år 2000 och 2099. Planen har kvar sitt datum.');
 
 /** Veckans nummer enligt ISO 8601, som svenska kalendrar använder: vecka 1 är veckan med årets första torsdag. @param {string} s */
 export function isoVecka(s) {
@@ -3765,7 +3774,7 @@ export function lasVal(hash) {
   const dagar = [...new Set((p.get('d') ?? '').split('').map(Number).filter((x) => x >= 1 && x <= 5))].sort();
   const langd = Number(p.get('l'));
   // Datumet inom åren som sidans fält tar emot, så att en länk aldrig ger en plan som inte går att räkna (Codex 2026-10-24).
-  if (!arDatum(start) || start < '2000-01-01' || start > '2099-12-31' || !dagar.length || !Number.isInteger(langd) || langd < 1 || langd > LANGSTA) return null;
+  if (!arStartdatum(start) || !dagar.length || !Number.isInteger(langd) || langd < 1 || langd > LANGSTA) return null;
   const punkter = (k) => (p.get(k) ?? '').split('.').filter(Boolean);
   const niva = p.get('n') ?? '';
   const version = p.get('ver') ?? '';
