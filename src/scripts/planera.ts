@@ -18,9 +18,9 @@ import {
   iJulen, julensText, julveckorna, arDatum, AVSLUTANDE, AVSLUTAS_EFTER, BESLUT, lektionernasMal, BESLUTEN, forlangdaVal, insatsensLageFor, planensSistaDag, beslutText, dagarText, dagKort, dagText, datumspann, datumText, decimal, delensTidI, dokumentationstext, dokumentationsrader, efterDatum, elevensResultat, elevensVarden, elevtext, esc, filnamnet, forstaMandagen, forval, forvaldLangd, gangen, GRUPPEN, iDatumordning, klockslag, liten, mening, metodveckan, minuterAv, minuterISpann, narvaronText, passensRad, passetsBeskrivning, plusMinuter, prickarna, resultatText, riktningText, sakspann, skattadeVeckor, skattningenText, stapelnsKant, stor, talText, skattningenMittI, uppfoljningensNamn, uppfoljningensRader, veckansPass, veckodagKort, veckorI, veckornaIPlanen, helgdag, isoVecka, kalenderfil, kalendervecka, kalenderveckaUtskriven, kodaVal,
   hogstaPassnr, LANGSTA, lasVal, malText, passetMedNr, passnummerText, PLANERA, planensMetodplan, minuterText, mittVeckan, nastaObockade, passensMinuter, passetsDag, passetsLangder, passetsVisadeRoller, passetsTid, planera, PLANKNAPPAR, planvecka, planveckanKort, planveckansNamn, plusDagar,
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
-  kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
+  kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckanUrNyckel, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, iHostlovet, HOSTLOVETS_VECKA, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, skolveckansDagar, tidensLangd, spannIOrd, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -273,7 +273,7 @@ function renderaVal() {
   const varning = $('pl-dagar-varning');
   const utanfor = antal < mp.takt.min || antal > mp.takt.max;
   varning.hidden = !utanfor;
-  if (utanfor) varning.textContent = `Du har valt ${antal === 1 ? 'en dag' : `${antal} dagar`} i veckan. Metoden har ${mp.takt.min === mp.takt.max ? mp.takt.min : `${mp.takt.min} till ${mp.takt.max}`} pass i veckan.`;
+  if (utanfor) varning.textContent = `Du har valt ${antal === 1 ? 'en dag' : `${antal} dagar`} i veckan. Metoden har ${spannIOrd(mp.takt)} pass i veckan.`;
   $('pl-bockvarning').hidden = !flyttar();
   // Datumet är dagen planen börjar från; första passet är första valda dag från och med den, efter lov och röda dagar
   // (de kalla läsarna 2026-10-24: fältet sa 26 oktober när planen började 27 oktober eller 2 november).
@@ -336,6 +336,8 @@ function renderaTider() {
     return `<span class="pl-tiddag">${stor(veckodagKort(d))}</span><select class="pl-falt pl-tid" data-tiddag="${d}" data-del="0" aria-label="${VECKODAGAR[d - 1]}, passet börjar">${tidval(t?.[0])}</select><select class="pl-falt pl-tid" data-tiddag="${d}" data-del="1" aria-label="${VECKODAGAR[d - 1]}, passet slutar"${t ? '' : ' disabled'}>${slutval(t?.[0], t?.[1])}</select>`;
   }).join('')}`;
 }
+// Den första av dagarnas tider, i veckans ordning, som en ny dag och Samma tid alla dagar tar (rotprovet inför 1.0, nr 33).
+const forstaTiden = () => { const tider = rentaTider(aktiv.val.tider); return [...aktiv.val.dagar].sort().map((d) => tider[String(d)]).find(Boolean); };
 // En dags tid: början och slutet. En ny början flyttar slutet med, så att passet är lika långt som förut, och ett pass
 // utan tid får passets längd ur metoden.
 function sattTid(dagar: number[], fran: string, till?: string) {
@@ -343,7 +345,7 @@ function sattTid(dagar: number[], fran: string, till?: string) {
   for (const d of dagar) {
     if (!fran) { delete tider[String(d)]; continue; }
     const forra = tider[String(d)];
-    const langd = forra ? minuterAv(forra[1]) - minuterAv(forra[0]) : minuter();
+    const langd = forra ? tidensLangd(forra) : minuter();
     tider[String(d)] = [fran, till && till > fran ? till : plusMinuter(fran, langd)];
   }
   return tider;
@@ -362,8 +364,7 @@ $('pl-tid-dagar').addEventListener('change', (e) => {
 $('pl-tid-olika').addEventListener('click', () => {
   if (olikaTider) {
     // Samma tid alla dagar: den första dagens tid gäller alla.
-    const tider = rentaTider(aktiv.val.tider);
-    const forsta = [...aktiv.val.dagar].sort().map((d) => tider[String(d)]).find(Boolean);
+    const forsta = forstaTiden();
     olikaTider = false;
     andra(() => { aktiv.val.tider = forsta ? sattTid(aktiv.val.dagar, forsta[0], forsta[1]) : {}; });
   } else { olikaTider = true; renderaTider(); }
@@ -505,8 +506,7 @@ for (const b of dagknappar) b.addEventListener('click', () => {
   const utanTid = () => (!har && Object.keys(rentaTider(aktiv.val.tider)).length > 0 && !rentaTider(aktiv.val.tider)[String(dag)] ? `${stor(VECKODAGAR[dag - 1])} har ingen tid än. Välj den under Tid, om du vill.` : '');
   andra(() => {
     // Tiden som dagarna har, när de har samma (en tid för en dag före ett byte räknas inte).
-    const tider = rentaTider(aktiv.val.tider);
-    const forsta = [...aktiv.val.dagar].sort().map((d) => tider[String(d)]).find(Boolean);
+    const forsta = forstaTiden();
     aktiv.val = bytDagar(aktiv.val, har ? aktiv.val.dagar.filter((x) => x !== dag) : [...aktiv.val.dagar, dag], franIdag ? idag : undefined, plan);
     // En ny dag får samma tid som de andra, när de har samma. En dag som har en tid sedan förut, före ett byte, behåller
     // den, så att passen som har varit behåller sina klockslag (Codex 2026-10-25).
@@ -565,7 +565,7 @@ $('pl-lovveckor').addEventListener('click', (e) => {
   // Flyttar trycket Före säger beskedet vart (andra ögat 2026-12-02, nr 3: "Lov i v. 1. Planen: …" sa inte att Före flyttade).
   const foreFore = plan.fore.mandag;
   // Spärren prövas igen efter hämtningen i andra (lovknappLast).
-  andra(() => { if (lovknappLast(b, aktiv.foljd, plan)) return false; aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(Number(k.slice(5)))} längre.` : `Lov i ${kalendervecka(Number(k.slice(5)))}.`}${harFore() && plan.fore.mandag !== foreFore ? ` Det du gör före första passet står i ${skolveckansText(plan.fore.mandag)}.` : ''} Planen: ${sammanfattning()}.`, true);
+  andra(() => { if (lovknappLast(b, aktiv.foljd, plan)) return false; aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(veckanUrNyckel(k))} längre.` : `Lov i ${kalendervecka(veckanUrNyckel(k))}.`}${harFore() && plan.fore.mandag !== foreFore ? ` Det du gör före första passet står i ${skolveckansText(plan.fore.mandag)}.` : ''} Planen: ${sammanfattning()}.`, true);
   fokusPaPlats($('pl-lovveckor').querySelector<HTMLButtonElement>(`[data-lovvecka="${k}"]`), plats);
 });
 foljruta.addEventListener('change', () => andra(() => { aktiv.folj = foljruta.checked; if (aktiv.folj) bedOmVaraktig(); }, foljruta.checked ? 'Du följer insatsen. Veckan visar passen att bocka och skattningen mot målet.' : 'Planen visar bara planen. Det du har fört in finns kvar om du slår på uppföljningen igen.'));
@@ -1076,7 +1076,7 @@ function renderaSumma() {
   // sitt innehåll (K-580; de kalla testarna 2026-10-27: Textsamtals tredje pass föll bort, och texterna hänvisade till det).
   // Har metoden en rad för veckans sista pass, tar den det sista av planens pass, och det som faller bort ligger före det.
   const borta = antal < mp.takt.min && veckansPassRaknas ? Array.from({ length: mp.takt.min - antal }, (_, i) => veckansPassMedNamn(antal + i + (harVeckansSista ? 0 : 1))) : [];
-  const farre = antal < mp.takt.min || antal > mp.takt.max ? `Metoden har ${mp.takt.min === mp.takt.max ? mp.takt.min : `${mp.takt.min} till ${mp.takt.max}`} pass i veckan, och planen har ${antal}.${borta.length ? ` ${stor(borta.join(' och '))} faller då bort varje vecka.` : ''}` : '';
+  const farre = antal < mp.takt.min || antal > mp.takt.max ? `Metoden har ${spannIOrd(mp.takt)} pass i veckan, och planen har ${antal}.${borta.length ? ` ${stor(borta.join(' och '))} faller då bort varje vecka.` : ''}` : '';
   // Pass mellan jul och trettondagen: loven skiljer sig mellan skolor, så planen föreslår inget, men säger till.
   // Bara det som kommer (verifieringen 2026-10-25: varningen stod kvar efter insatsen). Dagarna, veckorna och meningen är
   // standardens, som Lär dig metoden läser (iJulen, julveckorna och julensText; granskningen inför lanseringen, B16).
@@ -1094,7 +1094,7 @@ function renderaSumma() {
   // användbarhetsprovet inför lanseringen, C5: en lördag i v. 44).
   const foreRaknad = !!elevensRakning()?.antal.every((a) => mattVarde(a.namn, FORE_START) !== undefined);
   const foreVarit = harFore() && !foreRaknad && skolveckanHarVarit(plan.fore.mandag, idag) && plan.forstaPass && plan.forstaPass >= idag ? `Det du gör före första passet hamnar i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}, som redan har varit. Gör det så snart du kan före första passet, eller välj ett senare datum under Från och med${aktiv.sparad ? ' i Ändra planen' : ''}, så hamnar det före det nya första passet.` : '';
-  const hostlov = (harFore() && !skolveckanHarVarit(plan.fore.mandag, idag) && isoVecka(plan.fore.mandag).vecka === 44) || (!!extraDatum && extraDatum >= idag && isoVecka(extraDatum).vecka === 44);
+  const hostlov = (harFore() && !skolveckanHarVarit(plan.fore.mandag, idag) && iHostlovet(plan.fore.mandag)) || (!!extraDatum && extraDatum >= idag && iHostlovet(extraDatum));
   // Räknas veckan före start om en elev, säger planen till när den veckan är vid jul (den kalla testaren 2026-11-23).
   const foreJul = harFore() && elevensRakning()?.fore !== undefined && !skolveckanHarVarit(plan.fore.mandag, idag) && iJulen(plan.fore.mandag);
   // Uppföljningen görs under en vecka: bara en skolvecka som är helt i julen säger till.
@@ -1104,7 +1104,7 @@ function renderaSumma() {
   const lovetsUppfoljning = (veckor: string[], nar: string, tryck: string) => (veckor.length ? `<p class="pl-varning">Uppföljningen efter insatsen hamnar i ${esc(uppraknat(veckor))}, ${nar}. ${tryck} under Lov${aktiv.sparad ? ' i Ändra planen' : ''}, så flyttar uppföljningen till veckan efter lovet.</p>` : '');
   // Klockslag som ger andra längder än metodens säger till, som dagarna, så att ett felval syns (Codex 2026-10-24).
   const langd = passensLangd();
-  const metodensLangd = mp.minuter.min === mp.minuter.max ? `${mp.minuter.max}` : `${mp.minuter.min} till ${mp.minuter.max}`;
+  const metodensLangd = spannIOrd(mp.minuter);
   const annanLangd = langd.some((x) => x < mp.minuter.min || x > mp.minuter.max) ? `Metoden har pass om ${metodensLangd} minuter, och tiderna ger ${minuterText(langd)}.` : '';
   // Ett förslag som redan har varit helt är ett felval av år eller datum (buggjakten 2026-10-24). En insats som pågår går att
   // föra in i efterhand utan besked.
@@ -1117,7 +1117,7 @@ function renderaSumma() {
   const tomma = data.progression && mp.stegEnhet === 'veckor' ? plan.veckor.filter((v) => v.steg === null).length : 0;
   const langre = tomma ? `Planen är längre än metodens progression, så ${veckorText(tomma)} har inget eget fokus i metoden.` : '';
   $('pl-summa-text').innerHTML = n
-    ? `<p class="pl-tal">${n} pass om ${esc(minuterText(langd))} minuter</p>${extraPassetsText() ? `<p>Och det extra passet före pass 1, ${esc(extraPassetsText())}.</p>` : ''}<p>${esc(dagar)}, ${esc(datumspann(plan.forstaPass!, plan.sistaPass!))}.</p>${uppehalletsText(plan, aktiv.foljd.tidigareAvslut) ? `<p>${esc(uppehalletsText(plan, aktiv.foljd.tidigareAvslut))}</p>` : ''}${plan.slut ? `<p>${esc(utvarderingenText(plan, aktiv.foljd.utvardering, !avslutadNu(), aktiv.foljd.tidigareAvslut))}</p>` : ''}${uppf.length ? `<p>${esc(uppf.join('. '))}.</p>` : ''}${[redanVarit, extraVarit, foreVarit, farre, annanLangd, kortare, langre].filter(Boolean).map((x) => `<p class="pl-varning">${esc(x)}</p>`).join('')}${julveckor.length ? `<p class="pl-varning">${esc(julensText(julveckor, 'pass', `under Lov${aktiv.sparad ? ' i Ändra planen' : ''}`))}</p>` : ''}${hostlov ? `<p class="pl-varning">Det du gör före första passet hamnar i v. 44, som är höstlov i de flesta kommuner. Är det lov hos er, ${elevensRakning()?.fore !== undefined ? '' : 'gör det efter lovet före första passet, eller '}tryck på v. 44 under Lov${aktiv.sparad ? ' i Ändra planen' : ''}, så flyttar det till veckan före lovet.</p>` : ''}${foreJul ? `<p class="pl-varning">Det du gör före första passet hamnar i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}, vid jul och nyår, när de flesta skolor har jullov. Är det lov hos er, välj ett senare datum under Från och med, så att hela veckan före första passet är en skolvecka.</p>` : ''}${lovetsUppfoljning(julUppfoljning, 'vid jul och nyår', `Är det lov hos er, tryck på ${julUppfoljning.length > 1 ? 'veckorna' : 'veckan'}`)}${lovetsUppfoljning(sommarUppfoljning, 'under sommarlovet', 'Tryck på sommarlovets veckor')}${malRad('planen')}`
+    ? `<p class="pl-tal">${n} pass om ${esc(minuterText(langd))} minuter</p>${extraPassetsText() ? `<p>Och det extra passet före pass 1, ${esc(extraPassetsText())}.</p>` : ''}<p>${esc(dagar)}, ${esc(datumspann(plan.forstaPass!, plan.sistaPass!))}.</p>${uppehalletsText(plan, aktiv.foljd.tidigareAvslut) ? `<p>${esc(uppehalletsText(plan, aktiv.foljd.tidigareAvslut))}</p>` : ''}${plan.slut ? `<p>${esc(utvarderingenText(plan, aktiv.foljd.utvardering, !avslutadNu(), aktiv.foljd.tidigareAvslut))}</p>` : ''}${uppf.length ? `<p>${esc(uppf.join('. '))}.</p>` : ''}${[redanVarit, extraVarit, foreVarit, farre, annanLangd, kortare, langre].filter(Boolean).map((x) => `<p class="pl-varning">${esc(x)}</p>`).join('')}${julveckor.length ? `<p class="pl-varning">${esc(julensText(julveckor, 'pass', `under Lov${aktiv.sparad ? ' i Ändra planen' : ''}`))}</p>` : ''}${hostlov ? `<p class="pl-varning">Det du gör före första passet hamnar i ${kalendervecka(HOSTLOVETS_VECKA)}, som är höstlov i de flesta kommuner. Är det lov hos er, ${elevensRakning()?.fore !== undefined ? '' : 'gör det efter lovet före första passet, eller '}tryck på ${kalendervecka(HOSTLOVETS_VECKA)} under Lov${aktiv.sparad ? ' i Ändra planen' : ''}, så flyttar det till veckan före lovet.</p>` : ''}${foreJul ? `<p class="pl-varning">Det du gör före första passet hamnar i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}, vid jul och nyår, när de flesta skolor har jullov. Är det lov hos er, välj ett senare datum under Från och med, så att hela veckan före första passet är en skolvecka.</p>` : ''}${lovetsUppfoljning(julUppfoljning, 'vid jul och nyår', `Är det lov hos er, tryck på ${julUppfoljning.length > 1 ? 'veckorna' : 'veckan'}`)}${lovetsUppfoljning(sommarUppfoljning, 'under sommarlovet', 'Tryck på sommarlovets veckor')}${malRad('planen')}`
     : '<p>Planen har inga pass. Välj dagar och första passet.</p>';
   // Rutan står när planen är klar, alltså sparad eller ur en länk (Niclas 2026-10-24: "när man gjort klart planeringen").
   $('pl-ap').hidden = !n || (!aktiv.sparad && !aktiv.franLank);
@@ -1140,7 +1140,7 @@ function renderaVeckor() {
   // En vecka i förlängningens uppehåll heter Uppehåll och har ingen Ta bort lovet, ur samma rot som beskedet och texterna
   // (uppehalletsVeckor; C14, och rotprovet 2026-10-31, R2).
   const uppehallet = new Set(uppehalletsVeckor(plan));
-  const lovrad = (m: string) => `<li class="pl-lovvecka"><span class="pl-v">${uppehallet.has(m) ? 'Uppehåll' : 'Lov'}</span><span class="pl-d">${esc(spannKort(m, skolveckan(m).till))}</span><span class="pl-innehall"><span class="pl-pass">${kalendervecka(isoVecka(m).vecka)}</span><span class="pl-fokus">Inga pass</span>${lovetLast(m, sistaInfort(aktiv.foljd, plan)) || skolveckanHarVarit(m, idag) || uppehallet.has(m) ? '' : `<button type="button" class="pl-textknapp" data-lov-bort="${esc(veckonyckel(m))}" aria-label="Ta bort lovet i ${kalenderveckaUtskriven(isoVecka(m).vecka)}">Ta bort lovet</button>`}</span></li>`;
+  const lovrad = (m: string) => `<li class="pl-lovvecka"><span class="pl-v">${uppehallet.has(m) ? 'Uppehåll' : 'Lov'}</span><span class="pl-d">${esc(skolveckansDagar(m))}</span><span class="pl-innehall"><span class="pl-pass">${kalendervecka(isoVecka(m).vecka)}</span><span class="pl-fokus">Inga pass</span>${lovetLast(m, sistaInfort(aktiv.foljd, plan)) || skolveckanHarVarit(m, idag) || uppehallet.has(m) ? '' : `<button type="button" class="pl-textknapp" data-lov-bort="${esc(veckonyckel(m))}" aria-label="Ta bort lovet i ${kalenderveckaUtskriven(isoVecka(m).vecka)}">Ta bort lovet</button>`}</span></li>`;
   const foljer = klick && aktiv.folj;
   const mitt = mittVeckan(plan);
   for (const v of plan.veckor) {
@@ -1165,7 +1165,7 @@ function renderaVeckor() {
   // Före första passet först, med det som görs då (Opus och Sonnet 2026-10-24).
   if (harFore() && plan.veckor.length) {
     const marken = uppfoljningensTillfallen(plan).filter((x) => x.vecka === 0).map((x) => `<span class="pl-markering uppf">${esc(uppfNamn(x.rad))}</span>`).join('');
-    rader.unshift(`<li class="fore${vy === 'fore' ? ' nu' : ''}">${rad('data-vy="fore"', `<span class="pl-v">Före</span><span class="pl-d">${esc(skolveckanHarVarit(plan.fore.mandag, idag) && plan.forstaPass ? `före ${spannKort(plan.forstaPass, plan.forstaPass)}` : spannKort(plan.fore.mandag, skolveckan(plan.fore.mandag).till))}</span><span class="pl-innehall"><span class="pl-pass">${kalendervecka(isoVecka(plan.fore.mandag).vecka)}</span><span class="pl-fokus">Före första passet</span>${marken ? `<span class="pl-marken">${marken}</span>` : ''}</span>`)}</li>`);
+    rader.unshift(`<li class="fore${vy === 'fore' ? ' nu' : ''}">${rad('data-vy="fore"', `<span class="pl-v">Före</span><span class="pl-d">${esc(skolveckanHarVarit(plan.fore.mandag, idag) && plan.forstaPass ? `före ${spannKort(plan.forstaPass, plan.forstaPass)}` : skolveckansDagar(plan.fore.mandag))}</span><span class="pl-innehall"><span class="pl-pass">${kalendervecka(isoVecka(plan.fore.mandag).vecka)}</span><span class="pl-fokus">Före första passet</span>${marken ? `<span class="pl-marken">${marken}</span>` : ''}</span>`)}</li>`);
   }
   for (const m of plan.lovveckor.filter((x) => plan.veckor.length && x > plan.veckor[plan.veckor.length - 1].mandag)) rader.push(lovrad(m));
   // Veckorna som avslutet strök, överstrukna och utan att gå att öppna, före Efter insatsen (K-542; Niclas 2026-10-25:
@@ -1188,7 +1188,7 @@ function renderaVeckor() {
       ...(aktiv.folj ? ['<span class="pl-markering stam">Utvärdering</span>'] : []),
       ...(vy === 'efter' ? ['<span class="pl-markering nu">Nu</span>'] : []),
     ];
-    rader.push(`<li class="efter${vy === 'efter' ? ' nu' : ''}">${rad('data-vy="efter"', `<span class="pl-v">Efter</span><span class="pl-d">${esc(spannKort(datum, skolveckan(datum).till))}</span><span class="pl-innehall"><span class="pl-pass">${kalendervecka(isoVecka(datum).vecka)}</span><span class="pl-fokus">Efter insatsen</span>${marken.length ? `<span class="pl-marken">${marken.join('')}</span>` : ''}</span>`)}</li>`);
+    rader.push(`<li class="efter${vy === 'efter' ? ' nu' : ''}">${rad('data-vy="efter"', `<span class="pl-v">Efter</span><span class="pl-d">${esc(skolveckansDagar(datum))}</span><span class="pl-innehall"><span class="pl-pass">${kalendervecka(isoVecka(datum).vecka)}</span><span class="pl-fokus">Efter insatsen</span>${marken.length ? `<span class="pl-marken">${marken.join('')}</span>` : ''}</span>`)}</li>`);
   }
   $('pl-veckor').innerHTML = rader.join('');
 }
@@ -1505,7 +1505,7 @@ function justeraText() {
 // och platsen i veckan, i standardens ordning (passetsVisadeRoller). En rad med samma när som en variant följer varianten.
 const rollerFor = (p: Pass) => passetsVisadeRoller(plan, p, mp.passen, data.passet?.varianter).map((r) => data.passen![r]);
 // Passets längd: dagens klockslag när läraren har satt dem, och annars passets längd i planen.
-const passetsMinuter = (p: Pass) => { const t = passetsTid(aktiv.val, p); return t ? minuterAv(t[1]) - minuterAv(t[0]) : minuter(); };
+const passetsMinuter = (p: Pass) => { const t = passetsTid(aktiv.val, p); return t ? tidensLangd(t) : minuter(); };
 // Passet med tidsschemats variant för passet: Läslistors vecka 1–3, Högläsning i pars visning och Upprepad läsnings pass
 // på tio minuter (K-515, och riggens omgång 1 2026-10-26).
 // Passets delar ur veckans sida (plan.veckansPass, K-553), när varken en rad med tabell eller en variant gäller passet:
@@ -1562,7 +1562,7 @@ function passetsRuta(p: Pass | undefined, oppna: Set<string>, mitt = ''): string
   const tid = p ? passetsTid(aktiv.val, p) : undefined;
   const slut = Math.max(0, ...delar.map((d) => fasTill(d.tid) ?? 0));
   // Klockslag bara när delarna följer på varandra från minut 0; en metod som säger delarnas längd behåller dem (delarIFoljd).
-  const klockslag = !!tid && slut > 0 && delarIFoljd(delar) && minuterAv(tid[1]) - minuterAv(tid[0]) === slut;
+  const klockslag = !!tid && slut > 0 && delarIFoljd(delar) && tidensLangd(tid) === slut;
   const tidFor = (t: string) => { const f = fasFran(t); return klockslag && f !== null ? tidText(plusMinuter(tid![0], f)) : delensTidI(t, delar); };
   // En del där passets rad står i stället för delens vanliga text har inte metodens allmänna fraser (passetsBeskrivning).
   const stegFor = (d: { fas: string; istallet?: true }) => (egna || d.istallet ? undefined : data.passet?.steg?.rader.find((s) => s.namn.toLowerCase() === d.fas.toLowerCase()));
@@ -2563,7 +2563,7 @@ $('pl-veckan').addEventListener('click', (e) => {
     const ny = $<HTMLInputElement>('pl-flytta-dag').value;
     if (!arDatum(ny)) { iFlyttrutan('Välj den nya dagen.'); return; }
     // Passet flyttas inom sin vecka, så att veckans innehåll och numren står kvar (fältets gränser går att skriva förbi).
-    if (ny < v.mandag || ny > skolveckan(v.mandag).sondag) { iFlyttrutan(`Välj en dag i samma vecka, ${spannKort(v.mandag, skolveckan(v.mandag).till)}.`); return; }
+    if (ny < v.mandag || ny > skolveckan(v.mandag).sondag) { iFlyttrutan(`Välj en dag i samma vecka, ${skolveckansDagar(v.mandag)}.`); return; }
     if (veckodag(ny) > 5 || helgdag(ny)) { iFlyttrutan('Den dagen har skolan stängt. Välj en annan dag.'); return; }
     if (ny < idag && ny !== ursprung) { iFlyttrutan('Den dagen har varit. Bocka passet om det blev av, eller välj en senare dag.'); return; }
     // En dag har ett pass, så en flytt till en dag med ett pass säger varför den inte görs (passetPaDagen i standarden; C18).

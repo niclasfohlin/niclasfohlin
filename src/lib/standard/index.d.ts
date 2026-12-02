@@ -142,7 +142,12 @@ export declare const forstaSkolveckanEfter: (mandag: string, lov: Set<string>) =
 /** Måndagarna från en måndag till och med en annan. */
 export declare const mandagarna: (fran: string, till: string) => string[];
 /** Är veckan i sommarlovet. */
+/** Skolveckans dagar kort, "16–20 nov", måndag till fredag. */
+export declare const skolveckansDagar: (mandag: string) => string;
 export declare const iSommarlovet: (datum: string) => boolean;
+/** Höstlovets kalendervecka i de flesta kommuner, och om dagen ligger i den. */
+export declare const HOSTLOVETS_VECKA: number;
+export declare const iHostlovet: (datum: string) => boolean;
 export declare const iJulen: (datum: string) => boolean;
 export declare const julveckorna: (dagar: string[], idag: string) => string[];
 export declare const julensText: (veckor: string[], vad: string, plats: string) => string;
@@ -166,6 +171,8 @@ export declare const mandagen: (s: string) => string;
 export declare const arDatum: (s: unknown) => boolean;
 export declare function isoVecka(s: string): { ar: number; vecka: number };
 export declare const veckonyckel: (s: string) => string;
+/** Kalenderveckans nummer ur en veckas nyckel, "2026-53" ger 53. */
+export declare const veckanUrNyckel: (nyckel: string) => number;
 export declare function paskdagen(ar: number): string;
 /** Dagarna då skolan är stängd i hela landet: helgdagarna och jul-, nyårs- och midsommarafton. */
 export declare function rodaDagar(ar: number): Map<string, string>;
@@ -274,6 +281,8 @@ export declare const skattningensBlad: <B extends { nr: number; rubrik: string; 
 export declare function utanPlanensFalt<T extends Record<string, any>>(d: T): T;
 export declare function forval(mp: Metodplan, idag: string): Val;
 /** Planens längd som förval: så många veckor att gruppen når progressionens sista steg, när det ryms i perioden. */
+/** Antalet veckor eller pass att välja i planen, ur faktarutans period eller metodens egna längder. */
+export declare const planensLangder: (period: { min: number; max?: number; mer?: boolean }, egna?: number[]) => number[];
 export declare function forvaldLangd(mp: Metodplan, borja?: number): number;
 /** Planens första måndag: startveckan, eller nästa vecka när ingen vald dag är kvar i den. */
 export declare function forstaMandagen(val: Val): string;
@@ -619,6 +628,10 @@ export declare const tidText: (s: string) => string;
 export declare const tidsspann: (par: [string, string]) => string;
 /** Minuterna från midnatt: 560 ur "09:20". */
 export declare const minuterAv: (s: string) => number;
+/** Minuterna mellan två klockslag, som passets längd ur dess tid. */
+export declare const tidensLangd: (tid: readonly string[]) => number;
+/** Ett spann av tal i ord, "3" eller "2 till 3". */
+export declare const spannIOrd: (m: { min: number; max: number }) => string;
 /** Klockslaget ur minuterna från midnatt: "09:20" ur 560. */
 export declare const klockslag: (t: number) => string;
 /** Klockslaget m minuter efter, högst 23:59. */
@@ -694,6 +707,9 @@ export declare function uppfoljningensRad(plan: Plan, info: { uppfoljning: { nar
 export declare function uppfoljningensDatum(u: Plan['uppfoljning'][number], nycklar?: string[]): string[];
 /** Nycklarna till resultaten som har förts in, "rad-datum". */
 export declare const resultatensNycklar: (f: { resultat?: Record<string, Record<string, string>> } | null | undefined) => string[];
+/** Nyckeln till ett resultat, uppföljningens rad och tillfällets datum, och raden och datumet ur en nyckel. */
+export declare const resultatetsNyckel: (rad: number, datum: string) => string;
+export declare const urResultatetsNyckel: (nyckel: string) => { rad: number; datum: string } | null;
 /** Uppföljningens rad med sitt namn: Efter insatsen, eller radens namn i metoden. */
 export declare const uppfoljningensNamn: (plan: Plan, info: { uppfoljning: { nar: string }[] }, rad: number) => string;
 /** Uppföljningens rader med datum. */

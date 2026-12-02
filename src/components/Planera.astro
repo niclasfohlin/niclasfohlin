@@ -16,7 +16,7 @@ import PlanNotis from './PlanNotis.astro';
 import PlanFilen from './PlanFilen.astro';
 import PlanVersion from './PlanVersion.astro';
 import { tidrad } from '../scripts/tidrad';
-import { arEnElev, uppraknat, vemsOrd, KNAPPARNAS_NAMN, KNAPPENS_KLASS, liten, SAMLINGARNAS_LED, passetsLangder, periodensLangd, PLANERA, PLANKNAPPAR, stegensTakt, stor, tidensMatt, tolkaSteg, VECKODAGAR, veckodagKort } from '../lib/standard/index.js';
+import { arEnElev, uppraknat, vemsOrd, KNAPPARNAS_NAMN, KNAPPENS_KLASS, liten, SAMLINGARNAS_LED, passetsLangder, periodensLangd, planensLangder, PLANERA, PLANKNAPPAR, stegensTakt, stor, tidensMatt, tolkaSteg, VECKODAGAR, veckodagKort } from '../lib/standard/index.js';
 import { site } from '../data/site';
 import type { PlanData } from '../lib/insatsplan';
 import type { Lektionskort } from '../lib/lektionskort';
@@ -28,11 +28,9 @@ const { data, lektionskort, lektionernasKort = {}, lektionernasMallar = {}, anta
 const mejl = `mailto:${site.epost}?subject=${encodeURIComponent(`${PLANERA.namn} ${PLANERA.version}: ${data.titel}`)}`;
 const period = periodensLangd(data.period)!;
 const matt = tidensMatt(data.tid ?? '');
-// Längderna att välja: metodens spann (högst tio knappar), eller för en period utan slut den kortaste och två längre.
-// Metodens egna antal veckor när den har dem (plan.veckoval.langder), annars periodens spann eller tre förslag.
-const langder = data.veckoval?.langder ?? (period.max
-  ? Array.from({ length: Math.min(period.max, period.min + 9) - period.min + 1 }, (_, i) => period.min + i)
-  : period.mer ? [period.min, period.min + 4, period.min + 8] : [period.min]);
+// Längderna att välja, ur standardens rot (planensLangder): metodens egna antal veckor när den har dem
+// (plan.veckoval.langder), annars periodens spann, högst tio knappar, eller för en period utan slut den kortaste och två längre.
+const langder = planensLangder(period, data.veckoval?.langder);
 // En metod med en enda längd har inget att välja: rubriken Antal veckor står inte, och metodens längd står under Dagar
 // (användbarhetsprovet 2026-11-23: rubriken utan knappar såg ut som ett fält som saknades). Knappen står kvar dold, så att
 // sidan har planens längd.
@@ -195,7 +193,10 @@ const snabbmallensNamn = snabbmall ? mallnamn(snabbmall.rubrik) : '';
             <div class="pl-rad">
               <label class="pl-etikett" for="pl-namn">{enElev ? 'Planens namn, om du vill' : 'Gruppens namn, om du vill'}</label>
               <input class="pl-falt" type="text" id="pl-namn" maxlength="40" autocomplete="off" />
-              <p class="pl-hjalp">{enElev ? 'Skriv inte elevens namn här. Planens namn' : 'Skriv inte elevernas namn här. Gruppens namn'} står i planen, i kalendern och i dina utskrifter, men aldrig i länken.</p>
+              {/* Namnet står överst i planen, som rubrik på varje pass i kalendern, i filernas namn och i utskrifterna, så ett elevnamn
+                  hör inte hemma här. Elevernas namn skriver läraren i elevlistan, och de följer med i kalenderfilens beskrivning, som
+                  texten vid listan säger (Niclas val; utskrifterna inför 1.0: "i kalendern" lät som att kalendern var utan namn). */}
+              <p class="pl-hjalp">{enElev ? 'Skriv inte elevens namn här. Planens namn' : 'Skriv inte elevernas namn här, de står i elevlistan under Följ insatsen. Gruppens namn'} står överst i planen, som rubrik på passen i kalendern, i filernas namn och i dina utskrifter, men aldrig i länken.</p>
             </div>
             <fieldset class="pl-rad pl-foljval">
               <legend class="pl-etikett">Följ insatsen</legend>
