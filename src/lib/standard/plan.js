@@ -2489,11 +2489,38 @@ export function forstaMandagen(val) {
  * skolan är stängd eller som läraren har ställt in faller bort och står kvar som bortfall i sin vecka. Ett flyttat pass
  * behåller sitt nummer och sitt innehåll. Är metodens period räknad i pass, planeras så många pass. En progression som
  * är en stege, som läslistorna, kan börja på ett senare steg (val.borja): planens första vecka är då metodens vecka borja.
+ * En dag har ett pass: ett pass som har flyttats till en dag har dagen, och dagens eget pass finns då inte, så att en dag som
+ * blir passdag efter flytten, som när läraren lägger till onsdagen dit tisdagens pass redan är flyttat, inte får två pass
+ * (Planera 1.0, M5; buggjakten: onsdag 9 december stod två gånger i Veckans pass, och planen fick två pass för många).
  * @param {Metodplan} mp
  * @param {Val} val
  * @returns {Plan}
  */
 export function planera(mp, val) {
+  // Planen utan avslut först: där räknas passens nummer, och där syns dagarna som ett flyttat pass har tagit. Planen räknas om
+  // utan de dagarnas egna pass tills ingen dag har två, och ett avslut stryker sedan ur den planen.
+  const utanSlut = val.slut === undefined ? val : { ...val, slut: undefined };
+  /** @type {Set<string>} */
+  let upptagna = new Set();
+  let hel = planen(mp, utanSlut, upptagna, null);
+  for (let i = 0; i < 10 && Object.keys(val.flytta ?? {}).length; i++) {
+    const tagna = hel.pass.filter((p) => !p.flyttatFran && hel.pass.some((q) => !!q.flyttatFran && q.datum === p.datum)).map((p) => p.datum);
+    if (!tagna.length) break;
+    upptagna = new Set([...upptagna, ...tagna]);
+    hel = planen(mp, utanSlut, upptagna, null);
+  }
+  return val.slut === undefined ? hel : planen(mp, val, upptagna, hel);
+}
+/**
+ * Planen ur valen (planera), med dagarna vars eget pass inte finns för att ett flyttat pass har dagen, och för ett avslut
+ * planen utan avslutet.
+ * @param {Metodplan} mp
+ * @param {Val} val
+ * @param {Set<string>} upptagna
+ * @param {Plan | null} helPlan
+ * @returns {Plan}
+ */
+function planen(mp, val, upptagna, helPlan) {
   // Veckodagarna som någon gång är passdagar, också före ett byte av dagar, och de som gäller varje datum (passdagar).
   const dagar = [...new Set([...val.dagar, ...rentaFore(val.fore).flatMap((f) => [...f.dagar, ...Object.keys(f.fasta ?? {}).map(veckodag)])])].filter((x) => x >= 1 && x <= 5).sort();
   const arPassdag = passdagar(val);
@@ -2543,7 +2570,7 @@ export function planera(mp, val) {
   // kväll: ett pass som flyttats till fredagen stod kvar efter onsdagens slut). Har platsen inget pass längre, som när dagen
   // inte är en passdag efter ett byte av dagar, slutar insatsen den dagen. Ett nummer ur en äldre plan läses som förut.
   const slut = arPlats(val.slut) || (Number.isInteger(val.slut) && /** @type {number} */ (val.slut) >= 1) ? val.slut : null;
-  const hel = slut ? planera(mp, { ...val, slut: undefined }) : null;
+  const hel = slut ? helPlan : null;
   const slutpasset = hel ? passetPa(hel, slut) : undefined;
   const slutDag = slutpasset?.datum ?? (hel && arPlats(slut) ? platsensDag(hel, slut) : undefined);
   if (hel && !slutDag) return hel;
@@ -2570,7 +2597,7 @@ export function planera(mp, val) {
     for (const dag of dagar) {
       const datum = plusDagar(m, dag - 1);
       const fast = fasta.get(datum);
-      if (datum < val.start || (fast === undefined && !arPassdag(datum, dag))) continue;
+      if (datum < val.start || (fast === undefined && (!arPassdag(datum, dag) || (upptagna.has(datum) && !arDatum(flytta[datum]))))) continue;
       if (fast !== undefined) fastaKvar -= 1;
       else if (iPass && nyaAntal >= nyaPlatser) continue;
       const nytt = arDatum(flytta[datum]) ? flytta[datum] : undefined;
@@ -3876,7 +3903,11 @@ function dagarnasText(val, plan) {
  * Ett pass hör till dagarna före till och med bytets dag, när dess dag gällde före. Passen står på sina vanliga dagar: ett
  * pass som har flyttats till en annan dag är ett undantag, som i en plan utan byte (Codex 2026-10-26: ett flyttat pass gav
  * sitt ursprungliga datum, och ett fast pass en dag som meningen inte sa). Dagarna före ett byte är dagarna som hade pass, så
- * att ett avsnitt med ett pass inte säger två dagar (Codex samma dag), och ett avsnitt utan pass står inte med.
+ * att ett avsnitt med ett pass inte säger två dagar (Codex samma dag), och ett avsnitt utan pass står inte med. Ett flyttat pass
+ * räknas i sitt avsnitt bara när det står kvar inom avsnittets tid, så att ett avsnitt aldrig slutar efter att nästa har börjat,
+ * och avsnitt efter varandra med samma dagar är ett avsnitt, som när en dag läggs till och tas bort igen samma dag (Planera
+ * 1.0, M6, sajtens K-649 och K-818: "fredag 6 november, sedan tisdag och torsdag från 5 november", och "tisdag och torsdag
+ * till 15 december, sedan tisdag och torsdag från 17 december").
  * @param {Val} val
  * @param {{ datum: string, nr?: number, flyttatFran?: string }[]} pass
  * @returns {{ dagar: number[], datum: string[], nu: boolean }[]}
@@ -3889,9 +3920,17 @@ export function dagarnasAvsnitt(val, pass) {
   for (const p of iDatumordning(pass)) {
     const dag = passetsDag(/** @type {Pass} */ (p)), i = fore.findIndex((f) => dag < f.till || (dag === f.till && f.dagar.includes(veckodag(dag))));
     const a = i < 0 ? fore.length : i;
-    if (avsnitt[a].includes(veckodag(p.datum))) datum[a].push(p.datum);
+    const inom = (a === fore.length || p.datum <= fore[a].till) && (a === 0 || p.datum >= fore[a - 1].till);
+    if (inom && avsnitt[a].includes(veckodag(p.datum))) datum[a].push(p.datum);
   }
-  return avsnitt.map((_, i) => ({ dagar: i === fore.length ? dagar : [...new Set(datum[i].map(veckodag))].sort(), datum: datum[i], nu: i === fore.length })).filter((x) => x.datum.length);
+  /** @type {{ dagar: number[], datum: string[], nu: boolean }[]} */
+  const ut = [];
+  for (const x of avsnitt.map((_, i) => ({ dagar: i === fore.length ? dagar : [...new Set(datum[i].map(veckodag))].sort(), datum: datum[i], nu: i === fore.length })).filter((y) => y.datum.length)) {
+    const forra = ut.at(-1);
+    if (forra && forra.dagar.join() === x.dagar.join()) ut[ut.length - 1] = { dagar: x.dagar, datum: [...forra.datum, ...x.datum], nu: x.nu };
+    else ut.push(x);
+  }
+  return ut;
 }
 /**
  * Dagarna i planens namn, när gruppen inte har något: dagarna och första passet, "Mån, ons, fre från 9 nov", och efter ett

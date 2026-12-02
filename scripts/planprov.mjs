@@ -316,6 +316,18 @@ if (tsMp) {
       && m1Forlangd.slut === 'v5d5' && m1ForlangdPlan.slut === 'v5d5' && s.uppehalletsText(m1ForlangdPlan, m1Foljd.tidigareAvslut).includes('Insatsen avslutades i vecka 3 (v. 4), efter 8 pass. Anledning: Gruppen har nått målet.') && s.uppehalletsText(m1ForlangdPlan, m1Foljd.tidigareAvslut) === s.uppehalletsText(m1ForlangdPlan, [{ pass: 8, not: 'Gruppen har nått målet' }])
       && s.forlangdaVal(tsMp, m1Slut, 4, '2027-02-10').slut === undefined, [m1Foljd, s.uppehalletsText(m1ForlangdPlan, m1Foljd.tidigareAvslut), m1Forlangd.slut]);
   }
+  // M5 (buggjakten, Läslistor i grupp): tisdagens pass flyttas till onsdagen, och sedan lägger läraren till onsdagen och tar bort
+  // torsdagen. En dag har ett pass: det flyttade passet har onsdagen, och onsdagens eget pass finns inte den veckan.
+  {
+    const m5 = { start: '2026-11-09', dagar: [1, 2, 4, 5], langd: 6, ...tom, flytta: { '2026-11-10': '2026-11-11' } };
+    const dubbla = (p) => p.pass.filter((x, i) => p.pass.findIndex((y) => y.datum === x.datum) !== i).map((x) => x.datum);
+    const medOnsdag = s.bytDagar(m5, [1, 2, 3, 4, 5], '2026-11-11', s.planera(tsMp, m5)), pOns = s.planera(tsMp, medOnsdag);
+    const utanTorsdag = s.bytDagar(medOnsdag, [1, 2, 3, 5], '2026-11-11', pOns), pUtan = s.planera(tsMp, utanTorsdag);
+    const urLank = s.planera(tsMp, { ...val, flytta: { '2026-11-02': '2026-11-04' } }), medSlut = s.planera(tsMp, { ...medOnsdag, slut: 'v2d3' });
+    ska('M5: en dag har ett pass, också när dagen blir en passdag efter att ett pass har flyttats dit', s.planera(tsMp, m5).pass.length === 24 && !dubbla(pOns).length && pOns.pass.length === 29 && pOns.pass.filter((x) => x.datum === '2026-11-11').map((x) => `${x.nr} ${x.flyttatFran}`).join() === '2 2026-11-10' && pOns.pass.find((x) => x.nr === 3)?.datum === '2026-11-12' && pOns.pass.some((x) => x.datum === '2026-11-18' && !x.flyttatFran)
+      && !dubbla(pUtan).length && pUtan.pass.length === 23 && pUtan.pass.find((x) => x.nr === 3)?.datum === '2026-11-13' && !dubbla(urLank).length && urLank.pass.length === 17 && urLank.pass[0].flyttatFran === '2026-11-02' && urLank.pass.find((x) => x.nr === 2)?.datum === '2026-11-06'
+      && medSlut.sistaPass === '2026-11-18' && !dubbla(medSlut).length && medSlut.pass.every((x) => pOns.pass.some((y) => y.nr === x.nr && y.datum === x.datum)) && medSlut.planerade === 29, [dubbla(pOns), pOns.pass.length, dubbla(pUtan), pUtan.pass.length, urLank.pass.length, medSlut.sistaPass]);
+  }
   // Ett byte av dagar mitt i insatsen gäller från bytets dag, och passen före står kvar; på bytets dag står ett pass kvar
   // också när dagen inte är bland de nya (K-546; verifieringen 2026-10-25: tisdag och torsdag till onsdag och torsdag den
   // 26 november räknade om alla pass från starten).
@@ -350,6 +362,16 @@ if (tsMp) {
     const bp = s.planera(tsMp, bytt), schemat = bp.pass.map((x) => ({ datum: x.datum, nr: x.nr }));
     const avsnitt = s.dagarnasAvsnitt(bytt, bp.pass);
     ska('planens namn säger dagarna före och efter ett byte, ur samma avsnitt som texten till åtgärdsprogrammet', s.planensDagar(bytt, schemat) === 'Mån, ons, fre från 9 nov, sedan tis, ons, fre' && s.dagarText(bytt, bp) === 'måndag, onsdag och fredag till 18 november, sedan tisdag, onsdag och fredag från 20 november' && avsnitt.map((x) => x.dagar.join('')).join() === '135,235' && avsnitt[1].nu && s.planensDagar(fore, s.planera(tsMp, fore).pass) === 'Mån, ons, fre från 9 nov' && s.planensDagar(bytt, []) === 'Tis, ons, fre från 7 nov', [s.planensDagar(bytt, schemat), s.dagarText(bytt, bp)]);
+  }
+  // M6 (K-649 och K-818 del 2): ett flyttat pass räknas i sitt avsnitt bara när det står kvar inom avsnittets tid, så att ett
+  // avsnitt aldrig slutar efter att nästa har börjat, och avsnitt efter varandra med samma dagar är ett avsnitt.
+  {
+    const flyttat = { start: '2026-11-02', dagar: [2, 4], langd: 6, ...tom, fore: [{ till: '2026-11-05', dagar: [1, 5] }], flytta: { '2026-11-02': '2026-11-06' } }, fp6 = s.planera(tsMp, flyttat);
+    const d0 = { start: '2026-12-08', dagar: [2, 4], langd: 6, ...tom };
+    const d1 = byt(tsMp, d0, [2, 3, 4], '2026-12-16'), d2 = byt(tsMp, d1, [2, 4], '2026-12-16'), dp1 = s.planera(tsMp, d1), dp2 = s.planera(tsMp, d2);
+    ska('M6: dagarnas avsnitt slutar aldrig efter att nästa har börjat, och avsnitt med samma dagar är ett avsnitt', fp6.pass[0].flyttatFran === '2026-11-02' && fp6.pass[0].datum === '2026-11-06' && s.dagarText(flyttat, fp6) === 'tisdag och torsdag' && s.planensDagar(flyttat, fp6.pass) === 'Tis, tor från 5 nov' && s.dagarnasAvsnitt(flyttat, fp6.pass).length === 1
+      && !!d2.fore?.[0].fasta && dp2.pass.some((x) => x.datum === '2026-12-16') && s.dagarText(d2, dp2) === 'tisdag och torsdag' && s.planensDagar(d2, dp2.pass.map((x) => ({ datum: x.datum, nr: x.nr }))) === 'Tis, tor från 8 dec' && s.dagarnasAvsnitt(d2, dp2.pass).length === 1 && s.dagarnasAvsnitt(d2, dp2.pass)[0].nu
+      && s.dagarText(d1, dp1) === 'tisdag och torsdag till 15 december, sedan tisdag, onsdag och torsdag från 16 december' && s.planensDagar(d1, dp1.pass) === 'Tis, tor från 8 dec, sedan tis, ons, tor', [s.dagarText(flyttat, fp6), s.planensDagar(flyttat, fp6.pass), s.dagarText(d2, dp2), s.planensDagar(d2, dp2.pass)]);
   }
   const medTid ={ ...val, start: '2026-11-16', dagar: [1, 3], langd: 6, tider: { 1: ['09:00', '09:30'], 3: ['09:00', '09:30'] } };
   const tisdag = byt(tsMp, medTid, [1, 2, 3], '2026-11-24');
@@ -1087,11 +1109,12 @@ if (tsMp) {
       const helg = lager.lageAv(kopia, '2026-11-15'), lovet = lager.lageAv(kopia, '2026-11-16');
       ska('raden säger samma vecka som planen på helgen före ett lov och under lovet', helg.vecka === s.veckanFor(lovPlan, '2026-11-15').nr && helg.vecka === 2 && helg.text === 'Vecka 2 i planen. Nästa pass, pass 7, är måndag 23 november, i vecka 3' && lovet.vecka === s.veckanFor(lovPlan, '2026-11-16').nr && lovet.text === 'Vecka 3 i planen, pass 7 måndag 23 november' && lager.planensNamn(kopia) === 'Mån, ons, fre från 2 nov', [helg, lovet, lager.planensNamn(kopia)]);
       // Namnet i Dina insatser säger samma dagar som planens namn efter en flytt och ett byte av dagar, fast kopians schema inte
-      // har passets dag före flytten (Codex granskning 2 inför lanseringen, fynd 4).
+      // har passets dag före flytten (Codex granskning 2 inför lanseringen, fynd 4). Onsdagens pass, flyttat till fredagen efter
+      // bytets dag, är ett undantag och står inte i dagarna före bytet (M6).
       const fv0 = { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom, flytta: { '2026-11-04': '2026-11-06' } };
       const fv = s.bytDagar(fv0, [2, 4], '2026-11-05', s.planera(tsMp, fv0)), fp = s.planera(tsMp, fv);
       const fkopia = { ...kopia, id: 'flytt1', val: s.kodaVal(fv), schema: lager.schemaAv(fp, fv) };
-      ska('Dina insatser och planens namn säger samma dagar efter en flytt och ett byte', s.planensDagar(fv, fp.pass) === 'Mån, fre från 2 nov, sedan tis, tor' && lager.planensNamn(fkopia) === s.planensDagar(fv, fp.pass), [s.planensDagar(fv, fp.pass), lager.planensNamn(fkopia)]);
+      ska('Dina insatser och planens namn säger samma dagar efter en flytt och ett byte', s.planensDagar(fv, fp.pass) === 'Mån från 2 nov, sedan tis, tor' && lager.planensNamn(fkopia) === s.planensDagar(fv, fp.pass) && lager.planensNamn({ ...fkopia, schema: { ...fkopia.schema, pass: fkopia.schema.pass.map((x) => x.slice(0, 3)) } }) === s.planensDagar(fv, fp.pass), [s.planensDagar(fv, fp.pass), lager.planensNamn(fkopia)]);
     }
     const avslutad = lager.rensaPlan({ id: 'abc125', metod: 'explicit-undervisning', samling: 'metoder', val: s.kodaVal(eval0), foljd: { avslut: { datum: '2026-11-18' } }, schema: { pass: [['2026-11-09', 1, 1], ['2026-12-04', 4, 12]], veckor: [[1, 1, 0, '2026-11-09', '2026-11-13']] } });
     const pagaende = lager.rensaPlan({ ...avslutad, foljd: {} });
