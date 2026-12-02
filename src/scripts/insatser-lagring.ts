@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -450,6 +450,9 @@ const kopiansNasta = (p: SparadPlan, idag: string) => nastaObockade({ pass: kopi
 /** Dagen när planen inte har något pass kvar, som listorna ordnar sist. */
 export const INGET_PASS = '9999';
 
+/** Första passet i en mening, lika i listorna med planerna och i raden överst i planen: "Första passet i morgon kl. 9.15" (rotprovet inför 1.0, nr 23: listan sa i morgon med klockslaget och sidan bara dagen). */
+export const forstaPassetsText = (datum: string, idag: string, tid?: string) => `Första passet ${narText(datum, idag)}${tid ? ` kl. ${tidText(tid)}` : ''}`;
+
 /** Var planen står i dag, ur kopian: veckan i planen och nästa pass som inte är bockat, eller att den inte har börjat eller är slut. */
 export function lageAv(p: SparadPlan, idag: string): { text: string; vecka?: number } {
   if (samlingen(p) === 'metoder') return larDigetsLage(p, idag);
@@ -463,7 +466,7 @@ export function lageAv(p: SparadPlan, idag: string): { text: string; vecka?: num
   if (!nasta) return { text: `Utvärderingen återstår. Sista passet var ${narText(sista, idag)}` };
   const v = p.schema.veckor.find((x) => x[0] === nasta.vecka);
   const kl = nasta.tid ? ` kl. ${tidText(nasta.tid)}` : '';
-  if (nasta.nr === pass[0].nr && nasta.datum > idag) return { text: `Första passet ${narText(nasta.datum, idag)}${kl}`, vecka: v?.[0] };
+  if (nasta.nr === pass[0].nr && nasta.datum > idag) return { text: forstaPassetsText(nasta.datum, idag, nasta.tid), vecka: v?.[0] };
   // Vilken gång veckan tas räknas av standardens gangen, som i planen, ur kopians veckor.
   const veckan = (x: SparadPlan['schema']['veckor'][number]) => planveckan(x[1], gangen({ veckor: p.schema.veckor.map(([nr, innehall]) => ({ nr, innehall })) }, { nr: x[0], innehall: x[1], igen: x[2] === 1 }));
   // Veckan som gruppen är i, ur samma rot som planen (veckanFor): på helgen före ett lov är det veckan som just har slutat,
@@ -512,10 +515,11 @@ export function statusAv(p: SparadPlan, idag: string): Status {
   // En plan i Lär dig metoden har läget ur samma regel som sidan: Kommande i Före, Avslutad när läraren har avslutat den, och
   // annars Pågående, också efter stegen, där läraren skattar vidare (K-631; granskningen rot-3, fynd 3).
   if (samlingen(p) === 'metoder') return larDigetsLaget(larDigetsLagetsVarden(p), idag).lage;
-  const datum = kopiansPass(p).map((x) => x.datum);
-  // En insats som avslutades i förtid är avslutad tills en förlängning är gjord, som på planens sida (insatsenAvslutad; C15).
-  if (!datum.length || insatsenAvslutad(datum[datum.length - 1], p.foljd?.utvardering?.beslut, idag, p.foljd?.oppen, p.schema.sista, !!lasVal(p.val)?.val.slut)) return 'avslutad';
-  return datum[0] > idag ? 'kommande' : 'pagaende';
+  // Läget ur standardens rot, med kopians värden, som planens sida läser det ur planen (insatsensLage; rotprovet inför 1.0, nr 8).
+  // Planen har ett slut i förtid när passet med slutets nummer står i den: pekar valet på ett pass som planen inte har, ger
+  // motorn planen utan slut, och då säger listan samma sak som sidan.
+  const pass = kopiansPass(p), slut = lasVal(p.val)?.val.slut;
+  return insatsensLage({ forstaPass: pass[0]?.datum, sistaPass: pass[pass.length - 1]?.datum, sistaDag: p.schema.sista, slut: !!slut && pass.some((x) => x.nr === slut) }, p.foljd, idag).lage;
 }
 const STATUSORDNING: Record<Status, number> = { pagaende: 0, kommande: 1, avslutad: 2 };
 /**

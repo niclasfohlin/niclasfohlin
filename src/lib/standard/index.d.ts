@@ -716,6 +716,10 @@ export declare const hogstaPassnr: (plan: { pass: Pass[] }) => number;
 export declare const planensSistaDag: (plan: Plan) => string | undefined;
 /** Är insatsen avslutad: beslutet avslutar den från sista passets dag, eller två veckor har gått sedan planens sista dag och läraren har inte öppnat den igen för sista passet. */
 export declare const insatsenAvslutad: (sistaPass: string | undefined, beslut: string | undefined, idag: string, oppen?: string, sistaDag?: string, iFortid?: boolean) => boolean;
+/** Insatsens läge ur värden som både planen och kopian av den har: märket, om passen är slut och om insatsen är avslutad. */
+export declare function insatsensLage(p: { forstaPass?: string; sistaPass?: string; sistaDag?: string; slut?: boolean }, f: { utvardering?: { beslut?: string }; oppen?: string } | undefined, idag: string): { lage: 'kommande' | 'pagaende' | 'avslutad'; slut: boolean; avslutad: boolean };
+/** Insatsens läge ur planen. */
+export declare const insatsensLageFor: (plan: Plan, f: { utvardering?: { beslut?: string }; oppen?: string } | undefined, idag: string) => { lage: 'kommande' | 'pagaende' | 'avslutad'; slut: boolean; avslutad: boolean };
 /** Beslutet och lärarens mening, med punkt. */
 export declare const beslutText: (b: { beslut?: string; not?: string }) => string;
 /** Förlängningens uppehåll i en mening, lika i texten till åtgärdsprogrammet och sammanställningen. */

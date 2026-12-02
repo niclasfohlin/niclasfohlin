@@ -4587,6 +4587,7 @@ export function sammanstallning(plan, f, idag, lektioner) {
     const g = lektionerna.find((x) => x.namn === l.namn);
     if (g) g.veckor.push(v.nr); else lektionerna.push({ namn: l.namn, mal: l.mal, veckor: [v.nr] });
   }
+  const laget = insatsensLageFor(plan, f, idag);
   return {
     veckor, elever, grupp: !lista.length, ...(plan.enElev ? { enElev: /** @type {const} */ (true) } : {}), narvaro, ...(lektionerna.length ? { lektioner: lektionerna } : {}),
     // Det extra passet före pass 1 räknas med, när planen har det (Codex 2026-10-27).
@@ -4598,10 +4599,11 @@ export function sammanstallning(plan, f, idag, lektioner) {
     // Helgdagarna med namn, så att passens rad säger vilka dagar passen föll på (verifieringen 2026-11-23: "Ett föll på en
     // helgdag och ett faller på en helgdag" om julafton och nyårsafton).
     helgdagsdagar: plan.veckor.flatMap((v) => v.bortfall.filter((b) => b.varfor === 'helgdag').map((b) => ({ namn: b.namn ?? '', kvar: b.datum > idag }))),
-    slut: insatsenSlut(plan.sistaPass, idag), mitt: mittVeckan(plan),
-    // Läget, som märket överst: avslutet står i dåtid i texterna och pdf:erna bara när insatsen är avslutad (Samma sak överallt
-    // inför lanseringen, E2: "avslutades" när läraren hade valt Förläng insatsen och läget var Pågående).
-    avslutad: insatsenAvslutad(plan.sistaPass, f.utvardering?.beslut, idag, f.oppen, planensSistaDag(plan), !!plan.slut),
+    slut: laget.slut, mitt: mittVeckan(plan),
+    // Läget, som märket överst, ur lägets rot (insatsensLageFor): avslutet står i dåtid i texterna och pdf:erna bara när insatsen
+    // är avslutad (Samma sak överallt inför lanseringen, E2: "avslutades" när läraren hade valt Förläng insatsen och läget var
+    // Pågående).
+    avslutad: laget.avslutad,
     // Avstämningen hör till veckan mitt i: en insats som avslutades i den veckan eller före har ingen, så den står inte i
     // texterna och pdf:erna, men lärarens beslut ligger kvar och kommer tillbaka med Ångra avslutet (buggjakten
     // 2026-10-25: avstämningen var borta i veckan men stod kvar i texten till åtgärdsprogrammet).
@@ -4681,6 +4683,24 @@ export const planensSistaDag = (plan) => [plan.sistaPass, ...plan.uppfoljning.fi
  * till Pågående när Förläng insatsen var valt men inte längden)
  */
 export const insatsenAvslutad = (sistaPass, beslut, idag, oppen, sistaDag, iFortid = false) => !!sistaPass && ((idag >= sistaPass && (AVSLUTANDE.includes(beslut ?? '') || (iFortid && beslut === 'forlang'))) || (idag >= plusDagar(sistaDag && sistaDag > sistaPass ? sistaDag : sistaPass, AVSLUTAS_EFTER) && oppen !== sistaPass));
+/**
+ * Insatsens läge, en rot för planens sida, sammanställningen och listorna med planerna (rotprovet inför Planera 1.0, nr 8:
+ * regeln för avslutet anropades för hand med sex värden på fem ställen, från planen på sidan och från kopian i listorna, och
+ * två av dem lämnade värden utanför). Värdena är de som både planen och kopian av den i lagringen har: första och sista
+ * passets dag, planens sista dag när uppföljningen efter kommer senare, och om planen har ett slut i förtid, som planen säger
+ * det. Läget är märket: Kommande före första passet, Avslutad när läraren har avslutat insatsen eller två veckor efter planens
+ * sista dag (insatsenAvslutad), och annars Pågående. En plan utan pass är avslutad.
+ * @param {{ forstaPass?: string, sistaPass?: string, sistaDag?: string, slut?: boolean }} p
+ * @param {{ utvardering?: { beslut?: string }, oppen?: string } | undefined} f det införda: utvärderingens beslut och passet då läraren ångrade avslutet
+ * @param {string} idag
+ * @returns {{ lage: 'kommande' | 'pagaende' | 'avslutad', slut: boolean, avslutad: boolean }}
+ */
+export function insatsensLage(p, f, idag) {
+  const avslutad = insatsenAvslutad(p.sistaPass, f?.utvardering?.beslut, idag, f?.oppen, p.sistaDag, !!p.slut);
+  return { slut: insatsenSlut(p.sistaPass, idag), avslutad, lage: !p.sistaPass || avslutad ? 'avslutad' : (p.forstaPass ?? p.sistaPass) > idag ? 'kommande' : 'pagaende' };
+}
+/** Insatsens läge ur planen (insatsensLage). @param {Plan} plan @param {Parameters<typeof insatsensLage>[1]} f @param {string} idag */
+export const insatsensLageFor = (plan, f, idag) => insatsensLage({ forstaPass: plan.forstaPass, sistaPass: plan.sistaPass, sistaDag: planensSistaDag(plan), slut: !!plan.slut }, f, idag);
 /** Beslutet och lärarens mening, var för sig och med punkt: "Fortsätt som planerat. Gruppen behöver mer tid." En mening utan beslut kommer med (Codex 2026-10-24). @param {{ beslut?: string, not?: string }} b */
 export const beslutText = (b) => [b.beslut ? BESLUT[b.beslut] ?? b.beslut : '', b.not ?? ''].map(utanPunkt).filter(Boolean).map((x) => mening(x)).join(' ');
 /**

@@ -205,6 +205,8 @@ export const linjensRegler = (ruta: string, rubrik: string, oppen: boolean, rade
 // Formuläret Avsluta, raden överst och rutan med bocken, i båda lagren (Planera insatsen K-542; Lär dig metoden K-631, Niclas
 // 2026-10-30: "Läraren ska också kunna avsluta likt stödundervisning med två förvalda [rimliga] skäl eller skriva i själv").
 
+/** Lägets märke, Pågående, Kommande eller Avslutad, lika i raden överst i planen, i Dina planer för metoden och i listorna med planerna (rotprovet inför 1.0, nr 24: märket skrevs på tre ställen). */
+export const lagetsMarke = (lage: Status) => `<span class="pl-status ${lage}">${STATUSNAMN[lage]}</span>`;
 /** Bocken i raden överst och i rutan, som ritas fram när läraren just har avslutat planen. */
 const BOCKEN = '<svg class="pl-avslutad-bock" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14 24.5l7 7 13-14"/></svg>';
 /**
@@ -213,7 +215,7 @@ const BOCKEN = '<svg class="pl-avslutad-bock" viewBox="0 0 48 48" aria-hidden="t
  */
 export function lagesraden(lage: Status, text: string, o: { ny?: boolean; knappar?: string[]; under?: string } = {}) {
   const knappar = (o.knappar ?? []).filter(Boolean);
-  return `<p${lage === 'avslutad' && o.ny ? ' role="status"' : ''}>${lage === 'avslutad' ? BOCKEN : ''}<span class="pl-status ${lage}">${STATUSNAMN[lage]}</span> ${esc(text)}</p>${knappraden(knappar)}${o.under ?? ''}`;
+  return `<p${lage === 'avslutad' && o.ny ? ' role="status"' : ''}>${lage === 'avslutad' ? BOCKEN : ''}${lagetsMarke(lage)} ${esc(text)}</p>${knappraden(knappar)}${o.under ?? ''}`;
 }
 /** Knappen i raden överst som öppnar och stänger formuläret Avsluta. */
 export const avslutaKnappen = (text: string, formular: string, oppen: boolean) => `<button type="button" class="knapp sekundar liten" data-gor="avsluta" aria-expanded="${oppen}" aria-controls="${formular}">${esc(text)}</button>`;

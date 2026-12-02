@@ -2416,7 +2416,32 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     // pås lås och sammanställningen läser roten, i båda lagren.
     const infortSparr = (a, b) => /const infortNu = \(\) => infort\(aktiv\.foljd, plan\);\nconst harInfort = \(\) => infortNu\(\)\.nagot;\nconst harIPlanen = \(\) => infortNu\(\)\.iPlanen;/.test(a) && /else if \(harInfort\(\)\) visaBesked\('Det gick inte att spara i den här webbläsaren\. Ladda ner planen som fil/.test(a) && /if \(!aktiv\.sparad \|\| !aktiv\.folj \|\| !harInfort\(\)\) return '';/.test(a) && /taBortFragan\(harInfort\(\), aktiv\.kopia\)/.test(a) && /return infortNu\(\)\.datum\.some\(\(d\) => d >= forstaVeckan\);/.test(a) && /aktiv\.folj && \(infortNu\(\)\.visas \|\| s\.slut\)/.test(a)
       && !/aktiv\.foljd\.gjorda\.length > 0 \|\||Object\.keys\(aktiv\.foljd\.(skattning|resultat)\)\.length > 0/.test(a) && /taBortFragan\(infort\(aktiv\.foljd, plan\)\.nagot, aktiv\.kopia\)/.test(b);
-    ska('1.0, rot nr 5 och Codex A12: sidan läser roten för det som är infört, i båda lagren', infortSparr(sidKod, ldKod) && !infortSparr(`${sidKod}\nconst x = () => aktiv.foljd.gjorda.length > 0 || y;`, ldKod) && !infortSparr(sidKod.replace('else if (harInfort()) visaBesked(', 'else if (aktiv.folj && harInfort()) visaBesked('), ldKod) && !infortSparr(sidKod, ldKod.replace('infort(aktiv.foljd, plan).nagot', '!!sistaInfort(aktiv.foljd, plan)')));
+    // Rotprovet nr 8: insatsens läge ur en rot, ur planen på sidan och ur kopian i listorna, dag för dag och med varje beslut,
+    // också när valets slut pekar på ett pass som planen inte har: då har planen inget slut, och listan säger som sidan.
+    const lagesval = { utanSlut: v6, medSlut: { ...v6, slut: 8 }, slutUtanPass: { ...v6, slut: 99 } };
+    const olika = [];
+    for (const [namn, val] of Object.entries(lagesval)) {
+      const pl = s.planera(tsMp, val);
+      for (const beslut of [undefined, 'fortsatt', 'forlang', 'avsluta', 'byt']) for (const oppen of [undefined, pl.sistaPass]) {
+        const kop = sparadMed(val, { ...(beslut ? { utvardering: { beslut } } : {}), ...(oppen ? { oppen } : {}) });
+        for (let dag = s.plusDagar(pl.forstaPass, -2); dag <= s.plusDagar(pl.sistaPass, 20); dag = s.plusDagar(dag, 1)) {
+          const sidan = s.insatsensLageFor(pl, kop.foljd, dag), listan = lager.statusAv(kop, dag), sm = s.sammanstallning(pl, s.rensaFoljd(kop.foljd), dag);
+          if (sidan.lage !== listan || sm.avslutad !== sidan.avslutad || sm.slut !== sidan.slut) olika.push([namn, beslut, dag, sidan.lage, listan]);
+        }
+      }
+    }
+    const plU = s.planera(tsMp, lagesval.slutUtanPass), plS = s.planera(tsMp, lagesval.medSlut);
+    ska('1.0, rot nr 8: läget är detsamma ur planen, i sammanställningen och ur kopian i listorna, och ett slut som pekar på ett pass som inte finns är inget slut', !olika.length && !plU.slut && plS.slut === 8 && s.insatsensLageFor(plU, { utvardering: { beslut: 'forlang' } }, plU.sistaPass).lage === 'pagaende' && s.insatsensLageFor(plS, { utvardering: { beslut: 'forlang' } }, plS.sistaPass).lage === 'avslutad' && s.insatsensLage({}, undefined, '2026-11-18').lage === 'avslutad' && s.insatsensLageFor(plS, {}, s.plusDagar(plS.forstaPass, -1)).lage === 'kommande', olika.slice(0, 5));
+    const lagesSparr = (a, b) => !/insatsenAvslutad\(|insatsenSlut\(|statusAv\(sparadAv\(\)/.test(a) && /const lagetNu = \(\) => insatsensLageFor\(plan, aktiv\.foljd, idag\);/.test(a) && !/insatsenAvslutad\(/.test(b) && /return insatsensLage\(\{ forstaPass: pass\[0\]\?\.datum,/.test(b);
+    const lagringKod = readFileSync(join(rot, 'src/scripts/insatser-lagring.ts'), 'utf8'), byggKoden = readFileSync(join(rot, 'src/scripts/byggstenar.ts'), 'utf8');
+    ska('1.0, rot nr 8: sidan och listorna anropar inte regeln för avslutet för hand', lagesSparr(sidKod, lagringKod) && !lagesSparr(`${sidKod}\ninsatsenAvslutad(plan.sistaPass, beslut, idag)`, lagringKod) && !lagesSparr(sidKod, `${lagringKod}\ninsatsenAvslutad(x)`));
+    // Rotprovet nr 23 och 24: första passet i en mening och lägets märke ur var sin rot, i listorna och i raden överst i planen.
+    const bygg = foljd(await import('../src/scripts/byggstenar.ts'));
+    const kommande = sparadMed({ ...v6, start: '2026-11-23', tider: { 1: ['09:15', '09:45'], 3: ['09:15', '09:45'], 5: ['09:15', '09:45'] } }, {});
+    ska('1.0, rot nr 23: första passet sägs lika i listan och i raden överst, med i morgon och klockslaget', lager.forstaPassetsText('2026-11-23', '2026-11-22', '09:15') === 'Första passet i morgon kl. 9.15' && lager.forstaPassetsText('2026-11-23', '2026-11-18') === 'Första passet måndag 23 november' && lager.lageAv(kommande, '2026-11-22').text === 'Första passet i morgon kl. 9.15' && /lage === 'kommande' \? \[`\$\{forstaPassetsText\(plan\.forstaPass!, idag, forstaPassetsTid\(\)\)\}\.`, \[\]\]/.test(sidKod) && !/`Första passet \$\{(narText|dagText)\(/.test(`${sidKod}${listKod}${lagringKod.replace(/export const forstaPassetsText = .*/, '')}`), lager.lageAv(kommande, '2026-11-22').text);
+    const markeSparr = (...k) => k.every((x) => !/class="pl-status /.test(x.replace(/export const lagetsMarke = .*/, '')));
+    ska('1.0, rot nr 24: lägets märke ritas av en byggsten', bygg.lagetsMarke('pagaende') === '<span class="pl-status pagaende">Pågående</span>' && bygg.lagesraden('avslutad', 'Slut.').includes(bygg.lagetsMarke('avslutad')) && markeSparr(sidKod, listKod, byggKoden) && !markeSparr(sidKod, `${listKod}<span class="pl-status x">`, byggKoden));
+    ska('1.0, rot nr 5 och Codex A12: sidan läser roten för det som är infört, i båda lagren',infortSparr(sidKod, ldKod) && !infortSparr(`${sidKod}\nconst x = () => aktiv.foljd.gjorda.length > 0 || y;`, ldKod) && !infortSparr(sidKod.replace('else if (harInfort()) visaBesked(', 'else if (aktiv.folj && harInfort()) visaBesked('), ldKod) && !infortSparr(sidKod, ldKod.replace('infort(aktiv.foljd, plan).nagot', '!!sistaInfort(aktiv.foljd, plan)')));
   }
   // R5, Codex fynd 5 och 6: rutan med texten till åtgärdsprogrammet görs om med allt som sparas, som knappen, och staplarnas
   // skala är standardens.

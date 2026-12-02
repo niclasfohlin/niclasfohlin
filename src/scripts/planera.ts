@@ -15,7 +15,7 @@
 // fyller i den"). Elevernas namn och allt läraren för in stannar i webbläsaren och följer aldrig med länken,
 // kalenderfilen, statistiken eller texterna som kopieras.
 import {
-  iJulen, julensText, julveckorna, arDatum, AVSLUTANDE, AVSLUTAS_EFTER, BESLUT, lektionernasMal, BESLUTEN, forlangdaVal, insatsenAvslutad, insatsenSlut, planensSistaDag, beslutText, dagarText, dagKort, dagText, datumspann, datumText, decimal, delensTidI, dokumentationstext, dokumentationsrader, efterDatum, elevensResultat, elevensVarden, elevtext, esc, filnamnet, forstaMandagen, forval, forvaldLangd, gangen, GRUPPEN, iDatumordning, klockslag, liten, mening, metodveckan, minuterAv, minuterISpann, narvaronText, passensRad, passetsBeskrivning, plusMinuter, prickarna, resultatText, riktningText, sakspann, skattadeVeckor, skattningenText, stapelnsKant, stor, talText, skattningenMittI, uppfoljningensNamn, uppfoljningensRader, veckansPass, veckodagKort, veckorI, veckornaIPlanen, helgdag, isoVecka, kalenderfil, kalendervecka, kalenderveckaUtskriven, kodaVal,
+  iJulen, julensText, julveckorna, arDatum, AVSLUTANDE, AVSLUTAS_EFTER, BESLUT, lektionernasMal, BESLUTEN, forlangdaVal, insatsensLageFor, planensSistaDag, beslutText, dagarText, dagKort, dagText, datumspann, datumText, decimal, delensTidI, dokumentationstext, dokumentationsrader, efterDatum, elevensResultat, elevensVarden, elevtext, esc, filnamnet, forstaMandagen, forval, forvaldLangd, gangen, GRUPPEN, iDatumordning, klockslag, liten, mening, metodveckan, minuterAv, minuterISpann, narvaronText, passensRad, passetsBeskrivning, plusMinuter, prickarna, resultatText, riktningText, sakspann, skattadeVeckor, skattningenText, stapelnsKant, stor, talText, skattningenMittI, uppfoljningensNamn, uppfoljningensRader, veckansPass, veckodagKort, veckorI, veckornaIPlanen, helgdag, isoVecka, kalenderfil, kalendervecka, kalenderveckaUtskriven, kodaVal,
   hogstaPassnr, LANGSTA, lasVal, malText, passetMedNr, passnummerText, PLANERA, metodplan, minuterText, mittVeckan, nastaObockade, passensMinuter, passetsDag, passetsLangder, passetsVisadeRoller, passetsTid, planera, PLANKNAPPAR, planvecka, planveckanKort, planveckansNamn, plusDagar,
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
@@ -27,14 +27,14 @@ import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 import { infort, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD } from '../lib/standard/index.js';
 import { antalBockade, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
-import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, skrivPlaner, STATUSNAMN, type SparadPlan } from './insatser-lagring';
+import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, forstaPassetsText, type SparadPlan } from './insatser-lagring';
 import { tidrad } from './tidrad';
 import { elevPdf, gruppPdf } from './planpdf';
 // Skalans knappar, linjen och nedladdningen, som Lär dig metoden ritar lika (K-628).
 import { antalsknappar, FORE_START, laddaNer, linjegraf, mittfaltet, pdfOrd, raknadGraf, skalansKnappar, visaPdf } from './skattning';
 import { iAppen, webblasaren } from './webblasaren';
 import { APPEN } from '../lib/appen';
-import { $, ANGRA_AVSLUTET, fragaForst, lovknappLast, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, fallut, filensSkal, goatFor, knappen, knappraden, kopiera, kvittera, lagesraden, linjensRegler, lovknapp, markeraAnledningen, notisen, remsansKnapp, vagenUtNu, webblasarensRad, webblasarensTryck } from './byggstenar';
+import { $, ANGRA_AVSLUTET, fragaForst, lovknappLast, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, fallut, filensSkal, goatFor, knappen, knappraden, kopiera, kvittera, lagesraden, lagetsMarke, linjensRegler, lovknapp, markeraAnledningen, notisen, remsansKnapp, vagenUtNu, webblasarensRad, webblasarensTryck } from './byggstenar';
 
 const sida = $('plan');
 // Beskedet längst ned på skärmen (byggstenarna).
@@ -1014,10 +1014,13 @@ const jamforelsen = () => {
   if (serien) return fore && efter ? 'Jämför skattningarna lektion för lektion, och metodens uppföljning före och efter.' : 'Jämför skattningarna lektion för lektion, och metodens uppföljning.';
   return fore && efter ? 'Jämför skattningarna och metodens uppföljning före och efter.' : fore || efter || matningar ? 'Jämför skattningarna och metodens uppföljning.' : 'Jämför skattningarna från första till sista veckan.';
 };
-// Är passen slut (insatsenSlut), och är insatsen avslutad, av läraren eller av sig själv två veckor efter sista passet
-// (insatsenAvslutad), med standardens regler, som metodbanken och metodens sida också läser.
-const slutNu = () => insatsenSlut(plan.sistaPass, idag);
-const avslutadNu = () => insatsenAvslutad(plan.sistaPass, aktiv.foljd.utvardering?.beslut, idag, aktiv.foljd.oppen, planensSistaDag(plan), !!plan.slut);
+// Är passen slut, och är insatsen avslutad, av läraren eller av sig själv två veckor efter sista passet, ur lägets rot i
+// standarden (insatsensLageFor), som sammanställningen, metodbanken och metodens sida också läser (rotprovet inför 1.0, nr 8).
+const lagetNu = () => insatsensLageFor(plan, aktiv.foljd, idag);
+// Första passets klockslag, när läraren har satt ett, till raden överst (forstaPassetsText, som listorna med planerna).
+const forstaPassetsTid = () => { const p = plan.pass.find((x) => x.datum === plan.forstaPass); return p ? passetsTid(aktiv.val, p)?.[0] : undefined; };
+const slutNu = () => lagetNu().slut;
+const avslutadNu = () => lagetNu().avslutad;
 // Dagen då planen avslutas av sig själv, två veckor efter planens sista dag, om läraren inte avslutar den före, och vad
 // dagen räknas från.
 const sistaDagen = () => planensSistaDag(plan) ?? plan.sistaPass ?? '';
@@ -2469,7 +2472,7 @@ $('pl-veckan').addEventListener('click', (e) => {
     const avslutIgen = slag === 'utvardering' && !!plan.slut && beslut === 'avsluta' && tidigare !== 'avsluta' && avsluten.at(-1)?.pass === plan.slut;
     // Ett beslut som avslutar insatsen märks: rutan Insatsen är avslutad med bocken, planen grå och streckad och ett besked
     // med Ångra (Niclas 2026-10-25: "Avsluta onsdagen 'gör' inget synligt ... Vill ju ha någon fanfar nästan").
-    const avslutar = slag === 'utvardering' && AVSLUTANDE.includes(beslut) && !AVSLUTANDE.includes(tidigare ?? '') && insatsenAvslutad(plan.sistaPass, beslut, idag, aktiv.foljd.oppen);
+    const avslutar = slag === 'utvardering' && AVSLUTANDE.includes(beslut) && !AVSLUTANDE.includes(tidigare ?? '') && insatsensLageFor(plan, { ...aktiv.foljd, utvardering: { beslut } }, idag).avslutad;
     if (avslutar) nyssAvslutad = true;
     const besked = avslutar ? 'Insatsen är avslutad.' : avslutetsMening ? 'Anledningen till avslutet står kvar med avslutet, och meningen är tom för det nya beslutet.'
       : borttaget ? () => (avslutadNu() ? 'Beslutet är borttaget. Planen är avslutad av sig själv, och Ångra avslutet överst öppnar den igen.' : `Avslutet är ångrat. ${fortsatter()}`) : undefined;
@@ -3091,7 +3094,7 @@ function renderaGrupper() {
   const namnen = new Map(skiljNamnen(egna.map(planensNamn)).map((n, i) => [egna[i].id, n]));
   const oppen = (p: SparadPlan) => p.id === aktiv.id && aktiv.sparad;
   const aldre = egna.filter((p) => statusAv(p, idag) === 'avslutad').slice(SYNLIGA_AVSLUTADE).filter((p) => !oppen(p));
-  const knapp = (p: SparadPlan) => `<button type="button" class="pl-chip" data-plan="${esc(p.id)}" aria-pressed="${oppen(p)}">${esc(namnen.get(p.id) ?? planensNamn(p))}${statusAv(p, idag) === 'avslutad' ? ` <span class="pl-status avslutad">${STATUSNAMN.avslutad}</span>` : ''}</button>`;
+  const knapp = (p: SparadPlan) => `<button type="button" class="pl-chip" data-plan="${esc(p.id)}" aria-pressed="${oppen(p)}">${esc(namnen.get(p.id) ?? planensNamn(p))}${statusAv(p, idag) === 'avslutad' ? ` ${lagetsMarke('avslutad')}` : ''}</button>`;
   nav.innerHTML = `<span class="pl-etikett">Dina planer för metoden</span>${egna.filter((p) => !aldre.includes(p)).map(knapp).join('')}<button type="button" class="pl-chip pl-ny" data-plan="ny" aria-pressed="${!aktiv.sparad && !aktiv.franLank}">Ny plan</button>${aldre.length ? `<details class="pl-aldre"${aldreOppna ? ' open' : ''}><summary>${aldre.length === 1 ? 'En äldre avslutad plan' : `${aldre.length} äldre avslutade planer`}</summary><div class="pl-aldre-lista">${aldre.map(knapp).join('')}</div></details>` : ''}`;
 }
 // Den hopfällda raden står kvar öppen när planerna ritas om.
@@ -3282,7 +3285,7 @@ function renderaLage() {
   ruta.hidden = !visas;
   if (avslutaUtkast && avslutaUtkast.id !== aktiv.id) avslutaFor(false);
   if (!visas) { ruta.innerHTML = ''; avslutaFor(false); return; }
-  const lage = statusAv(sparadAv(), idag);
+  const lage = lagetNu().lage;
   ruta.className = `pl-lage ${lage}${avslutad && nyssAvslutad ? ' ny' : ''}`;
   const angra = ANGRA_AVSLUTET;
   // Efter sista passet avslutar läraren insatsen i utvärderingen, och utan Följ insatsen, där ingen utvärdering finns, med
@@ -3294,7 +3297,7 @@ function renderaLage() {
   // Avslutet står i nutid eller dåtid efter läget, avslutadNu() som märket, så att texten och märket säger samma sak överallt
   // (Samma sak överallt inför lanseringen, E2: märket Pågående och "avslutades" när läraren hade valt Förläng insatsen).
   const [text, knappar] = lage === 'avslutad' ? [`${!plan.slut && AVSLUTANDE.includes(aktiv.foljd.utvardering?.beslut ?? '') ? 'Insatsen är avslutad. ' : ''}${hurAvslutad()}`, [angra]]
-    : lage === 'kommande' ? [`Första passet ${dagText(plan.forstaPass!)}.`, []]
+    : lage === 'kommande' ? [`${forstaPassetsText(plan.forstaPass!, idag, forstaPassetsTid())}.`, []]
     : slutNu() ? [`${sistaPassetText()} ${plan.slut ? utvarderingenText(plan, aktiv.foljd.utvardering, !avslutadNu(), aktiv.foljd.tidigareAvslut) : fortsatter()}`, [plan.slut && !aktiv.folj ? '' : tillUtv]]
     : plan.slut ? [utvarderingenText(plan, aktiv.foljd.utvardering, true, aktiv.foljd.tidigareAvslut), [angra]]
     : [`Sista passet ${dagText(plan.sistaPass!)}.`, [kanAvsluta ? avslutaKnappen('Avsluta insatsen', 'pl-avsluta', avslutaOppen) : '']];
@@ -3399,7 +3402,7 @@ function angraAvslutet() {
     // Ett avslut av sig själv ångras för planens sista pass: förlängs planen avslutas den två veckor efter det nya sista
     // passet (Niclas 2026-10-25: "Man kan ångra det som vanligt").
     const ny = planera(mp, aktiv.val);
-    if (ny.sistaPass && insatsenAvslutad(ny.sistaPass, aktiv.foljd.utvardering?.beslut, idag, aktiv.foljd.oppen, planensSistaDag(ny), !!ny.slut)) aktiv.foljd = { ...aktiv.foljd, oppen: ny.sistaPass };
+    if (ny.sistaPass && insatsensLageFor(ny, aktiv.foljd, idag).avslutad) aktiv.foljd = { ...aktiv.foljd, oppen: ny.sistaPass };
     if (visa === 'efter') visa = undefined;
   }, () => `${slutNu() ? `Avslutet är ångrat. ${fortsatter()}${aktiv.folj ? ' Förläng insatsen under utvärderingen lägger till veckor.' : ''}` : `Insatsen pågår igen.${tillbaka ? ` ${stor(tillbaka)} är tillbaka i planen.` : ''}`}${mening ? ' Meningen under utvärderingen står kvar.' : ''}`, true);
 }

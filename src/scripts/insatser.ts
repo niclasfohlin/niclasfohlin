@@ -8,9 +8,9 @@
 // orden, och Stödundervisning visar aldrig Metoders planer eller tvärtom. Appens sida, /app, visar båda listorna med samma kod
 // (K-644, src/components/Insatslista.astro).
 import { esc, liten, PLANERA } from '../lib/standard/index.js';
-import { allaPlanerna, APPENS_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, STATUSNAMN, statusAv, vidNyttDygn, type Samling, type SparadPlan } from './insatser-lagring';
+import { allaPlanerna, APPENS_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, statusAv, vidNyttDygn, type Samling, type SparadPlan } from './insatser-lagring';
 import { iAppen } from './webblasaren';
-import { goatFor } from './byggstenar';
+import { goatFor, lagetsMarke } from './byggstenar';
 import { APPEN } from '../lib/appen';
 import { laddaNer } from './skattning';
 
@@ -23,8 +23,8 @@ const planerI = (samling: Samling) => iSamlingen(lasPlaner().planer, samling);
 raknaPagaende(planerI('stodundervisning'), idag);
 const FARG: Record<string, string> = { Läsning: 'var(--farg-lasning)', Skrivning: 'var(--farg-skrivning)', Socialt: 'var(--farg-socialt)', Matematik: 'var(--farg-accent)' };
 
-// Insatsens läge som ett märke i Betas form (statusAv i src/scripts/insatser-lagring.ts).
-const marke = (p: SparadPlan) => { const s = statusAv(p, idag); return `<span class="pl-status ${s}">${STATUSNAMN[s]}</span>`; };
+// Insatsens läge som märke, ur byggstenarnas rot (lagetsMarke), med läget ur kopian (statusAv i src/scripts/insatser-lagring.ts).
+const marke = (p: SparadPlan) => lagetsMarke(statusAv(p, idag));
 
 const din = document.getElementById('pl-din');
 function ritaDin() {
