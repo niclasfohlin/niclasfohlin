@@ -354,7 +354,7 @@ async function stodetsFall(R, u, mp, f, o) {
     // (helKalender), och annars som en kontrollsumma, så att bilden inte bär samma text en gång per pass och fall. Kalendern är
     // det som tar längst tid att räkna, så metodfuzz, som bara kör kärnfallen, räknar den i fallen som prövar den eller pdf:en.
     ...(o.fall === 'karna' && !f.helKalender && !f.pdf ? {} : { kalender: () => handelser(s.kalenderfil({ ...(plan.extraDag && u.extraPass ? { extraPass: { datum: plan.extraDag, text: [u.extraPass.rubrik, ...(u.extraPass.delar ?? []).map((x, _i, allaDelar) => `${x.fas} ${s.delensTidI(x.tid, allaDelar)}: ${x.vad}`), u.extraPass.delar?.length ? '' : u.extraPass.fore ?? ''].filter(Boolean).join('\n') } } : {}), titel: metodensNamn, uppfoljning: u.uppfoljning.rader, fokus: (u.progression?.rader ?? []).map((r) => r.fokus), passet: f.helKalender ? passetsText : (p) => `[passets text ${kort(passetsText(p))}]`, minuter: passetBehover, langd: passetsMinuter },
-      plan, { id: 'bas001', lank: (v) => `https://niclasfohlin.se/stodundervisning/${u.id}/planera#p=bas001${v ? `&v=${v}` : ''}`, namn: namn || undefined, nu: new Date(), tider: val.tider, passtider: val.passtider, elever: foljd.elever })) }),
+      plan, { id: 'bas001', lank: (v) => `https://niclasfohlin.se/stodundervisning/${u.id}/planera#p=bas001${v ? `&v=${v}` : ''}`, namn: namn || undefined, nu: new Date(), tider: val.tider, passtider: val.passtider, elever: foljd.elever, minuter })) }),
     lagring: () => {
       const p = sparad(), status = lagring.statusAv(p, idag), lage = lagring.lageAv(p, idag);
       const fil = lagring.planfilen(p, s.PLANERA.version), last = lagring.lasPlanfil(JSON.parse(fil));

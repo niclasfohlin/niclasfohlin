@@ -612,7 +612,7 @@ export declare const versionsform: (s: string | undefined) => string;
 export declare function lektionernaPaVeckorna(fore: Plan, efter: Plan, lektioner: number[], minne?: Record<string, number>): { lektioner: number[]; minne: Record<string, number> };
 export declare function antalBockade(plan: Plan, gjorda: string[] | undefined): number;
 export declare function extraPassetsDag(plan: Plan, val: Val): string | undefined;
-export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: string }[]; fokus: (string | null)[]; passet?: (p: Pass) => string; minuter?: (p: Pass) => number; langd?: (p: Pass) => number; extraPass?: { datum: string; text: string } }, plan: Plan, o: { id: string; lank: (vecka?: number | 'fore') => string; namn?: string; nu: Date; tider?: Val['tider']; passtider?: Val['passtider']; elever?: { namn: string; fran?: string }[] }): string;
+export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: string }[]; fokus: (string | null)[]; passet?: (p: Pass) => string; minuter?: (p: Pass) => number; langd?: (p: Pass) => number; extraPass?: { datum: string; text: string } }, plan: Plan, o: { id: string; lank: (vecka?: number | 'fore') => string; namn?: string; nu: Date; tider?: Val['tider']; passtider?: Val['passtider']; elever?: { namn: string; fran?: string }[]; minuter?: number }): string;
 /** Passens tider, rensade: veckodag till början och slut, som "09:20" och "10:00". */
 export declare function rentaTider(tider: unknown): Record<string, [string, string]>;
 export declare function rentaPasstider(passtider: unknown): Record<string, [string, string] | [string, string, number | string]>;
@@ -621,6 +621,16 @@ export declare const dokumentationsrader: (...a: Parameters<typeof dokumentation
 export declare const radText: (r: { etikett?: string; text: string }) => string;
 /** Passets tid efter veckodagen det låg på innan det flyttades. */
 export declare const passetsTid: (val: Val, p: Pass) => [string, string] | undefined;
+/** Minuterna mellan två klockslag: 40 ur 09:20 och 10:00. */
+export declare const minuterMellan: (par: [string, string] | [string, string, unknown]) => number;
+/** Passets längd i minuter i planen: klockslagen när läraren har satt dem, annars längden utan klockslag. */
+export declare const passetsMinuter: (val: Val, p: Pass, utanTid: number) => number;
+/** Minuterna som passet behöver för det eleverna fyller i under det, ur metodens fält; 0 när passet inte har något. */
+export declare const passetBehover: (plan: Plan, p: Pass) => number;
+/** Passen som behöver längre tid än de har i planen, med vad de behöver och hur långa de är. */
+export declare const langrePass: (plan: Plan, val: Val, utanTid: number, behover?: (p: Pass) => number) => { nr: number; behover: number; langd: number }[];
+/** Passen som behöver längre tid i en mening till planens ruta. */
+export declare function langrePassText(langre: { nr: number; behover: number; langd: number }[]): string;
 /** "9.20" ur "09:20". */
 export declare const tidText: (s: string) => string;
 /** "9.20–10.00". */

@@ -2685,7 +2685,7 @@ function planen(mp, val, upptagna, helPlan) {
   // Ett pass utan klockslag har passets längd, den valda eller metodens förvalda, så att ett kort pass med egen tid inte blir
   // veckans längsta (Codex 2026-10-28: Vår grupp flyttade till måndagens 15 minuter).
   const utanTid = val.minuter ?? passetsLangder(mp.minuter).forval;
-  const passetsLangd = (p) => { const t = passetsTid(val, p); return t ? minuterAv(t[1]) - minuterAv(t[0]) : utanTid; };
+  const passetsLangd = (p) => passetsMinuter(val, p, utanTid);
   /** @param {PlanVecka} v */
   const langstaIVeckan = (v) => [...veckansPass({ pass }, v)].sort((a, b) => passetsLangd(a) - passetsLangd(b) || (a.datum < b.datum ? -1 : 1)).at(-1)?.datum ?? sistaIVeckan(v);
   const iPasset = new Set((mp.skattningar ?? []).filter((s) => s.vem === 'eleverna').map((s) => s.rad));
@@ -3874,6 +3874,42 @@ const tiderUrLanken = (punkterna) => Object.fromEntries(punkterna.map((x) => x.m
  * @param {Val} val @param {Pass} p
  */
 export const passetsTid = (val, p) => passetsEgenTid(val, p) ?? rentaTider(val.tider)[String(veckodag(passetsDag(p)))];
+/** Minuterna mellan två klockslag: 40 ur 09:20 och 10:00. @param {[string, string] | [string, string, unknown]} par */
+export const minuterMellan = (par) => minuterAv(par[1]) - minuterAv(par[0]);
+/**
+ * Passets längd i minuter i planen, en rot för veckans längsta pass, sammanfattningen, rutan med passet och kalenderfilen
+ * (Planera 1.0, M15, Codex A13: längden räknades på tre ställen): klockslagen ur passetsTid när läraren har satt dem, och
+ * annars längden utan klockslag, den valda eller metodens förvalda.
+ * @param {Val} val @param {Pass} p @param {number} utanTid passets längd utan klockslag
+ */
+export const passetsMinuter = (val, p, utanTid) => { const t = passetsTid(val, p); return t ? minuterMellan(t) : utanTid; };
+/**
+ * Minuterna som passet behöver för det eleverna fyller i under det, ur metodens fält (plan.skattningar med minuter, som
+ * gruppreflektionens 30 minuter varannan vecka): det största bland uppföljningens rader som har ett tillfälle på passets dag,
+ * eller 0. En rot för rutan med passet, planens ruta och kalenderfilen (M9).
+ * @param {Plan} plan @param {Pass} p
+ */
+export const passetBehover = (plan, p) => (uppfoljningenIVeckan(plan) ? 0 : Math.max(0, ...plan.uppfoljning.filter((u) => u.tillfallen.some((t) => t.datum === p.datum)).map((u) => (plan.skattningar ?? []).find((x) => x.vem === 'eleverna' && x.rad === u.rad)?.minuter ?? 0)));
+/**
+ * Passen som behöver längre tid än de har i planen, med vad de behöver och hur långa de är, så att planen säger det när den
+ * görs och inte först på passets dag (M9, användbarheten: Gruppstärkande aktiviteters gruppreflektion varannan vecka behöver
+ * 30 minuter, och planen och kalendern hade 20). behover kan lägga till det sidan vet om passet, som ett pass med egen tabell.
+ * Bara ett pass som behöver mer än planens pass står med: har läraren satt kortare klockslag än planens pass på alla dagar är
+ * det hennes val, och planen säger det för sig.
+ * @param {Plan} plan @param {Val} val @param {number} utanTid passets längd utan klockslag
+ * @param {(p: Pass) => number} [behover] minuterna passet behöver; utan den metodens fält (passetBehover)
+ * @returns {{ nr: number, behover: number, langd: number }[]}
+ */
+export const langrePass = (plan, val, utanTid, behover = (p) => passetBehover(plan, p)) => iDatumordning(plan.pass).flatMap((p) => { const b = behover(p), langd = passetsMinuter(val, p, utanTid); return b > langd && b > utanTid ? [{ nr: p.nr, behover: b, langd }] : []; });
+/**
+ * Passen som behöver längre tid i en mening till planens ruta: "Pass 6 och 12 behöver minst 30 minuter, och passen är 20. Boka
+ * längre tid de dagarna, och kalenderfilen har dem med sin längd." Passen med samma behov och längd står i samma mening.
+ * @param {{ nr: number, behover: number, langd: number }[]} langre passen ur langrePass
+ */
+export function langrePassText(langre) {
+  const grupper = [...new Set(langre.map((x) => `${x.behover}-${x.langd}`))].map((k) => langre.filter((x) => `${x.behover}-${x.langd}` === k));
+  return grupper.map((g) => `${passnummerText(g.map((x) => x.nr))} behöver minst ${g[0].behover} minuter, och ${g.length === 1 ? 'passet' : 'passen'} är ${g[0].langd}. Boka längre tid ${g.length === 1 ? 'den dagen' : 'de dagarna'}, och kalenderfilen har ${g.length === 1 ? 'passet' : 'dem'} med sin längd.`).join(' ');
+}
 /** "9.20" ur "09:20". @param {string} s */
 export const tidText = (s) => `${Number(s.slice(0, 2))}.${s.slice(3, 5)}`;
 /** "9.20–10.00". @param {[string, string]} par */
@@ -4012,7 +4048,7 @@ export function planensDagar(val, pass) {
  * @returns {number[]}
  */
 export function passensMinuter(val, standard, plan) {
-  const langd = (t) => (t ? minuterAv(t[1]) - minuterAv(t[0]) : standard);
+  const langd = (t) => (t ? minuterMellan(t) : standard);
   // Med planen räknas planens pass, också före ett byte av dagar (Codex 2026-10-25), med sin tid ur roten, så att ett pass
   // med egen tid står med sin längd (passetsTid).
   if (plan?.pass.length) return [...new Set(plan.pass.map((p) => langd(passetsTid(val, p))))].sort((a, b) => a - b);
@@ -5260,7 +5296,7 @@ export function extraPassetsDag(plan, val) {
  * Kortskrivnings första pass på 25 minuter bokades på 15).
  * @param {{ titel: string, uppfoljning: { nar: string }[], fokus: (string | null)[], passet?: (p: Pass) => string, minuter?: (p: Pass) => number, langd?: (p: Pass) => number, extraPass?: { datum: string, text: string } }} info
  * @param {Plan} plan
- * @param {{ id: string, lank: (vecka?: number | 'fore') => string, namn?: string, nu: Date, tider?: Val['tider'], passtider?: Val['passtider'], elever?: { namn: string, fran?: string }[] }} o
+ * @param {{ id: string, lank: (vecka?: number | 'fore') => string, namn?: string, nu: Date, tider?: Val['tider'], passtider?: Val['passtider'], elever?: { namn: string, fran?: string }[], minuter?: number }} o minuter: planens passlängd utan klockslag
  */
 export function kalenderfil(info, plan, o) {
   const stamp = o.nu.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -5289,11 +5325,20 @@ export function kalenderfil(info, plan, o) {
     const tid = passetsTid(tiderna, p);
     // Händelsen har passets tid som veckan, sammanfattningen och texten till åtgärdsprogrammet, och säger som rutan när
     // passet behöver längre tid (samma sak överallt 2026-10-28: kalendern bokade längre än planen sa).
-    const behover = info.minuter?.(p) ?? 0;
+    // Det passet behöver är det sidan säger om passet (info.minuter), och alltid det metodens fält säger (passetBehover).
+    const behover = Math.max(info.minuter?.(p) ?? 0, passetBehover(plan, p));
     // Utan klockslag jämförs passet med sin längd i planen (användbarheten 2026-11-23: händelserna utan tid sa alla att passet
     // behövde längre tid).
-    const langre = behover > (tid ? minuterAv(tid[1]) - minuterAv(tid[0]) : info.langd?.(p) ?? behover) ? `\nPasset behöver minst ${behover} minuter. Boka längre tid den dagen.` : '';
-    handelse(`${o.id}-${passetsPlats(p)}`, p.datum, `${info.titel}, pass ${p.nr} av ${hogstaPassnr(plan)}${vem}`, `Vecka ${planveckansNamn(plan, v).plan} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), tid);
+    const forLangt = behover > (tid ? minuterMellan(tid) : info.langd?.(p) ?? behover);
+    // Ett pass med klockslag som behöver längre tid än planens pass har sin längd i händelsen, från passets början, och säger
+    // det (M9, användbarheten 2026-12-02: kalendern bokade planens 20 minuter för gruppreflektionens 30). Planens ruta säger
+    // samma pass när planen görs (langrePassText), så att planen och kalendern säger samma sak. Har läraren satt kortare
+    // klockslag än planens pass är det hennes val: händelsen har hennes tid och säger att passet behöver mer (samma sak
+    // överallt 2026-10-28). Utan klockslag är händelsen en heldag.
+    const forlangs = !!tid && forLangt && o.minuter !== undefined && behover > o.minuter;
+    const bokad = tid && forlangs ? /** @type {[string, string]} */ ([tid[0], plusMinuter(tid[0], behover)]) : tid;
+    const langre = !forLangt ? '' : forlangs ? `\nPasset behöver ${behover} minuter den här dagen. Händelsen är så lång.` : `\nPasset behöver minst ${behover} minuter. Boka längre tid den dagen.`;
+    handelse(`${o.id}-${passetsPlats(p)}`, p.datum, `${info.titel}, pass ${p.nr} av ${hogstaPassnr(plan)}${vem}`, `Vecka ${planveckansNamn(plan, v).plan} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), bokad);
   }
   // En versions extra pass före pass 1, med passets klockslag den dagen (extraPassetsDag).
   if (info.extraPass) handelse(`${o.id}-extra`, info.extraPass.datum, `${info.titel}: det extra passet före pass 1${vem}`, `${hel(info.extraPass.text)}\nFöre första passet i planen: ${o.lank('fore')}`, o.lank('fore'), rentaTider(o.tider)[String(veckodag(info.extraPass.datum))]);
