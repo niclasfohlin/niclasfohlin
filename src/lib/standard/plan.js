@@ -207,7 +207,8 @@ export function tolkaSteg(text) {
  */
 export function veckorI(text) {
   if (typeof text !== 'string') return null;
-  const m = utanFogar(text).trim().toLowerCase().match(new RegExp(String.raw`^vecka (\d+)(?:${STRECK}(\d+))?$`, 'u'));
+  // Ett mellanrum som metoden har skrivit som hårt, "Vecka 5", är ett mellanrum (K-850: "Vecka 5, v. 3" saknade "i insatsen").
+  const m = utanFogar(text).trim().toLowerCase().match(new RegExp(String.raw`^vecka\s(\d+)(?:${STRECK}(\d+))?$`, 'u'));
   if (!m) return null;
   const fran = Number(m[1]), till = Number(m[2] ?? m[1]);
   return till >= fran ? { fran, till } : null;

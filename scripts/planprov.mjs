@@ -2568,6 +2568,22 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sparr = (k) => !k.includes('behöver minst ${') && k.split('passetBehoverText(').length - 1 === 3 && k.includes('kortaPassen, kortare, langre]') && k.includes('plan.pass.filter((x) => x.datum >= idag)');
     ska('passet som är för kort: passets ruta, uppföljningen och Planen säger det ur roten, och Planen räknar bara pass som kommer', sparr(sidKod) && !sparr(sidKod.replace('passetBehoverText(behover, passetsMinuter(p))', 'x')) && !sparr(sidKod.replace('kortaPassen, kortare, langre]', 'kortare, langre]')) && !sparr(sidKod.replace('plan.pass.filter((x) => x.datum >= idag)', 'plan.pass')), sidKod.split('passetBehoverText(').length - 1);
   }
+  // 6. En uppföljningsrad som heter efter insatsens vecka heter "Vecka 5 i insatsen", också när metoden har skrivit mellanrummet som ett
+  // hårt (K-850: sammanfattningen skrev "Vecka 5, v. 3", som läses som att vecka 5 är v. 3; Relationell vägledning och Högläsning i
+  // par har "Vecka 5" med ett hårt mellanrum, som veckorI inte läste).
+  {
+    ska('veckorI läser ett hårt mellanrum som ett mellanrum', JSON.stringify(s.veckorI('Vecka\u00a05')) === '{"fran":5,"till":5}' && JSON.stringify(s.veckorI('vecka\u00a01–3')) === '{"fran":1,"till":3}' && s.veckorI('vecka5') === null && s.veckorI('Vecka') === null);
+    const utanI = planbara.flatMap(({ id, d }) => {
+      const m = s.metodplan(d).plan;
+      if (!m) return [];
+      const p = s.planera(m, s.forval(m, '2026-10-28')), info = { uppfoljning: d.uppfoljning.rader };
+      return p.uppfoljning.filter((u) => /^vecka\s\d+/i.test(d.uppfoljning.rader[u.rad].nar.trim()) && /^vecka\s\d+(?:\s*[–-]\s*\d+)?$/i.test(d.uppfoljning.rader[u.rad].nar.trim())).map((u) => s.uppfoljningensNamn(p, info, u.rad)).filter((n) => !/ i (insatsen|metoden)$/.test(n)).map((n) => `${id}: ${n}`);
+    });
+    ska('uppföljningsrader som heter efter en vecka säger i insatsen, i varje metod och med varje sorts mellanrum', !utanI.length, utanI);
+    const rv = metod('relationell-vagledning'), rvM = s.metodplan(rv).plan, rvP = s.planera(rvM, s.forval(rvM, '2026-10-28'));
+    const rvRader = s.uppfoljningensRader(rvP, { uppfoljning: rv.uppfoljning.rader });
+    ska('Relationell vägledning: Vecka 5 står som veckan i insatsen, och inte som en kalendervecka efter ett komma', rvRader.some((x) => /^Vecka\s5 i insatsen, v\. \d+$/.test(x)) && !rvRader.some((x) => /^Vecka\s5, v\./.test(x)), rvRader);
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
