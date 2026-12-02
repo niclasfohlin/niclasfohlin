@@ -1063,6 +1063,18 @@ if (tsMp) {
     const minne = new Map();
     globalThis.localStorage = { getItem: (k) => minne.get(k) ?? null, setItem: (k, v) => minne.set(k, String(v)), removeItem: (k) => minne.delete(k) };
     const sparad = lager.skrivPlanen(pagaende) && lager.skrivPlanen({ ...pagaende, namn: 'Andra' }) && lager.lasPlaner().planer.length === 1 && lager.lasPlaner().planer[0].namn === 'Andra';
+    // Rotprovet 2026-12-02, nr 9: kopian av datumen görs om för metodens planer när sidan öppnas, i båda lagren ur en rot
+    // (friskaUppKopiorna), bara i sidans samling och utan att planens tid för den senaste ändringen ändras. Prövat åt andra hållet.
+    {
+      const stod = lager.rensaPlan({ ...pagaende, id: 'abc129', samling: 'stodundervisning', namn: '' });
+      lager.skrivPlaner([{ ...pagaende, namn: '', andrad: '2026-11-01T10:00:00' }, stod]);
+      const nySchema = lager.schemaAv(ep, eval0);
+      const gjord = lager.friskaUppKopiorna('explicit-undervisning', 'metoder', () => ({ schema: nySchema }));
+      const efter = lager.lasPlaner().planer, ld = efter.find((p) => p.id === pagaende.id), st = efter.find((p) => p.id === 'abc129');
+      const ldR9 = readFileSync(join(rot, 'src/scripts/lardig.ts'), 'utf8'), plR9 = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+      const r9Sparr = (ld9, pl9) => /friskaUppKopiorna\(data\.id, 'metoder',/.test(ld9) && /friskaUppKopiorna\(data\.id, 'stodundervisning',/.test(pl9) && !/andraPlanerna\(/.test(pl9);
+      ska('lagringen: kopian av datumen görs om när sidan öppnas, i båda lagren och bara i sidans samling', gjord && JSON.stringify(ld?.schema) === JSON.stringify(nySchema) && ld?.andrad === '2026-11-01T10:00:00' && JSON.stringify(st?.schema) === JSON.stringify(stod.schema) && lager.friskaUppKopiorna('explicit-undervisning', 'metoder', () => null) && r9Sparr(ldR9, plR9) && !r9Sparr(ldR9.replace("friskaUppKopiorna(data.id, 'metoder',", "andraPlanerna(data.id, 'metoder',"), plR9), [ld?.schema?.veckor?.length, ld?.andrad]);
+    }
     delete globalThis.localStorage;
     ska('lagringen: en avslutad plan i Lär dig metoden, planen sparas och ersätter sig själv, och kopians ålder', lager.statusAv(avslutad, '2026-11-20') === 'avslutad' && lager.statusAv(pagaende, '2026-11-20') === 'pagaende' && lager.lageAv(avslutad, '2026-11-20').text === 'Du avslutade planen onsdag 18 november' && sparad && lager.kopiansAlder('2026-11-01T10:00:00', '2026-11-08') === 7 && lager.kopiansAlder(undefined, '2026-11-08') === null && JSON.stringify(Object.keys(lager.kopianOchSchemat(undefined, ep, eval0))) === '["schema"]' && lager.kopianOchSchemat('2026-11-01', ep, eval0).kopia === '2026-11-01', [lager.statusAv(avslutad, '2026-11-20'), lager.lageAv(avslutad, '2026-11-20')]);
     // Läget, en regel för sidan, listan och pdf:en (granskningen rot-3, fynd 2 och 3): ett lov veckan efter sista steget och en

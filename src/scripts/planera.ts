@@ -27,7 +27,7 @@ import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 import { ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD } from '../lib/standard/index.js';
 import { antalBockade, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
-import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, skrivPlaner, STATUSNAMN, type SparadPlan } from './insatser-lagring';
+import { friskaUppKopiorna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, skrivPlaner, STATUSNAMN, type SparadPlan } from './insatser-lagring';
 import { tidrad } from './tidrad';
 import { elevPdf, gruppPdf } from './planpdf';
 // Skalans knappar, linjen och nedladdningen, som Lär dig metoden ritar lika (K-628).
@@ -164,17 +164,14 @@ function spara(): boolean {
 // Kopian av datumen som metodbanken och metodens sida läser görs om när en plan öppnas, så att den följer metoden som den
 // är nu, också för en plan som kom som kopia från en annan metods sida (Codex 2026-10-24). Det görs för alla metodens planer
 // i webbläsaren, så att en plan som en äldre version sparade får planens sista dag och läget i Dina insatser räknas rätt
-// (Codex 2026-10-25). Det är ingen ändring av planen, så tiden för den senaste ändringen och ordningen står kvar.
+// (Codex 2026-10-25), ur lagringens rot, som Lär dig metoden också läser (friskaUppKopiorna; rotprovet 2026-12-02, nr 9).
 function friskaUpp() {
-  // Ur planerna som de är när det görs (andraPlanerna), så att en annan fliks plan aldrig skrivs tillbaka som den var (K-851).
-  andraPlanerna((p) => {
-    if (p.metod !== data.id) return p;
+  friskaUppKopiorna(data.id, 'stodundervisning', (p) => {
     const egen = aktiv.sparad && p.id === aktiv.id;
     const val = egen ? aktiv.val : lasVal(p.val)?.val;
-    if (!val) return p;
+    if (!val) return null;
     const pl = egen ? plan : planera(mpFor(val), val);
-    const ny = { ...p, schema: schemaAv(pl, val), bockade: egen ? bockade() : antalBockade(pl, p.foljd?.gjorda) };
-    return JSON.stringify([p.schema, p.bockade]) === JSON.stringify([ny.schema, ny.bockade]) ? p : ny;
+    return { schema: schemaAv(pl, val), bockade: egen ? bockade() : antalBockade(pl, p.foljd?.gjorda) };
   });
 }
 // Adressen bär valen, men inte veckan läraren har bläddrat till, så att sidan öppnar veckan gruppen är i nästa gång. En plan

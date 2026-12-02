@@ -374,6 +374,21 @@ export function andraPlanerna(fn: (p: SparadPlan) => SparadPlan): boolean {
   const planer = lasPlaner().planer, nya = planer.map(fn);
   return nya.some((p, i) => p !== planer[i]) ? skrivPlaner(nya) : true;
 }
+/**
+ * Kopian av datumen som listorna läser görs om för metodens planer när sidan öppnas, i båda lagren, så att Dina planer och appens
+ * lista följer metoden som den är nu, också efter ett omtag av metoden (Codex 2026-10-24 och 2026-10-25; rotprovet 2026-12-02,
+ * nr 9: Lär dig metoden gjorde aldrig om kopian). kopia räknar kopian ur en plan med sidans motor, eller ger null när planens val
+ * inte går att läsa. Det är ingen ändring av planen, så tiden för den senaste ändringen och ordningen står kvar.
+ */
+export function friskaUppKopiorna(metod: string, samling: Samling, kopia: (p: SparadPlan) => Pick<SparadPlan, 'schema'> & Partial<Pick<SparadPlan, 'bockade'>> | null): boolean {
+  return andraPlanerna((p) => {
+    if (p.metod !== metod || samlingen(p) !== samling) return p;
+    const k = kopia(p);
+    if (!k) return p;
+    const ny = { ...p, ...k };
+    return JSON.stringify([p.schema, p.bockade]) === JSON.stringify([ny.schema, ny.bockade]) ? p : ny;
+  });
+}
 
 /** Ett nytt id för en plan, sex tecken. Det står i länken, så att samma plan känns igen på en annan enhet. */
 export const nyttId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
