@@ -127,6 +127,8 @@ export declare const dagAv: (d: unknown) => string;
 export declare function veckornaMedDatum(text: string, plan: Plan): string;
 /** Ritas linjen: den har två kryss. */
 export declare const linjenRitas: (l: { varden: (number | undefined)[] }) => boolean;
+/** Lärarens linje i en mening när den inte ritas, på sidan och i pdf:en. Tom när linjen ritas. */
+export declare const linjensText: (l: { varden: (number | undefined)[]; skala: { till: number } }, axel: { text: string }[]) => string;
 /** Ett tal med lika många decimaler som de andra i en kolumn. */
 export declare const medDecimaler: (n: number, decimaler?: number) => string;
 /** Läsvägen före första lektionen: delarna med ankarna och tiden i minuter. */
@@ -359,15 +361,21 @@ export declare const lovetLast: (mandag: string, sista: string | undefined) => b
 /** Lovveckorna i en mening, "Lov v. 48–49."; tom utan lov. */
 export declare const lovetsText: (lov: string[]) => string;
 export declare function efterStegen(plan: Plan, val: Val, f: Foljd, idag: string): string[];
+/** Skattningen efter stegen i en mening: veckan den gäller, och i veckan mellan två skattningar om den är gjord och när nästa är. */
+export declare function efterSkattningensText(plan: Plan, val: Val, f: Foljd, w: { mandag: string; namn: { text: string } }, idag: string): string;
 export declare function larDigetsVeckor(plan: Plan, val: Val, f: Foljd, idag: string): LarDigVecka[];
 export declare const larDigetsFas: (plan: Plan, idag: string) => 'fore' | 'under' | 'efter';
 export declare const forstaLektionensMening: (namn: string, forsta: string, idag: string, mandag?: string) => string;
 export declare const forensMening: (fran: string, forsta: string, idag: string) => string;
 /** Var läraren är i Lär dig metoden, en regel för sidan, listan och pdf:en. */
-export declare function larDigetsLaget(p: { forsta: string | null; mandagar: string[]; efter: string; avslutad?: boolean }, idag: string): { fas: 'fore' | 'under' | 'efter'; vecka: number | null; lage: 'kommande' | 'pagaende' | 'avslutad' };
+export declare function larDigetsLaget(p: { forsta: string | null; mandagar: string[]; efter: string; avslutad?: boolean }, idag: string): { fas: 'fore' | 'under' | 'efter'; vecka: number | null; mellan: boolean; lage: 'kommande' | 'pagaende' | 'avslutad' };
 export declare const larDigetsLagetFor: (plan: Plan, idag: string, avslutad?: boolean) => ReturnType<typeof larDigetsLaget>;
+/** Steget som kommer efter en vecka utan steg, som ett lov, i en mening, för raden överst och listan med planerna. */
+export declare const nastaStegetsText: (o: { lov: boolean; nummer: number; antal?: number; namn?: string; mandag: string }) => string;
 /** Hur ofta läraren skattar efter stegen, i ord. */
 export declare const efterStegensTakt: () => string;
+/** Vad svaret Inte än gör med stegen, i en mening, för ingressen och Din plan; med metodens veckor fasta följer steget med in i nästa vecka. */
+export declare const stegensGang: (utanUpprepa?: boolean) => string;
 export declare const uppfoljningIDatumordning: <T extends { tillfallen: { datum: string }[] }>(lista: T[]) => T[];
 /** Stegen i Lär dig metoden: antalet, ett stegs nummer och om veckan har det sista steget. */
 export declare const larDigetsSteg: (plan: { veckor: { nr?: number; steg?: number | null }[] }) => { antal: number; rad: (v: { nr?: number; steg?: number | null }) => number | null; nummer: (v: { nr?: number; steg?: number | null }) => number; sista: (v: { nr?: number; steg?: number | null }) => boolean };
@@ -381,12 +389,14 @@ export declare const larDigetsForval: (mp: Metodplan, idag: string) => Val;
 export declare function larDigetsNu(plan: Plan, veckor: LarDigVecka[], idag: string): number | null;
 /** Det som inte kom med när läraren skrev klasserna, i en mening. */
 export declare function klasslistansBesked(text: string): string;
-/** Dagen planen börjar på i Lär dig metoden, efter metodens slag. */
-export declare const planensStart: (d: Record<string, any>) => string;
+/** Dagen planen börjar på i Lär dig metoden, efter metodens slag, och första lektionen i en variant med egna veckor. */
+export declare const planensStart: (d: Record<string, any>, variant?: { progression?: unknown }) => string;
+/** Gäller raden eller tidsschemats variant första lektionen (nar: första lektionen)? */
+export declare const arForstaLektionen: (nar: unknown) => boolean;
+/** Etiketten på planens rad om en lektion i Lär dig metoden: första lektionen med startens namn, och passets korta namn efter ett kolon. */
+export declare const passetsEtikett: (p: { nar: string; kort?: string }, start: string) => string;
 /** Den första hela lektionen när den kommer efter vecka 1, med metodens mening och veckan. */
 export declare function forstaHelaLektionen(d: Record<string, any>): { namn: string; text: string; vecka: number } | null;
-/** Namnet på rutan med planens rad om första lektionen, efter metodens slag. */
-export declare const forstaVeckansNamn: (d: Record<string, any>) => string;
 /** Är två namn på en klass nästan lika, som en rättning. */
 export declare function namnenNastanLika(a: string, b: string): boolean;
 /** Namnlistan, en rot för elevlistan och klasslistan: listan med id ur det läraren skriver, med de lämnade, frågorna och det som inte kom med. */
@@ -405,7 +415,7 @@ export type Klasstabell = { veckor: number[]; rader: { id: string; namn: string;
 export type LarDigAvslut = { datum: string; not?: string; fas: 'fore' | 'under' | 'efter'; steg: number | null; antal: number };
 export type LarDigSammanstallning = { fas: 'fore' | 'under' | 'efter'; nu: number | null; dag: string; harNagot: boolean; mal: string; veckor: LarDigSammanstallningsvecka[]; kommenterade: LarDigSammanstallningsvecka[]; linjer: { namn: string; skala: Skala; regler: (Regel & { rad: number })[]; varden: (number | undefined)[]; galler: number[][] }[]; stegen: { nummer: number; steg: number | null; veckor: number; pagar: boolean }[]; kvar: { nummer: number; steg: number | null }[]; lov: string[]; axel: Veckonamn[]; spann: { fran: string; till: string } | null; klasserna: string; klassernasRubrik: string; klasstabell: Klasstabell; stallentabell: Stallentabell; mitt: LarDigMittI | null; mittSvar: { id: string; namn: string; text: string; snitt?: number; veckor?: string; hittills?: string }[]; avslut: LarDigAvslut | null };
 export declare function larDigSammanstallning(plan: Plan, val: Val, f: Foljd, idag: string): LarDigSammanstallning;
-export declare const larDigetsRegler: (s: LarDigSammanstallning, rader: { nar: string }[]) => { rad: number; text: string }[];
+export declare const larDigetsRegler: (s: LarDigSammanstallning) => { rad: number; text: string }[];
 /** Regeln som gällde i en vecka på linjen. */
 export declare const regelnIVeckan: <R extends Regel>(l: { regler: R[]; galler: number[][] }, i: number) => R | undefined;
 /** Ett steg som läraren har tagit, i en mening. */
@@ -426,10 +436,14 @@ export declare const larDigetsKvar: (s: { kvar: { nummer: number; steg: number |
 export declare const medVardet: <T>(tabell: Record<string, Record<string, T>> | undefined, rad: string, kolumn: string, varde: T | undefined) => Record<string, Record<string, T>>;
 /** Svaret på Gick det? med stegets fråga: "… Ja." eller "… Inte än." */
 export declare const gickDetSvaret: (fraga: string | undefined, svar: 'ja' | 'inte') => string;
+/** En vecka under Kommentarerna i sammanställningen, färdig för sidan och pdf:en: rubriken och raderna, med klassen på klassernas rader. */
+export declare const veckansKommentarer: (w: { namn: { Text: string }; steg?: number | null; efter: boolean; gick?: 'ja' | 'inte'; kommentar?: string; noter: { namn: string; text: string }[] }, rubriker: string[], fragor: string[]) => { rubrik: string; rader: { klass?: string; text: string }[] };
 /** Meningen sist i Lär dig metodens sammanställning. */
 export declare const SKATTNINGARNAS_GRANS: string;
 /** Frågan vid klassens knappar: "Hur gick det i 7B den här veckan?" */
 export declare const klassensFraga: (namn: string) => string;
+/** Klassen när läraren har en klass och Klasserna annars. */
+export declare const klassernasOrd: (antal: number) => 'Klassen' | 'Klasserna';
 /** Klasserna vecka för vecka, med talen och klassens medel. */
 export declare function klassernasTabell(veckor: { mandag: string }[], f: Foljd): Klasstabell;
 /** Lektionerna där läraren lade in ställena i ett lager, vecka för vecka: veckornas plats i sammanställningen, och en rad per klass, och Mina lektioner, med Ja i veckorna (K-741). */
@@ -443,7 +457,7 @@ export declare const klassensEtikett: (k: { namn: string; borta?: boolean }) => 
 export declare const inlagdaFragan: (stallen: string[], val?: { grepp?: boolean }) => string;
 /** En klass, eller Mina lektioner, in eller ut ur veckans svar. */
 export declare const vaxlaInlagt: (inlagt: Record<string, Record<string, true>> | undefined, mandag: string, id: string) => Record<string, Record<string, true>>;
-/** Rubriken och meningen över tabellen Lektionerna med ställena. */
+/** Rubriken och meningen över tabellen med klasserna där veckans ställen kom in i lagret. */
 export declare const STALLENAS_TABELL: { readonly rubrik: string; readonly text: string; readonly tom: string };
 export declare function larDigetsKlasser(f: Foljd): string;
 export declare function larDigetsSpann(plan: Plan, f: Foljd): { fran: string; till: string } | null;
@@ -468,6 +482,8 @@ export declare const larDigetsMetodplan: (data: { tid: string; period: string; p
 export declare function svaraGickDet(plan: Plan, val: Val, f: Foljd, mandag: string, svar: 'ja' | 'inte' | undefined, o?: { utanUpprepa?: boolean }): { val: Val; gick: Record<string, 'ja' | 'inte'>; andrad: boolean; last: boolean };
 /** Om Gick det? frågas i veckan: i stegets sista vecka i planen. */
 export declare const fragarGickDet: (plan: Plan, v: { nr?: number; steg?: number | null }) => boolean;
+/** Frågar veckans stund Gick det? i dag: i stegets sista vecka, från veckans sista skoldag. */
+export declare const fragarGickDetNu: (plan: Plan, v: { nr?: number; steg?: number | null; mandag: string }, idag: string) => boolean;
 /** Stegets sista vecka i planen. */
 export declare const stegetsSistaVecka: (plan: Plan, v: { nr?: number; steg?: number | null }) => PlanVecka | null;
 export declare function obesvaradVecka(plan: Plan, f: Foljd, idag: string, skapad?: string): PlanVecka | null;
@@ -590,6 +606,8 @@ export declare function passensMinuter(val: Val, standard: number, plan?: { pass
 export declare const minuterText: (minuter: number[]) => string;
 /** Ett mål som läraren har skrivit, rensat: en rad, högst 200 tecken. */
 export declare const rentMal: (s: unknown) => string;
+/** Målet efter ett tryck på en av kärnans rader i Lär dig metoden, och målet som trycket tog bort, som sidan säger med Ångra. */
+export declare const malEfterKarnan: (forut: string | undefined, karnan: string) => { mal: string | undefined; borta: string | undefined };
 /** Målet som en mening med stor bokstav och punkt. */
 export declare const malText: (mal?: string) => string;
 /** En text där elevlistans namn och förnamn har blivit "en elev". */
@@ -835,6 +853,10 @@ export declare function delarnasText(del: { id: string; rad: string; text: strin
 export declare function utfallensGranser(n: number): { nastanAlla: number; deFlesta: [number, number]; halften: number };
 /** Utfallens namn i beslutsstället, i ordning. */
 export declare const UTFALLEN: readonly [{ id: 'nastanAlla'; namn: 'Nästan alla kan' }, { id: 'deFlesta'; namn: 'De flesta kan' }, { id: 'halften'; namn: 'Hälften eller färre kan' }];
+/** Formen på de fält i en undervisningsmetod som spärrarna och Lär dig metoden läser: listor med objekt, listor med texter, texter och texter som krävs, med [] för varje rad. */
+export declare const UNDERVISNINGSMETODENS_FORM: Readonly<{ listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[]; kravListor: readonly string[] }>;
+/** Fälten som har en annan form än formen säger, med vägen och vad som är fel. Tom när formen stämmer. */
+export declare function formensFel(d: unknown, form: { listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[]; kravListor?: readonly string[] }): string[];
 /** Det som saknas eller har fel form i en undervisningsmetods fil för att sajten ska kunna visa den. Tom lista när allt finns. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function undervisningsmetodensFel(d: Record<string, any>): string[];
@@ -978,6 +1000,8 @@ export declare const lagretsRutiner: (lagret: { ram: string; rutiner?: Record<st
 export declare const lagretsNya: (lagret: { veckor: Record<string, string[]> }, vecka: string | undefined, forra: string | undefined) => string[];
 /** Skalan som HTML, en rot för remsan i del 2 och veckorna i Lär dig metoden. */
 export declare const lagretsSkalaHtml: (skala: { namn: string; ram?: true; minuter: number }[]) => string;
+/** Lektionens längd som läraren kan skriva i ett lager i Lär dig metoden: den kortaste rymmer alla ställen och fem minuter, och den längsta är 120. */
+export declare const lektionensGranser: (lagret: { minuter: number; ram: string; stallen: { namn: string; var: string; min: number; max: number }[]; grepp?: string[] }) => { min: number; max: number };
 /** Ställets plats och minuter: "mitt i, 5–7 min". */
 export declare const stalletsTid: (x: { var: string; min: number; max: number }) => string;
 /** Felen i det en metod hänvisar till: ett id som inte finns, och ett id som är en metod i båda samlingarna. */
@@ -1013,6 +1037,8 @@ export declare const metodensFilmnamn: (d: { film?: unknown; filmer?: { nr: numb
 export declare function forstaLektionensMinuter(d: Record<string, any>, nar?: string): { fas: string; tid: string; fraser: string[] }[];
 /** Ankaret för en vecka på metodens sida, i metodens veckor eller en variants egna. */
 export declare const veckansAnkare: (vecka: string | number, variant?: string) => string;
+/** Rutinerna i ett steg i Lär dig metoden, de som metoden lägger i stegets vecka, i varje vecka steget pågår. */
+export declare const stegetsRutiner: <R extends { vecka: number | string }>(rutiner: R[], vecka: string | number | undefined) => R[];
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess nar. */
 export declare const variantensAnkare: (nar: string) => string;
 /** Metodens varianter i valets ordning, där den första är metoden själv (K-836). */

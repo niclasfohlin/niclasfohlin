@@ -1028,6 +1028,14 @@ export const stegetsNamn = (skala, x) => skala.steg.find((s) => x >= s.fran && x
 export const iSkalan = (x, skala) => Number.isInteger(x) && /** @type {number} */ (x) >= skala.fran && /** @type {number} */ (x) <= skala.till;
 /** Ritas linjen: den har två kryss, så att den säger mer än ett tal, lika på sidan och i pdf:en, och Vad linjerna säger står bara då (den kalla läsaren 2026-10-30, nr 5). @param {{ varden: (number | undefined)[] }} l */
 export const linjenRitas = (l) => l.varden.filter((x) => x !== undefined).length >= 2;
+/**
+ * Lärarens linje i en mening när den inte ritas (linjenRitas), i sammanställningen på sidan och i pdf:en: "Skattad en gång,
+ * vecka 1 (v. 3): 6 av 10." med ett kryss och "Inte skattad än." utan. Tom när linjen ritas (rotprovet 2026-12-02, nr 6:
+ * sammanställningen på sidan ritade linjen med ett kryss, och pdf:en skrev meningen).
+ * @param {{ varden: (number | undefined)[], skala: { till: number } }} l
+ * @param {{ text: string }[]} axel veckornas namn på linjens axel
+ */
+export const linjensText = (l, axel) => { if (linjenRitas(l)) return ''; const i = l.varden.findIndex((x) => x !== undefined); return i >= 0 ? `Skattad en gång, ${axel[i]?.text ?? ''}: ${l.varden[i]} av ${l.skala.till}.` : 'Inte skattad än.'; };
 /** Regeln som gällde i en vecka på linjen, den första när två gäller, eller ingen (granskningen rot-3, fynd 9). @param {{ regler: (Regel & { rad: number })[], galler: number[][] }} l @param {number} i veckans plats */
 export const regelnIVeckan = (l, i) => (l.galler[i]?.length ? l.regler[l.galler[i][0]] : undefined);
 export const skattningensGranser = (s) => [...new Set(s.regler.flatMap((r) => ('grans' in r ? [r.grans] : [])))].sort((a, b) => a - b);
@@ -1356,6 +1364,24 @@ export function efterStegen(plan, val, f, idag) {
   }
   return [...ut].sort();
 }
+/**
+ * Skattningen efter stegen i en mening, ovanför veckans stund under Efter stegen: veckan den gäller, och i veckan mellan två
+ * skattningar om den är gjord och när nästa är, så att läraren ser vilken skattning som gäller i dag (Lär dig metoden 2026-12-02,
+ * P2: i v. 11 stod "Skattningen efter stegen (v. 10)" utan att säga att den inte var gjord eller när nästa kom).
+ * @param {Plan} plan
+ * @param {Val} val
+ * @param {Foljd} f
+ * @param {{ mandag: string, namn: { text: string } }} w veckan efter stegen som stunden visar
+ * @param {string} idag
+ */
+export function efterSkattningensText(plan, val, f, w, idag) {
+  const veckan = mandagen(idag);
+  if (veckan <= w.mandag) return `Skattningen ${w.namn.text}.`;
+  const gjord = Object.values(f.matt ?? {}).some((x) => x?.[w.mandag] !== undefined);
+  const nasta = efterStegen(plan, val, f, plusDagar(veckan, 7 * EFTER_STEGEN_VAR)).find((m) => m > veckan);
+  const namn = nasta ? larDigetsNamn({ innehall: 0, vecka: isoVecka(nasta).vecka, efter: true }).text : '';
+  return `Skattningen ${w.namn.text} ${gjord ? 'är gjord' : 'är inte gjord än, och du kan göra den här'}.${namn ? ` Nästa är ${namn}.` : ''}`;
+}
 
 /**
  * Lärarens veckor i Lär dig metoden: stegen i planen, med stegets rad i progressionen och vilken gång steget tas, och sedan
@@ -1421,21 +1447,37 @@ export const larDigetsFas = (plan, idag) => larDigetsLagetFor(plan, idag).fas;
 /**
  * Var läraren är i Lär dig metoden, en regel för sidan, listan med planerna och pdf:en (granskningen rot-3, fynd 2 och 3): Före
  * till första lektionen, Efter från veckan efter stegen, och annars stegens vecka som pågår, nästa under ett lov och den sista
- * när stegen är slut. Läget som märke: Avslutad när läraren har avslutat planen, Kommande i Före och annars Pågående.
- * Värdena är de som både planen och kopian av den i lagringen har.
+ * när stegen är slut. mellan säger att veckan i dag inte har något steg, som under ett lov, och att vecka är steget som kommer
+ * (Lär dig metoden 2026-12-02 och K-648: raden överst och listan sa "Nu: steg 2" under ett jullov). Läget som märke: Avslutad
+ * när läraren har avslutat planen, Kommande i Före och annars Pågående. Värdena är de som både planen och kopian av den i
+ * lagringen har.
  * @param {{ forsta: string | null, mandagar: string[], efter: string, avslutad?: boolean }} p
  * @param {string} idag
- * @returns {{ fas: 'fore' | 'under' | 'efter', vecka: number | null, lage: 'kommande' | 'pagaende' | 'avslutad' }}
+ * @returns {{ fas: 'fore' | 'under' | 'efter', vecka: number | null, mellan: boolean, lage: 'kommande' | 'pagaende' | 'avslutad' }}
  */
 export function larDigetsLaget(p, idag) {
   const fas = !p.forsta || idag < p.forsta ? 'fore' : idag >= p.efter ? 'efter' : 'under';
   const i = p.mandagar.findIndex((m) => idag <= skolveckan(m).sondag);
-  return { fas, vecka: fas === 'under' && p.mandagar.length ? (i >= 0 ? i : p.mandagar.length - 1) + 1 : null, lage: p.avslutad ? 'avslutad' : fas === 'fore' ? 'kommande' : 'pagaende' };
+  return { fas, vecka: fas === 'under' && p.mandagar.length ? (i >= 0 ? i : p.mandagar.length - 1) + 1 : null, mellan: fas === 'under' && i >= 0 && idag < p.mandagar[i], lage: p.avslutad ? 'avslutad' : fas === 'fore' ? 'kommande' : 'pagaende' };
 }
+/**
+ * Steget som kommer efter en vecka utan steg, som ett lov, i en mening, en rot för raden överst och listan med planerna: "Lov
+ * nu. Steg 2 av 5, Träningen: Hjälpens trappa, börjar v. 1." Utan antalet och namnet "Lov nu. Steg 2 börjar v. 1."
+ * @param {{ lov: boolean, nummer: number, antal?: number, namn?: string, mandag: string }} o mandag är stegets måndag
+ */
+export const nastaStegetsText = (o) => `${o.lov ? 'Lov' : 'Uppehåll'} nu. Steg ${o.nummer}${o.antal ? ` av ${o.antal}` : ''}${o.namn ? `, ${o.namn},` : ''} börjar ${kalendervecka(isoVecka(o.mandag).vecka)}.`;
 /** Läget ur planen. @param {Plan} plan @param {string} idag @param {boolean} [avslutad] */
 export const larDigetsLagetFor = (plan, idag, avslutad = false) => larDigetsLaget({ forsta: forstaLektionen(plan), mandagar: plan.veckor.map((v) => v.mandag), efter: plan.efter, avslutad }, idag);
 /** Hur ofta läraren skattar efter stegen, i ord, ur EFTER_STEGEN_VAR (granskningen rot-3, fynd 19). */
 export const efterStegensTakt = () => (EFTER_STEGEN_VAR === 1 ? 'varje vecka' : EFTER_STEGEN_VAR === 2 ? 'varannan vecka' : `var ${ORDNINGSTAL[EFTER_STEGEN_VAR]} vecka`);
+/**
+ * Vad svaret Inte än gör med stegen, i en mening, en rot för sidans ingress och Din plan: steget får en vecka till, och med
+ * metodens veckor fasta (plan.utanUpprepa, svaraGickDet) följer steget med in i nästa vecka (Lär dig metoden 2026-12-02, P2:
+ * Värdeskapande lärande sa "Varje steg tar en vecka eller längre" och "Nästa steg kommer när det här sitter", fast veckorna ligger
+ * fast och stegen följer kalendern när läraren inte svarar).
+ * @param {boolean} [utanUpprepa]
+ */
+export const stegensGang = (utanUpprepa = false) => `Sitter ett steg inte, svarar du Inte än, så ${utanUpprepa ? 'följer det med in i nästa vecka, och veckorna efter ligger kvar' : 'får det en vecka till'}.`;
 /**
  * Uppföljningens rader i datumordning efter första tillfället, och i metodens ordning när dagen är densamma. Med start i
  * november kommer Nästa termin före Sex veckor senare (andra ögat, den kalla läsaren och riggen på Reciprok undervisning
@@ -1667,7 +1709,10 @@ export function larDigSammanstallning(plan, val, f, idag) {
   const iSteget = fas === 'under' && nu ? st.nummer(plan.veckor[nu - 1]) : undefined;
   /** @type {{ nummer: number, steg: number | null, veckor: number, pagar: boolean }[]} */
   const stegen = [];
-  for (const v of veckor.filter((x) => !x.efter && x.mandag <= dag)) { const nummer = st.nummer(v), g = stegen.find((x) => x.nummer === nummer); if (g) g.veckor += 1; else stegen.push({ nummer, steg: st.rad(v), veckor: 1, pagar: !f.avslut && nummer === iSteget }); }
+  // Ett steg som läraren har svarat Ja på i stegets sista vecka pågår inte, också samma fredag (utskrifterna 2026-12-02, P3: pdf:en
+  // sa "pågår" om ett steg med svaret Ja, och sidan sa nästa vecka).
+  const klart = (/** @type {{ nr?: number, steg?: number | null }} */ v) => { const sv = stegetsSistaVecka(plan, v); return !!sv && f.gick?.[sv.mandag] === 'ja'; };
+  for (const v of veckor.filter((x) => !x.efter && x.mandag <= dag)) { const nummer = st.nummer(v), g = stegen.find((x) => x.nummer === nummer); if (g) g.veckor += 1; else stegen.push({ nummer, steg: st.rad(v), veckor: 1, pagar: !f.avslut && nummer === iSteget && !klart(v) }); }
   /** @type {{ nummer: number, steg: number | null }[]} */
   const kvar = [];
   for (const v of veckor.filter((x) => !x.efter && x.mandag > dag)) { const nummer = st.nummer(v); if (!stegen.some((x) => x.nummer === nummer) && !kvar.some((x) => x.nummer === nummer)) kvar.push({ nummer, steg: st.rad(v) }); }
@@ -1694,7 +1739,7 @@ export function larDigSammanstallning(plan, val, f, idag) {
     spann: larDigetsSpann(plan, f),
     klasserna: larDigetsKlasser(f),
     // Rubriken för raden, Klassen när läraren har en klass och Klasserna annars (Lina, kall läsare 2026-11-08: "Klasserna 4A.").
-    klassernasRubrik: (f.klasser ?? []).length === 1 ? 'Klassen' : 'Klasserna',
+    klassernasRubrik: klassernasOrd((f.klasser ?? []).length),
     klasstabell: klassernasTabell(axeln, f),
     stallentabell: stallenasTabell(axeln, f),
     mitt,
@@ -1740,10 +1785,31 @@ export const stegetsRad = (x, rubriker) => `Steg ${x.nummer}: ${x.steg !== null 
 export const klassernasSkalaText = () => mening(`Hur det gick i klassen: ${skalansAndarText(KLASSERNAS_SKALA, KLASSERNAS_SKALA)}`);
 /** Svaret på Gick det? med stegets fråga, i sammanställningen och pdf:en: "Visar nästan alla på signalen inom tio sekunder? Ja." @param {string | undefined} fraga @param {'ja' | 'inte'} svar */
 export const gickDetSvaret = (fraga, svar) => `${fraga || 'Gick det?'} ${svar === 'ja' ? 'Ja.' : 'Inte än.'}`;
+/**
+ * En vecka under Kommentarerna i sammanställningen, färdig för sidan och pdf:en (rotprovet 2026-12-02, nr 32, och K-846: sidan
+ * skrev kommentaren och klassens rad som de var, och pdf:en med punkt sist och klassen före): rubriken med veckan och stegets
+ * namn, och raderna, svaret på Gick det? med stegets fråga, veckans kommentar och klassernas rader med klassen, som meningar.
+ * @param {{ namn: { Text: string }, steg?: number | null, efter: boolean, gick?: 'ja' | 'inte', kommentar?: string, noter: { namn: string, text: string }[] }} w
+ * @param {string[]} rubriker stegens namn i progressionens ordning
+ * @param {string[]} fragor stegens fråga till Gick det? i samma ordning
+ * @returns {{ rubrik: string, rader: { klass?: string, text: string }[] }}
+ */
+export const veckansKommentarer = (w, rubriker, fragor) => {
+  const steg = w.steg ?? null;
+  return {
+    rubrik: `${w.namn.Text}${steg !== null && rubriker[steg] ? `, ${rubriker[steg]}` : ''}`,
+    rader: [...(w.gick && !w.efter ? [{ text: gickDetSvaret(steg !== null ? fragor[steg] : undefined, w.gick) }] : []), ...(w.kommentar ? [{ text: mening(w.kommentar) }] : []), ...w.noter.map((x) => ({ klass: x.namn, text: mening(x.text) }))],
+  };
+};
 /** Meningen sist i sammanställningen, på sidan och i pdf:en. */
 export const SKATTNINGARNAS_GRANS = 'Skattningarna är dina egna och stöder dina beslut vecka för vecka. En förändring i dem visar inte metodens effekt.';
 /** Frågan vid klassens knappar. @param {string} namn klassens namn */
 export const klassensFraga = (namn) => `Hur gick det i ${namn} den här veckan?`;
+/**
+ * Klassen när läraren har en klass och Klasserna annars, en rot för sammanställningens rad och veckans etiketter (Lina, kall
+ * läsare 2026-11-08: "Klasserna 4A.", och K-845: "Klasserna lär sig" med en klass). @param {number} antal
+ */
+export const klassernasOrd = (antal) => (antal === 1 ? 'Klassen' : 'Klasserna');
 /**
  * Klasserna vecka för vecka, till sammanställningen på sidan och i pdf:en: varje klass med minst en skattning, också en
  * borttagen, med talen i veckorna där någon klass är skattad och klassens medel (medel). Inget tal sägs bara med en färg.
@@ -1800,8 +1866,11 @@ export function stallenasTabell(veckor, f) {
   const kolumner = veckor.flatMap((_, i) => (rader.some((r) => r.ja[i]) ? [i] : []));
   return { veckor: kolumner, rader: rader.map((r) => ({ id: r.id, etikett: r.etikett, ja: kolumner.map((i) => r.ja[i]) })) };
 }
-/** Meningen över tabellen, på sidan och i pdf:en. */
-export const STALLENAS_TABELL = Object.freeze({ rubrik: 'Lektionerna med ställena', text: 'Ja betyder att det som veckans stund frågade om kom in i klassens lektioner den veckan. En tom ruta betyder att du inte tryckte på klassen.', tom: 'inget svar' });
+/**
+ * Rubriken och meningen över tabellen, på sidan och i pdf:en. Rubriken säger det stunden frågade, i vilka klasser det kom in, och
+ * inte metodens ord ställena, som den som får pdf:en inte känner (Lär dig metoden 2026-12-02, P3).
+ */
+export const STALLENAS_TABELL = Object.freeze({ rubrik: 'Klasserna där det kom in', text: 'Ja betyder att det som veckans stund frågade om kom in i klassens lektioner den veckan. En tom ruta betyder att du inte tryckte på klassen.', tom: 'inget svar' });
 /**
  * Raden Klasserna i sammanställningen, på sidan och i pdf:en, med det tabellen visar (B11): klasserna i listan, och de
  * borttagna, som står kvar med det läraren förde in (klasserUrText). Tom utan klasser.
@@ -1918,12 +1987,13 @@ export const ANLEDNINGENS_LANGD = 200;
  */
 export const larDigetsMetodplan = (data) => metodplan(/** @type {any} */ ({ tid: data.tid, period: data.period, progression: data.progression, uppfoljning: data.uppfoljning, plan: { passen: data.passen, skattningar: data.skattningar } }));
 /**
- * Reglerna som gällde i lärarens linjer, som det som hände, med uppföljningens rad och veckan: "Om du är osäker på metoden:
- * under 5 i två veckor utan att stiga, till och med vecka 2 (v. 47)". Gäller två regler samma vecka står den första.
+ * Reglerna som gällde i lärarens linjer, som det som hände, med uppföljningens rad och veckan: "Under 5 i två veckor i rad,
+ * till och med vecka 2 (v. 47), och metodens råd står under." Rådet står under meningen med uppföljningens rad, på sidan och i
+ * pdf:en, så att meningen säger vad som hände och inte radens namn en gång till (Lär dig metoden 2026-12-02, P3: "Om du är
+ * osäker på metoden: under 5 …" stod utan förklaring). Gäller två regler samma vecka står den första.
  * @param {ReturnType<typeof larDigSammanstallning>} s
- * @param {{ nar: string }[]} rader uppföljningens rader
  */
-export const larDigetsRegler = (s, rader) => s.linjer.flatMap((l) => l.galler.flatMap((_, i) => { const r = regelnIVeckan(l, i); return r ? [{ rad: r.rad, text: `${rader[r.rad]?.nar ?? ''}: ${regelnIOrd(r)}, till och med ${s.veckor[i].namn.text}` }] : []; }));
+export const larDigetsRegler = (s) => s.linjer.flatMap((l) => l.galler.flatMap((_, i) => { const r = regelnIVeckan(l, i); return r ? [{ rad: r.rad, text: `${stor(regelnIOrd(r))}, till och med ${s.veckor[i].namn.text}, och metodens råd står under.` }] : []; }));
 
 /**
  * Lärarens svar på Gick det? i en vecka, och vad det gör med planen: Inte än ger steget en vecka till, ett annat svar tar
@@ -1983,7 +2053,10 @@ export function gickDetsFoljd(plan, mandag, svar, rubriker, last = false, utanUp
   if (svar === 'inte') return sista.nr > v.nr ? `Steget får en vecka till: ${planveckansNamn(plan, sista).text}.` : last ? GICK_LAST : 'Steget står kvar till nästa vecka.';
   const nasta = plan.veckor[v.nr];
   const r = nasta ? larDigetsSteg(plan).rad(nasta) : null;
-  return nasta ? `Nästa vecka: ${planveckansNamn(plan, nasta).text}, ${r !== null ? rubriker[r] ?? '' : ''}.` : `Efter stegen börjar ${kalendervecka(isoVecka(plan.efter).vecka)}.`;
+  // Nästa vecka bara när steget kommer veckan efter, och efter lovet när ett lov står emellan (Lär dig metoden 2026-12-02, P2:
+  // "Nästa vecka: vecka 2 (v. 1)" när nästa vecka var jullov).
+  const ord = !nasta || nasta.mandag === plusDagar(v.mandag, 7) ? 'Nästa vecka' : plan.lovveckor.some((m) => m > v.mandag && m < nasta.mandag) ? 'Efter lovet' : 'Nästa steg';
+  return nasta ? `${ord}: ${planveckansNamn(plan, nasta).text}, ${r !== null ? rubriker[r] ?? '' : ''}.` : `Efter stegen börjar ${kalendervecka(isoVecka(plan.efter).vecka)}.`;
 }
 /**
  * Den senaste veckan med ett steg som har varit utan svar på Gick det?, när det är veckan före den läraren är i, så att
@@ -2007,6 +2080,15 @@ export const fragarGickDet = (plan, v) => {
   const nasta = v.nr !== undefined ? plan.veckor[v.nr] : undefined;
   return !nasta || st.nummer(nasta) !== st.nummer(v);
 };
+/**
+ * Frågar veckans stund Gick det? i dag: i stegets sista vecka (fragarGickDet), från veckans sista skoldag, så att frågan om
+ * veckan som pågår väntar till slutet av veckan, som stunden (K-720: på tisdagen frågade sidan både om förra veckan överst och
+ * om veckan som just hade börjat, med samma knapp).
+ * @param {Plan} plan
+ * @param {{ nr?: number, steg?: number | null, mandag: string }} v
+ * @param {string} idag
+ */
+export const fragarGickDetNu = (plan, v, idag) => fragarGickDet(plan, v) && idag >= skolveckan(v.mandag).till;
 /**
  * Stegets sista vecka i planen, där Gick det? frågas (fragarGickDet).
  * @param {Plan} plan
@@ -3861,6 +3943,18 @@ export const minuterText = (minuter) => (minuter.length <= 1 ? minuter.join('') 
 
 /** Ett mål som läraren har skrivit: en rad, högst 200 tecken, utan styrtecken. @param {unknown} s */
 export const rentMal = (s) => rentText(String(s ?? ''), 200);
+/**
+ * Målet efter ett tryck på en av kärnans rader i Lär dig metoden: radens text, och samma rad en gång till tömmer målet. borta är
+ * målet som trycket tog bort, så att sidan säger det med Ångra, eftersom det kan vara lärarens egna ord (Lär dig metoden
+ * 2026-12-02, P1: ett eget mål byttes mot kärnans text utan ett ord när läraren tryckte på en kärna).
+ * @param {string | undefined} forut målet före trycket
+ * @param {string} karnan kärnans text
+ * @returns {{ mal: string | undefined, borta: string | undefined }}
+ */
+export const malEfterKarnan = (forut, karnan) => {
+  const mal = forut === karnan ? undefined : rentMal(karnan) || undefined;
+  return { mal, borta: forut && forut !== mal ? forut : undefined };
+};
 
 // ---------- Texterna ----------
 

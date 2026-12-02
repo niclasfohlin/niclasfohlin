@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, nastaStegetsText, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -374,6 +374,21 @@ export function andraPlanerna(fn: (p: SparadPlan) => SparadPlan): boolean {
   const planer = lasPlaner().planer, nya = planer.map(fn);
   return nya.some((p, i) => p !== planer[i]) ? skrivPlaner(nya) : true;
 }
+/**
+ * Kopian av datumen som listorna läser görs om för metodens planer när sidan öppnas, i båda lagren, så att Dina planer och appens
+ * lista följer metoden som den är nu, också efter ett omtag av metoden (Codex 2026-10-24 och 2026-10-25; rotprovet 2026-12-02,
+ * nr 9: Lär dig metoden gjorde aldrig om kopian). kopia räknar kopian ur en plan med sidans motor, eller ger null när planens val
+ * inte går att läsa. Det är ingen ändring av planen, så tiden för den senaste ändringen och ordningen står kvar.
+ */
+export function friskaUppKopiorna(metod: string, samling: Samling, kopia: (p: SparadPlan) => Pick<SparadPlan, 'schema'> & Partial<Pick<SparadPlan, 'bockade'>> | null): boolean {
+  return andraPlanerna((p) => {
+    if (p.metod !== metod || samlingen(p) !== samling) return p;
+    const k = kopia(p);
+    if (!k) return p;
+    const ny = { ...p, ...k };
+    return JSON.stringify([p.schema, p.bockade]) === JSON.stringify([ny.schema, ny.bockade]) ? p : ny;
+  });
+}
 
 /** Ett nytt id för en plan, sex tecken. Det står i länken, så att samma plan känns igen på en annan enhet. */
 export const nyttId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
@@ -494,8 +509,12 @@ function larDigetsLage(p: SparadPlan, idag: string): { text: string; vecka?: num
   // En plan som läraren har avslutat säger när (K-631). Märket Avslutad står före texten (statusAv).
   if (p.foljd?.avslut) return { text: `Du avslutade planen ${narText(p.foljd.avslut.datum, idag)}` };
   const varden = larDigetsLagetsVarden(p, veckor), l = larDigetsLaget(varden, idag);
-  if (l.fas === 'fore') return { text: varden.forsta ? `Före. Första lektionen ${narText(varden.forsta, idag)}` : 'Före' };
+  // Dagen utan startens namn, som efter metodens slag heter första lektionen eller första samarbetet (planensStart), eftersom
+  // kopian inte har metodens slag (rotprovet 2026-12-02, nr 2: listan sa Första lektionen i strukturerna).
+  if (l.fas === 'fore') return { text: varden.forsta ? `Före. Stegen börjar ${narText(varden.forsta, idag)}` : 'Före' };
   const v = l.vecka ? veckor[l.vecka - 1] : undefined;
+  // En vecka utan steg, som ett lov, säger steget som kommer, som raden överst i planen (nastaStegetsText; K-648).
+  if (l.fas === 'under' && v && l.mellan) return { text: utanPunkt(nastaStegetsText({ lov: (lasVal(p.val)?.val.lov ?? []).includes(veckonyckel(mandagen(idag))), nummer: v[5] ?? v[1], mandag: varden.mandagar[l.vecka! - 1] })), vecka: v[0] };
   return l.fas === 'under' && v ? { text: `Steg ${v[5] ?? v[1]}${v[2] ? ', en vecka till' : ''}`, vecka: v[0] } : { text: 'Efter stegen' };
 }
 
