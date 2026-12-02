@@ -207,7 +207,8 @@ export function tolkaSteg(text) {
  */
 export function veckorI(text) {
   if (typeof text !== 'string') return null;
-  const m = utanFogar(text).trim().toLowerCase().match(new RegExp(String.raw`^vecka (\d+)(?:${STRECK}(\d+))?$`, 'u'));
+  // Ett mellanrum som metoden har skrivit som hårt, "Vecka 5", är ett mellanrum (K-850: "Vecka 5, v. 3" saknade "i insatsen").
+  const m = utanFogar(text).trim().toLowerCase().match(new RegExp(String.raw`^vecka\s(\d+)(?:${STRECK}(\d+))?$`, 'u'));
   if (!m) return null;
   const fran = Number(m[1]), till = Number(m[2] ?? m[1]);
   return till >= fran ? { fran, till } : null;
@@ -2909,6 +2910,19 @@ export function borttagnasBesked(borta, o = {}) {
   return `${uppraknat(borta.map((e) => e.namn))} ${borta.length === 1 ? 'är borttagen' : 'är borttagna'} ur ${o.klasser ? 'listan' : 'elevlistan'}.${infort.length ? ` Det som har förts in om ${uppraknat(infort.map((e) => e.namn))} ${vad}.` : ''}`;
 }
 /**
+ * Beskedet när elever kommer tillbaka i listan efter att ha lämnat den: namnen, och att det som förts in om dem finns kvar bara när
+ * något har förts in om dem (K-656: texten sa alltid "med det som förts in", också om eleven inget hade fått in). Samma rot som
+ * borttagnasBesked, åt andra hållet.
+ * @param {{ namn: string, harInfort: boolean }[]} tillbaka
+ */
+export function tillbakaBesked(tillbaka) {
+  if (!tillbaka.length) return '';
+  const namn = uppraknat(tillbaka.map((e) => e.namn)), infort = tillbaka.filter((e) => e.harInfort);
+  if (!infort.length) return `${namn} är tillbaka i listan.`;
+  if (infort.length === tillbaka.length) return `${namn} är tillbaka i listan, med det som förts in.`;
+  return `${namn} är tillbaka i listan. Det som har förts in om ${uppraknat(infort.map((e) => e.namn))} finns kvar.`;
+}
+/**
  * Dagen en ny elev kom till elevlistan, så att närvaron räknas därifrån, i allt som läser den (sammanställningen, pdf:erna,
  * texterna och kalenderfilen): i dag, när gruppen har haft en elevlista före i dag och ett pass är bockat före i dag, och annars
  * ingen, så att en lista som skrivs in första gången, också i flera steg samma dag, är gruppen från början. Listans historia
@@ -3521,6 +3535,15 @@ export function passetsBeskrivning(roller, passet, lage) {
  * @param {Plan} plan
  * @returns {{ rad: number, fran: number, vidBehov: boolean }[]}
  */
+/**
+ * Det som planen börjar på i en stege och har kvar därifrån, i beskedet efter Börja på och under Antal veckor, så att längden som
+ * ett senare steg ger syns som metodens, och inte som ett val bland dess längder (K-528; användbarhetsprovet inför 1.0: Antal
+ * veckor visade 2 bland metodens 6, 7 och 8 utan att säga varför). Från första steget säger den bara steget.
+ * @param {Metodplan} mp
+ * @param {number} borja steget planen börjar på, som progressionens första vecka
+ * @param {string} steget stegets namn
+ */
+export const borjansText = (mp, borja, steget) => `Planen börjar på ${steget}${borja > 1 ? ` och har ${veckorText(forvaldLangd(mp, borja))} kvar i metoden` : ''}.`;
 export function stegUtanfor(mp, plan) {
   const sista = mp.stegEnhet === 'pass' ? hogstaPassnr(plan) : Math.max(0, ...plan.veckor.map((v) => v.innehall));
   // Ett steg som en vecka eller ett pass har fått räknas som nått, också den sista raden som plan.sistaRaden ger planens
@@ -4032,6 +4055,26 @@ export const datumspann = (fran, till) => `${fran.slice(0, 4) === till.slice(0, 
 /** "måndag, onsdag och fredag". @param {string[]} ord */
 export const uppraknat = (ord) => (ord.length <= 1 ? ord.join('') : `${ord.slice(0, -1).join(', ')} och ${ord[ord.length - 1]}`);
 /**
+ * Checklistans kryss som en lista med punkternas nummer, i ordning: en punkt kryssas, eller får sitt kryss borttaget (Foljd.bockat;
+ * checklistan i Före i Planera insatsen, och i Lär dig metoden). K-850: Före start gick att kryssa i lathunden och på metodens sida
+ * men inte i planen, och kryssen följde inte med planen.
+ * @param {number[] | undefined} bockat de kryssade punkterna
+ * @param {number} i punktens nummer
+ * @param {boolean} vald kryssad eller inte
+ */
+export const bockaPunkt = (bockat, i, vald) => { const kvar = new Set(bockat ?? []); if (vald) kvar.add(i); else kvar.delete(i); return [...kvar].sort((a, b) => a - b); };
+/**
+ * Meningen när ett pass är kortare än det behöver vara, som Gruppstärkande aktiviteters gruppreflektion på 30 minuter i pass på 20:
+ * i passets ruta, vid uppföljningen i passet och i Planen när planen görs, så att tiden bokas före dagen och inte först på den
+ * (användbarhetsprovet inför 1.0: varningen stod bara i passets ruta på dagen). Med passens nummer säger den vilka pass det gäller.
+ * @param {number} behover minuter som passet behöver
+ * @param {number} langd minuter som passet är
+ * @param {number[]} [nr] passen som behöver det, i Planen
+ */
+export const passetBehoverText = (behover, langd, nr) => (nr
+  ? `${passnummerText(nr)} behöver minst ${behover} minuter, och ${nr.length === 1 ? 'passet' : 'passen'} är ${langd}. Boka längre tid ${nr.length === 1 ? 'den dagen' : 'de dagarna'}.`
+  : `Det här passet behöver minst ${behover} minuter, och passet är ${langd}. Boka längre tid den dagen.`);
+/**
  * Passens nummer i en text, "Pass 4–6", och med luckan när ett pass är struket före ett pass som står kvar: "Pass 4 och 6".
  * Passen behåller sina nummer när insatsen avslutas tidigare (Codex 2026-10-25), så numren läses aldrig som ett spann.
  * @param {number[]} nr
@@ -4220,6 +4263,19 @@ export const resultatensNycklar = (f) => Object.entries(f?.resultat ?? {}).filte
  * @param {number} rad
  */
 export const uppfoljningensNamn = (plan, info, rad) => (rad === plan.uppfoljning.find((x) => x.typ === 'efter')?.rad ? 'Efter insatsen' : narIText(info.uppfoljning[rad]?.nar ?? '', plan.borja));
+/**
+ * Märket på en vecka i listan där metodens uppföljning görs: det metoden gör, och inte när. "Varannan vecka", "Var tredje vecka",
+ * "Vecka 5" och "Efter vecka 4" säger när men inte vad, så märket heter Uppföljning, och "Gruppreflektion varannan vecka" heter
+ * Gruppreflektion (användbarhetsprovet inför 1.0: etiketterna sa inte vad som görs; märket sitter redan på veckan, så tiden i
+ * namnet säger inget mer).
+ * @param {string} nar uppföljningens namn, som uppfoljningensNamn ger det
+ */
+export const uppfoljningensMarke = (nar) => {
+  const t = utanFogar(String(nar ?? '')).trim();
+  if (!t || /^(?:efter\b|före\b|varannan\b|var\s(?:tredje|fjärde|\d+:e)\b|vecka\s\d|(?:\p{L}+\s)?veckor\sefter\b)/iu.test(t)) return 'Uppföljning';
+  const namn = t.replace(new RegExp(String.raw`\s+(?:varannan\svecka|var\s(?:tredje|fjärde|\d+:e)\svecka|vecka\s\d+(?:${STRECK}\d+)?)$`, 'iu'), '').trim();
+  return stor(namn);
+};
 /** Uppföljningens rader med datum, som sammanställningen, sidan och pdf:en visar dem. @param {Plan} plan @param {{ uppfoljning: { nar: string }[] }} info @param {string[]} [nycklar] resultatens nycklar (resultatensNycklar) */
 export const uppfoljningensRader = (plan, info, nycklar = []) => plan.uppfoljning.filter((u) => uppfoljningensDatum(u, nycklar).length).map((u) => uppfoljningensRad(plan, info, u, nycklar));
 /** Vad skattningen är, i en text: "skattning varje vecka, 1 till 5, av hur väl eleven klarar målet på egen hand". @param {string} vem eleven, eleverna eller gruppen @param {boolean} [varjeVecka] */
@@ -4376,6 +4432,10 @@ export const installtBesked = (inst) => (inst.fore ? `Passet är inställt. Insa
  * "Så man vet vad man skattar för"). Stegen har korta namn, så att två lärare skattar lika.
  */
 export const SKALAN = Object.freeze(['Inte än', 'Med mycket stöd', 'Med visst stöd', 'Oftast själv', 'Själv och säkert']);
+/** Veckans gång i ord, när läraren vill säga hur veckan gick: steg 1 till 5, som sidan visar och sparar (K-651: listan fanns bara på sidan). */
+export const VECKANS_GANG = Object.freeze(['Dåligt', 'Ganska dåligt', 'Okej', 'Bra', 'Mycket bra']);
+/** Avstämningen mitt i insatsen som rubrik och etikett, lika på sidan, i pdf:en och i texterna (K-651: tre etiketter för samma sak). */
+export const AVSTAMNINGENS_NAMN = 'Avstämning mitt i insatsen';
 /** Frågan till skattningen, om eleven eller gruppen. @param {boolean} [grupp] */
 export const skattningsfragan = (grupp = false) => `Hur väl klarar ${grupp ? 'gruppen' : 'eleven'} målet på egen hand?`;
 /** Gruppens nyckel i skattningen, när läraren följer insatsen utan elevlista. */
@@ -4454,9 +4514,13 @@ export function rensaFoljd(f) {
   const varden = per(valet.varden, (k, v) => (text(k, VALETS_NAMN) && text(v, VALETS_LANGD) ? text(v, VALETS_LANGD) : undefined));
   const valetRent = Object.keys(varden).length ? { varden, ...(valet.fran === RAKNAS_FORE || arDatum(valet.fran) ? { fran: valet.fran } : {}) } : undefined;
   const ovat = [...new Set(lista(g.ovat).filter((x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}#[1-9]$/.test(x) && arDatum(x.slice(0, 10))))].sort();
+  // Utvärderingen som den var före ett avslut, så att Ångra avslutet lägger tillbaka den (avslutaUtvarderingen).
+  const fa = obj(g.foreAvslutet), faNot = text(fa.not, 200);
+  const foreAvslutet = g.foreAvslutet && typeof g.foreAvslutet === 'object' && !Array.isArray(g.foreAvslutet) ? { ...(BESLUTEN.utvardering.includes(fa.beslut) ? { beslut: fa.beslut } : {}), ...(fa.anledning === true ? { anledning: true } : {}), ...(fa.anledning === true && faNot ? { not: faNot } : {}) } : undefined;
   const tidigare = avslutenFore(g.tidigareAvslut).slice(-AVSLUTENS_LANGD).flatMap((t) => { const x = obj(t), not = text(x.not, ANLEDNINGENS_LANGD); return Number.isInteger(x.pass) && x.pass > 0 ? [{ pass: x.pass, ...(not ? { not } : {}) }] : []; });
   return {
     ...(tidigare.length ? { tidigareAvslut: tidigare } : {}),
+    ...(foreAvslutet ? { foreAvslutet } : {}),
     ...(allaKlasser.length ? { klasser: allaKlasser } : {}),
     ...(Object.keys(kommentar).length ? { kommentar } : {}),
     ...(Object.keys(noter).length ? { noter } : {}),
@@ -4811,12 +4875,44 @@ export const AVSLUTENS_LANGD = 20;
  */
 export const avslutenFore = (x) => /** @type {{ pass: number, not?: string }[]} */ ((Array.isArray(x) ? x : x && typeof x === 'object' ? [x] : []).filter((t) => t && typeof t === 'object'));
 /**
+ * Utvärderingen när läraren avslutar insatsen: beslutet blir Avsluta insatsen (eller Byt insats), och med en anledning, som
+ * formuläret överst ger, blir den utvärderingens mening. Utvärderingen som den var före sparas i foreAvslutet, så att Ångra
+ * avslutet lägger tillbaka den (angraUtvarderingen). K-850, verifieringen av K-848: Ångra lämnade anledningen, "Skolans andra
+ * arbete tar över", kvar i utvärderingens fält, så att den kom med i sammanställningens pdf fast insatsen pågick, och ett
+ * Förläng som var valt före avslutet var borta. Ett avslut som redan gäller sparar inte om: det som var före står kvar.
+ * @param {Foljd} f
+ * @param {{ not?: string, beslut?: string }} [o] not: anledningen, också ett tomt fält; beslut: det som avslutar, förvalt Avsluta insatsen
+ * @returns {Foljd}
+ */
+export function avslutaUtvarderingen(f, o = {}) {
+  const u = f.utvardering;
+  const anledning = o.not !== undefined;
+  const fore = AVSLUTANDE.includes(u?.beslut ?? '') ? f.foreAvslutet : { ...(u?.beslut ? { beslut: u.beslut } : {}), ...(anledning ? { anledning: true, ...(u?.not ? { not: u.not } : {}) } : {}) };
+  return { ...f, ...(fore ? { foreAvslutet: fore } : {}), utvardering: { ...(u ?? {}), beslut: o.beslut ?? 'avsluta', ...(anledning ? { not: o.not } : {}) } };
+}
+/**
+ * Utvärderingen när läraren ångrar avslutet: som den var före avslutet, beslutet och anledningen när avslutet skrev den. Utan
+ * en sparad utvärdering, som i en plan från före 1.0, tas bara beslutet bort och meningen står kvar. Har läraren valt om efter
+ * avslutet står det nya beslutet kvar.
+ * @param {Foljd} f
+ * @returns {Foljd}
+ */
+export function angraUtvarderingen(f) {
+  const { foreAvslutet: fore, ...utan } = f;
+  const u = f.utvardering;
+  if (!u || !AVSLUTANDE.includes(u.beslut ?? '')) return utan;
+  const { beslut: _beslut, ...resten } = u;
+  const ny = { ...resten, ...(fore?.beslut ? { beslut: fore.beslut } : {}) };
+  if (fore?.anledning) { delete ny.not; if (fore.not) ny.not = fore.not; }
+  return { ...utan, utvardering: ny };
+}
+/**
  * Uppehållets veckor efter en förlängning: måndagarna i de hela veckor som har varit utan pass (valens uppehall), en rot för
  * beskedet efter förlängningen, Hela planen och texterna (uppehalletsText).
  * @param {Plan} plan
  */
 export const uppehalletsVeckor = (plan) => plan.lovveckor.filter((m) => (plan.uppehall ?? []).includes(veckonyckel(m)));
-export const avstamningensRad = (veckan, a) => (a?.beslut || a?.not ? { etikett: `Avstämning mitt i insatsen${veckan ? `, ${veckan}` : ''}`, text: beslutText(a) } : null);
+export const avstamningensRad = (veckan, a) => (a?.beslut || a?.not ? { etikett: `${AVSTAMNINGENS_NAMN}${veckan ? `, ${veckan}` : ''}`, text: beslutText(a) } : null);
 /**
  * Passen som läraren har bockat, i en mening, lika på sidan, i pdf:en och i texten som kopieras: de bockade bland passen som
  * har varit, så att ett pass som är bockat i förväg inte räknas (buggjakten 2026-10-24), och efter insatsen alla.
@@ -4847,7 +4943,11 @@ export function passensLage(s) {
   if (!s.varit) return `Inget pass har varit än. Planen har ${s.planerade} pass.`;
   if (!s.gjorda) return `Inga pass är bockade än. Planen har ${s.planerade} pass.`;
   if (s.slut) return `${s.gjorda} av ${s.planerade} pass är bockade som genomförda.`;
-  return `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade. Planen har ${s.planerade} pass.`;
+  // Ett pass som har varit, eller alla, säger det utan "1 av de 1" (användbarhetsprovet inför 1.0).
+  const rest = `Planen har ${s.planerade} pass.`;
+  if (s.gjordaVarit === s.varit) return `${s.varit === 1 ? 'Passet som har varit är bockat.' : `Alla ${s.varit} pass som har varit är bockade.`} ${rest}`;
+  if (!s.gjordaVarit) return `${s.varit === 1 ? 'Passet som har varit är inte bockat.' : `Inget av de ${s.varit} pass som har varit är bockat.`} ${rest}`;
+  return `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade. ${rest}`;
 }
 /** Elevens närvaro i en mening: "Var med i 5 av 6 bockade pass." @param {{ narvaro: number | null }} e @param {{ gjorda: number }} s */
 export const narvaronText = (e, s) => `Var med i ${e.narvaro} av ${e.passen ?? s.gjorda} bockade pass.`;
@@ -5215,5 +5315,5 @@ export function kalenderfil(info, plan, o) {
  * @typedef {{ namn: string, vem: 'gruppen' | 'eleverna' | 'eleven' | 'lararen', rad: number, skala?: Skala, regler: (Regel & { rad: number })[], text?: string, antal?: { namn: string, mot: 'ned' | 'upp', text?: string }[], antalsregler?: (Regel & { antal: number, text: string })[], fore?: number }} Skattning
  * @typedef {{ namn: string, rad: number, foreRad?: number, serier: { namn: string, mot: 'ned' | 'upp', text?: string, fore?: number, varden: (number | undefined)[] }[], regler: (Regel & { antal: number, text: string })[], galler: number[][] }} Rakningen
  * @typedef {{ start: string, enhet: 'veckor' | 'pass', borja: number, forstaPass?: string, sistaPass?: string, sistaNr?: number, efter: string, pass: Pass[], veckor: PlanVecka[], lovveckor: string[], uppfoljning: { rad: number, typ: Tid['typ'], tillfallen: { datum: string, vecka: number | null }[], period?: true }[], fore: { mandag: string, overLov: boolean }, efterSteg?: number, mitt?: number, slut?: number, planerade?: number, struket?: { pass: Pass[], veckor: PlanVecka[] }, uppehall?: string[], skattningar?: Skattning[] }} Plan
- * @typedef {{ gjorda?: string[], elever?: { id: string, namn: string, utkast?: true }[], narvaro?: boolean, franvaro?: Record<string, string[]>, vecka?: Record<string, { varde?: number, not?: string }>, skattning?: Record<string, Record<string, number>>, resultat?: Record<string, Record<string, string>>, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, oppen?: string, borttagna?: string[], listan?: string, lamnade?: { id: string, namn: string, utkast?: true, fran?: string }[], matt?: Record<string, Record<string, number>>, lankar?: Record<string, { formular?: string, sammanstallning?: string }>, tidigareAvslut?: { pass: number, not?: string }[], valet?: { varden: Record<string, string>, fran?: string }, ovat?: string[] }} Foljd
+ * @typedef {{ gjorda?: string[], elever?: { id: string, namn: string, utkast?: true }[], narvaro?: boolean, franvaro?: Record<string, string[]>, vecka?: Record<string, { varde?: number, not?: string }>, skattning?: Record<string, Record<string, number>>, resultat?: Record<string, Record<string, string>>, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, oppen?: string, borttagna?: string[], listan?: string, lamnade?: { id: string, namn: string, utkast?: true, fran?: string }[], matt?: Record<string, Record<string, number>>, lankar?: Record<string, { formular?: string, sammanstallning?: string }>, tidigareAvslut?: { pass: number, not?: string }[], foreAvslutet?: { beslut?: string, anledning?: true, not?: string }, valet?: { varden: Record<string, string>, fran?: string }, ovat?: string[] }} Foljd
  */

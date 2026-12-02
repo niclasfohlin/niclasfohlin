@@ -49,9 +49,9 @@ export type Samling = (typeof SAMLINGAR)[number];
  * Samlingens ord i listan med planerna, på metodens sida och i beskedet efter Öppna planer, en tabell för båda samlingarna
  * (K-628). På appens sida står listan också utan planer, med raden tom och banken där planerna görs (K-644).
  */
-export const SAMLINGENS_ORD: Record<Samling, { led: string; listan: string; din: string; dina: (n: number) => string; enLank: string; flera: string; avslutade: (n: number) => string; lista: string; pagar: string; tom: string; bank: { namn: string; adress: string } }> = {
-  stodundervisning: { led: SAMLINGARNAS_LED.stodundervisning, listan: 'Dina insatser', din: 'Din insats', dina: (n) => `Dina insatser · ${n} planer`, enLank: 'Veckan i planen', flera: 'Planerna', avslutade: (n) => (n === 1 ? 'En avslutad insats' : `${n} avslutade insatser`), lista: 'Metodbanken: en plan under Dina insatser', pagar: 'Din insats på metodens sida', tom: 'Inga insatser än. Du planerar en insats med Planera insatsen på en metods sida i', bank: { namn: 'Stöd', adress: '/stodundervisning' } },
-  metoder: { led: SAMLINGARNAS_LED.metoder, listan: 'Dina planer', din: 'Din plan', dina: (n) => `Dina planer · ${n}`, enLank: 'Lär dig metoden', flera: 'Planerna', avslutade: (n) => (n === 1 ? 'En avslutad plan' : `${n} avslutade planer`), lista: 'Metoder: en plan under Dina planer', pagar: 'Din plan på metodens sida', tom: 'Inga planer än. Du gör en plan med Lär dig metoden på en metods sida i', bank: { namn: 'Metoder', adress: '/metoder' } },
+export const SAMLINGENS_ORD: Record<Samling, { led: string; listan: string; din: string; dina: (n: number) => string; enLank: string; avslutade: (n: number) => string; lista: string; pagar: string; tom: string; bank: { namn: string; adress: string } }> = {
+  stodundervisning: { led: SAMLINGARNAS_LED.stodundervisning, listan: 'Dina insatser', din: 'Din insats', dina: (n) => `Dina insatser · ${n} planer`, enLank: 'Veckan i planen', avslutade: (n) => (n === 1 ? 'En avslutad insats' : `${n} avslutade insatser`), lista: 'Metodbanken: en plan under Dina insatser', pagar: 'Din insats på metodens sida', tom: 'Inga insatser än. Du planerar en insats med Planera insatsen på en metods sida i', bank: { namn: 'Stöd', adress: '/stodundervisning' } },
+  metoder: { led: SAMLINGARNAS_LED.metoder, listan: 'Dina planer', din: 'Din plan', dina: (n) => `Dina planer · ${n}`, enLank: 'Lär dig metoden', avslutade: (n) => (n === 1 ? 'En avslutad plan' : `${n} avslutade planer`), lista: 'Metoder: en plan under Dina planer', pagar: 'Din plan på metodens sida', tom: 'Inga planer än. Du gör en plan med Lär dig metoden på en metods sida i', bank: { namn: 'Metoder', adress: '/metoder' } },
 };
 /**
  * Nyckeln för beskedet som en sida lämnar när den skickar läraren till en plan i en annan samling, så att beskedet visas på
@@ -67,6 +67,8 @@ export const LISTANS_KNAPPAR = Object.freeze({ laddaNer: 'Ladda ner planer', opp
  * är på"; planprovet i en tom webbläsare).
  */
 export const PLANERNA_I_EN_FIL = 'Har du planer i en fil, från en annan dator eller telefon?';
+/** Raden i listorna när det som är sparat inte går att läsa, med vägen vidare: en plan som är nedladdad (K-851; användbarhetsprovet inför 1.0: /app sa Inga insatser än). */
+export const OLASBARA_PLANER = 'Det som är sparat i den här webbläsaren går inte att läsa. Öppna en plan du har laddat ner.';
 /** Planens samling, med Stödundervisning för en plan utan fältet. */
 export const samlingen = (p: { samling?: unknown }): Samling => (p.samling === 'metoder' ? 'metoder' : 'stodundervisning');
 /** Planerna i en samling. */
@@ -160,15 +162,19 @@ export function lasPlanfil(innehall: unknown): { plan: SparadPlan; varningar: st
   return p ? { plan: p, varningar } : null;
 }
 
-/** Planerna i webbläsaren, konverterade från lagringens version och rensade, om lagringen gick att läsa, och varningarna, som när en nyare version har sparat dem (Codex 2026-10-25). */
-export function lasPlaner(): { planer: SparadPlan[]; ok: boolean; varningar: string[] } {
+/**
+ * Planerna i webbläsaren, konverterade från lagringens version och rensade, om lagringen gick att läsa, och varningarna, som när en
+ * nyare version har sparat dem (Codex 2026-10-25). olasbar: det som är sparat är en text som inte går att läsa som planer, och
+ * inte en webbläsare som saknar lagring (K-851: listorna sa Inga insatser än).
+ */
+export function lasPlaner(): { planer: SparadPlan[]; ok: boolean; olasbar: boolean; varningar: string[] } {
   try {
     const varde = JSON.parse(localStorage.getItem(NYCKEL) ?? `{"v":${PLANFORMAT},"planer":[]}`);
     const varningar = new Set<string>();
     const planer = Array.isArray(varde?.planer) ? varde.planer.map((x: unknown) => { const k = konverteraPlan(x, varde.v); k.varningar.forEach((w) => varningar.add(w)); return rensaPlan(k.plan); }).filter((p: SparadPlan | null): p is SparadPlan => !!p) : [];
-    return { planer, ok: true, varningar: [...varningar] };
-  } catch {
-    return { planer: [], ok: false, varningar: [] };
+    return { planer, ok: true, olasbar: !Array.isArray(varde?.planer), varningar: [...varningar] };
+  } catch (e) {
+    return { planer: [], ok: false, olasbar: e instanceof SyntaxError, varningar: [] };
   }
 }
 

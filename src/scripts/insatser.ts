@@ -8,7 +8,7 @@
 // orden, och Stödundervisning visar aldrig Metoders planer eller tvärtom. Appens sida, /app, visar båda listorna med samma kod
 // (K-644, src/components/Insatslista.astro).
 import { esc, liten, PLANERA } from '../lib/standard/index.js';
-import { allaPlanerna, APPENS_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, STATUSNAMN, statusAv, vidNyttDygn, type Samling, type SparadPlan } from './insatser-lagring';
+import { allaPlanerna, APPENS_PLANER, OLASBARA_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, STATUSNAMN, statusAv, vidNyttDygn, type Samling, type SparadPlan } from './insatser-lagring';
 import { iAppen } from './webblasaren';
 import { goatFor } from './byggstenar';
 import { APPEN } from '../lib/appen';
@@ -34,11 +34,17 @@ function ritaDin() {
   // (granskningen 2026-10-24).
   const egna = planerI(samlingAv(din)).filter((p) => p.metod === din.dataset.metod).sort(iTurOrdning(idag));
   if (egna.length) {
-    const p = egna[0];
-    const lage = lageAv(p, idag);
-    // Etiketten står med versaler, och gruppens namn efter den som läraren skrev det (buggjakten 2026-10-24).
-    const etikett = egna.length > 1 ? ord.dina(egna.length) : ord.din;
-    din.innerHTML = `<p><span class="pl-din-etikett">${esc(etikett)}${egna.length > 1 ? '' : ` · <span class="pl-din-namn">${esc(planensNamn(p))}</span>`}</span>${marke(p)}${esc(egna.length > 1 ? `${planensNamn(p)}: ${liten(lage.text)}` : lage.text)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goatFor(ord.led, p.metod, din.dataset.titel ?? p.titel)('din-insats', ord.pagar)}>${egna.length > 1 ? ord.flera : ord.enLank}</a>`;
+    const goat = goatFor(ord.led, egna[0].metod, din.dataset.titel ?? egna[0].titel)('din-insats', ord.pagar);
+    // Varje plan står med läge, namn och en länk till sin vecka, ur samma rötter som raden i listan (lageAv, marke, planensAdress), så
+    // att raden aldrig säger fler grupper än den visar (K-536: "2 grupper" men bara planen som pågår). Gruppens namn står efter den
+    // som läraren skrev det (buggjakten 2026-10-24).
+    const namnen = skiljNamnen(egna.map(planensNamn));
+    const rad = (p: SparadPlan, i: number) => { const lage = lageAv(p, idag); return `<div class="pl-din-plan"><p>${marke(p)}${esc(`${namnen[i]}: ${liten(lage.text)}`)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goat}>${ord.enLank}</a></div>`; };
+    if (egna.length > 1) din.innerHTML = `<p class="pl-din-etikett pl-din-rubrik">${esc(ord.dina(egna.length))}</p>${egna.map(rad).join('')}`;
+    else {
+      const p = egna[0], lage = lageAv(p, idag);
+      din.innerHTML = `<p><span class="pl-din-etikett">${esc(ord.din)} · <span class="pl-din-namn">${esc(planensNamn(p))}</span></span>${marke(p)}${esc(lage.text)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goat}>${ord.enLank}</a>`;
+    }
     din.hidden = false;
     // En knapp som rutan ersätter, som Lär dig metoden på metodens sida under Metoder, går undan när rutan visar planen med
     // sin länk (lagningen inför lanseringen, A9).
@@ -59,7 +65,7 @@ for (const lista of listorna) ritaListan(lista);
 vidNyttDygn((ny) => { idag = ny; ritaDin(); for (const lista of listorna) ritaListan(lista, false); raknaPagaende(planerI('stodundervisning'), idag); }, idag);
 // Appens par står, som listorna där, också utan planer, med Öppna planer, men inte i en webbläsare som inte sparar.
 for (const block of document.querySelectorAll<HTMLElement>('[data-alla-planer]')) {
-  if (!lasPlaner().ok) continue;
+  if (!lasPlaner().ok && !lasPlaner().olasbar) continue;
   block.hidden = false;
   knapparna(block);
 }
@@ -102,9 +108,12 @@ function ritaListan(lista: HTMLElement, medKnappar = true) {
   // Öppna planer, utan rubriken, men inte i en webbläsare som inte sparar.
   if (!planer.length) {
     const iEnFil = lista.querySelector<HTMLElement>('[data-tom-bank]');
-    if (!(tom || iEnFil) || !lasPlaner().ok) return;
-    if (tom) tom.hidden = false;
-    if (iEnFil) { iEnFil.hidden = false; lista.classList.add('pl-insatser-tom'); }
+    // Det som är sparat men inte går att läsa säger det, med vägen vidare, i stället för att listan är tom; på appens sida står det en gång.
+    const olasbar = lasPlaner().olasbar;
+    if (!(tom || iEnFil) || (!lasPlaner().ok && !olasbar)) return;
+    if (olasbar && lista.dataset.plats === 'app' && samling === 'metoder') return;
+    if (tom) { tom.hidden = false; if (olasbar) tom.textContent = OLASBARA_PLANER; }
+    if (iEnFil) { iEnFil.hidden = false; if (olasbar) iEnFil.textContent = OLASBARA_PLANER; lista.classList.add('pl-insatser-tom'); }
     lista.hidden = false;
     if (medKnappar) knapparna(lista);
     return;

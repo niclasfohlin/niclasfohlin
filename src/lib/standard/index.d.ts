@@ -277,6 +277,8 @@ export declare function utanPlanensFalt<T extends Record<string, any>>(d: T): T;
 export declare function forval(mp: Metodplan, idag: string): Val;
 /** Planens längd som förval: så många veckor att gruppen når progressionens sista steg, när det ryms i perioden. */
 export declare function forvaldLangd(mp: Metodplan, borja?: number): number;
+/** Planen börjar på ett steg i en stege och har de veckor som är kvar i metoden, i beskedet efter Börja på och under Antal veckor. */
+export declare const borjansText: (mp: Metodplan, borja: number, steget: string) => string;
 /** Planens första måndag: startveckan, eller nästa vecka när ingen vald dag är kvar i den. */
 export declare function forstaMandagen(val: Val): string;
 /** Planera insatsens modul: namnet, versionen och om den är en beta (sajtens METODER.md under Planera insatsen). */
@@ -653,7 +655,7 @@ export declare function passdagar(val: Val): (datum: string, dag: number) => boo
 export declare function bytDagar(val: Val, dagar: number[], fran?: string, plan?: { pass: Pass[] }): Val;
 
 /** Det läraren för in när hen följer insatsen, allt valfritt: passen som blev av (passens dagar), skattningen vecka för vecka (veckans måndag, sedan elevens id eller grupp), elevlistan, resultaten i metodens uppföljning och besluten mitt i och efter. */
-export interface Foljd { gjorda?: string[]; elever?: { id: string; namn: string; utkast?: true; fran?: string }[]; narvaro?: boolean; franvaro?: Record<string, string[]>; vecka?: Record<string, { varde?: number; not?: string }>; skattning?: Record<string, Record<string, number>>; resultat?: Record<string, Record<string, string>>; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; oppen?: string; borttagna?: string[]; listan?: string; lamnade?: { id: string; namn: string; utkast?: true; fran?: string }[]; matt?: Record<string, Record<string, number>>; lankar?: Record<string, { formular?: string; sammanstallning?: string }>; lektionPa?: Record<string, number>; klasser?: Klass[]; kommentar?: Record<string, string>; noter?: Record<string, Record<string, string>>; gick?: Record<string, 'ja' | 'inte'>; bockat?: number[]; klassvarden?: Record<string, Record<string, number>>; inlagt?: Record<string, Record<string, true>>; mittI?: Record<string, string>; avslut?: { datum: string; not?: string }; tidigareAvslut?: Avslutet[]; valet?: { varden: Record<string, string>; fran?: string }; ovat?: string[] }
+export interface Foljd { gjorda?: string[]; elever?: { id: string; namn: string; utkast?: true; fran?: string }[]; narvaro?: boolean; franvaro?: Record<string, string[]>; vecka?: Record<string, { varde?: number; not?: string }>; skattning?: Record<string, Record<string, number>>; resultat?: Record<string, Record<string, string>>; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; oppen?: string; borttagna?: string[]; listan?: string; lamnade?: { id: string; namn: string; utkast?: true; fran?: string }[]; matt?: Record<string, Record<string, number>>; lankar?: Record<string, { formular?: string; sammanstallning?: string }>; lektionPa?: Record<string, number>; klasser?: Klass[]; kommentar?: Record<string, string>; noter?: Record<string, Record<string, string>>; gick?: Record<string, 'ja' | 'inte'>; bockat?: number[]; klassvarden?: Record<string, Record<string, number>>; inlagt?: Record<string, Record<string, true>>; mittI?: Record<string, string>; avslut?: { datum: string; not?: string }; tidigareAvslut?: Avslutet[]; foreAvslutet?: ForeAvslutet; valet?: { varden: Record<string, string>; fran?: string }; ovat?: string[] }
 export declare const passetsDag: (p: Pass) => string;
 /** Passet som redan ligger på en dag i veckan, utom passet som flyttas. */
 export declare const passetPaDagen: (plan: { pass: Pass[] }, v: PlanVecka, datum: string, utom: string) => Pass | undefined;
@@ -665,11 +667,21 @@ export declare function installtPass(plan: Plan, val: Val, dag: string): { val: 
 export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }) => string;
 /** Ett avslut som ett annat beslut har kommit efter: passet insatsen slutade med och lärarens anledning (Foljd.tidigareAvslut). */
 export interface Avslutet { pass: number; not?: string }
+/** Utvärderingen som den var före ett avslut: beslutet, och anledningen när avslutet skrev den (Foljd.foreAvslutet). */
+export interface ForeAvslutet { beslut?: string; anledning?: true; not?: string }
+/** Utvärderingen när läraren avslutar insatsen, med anledningen från formuläret när det ger en; den som var före sparas i foreAvslutet. */
+export declare function avslutaUtvarderingen<F extends Foljd>(f: F, o?: { not?: string; beslut?: string }): F;
+/** Utvärderingen när läraren ångrar avslutet: som den var före avslutet, och utan en sparad bara beslutet borttaget. */
+export declare function angraUtvarderingen<F extends Foljd>(f: F): F;
 /** Avsluten som en lista i ordning, också ur ett enda avslut som en plan sparade före listan. */
 export declare const avslutenFore: (x: unknown) => Avslutet[];
 /** Hur många avslut planen minns. */
 export declare const AVSLUTENS_LANGD: number;
 export declare const SKALAN: readonly string[];
+/** Veckans gång i ord, steg 1 till 5. */
+export declare const VECKANS_GANG: readonly string[];
+/** Avstämningen mitt i insatsen som rubrik och etikett. */
+export declare const AVSTAMNINGENS_NAMN: string;
 export declare const skattningsfragan: (grupp?: boolean) => string;
 /** Etiketten som en rad i ett fält börjar med, ur metodens radetiketter, som den står i raden. */
 export declare const radensEtikett: (rad: string, etiketter: readonly string[] | undefined) => string | undefined;
@@ -710,6 +722,12 @@ export declare function uppfoljningensDatum(u: Plan['uppfoljning'][number], nyck
 export declare const resultatensNycklar: (f: { resultat?: Record<string, Record<string, string>> } | null | undefined) => string[];
 /** Uppföljningens rad med sitt namn: Efter insatsen, eller radens namn i metoden. */
 export declare const uppfoljningensNamn: (plan: Plan, info: { uppfoljning: { nar: string }[] }, rad: number) => string;
+/** Märket på en vecka där metodens uppföljning görs: Uppföljning när namnet bara säger när, annars namnet utan tiden. */
+/** Checklistans kryss efter att en punkt kryssas eller får sitt kryss borttaget, som punkternas nummer i ordning (Foljd.bockat). */
+export declare const bockaPunkt: (bockat: number[] | undefined, i: number, vald: boolean) => number[];
+/** Meningen när ett pass är kortare än det behöver vara, för ett pass i passets ruta eller för flera i Planen med deras nummer. */
+export declare const passetBehoverText: (behover: number, langd: number, nr?: number[]) => string;
+export declare const uppfoljningensMarke: (nar: string) => string;
 /** Uppföljningens rader med datum. */
 export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string }[] }, nycklar?: string[]) => string[];
 /** Veckorna där läraren har skattat hur veckan gick. */
@@ -740,6 +758,8 @@ export declare function uppehalletsText(plan: Plan, tidigare?: Avslutet[] | Avsl
 export declare const uppehalletsVeckor: (plan: Plan) => string[];
 /** Beskedet när elever lämnar elevlistan, eller klasser listan i Lär dig metoden (klasser), med vad som händer med det som förts in om dem. */
 export declare function borttagnasBesked(borta: { namn: string; harInfort: boolean }[], o?: { klasser?: boolean }): string;
+/** Beskedet när elever kommer tillbaka i listan: namnen, och att det som förts in finns kvar när något har förts in om dem. */
+export declare function tillbakaBesked(tillbaka: { namn: string; harInfort: boolean }[]): string;
 /** Har läraren fört in något om eleven: en skattning, ett resultat eller frånvaro. */
 export declare const elevenHarInfort: (f: Foljd, id: string) => boolean;
 /** Dagen en ny elev kom till elevlistan, ur listans historia: i dag när gruppen har haft en lista före i dag och ett pass är bockat före i dag, annars ingen. */
