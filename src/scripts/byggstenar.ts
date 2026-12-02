@@ -8,6 +8,31 @@ import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, esc, isoVecka, kalendervecka
 import { APPENS_PLANER, LISTANS_KNAPPAR, STATUSNAMN, type Samling, type Status } from './insatser-lagring.ts';
 import { iAppen, vagenUt, webblasaren, webblasarensBesked } from './webblasaren.ts';
 
+/**
+ * Ett tryck som tar bort något frågar först i sidan, med Avbryt förvalt (Niclas 2026-10-24: "med någon spärr för misstryck"),
+ * och det borttagna går att ångra efteråt, i båda lagren (K-851: Lär dig metoden tog bort planen utan fråga).
+ */
+export function fragaForst(knapp: HTMLElement, fraga: string, ja: string, gor: () => void) {
+  if (knapp.nextElementSibling?.classList.contains('pl-fraga-forst')) return;
+  const ruta = document.createElement('div');
+  ruta.className = 'pl-fraga-forst';
+  // En fråga som läraren svarar på, som beskedet inte täcker (beskedet nedan).
+  ruta.dataset.fraga = '';
+  ruta.setAttribute('role', 'group');
+  ruta.setAttribute('aria-label', fraga);
+  ruta.innerHTML = `<p>${esc(fraga)}</p><p class="pl-andra-knappar"><button type="button" class="knapp liten pl-farlig" data-ja>${esc(ja)}</button><button type="button" class="knapp sekundar liten" data-nej>Avbryt</button></p>`;
+  knapp.hidden = true;
+  knapp.after(ruta);
+  ruta.querySelector<HTMLButtonElement>('[data-nej]')!.focus();
+  ruta.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (!b) return;
+    ruta.remove();
+    knapp.hidden = false;
+    if (b.hasAttribute('data-ja')) gor(); else knapp.focus();
+  });
+}
+
 /** Statistikens namn för ett tryck, en rot för båda lagren och samlingarna (granskningen rot-3, fynd 14): samlingens led, metoden och vad, och titeln med metodens namn. Svaret ger attributen. */
 export const goatFor = (led: string, metod: string, titel: string) => (vad: string, text: string) => `data-goatcounter-click="${esc(led)}:${esc(metod)}:${vad}" data-goatcounter-title="${esc(titel)}: ${esc(text)}"`;
 /** Ett element i sidan ur sitt id. */

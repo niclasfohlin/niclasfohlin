@@ -289,6 +289,7 @@ export declare function kortetsMalFel(d: { mal?: { overgripande?: string } }, te
 export declare const filnamnet: (slag: 'sammanstallning' | 'plan' | 'kalender' | 'planer', o: { vem?: string; grupp?: boolean; metod?: string; datum: string; samling?: 'stodundervisning' | 'metoder' | 'alla' }) => string;
 /** Knapparnas namn för att spara planen, ladda ner den och öppna en nedladdad plan. */
 export declare const PLANKNAPPAR: Readonly<{ spara: string; laddaNer: string; oppna: string }>;
+export declare const taBortFragan: (medInfort: boolean, kopia?: string) => string;
 /** Raden under knapparna som öppnar planer. */
 export declare const PLANFILERNAS_SLAG: string;
 /** En regel på linjen i metodens skattning av gruppen (tolkaRegel). */

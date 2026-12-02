@@ -2296,6 +2296,12 @@ const SAMLINGENS_FILNAMN = Object.freeze({ stodundervisning: 'stodundervisning',
 // webbläsaren och skickas aldrig någonstans, så knappen som läser den heter Öppna och inte Ladda upp: elevernas namn lämnar
 // aldrig telefonen eller datorn.
 export const PLANKNAPPAR = Object.freeze({ spara: 'Spara planen', laddaNer: 'Ladda ner planen', oppna: 'Öppna en nedladdad plan' });
+/**
+ * Frågan före Ta bort planen, lika i Planera insatsen och Lär dig metoden (K-851; Lär dig metoden tog bort planen utan fråga):
+ * med det som förts in och när planen senast laddades ner, så att läraren vet vad som försvinner (granskningen 2026-10-24).
+ * @param {boolean} medInfort @param {string} [kopia] ÅÅÅÅ-MM-DD eller en tidpunkt
+ */
+export const taBortFragan = (medInfort, kopia) => (!medInfort ? 'Ta bort planen?' : kopia ? `Ta bort planen med allt du har fört in? Du laddade senast ner planen ${datumText(kopia.slice(0, 10))}.` : 'Ta bort planen med allt du har fört in? Du har inte laddat ner den.');
 /** Raden i knapparna som öppnar planer, under namnet, i planens sidor, på bankerna och på appens sida (Niclas 2026-11-01: ".zip och .json kan väl vara i knappen"). */
 export const PLANFILERNAS_SLAG = '.zip eller .json';
 // En del av ett filnamn: bokstäverna, också å, ä och ö, och siffrorna som de är skrivna, och bindestreck i stället för

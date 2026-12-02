@@ -83,7 +83,7 @@ function knapparna(block: HTMLElement) {
   const besked = block.querySelector<HTMLElement>('[data-alla-besked]');
   ner.hidden = !lasPlaner().planer.length;
   try { const b = sessionStorage.getItem(nyckel); if (b && besked) { besked.textContent = b; besked.hidden = false; sessionStorage.removeItem(nyckel); } } catch { /* utan lagring */ }
-  block.querySelector('[data-alla-oppna]')?.addEventListener('change', (e) => { const filer = valdaFiler(e); if (filer.length) void oppnaPlanerna(filer, nyckel, samling); });
+  block.querySelector('[data-alla-oppna]')?.addEventListener('change', (e) => { const filer = valdaFiler(e); if (filer.length) void oppnaPlanerna(filer, nyckel, samling, (text) => { if (besked) { besked.textContent = text; besked.hidden = false; } }); });
   ner.addEventListener('click', () => {
     const fil = allaPlanerna(PLANERA.version, idag, samling);
     if (!fil) return;

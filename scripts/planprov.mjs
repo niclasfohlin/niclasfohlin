@@ -2085,7 +2085,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   const plan027 = lasProvfil('plan-0.2.7.json');
   const langtVal = `${plan027.plan.val}&db=${Array.from({ length: 300 }, (_, i) => `2027-01-${String((i % 28) + 1).padStart(2, '0')}~24`).join('.')}`;
   ska('planens format: ett långt val kapas inte', langtVal.length > 4000 && lagring.rensaPlan({ ...plan027.plan, val: langtVal })?.val === langtVal, langtVal.length);
-  ska('planens format: en fil ur en nyare version öppnas och säger det, och en annan fil är ingen plan', lagring.lasPlanfil({ ...plan027, v: lagring.PLANFORMAT + 1 })?.varningar.some((x) => x.includes('nyare version')) && lagring.lasPlanfil({ typ: 'annat', plan: plan027.plan }) === null && lagring.lasPlanfil(null) === null && Object.keys(lagring.KONVERTERINGAR).every((x) => Number(x) >= 1 && Number(x) < lagring.PLANFORMAT));
+  ska('planens format: en fil ur en nyare version öppnas inte här, så att inget i den tappas (K-851, Codex A2), och en annan fil är ingen plan', lagring.lasPlanfil({ ...plan027, v: lagring.PLANFORMAT + 1 }) === null && lagring.arNyareFil({ ...plan027, v: lagring.PLANFORMAT + 1 }) && !lagring.arNyareFil(plan027) && lagring.lasPlanfil({ typ: 'annat', plan: plan027.plan }) === null && lagring.lasPlanfil(null) === null && Object.keys(lagring.KONVERTERINGAR).every((x) => Number(x) >= 1 && Number(x) < lagring.PLANFORMAT));
   // Alla planer som en zip och planer in ur en zip eller flera filer (K-608, K-609; Niclas 2026-10-28: "kan läsa in en zip
   // eller enskilda filer", och "Om en och samma plan väljs som har flera filer ska uppladdningen ladda upp den nyaste
   // versionen"): zip-filen packas upp till samma filer, och av två versioner av samma plan läses den nyaste.
@@ -2356,7 +2356,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const annan = JSON.parse(lager.planfilen({ ...plan, id: 'rot002' }, s.PLANERA.version));
     const en = await lager.lasPlanfilerna([new File([JSON.stringify(nyare)], 'plan-ny.json')]);
     const flera = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([JSON.stringify(nyare)], 'plan-ny.json'), new File([JSON.stringify(annan)], 'plan-b.json')]), 'stodundervisning');
-    ska('rotprovet, Codex fynd 4: varningen om en nyare version står i beskedet också när planerna öppnas ur flera filer', en.planer[0]?.varningar.includes(lager.NYARE_VERSION) && flera.startsWith('Två planer är öppnade ur filerna, med allt som förts in.') && flera.endsWith(lager.NYARE_VERSION) && !lager.planernasBesked({ ok: true, sparade: 1, aldre: 0 }, 0).includes(lager.NYARE_VERSION), flera);
+    ska('rotprovet, Codex fynd 4 och K-851: en fil ur en nyare version öppnas inte, ensam eller bland flera, och beskedet säger att sidan ska laddas om', en.planer.length === 0 && en.nyare === 1 && flera.ok && flera.text.startsWith('En plan är öppnad ur filerna, med allt som förts in.') && flera.text.includes('En fil kommer ur en nyare version av Planera. Ladda om sidan') && !lager.planernasBesked({ ok: true, sparade: 1, aldre: 0 }, 0).includes('nyare version'), flera.text);
     delete globalThis.localStorage;
   }
   // R5, Codex fynd 5 och 6: rutan med texten till åtgärdsprogrammet görs om med allt som sparas, som knappen, och staplarnas

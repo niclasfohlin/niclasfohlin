@@ -24,17 +24,17 @@ import {
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
-import { ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, VALETS_LANGD } from '../lib/standard/index.js';
+import { ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD } from '../lib/standard/index.js';
 import { antalBockade, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
-import { filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, skrivPlaner, STATUSNAMN, type SparadPlan } from './insatser-lagring';
+import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, skrivPlaner, STATUSNAMN, type SparadPlan } from './insatser-lagring';
 import { tidrad } from './tidrad';
 import { elevPdf, gruppPdf } from './planpdf';
 // Skalans knappar, linjen och nedladdningen, som Lär dig metoden ritar lika (K-628).
 import { antalsknappar, FORE_START, laddaNer, linjegraf, mittfaltet, pdfOrd, raknadGraf, skalansKnappar, visaPdf } from './skattning';
 import { iAppen, webblasaren } from './webblasaren';
 import { APPEN } from '../lib/appen';
-import { $, ANGRA_AVSLUTET, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, fallut, filensSkal, goatFor, knappen, knappraden, kopiera, kvittera, lagesraden, linjensRegler, lovknapp, markeraAnledningen, notisen, remsansKnapp, vagenUtNu, webblasarensRad, webblasarensTryck } from './byggstenar';
+import { $, ANGRA_AVSLUTET, fragaForst, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, fallut, filensSkal, goatFor, knappen, knappraden, kopiera, kvittera, lagesraden, linjensRegler, lovknapp, markeraAnledningen, notisen, remsansKnapp, vagenUtNu, webblasarensRad, webblasarensTryck } from './byggstenar';
 
 const sida = $('plan');
 // Beskedet längst ned på skärmen (byggstenarna).
@@ -166,20 +166,16 @@ function spara(): boolean {
 // i webbläsaren, så att en plan som en äldre version sparade får planens sista dag och läget i Dina insatser räknas rätt
 // (Codex 2026-10-25). Det är ingen ändring av planen, så tiden för den senaste ändringen och ordningen står kvar.
 function friskaUpp() {
-  const planerna = lasPlaner().planer;
-  let andrad = false;
-  const nya = planerna.map((p) => {
+  // Ur planerna som de är när det görs (andraPlanerna), så att en annan fliks plan aldrig skrivs tillbaka som den var (K-851).
+  andraPlanerna((p) => {
     if (p.metod !== data.id) return p;
     const egen = aktiv.sparad && p.id === aktiv.id;
     const val = egen ? aktiv.val : lasVal(p.val)?.val;
     if (!val) return p;
     const pl = egen ? plan : planera(mpFor(val), val);
     const ny = { ...p, schema: schemaAv(pl, val), bockade: egen ? bockade() : antalBockade(pl, p.foljd?.gjorda) };
-    if (JSON.stringify([p.schema, p.bockade]) === JSON.stringify([ny.schema, ny.bockade])) return p;
-    andrad = true;
-    return ny;
+    return JSON.stringify([p.schema, p.bockade]) === JSON.stringify([ny.schema, ny.bockade]) ? p : ny;
   });
-  if (andrad) skrivPlaner(nya);
 }
 // Adressen bär valen, men inte veckan läraren har bläddrat till, så att sidan öppnar veckan gruppen är i nästa gång. En plan
 // som läraren tog med ur en apps webbläsare bär valen med märket ny tills den sparas, så att de står kvar när telefonen
@@ -3013,9 +3009,13 @@ function renderaKopia() {
 }
 function sparaKopia() {
   listanKlar();
+  // En nyare version har sparat planerna: den här sidan laddas om först, så att filen får allt (K-851, Codex A2).
+  if (lagringenArNyare()) { sparfel(); return; }
   aktiv.kopia = idag;
+  // Planen sparas med samma rot som varje ändring (spara, med flikens minne), så att filen och lagringen får det en annan flik
+  // har sparat sedan, och inget av det skrivs över (K-851, Codex A4).
+  spara();
   const egen = sparadAv();
-  if (aktiv.sparad) skrivPlanen(egen);
   // Filen i planens format, med modulens version (planfilen i src/scripts/insatser-lagring.ts).
   const fil = planfilen(egen, PLANERA.version);
   laddaNer(new Blob([fil], { type: 'application/json' }), filnamnet('plan', { vem: aktiv.namn, metod: data.id, datum: idag }));
@@ -3028,15 +3028,14 @@ $<HTMLInputElement>('pl-kopia-fil').addEventListener('change', async (e) => {
   // Flera filer eller en zip läses med samma rot som Öppna nedladdade planer på Stödundervisning, och sidan laddas om med
   // beskedet (Niclas 2026-10-28: "Även ladda upp planer bör kunna göra samma sak i en metod så allt har en rot"), och en fil
   // med samma rot som i Lär dig metoden (planenUrFaltet).
-  const valet = await planenUrFaltet(e, 'pl-besked');
-  if (!valet) return;
   // Kopian konverteras från formatets version och rensas innan den ersätter något: fälten som sidan kan visa, och för metoden
   // på den här sidan räknas datumen om ur valen (Codex 2026-10-24: en kopia som hade ändrats för hand gjorde sidan obrukbar).
   // En fil från 0.2.7 och framåt öppnas alltid, och beskedet säger det som saknades när läraren behöver veta det (lasPlanfil).
-  const last = valet.last;
+  // En fil som inte är en plan säger roten själv (planenUrFaltet).
+  const last = await planenUrFaltet(e, 'pl-besked', 'stodundervisning', visaBesked);
   const p = last?.plan ?? null;
   const valen = p ? lasVal(p.val) : null;
-  if (!p || !valen) { visaBesked('Filen är inte en nedladdad plan.'); return; }
+  if (!p || !valen) return;
   p.val = kodaVal(valen.val);
   if (p.metod === data.id) {
     const pl = planera(mpFor(valen.val), valen.val);
@@ -3149,28 +3148,6 @@ $('pl-besked').addEventListener('click', (e) => {
 function renderaVagenUt() { vagenUtNu({ forled: 'pl', adress: vagensAdress }); }
 // Kopiera länken i beskedet kopierar samma adress som vägen ut.
 webblasarensTryck($('pl-besked'), { forled: 'pl', adress: vagensAdress, visaBesked });
-// Ett tryck som tar bort något frågar först i sidan, med Avbryt förvalt (Niclas 2026-10-24: "med någon spärr för
-// misstryck"), och det borttagna går att ångra efteråt.
-function fragaForst(knapp: HTMLElement, fraga: string, ja: string, gor: () => void) {
-  if (knapp.nextElementSibling?.classList.contains('pl-fraga-forst')) return;
-  const ruta = document.createElement('div');
-  ruta.className = 'pl-fraga-forst';
-  // En fråga som läraren svarar på, som beskedet inte täcker (beskedet i byggstenarna).
-  ruta.dataset.fraga = '';
-  ruta.setAttribute('role', 'group');
-  ruta.setAttribute('aria-label', fraga);
-  ruta.innerHTML = `<p>${esc(fraga)}</p><p class="pl-andra-knappar"><button type="button" class="knapp liten pl-farlig" data-ja>${esc(ja)}</button><button type="button" class="knapp sekundar liten" data-nej>Avbryt</button></p>`;
-  knapp.hidden = true;
-  knapp.after(ruta);
-  ruta.querySelector<HTMLButtonElement>('[data-nej]')!.focus();
-  ruta.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest('button');
-    if (!b) return;
-    ruta.remove();
-    knapp.hidden = false;
-    if (b.hasAttribute('data-ja')) gor(); else knapp.focus();
-  });
-}
 
 // Spara planen, överst och längst ned före sparandet.
 function sparaPlanen() {
@@ -3227,12 +3204,11 @@ $('pl-kalender').addEventListener('click', () => {
   visaBesked('Kalenderfilen är hämtad. Öppna den, så läggs passen och uppföljningen i kalendern. I Google Kalender läggs filen in på datorn.');
 });
 $('pl-ta-bort').addEventListener('click', (e) => {
-  // Frågan säger det som gäller: med det som förts in, och om det finns en kopia (granskningen 2026-10-24).
-  const fraga = !(aktiv.folj && harInfort()) ? 'Ta bort planen?' : aktiv.kopia ? `Ta bort planen med allt du har fört in? Du laddade senast ner planen ${datumText(aktiv.kopia.slice(0, 10))}.` : 'Ta bort planen med allt du har fört in? Du har inte laddat ner den.';
-  fragaForst(e.currentTarget as HTMLElement, fraga, 'Ta bort planen', () => {
+  // Frågan säger det som gäller: med det som förts in, och om det finns en kopia (taBortFragan i standarden).
+  fragaForst(e.currentTarget as HTMLElement, taBortFragan(!!aktiv.folj && harInfort(), aktiv.kopia), 'Ta bort planen', () => {
     skrivVantande(true);
     const borttagen = lasPlaner().planer.find((p) => p.id === aktiv.id) ?? sparadAv();
-    if (!skrivPlaner(lasPlaner().planer.filter((p) => p.id !== aktiv.id))) { sparfel(); return; }
+    if (!taBortPlanen(aktiv.id)) { sparfel(); return; }
     aktiv = nyAktiv();
     visa = undefined;
     rakna();
@@ -3240,13 +3216,15 @@ $('pl-ta-bort').addEventListener('click', (e) => {
     rendera();
     ($('pl-andra') as HTMLDetailsElement).open = true;
     visaBesked('Planen är borttagen.', { text: 'Ångra', kvar: true, gor: () => {
-      skrivPlaner([borttagen, ...lasPlaner().planer]);
-      aktiv = oppnaSparad(borttagen);
+      // En nyare plan med samma id, som en annan flik har öppnat ur en fil sedan, står kvar (laggTillbaka; K-851, Codex A5).
+      const r = laggTillbaka(borttagen);
+      if (!r) { sparfel(); return; }
+      aktiv = oppnaSparad(r === 'nyare' ? lasPlaner().planer.find((p) => p.id === borttagen.id) ?? borttagen : borttagen);
       rakna();
       uppdateraAdressen();
       rendera();
       ($('pl-andra') as HTMLDetailsElement).open = false;
-      visaBesked('Planen är tillbaka.');
+      visaBesked(r === 'nyare' ? NYARE_SEDAN : 'Planen är tillbaka.');
     } });
   });
 });
