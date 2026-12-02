@@ -13,7 +13,7 @@
 // någon länk eller statistik. Det som båda sidorna ritar lika, beskedet, lovknapparna, listorna, raden överst och avslutet,
 // står i src/scripts/byggstenar.ts (K-630).
 import {
-  arForstaLektionen, inlagdaFragan, passetsEtikett, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt,
+  arForstaLektionen, inlagdaFragan, passetsEtikett, stegetsRutiner, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt,
   taBortFragan, lovetLast, ANLEDNINGENS_LANGD, veckansRubrik, arDatum, datumspann, forensMening, forstaLektionensMening, julensText, julveckorna, efterStegensTakt, uppfoljningIDatumordning, gickDetSvaret, gickDetsFoljd, GICK_LAST, fragarGickDet, stegetsSistaVecka, lovveckornaAttValja, lovetsEtikett, forensFlytt, linjenRitas, medDecimaler, veckornaMedDatum, infordaDatum, klassenHarNagot, borttagnasBesked, planveckansKort, sistaInfort, klassernasSkalaText, larDigetsLagetFor, larDigetsMittLast, larDigetsSteg, larDigetsStart, klasslistansBesked, sakdelar, veckorI, periodensText, regelnIVeckan, skolveckan, skolveckansText, stegetsRad, SKATTNINGARNAS_GRANS, dagarMellan, dagOchManad, dagText, decimal, esc, filnamnet, forstaLektionen, gangen, larDigetsForval, harInfortEfter, isoVecka, kalendervecka, klassensFraga, KLASSERNAS_SKALA, klasserUrText, larDigetsAvslutText, larDigetsKvar, larDigetsMetodplan,
   larDigetsRegler, larDigSammanstallning, lasVal, liten, lovetsText, malEfterKarnan, mandagen, medVardet, mening, nastaStegetsText, stegensGang, mittIFragan, mittIText, MITT_I_LANGD, passetsLage, passetTraffas, planera, planveckansNamn, plusDagar, PLANERA, rensaFoljd, rentMal, rentText, sakernasText, spannKort,
   rutinensRubrik, stor, talText, uppraknat, veckansPass, veckonyckel, vidareMening, granslinjensText, obesvaradVecka, skalansAndar, svaraGickDet, KLASSENS_NAMN, KLASSLISTANS_LANGD, KLASSNOTENS_LANGD, KOMMENTARENS_LANGD, type Foljd, type LarDigSammanstallning, type Plan, type PlanVecka, type Val,
@@ -441,7 +441,8 @@ const lektionsknapp = () => (data.egenLektion ? knapplank(data.egenLektion.adres
 function steget(v: PlanVecka, utanVidare = false): string {
   const rad = stegRad(v);
   if (!rad) return '';
-  const rutiner = data.rutiner.filter((r) => r.vecka === v.innehall);
+  // Stegets rutiner och ankaret Veckan i metoden ur stegets rad, också i stegets andra vecka (stegetsRutiner; Codex 2026-12-02, B3).
+  const rutiner = stegetsRutiner(data.rutiner, rad.vecka);
   const rutinen = rutiner.map((r) => `<section class="pl-fokusruta ld-rutin"><h4>${esc(rutinensRubrik(r.namn, { kolon: true }))}</h4><p>${medSaker(r.vad)}</p>${r.steg.length ? `<ol>${r.steg.map((x) => `<li>${medSaker(x)}</li>`).join('')}</ol>` : ''}${r.forsta ? `<p><span class="pl-etikett">Första gången</span>${medSaker(r.forsta)}</p>` : ''}</section>`).join('');
   // Planens rader om en viss lektion, som Första lektionen, i veckan som har den lektionen.
   const passen = mp.passen.filter((x) => veckansPass(plan, v).some((p) => passetTraffas(x.nar, passetsLage(plan, p)))).map((x) => data.passen[x.rad]);
@@ -464,7 +465,7 @@ function steget(v: PlanVecka, utanVidare = false): string {
   // Ett verktyg som steget eller passet nämner har sin knapp med verktygets korta namn, och står inte en gång till bland sakerna.
   const stegetsTexter = [rad.rubrik, rad.eleverna ?? '', rad.roll ?? '', ...rutiner.flatMap((r) => [r.namn, r.vad, ...r.steg, r.forsta ?? ''])];
   const verktygen = data.verktyg.filter((x) => [...stegetsTexter, ...passen.map((p) => p.text)].some((t) => t.includes(x.namn)));
-  const knappar = `<p class="pl-andra-knappar">${lektionsknapp()}${utfallen}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${veckansSaker(v, stegetsTexter).filter((s) => !verktygen.some((x) => x.adress === s.adress)).map((s) => knapplank(s.adress, s.namn, 'sak')).join('')}${verktygen.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}${knapplank(`${data.sida}#${veckansAnkare(v.innehall, data.veckornasVariant)}`, 'Veckan i metoden', 'veckan-i-metoden')}</p>`;
+  const knappar = `<p class="pl-andra-knappar">${lektionsknapp()}${utfallen}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${veckansSaker(v, stegetsTexter).filter((s) => !verktygen.some((x) => x.adress === s.adress)).map((s) => knapplank(s.adress, s.namn, 'sak')).join('')}${verktygen.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}${knapplank(`${data.sida}#${veckansAnkare(rad.vecka, data.veckornasVariant)}`, 'Veckan i metoden', 'veckan-i-metoden')}</p>`;
   // Den första hela lektionen i veckan metoden säger, med metodens mening, när den kommer efter vecka 1 (strukturerna).
   const hela = data.forstaHela && data.forstaHela.vecka === v.innehall && !gangen(plan, v) ? `<div class="pl-nasta"><p class="pl-etikett">${esc(data.forstaHela.namn)}</p><p>${medSaker(data.forstaHela.text)}</p></div>` : '';
   // En vecka till för steget är samma sak som svaret Inte än i veckan, så att två knappar aldrig ger två veckor (granskningen
@@ -513,7 +514,7 @@ function lagretsVecka(v: { nr?: number; steg?: number | null; efter?: boolean; i
   // Veckans rutiner under sin del (lagretsRutiner; K-744), ur stegets rad, så att stegets andra vecka och en vecka till har dem
   // (konsistensen 2026-11-09). Ny första veckan steget kommer, och annars Rutin.
   const stegetsVecka = v.efter ? undefined : stegRad(v)?.vecka;
-  const rutiner = stegetsVecka === undefined ? [] : lagretsRutiner(l, data.rutiner.filter((r) => String(r.vecka) === String(stegetsVecka)));
+  const rutiner = lagretsRutiner(l, stegetsRutiner(data.rutiner, stegetsVecka));
   const forra = v.nr && v.nr > 1 ? plan.veckor[v.nr - 2] : undefined;
   const ord = !forra || stegRad(forra)?.vecka !== stegRad(v)?.vecka ? 'Ny rutin' : 'Rutin';
   const rutinen = (ram: boolean, x = '') => { const r = rutiner.filter((y) => y.ram === ram && (ram || y.stalle === x)).map((y) => y.namn); return r.length ? `<p class="ld-rutin">${esc(`${ord}: ${uppraknat(r)}`)}</p>` : ''; };

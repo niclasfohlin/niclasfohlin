@@ -1025,6 +1025,8 @@ export declare const metodensFilmnamn: (d: { film?: unknown; filmer?: { nr: numb
 export declare function forstaLektionensMinuter(d: Record<string, any>, nar?: string): { fas: string; tid: string; fraser: string[] }[];
 /** Ankaret för en vecka på metodens sida, i metodens veckor eller en variants egna. */
 export declare const veckansAnkare: (vecka: string | number, variant?: string) => string;
+/** Rutinerna i ett steg i Lär dig metoden, de som metoden lägger i stegets vecka, i varje vecka steget pågår. */
+export declare const stegetsRutiner: <R extends { vecka: number | string }>(rutiner: R[], vecka: string | number | undefined) => R[];
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess nar. */
 export declare const variantensAnkare: (nar: string) => string;
 /** Metodens varianter i valets ordning, där den första är metoden själv (K-836). */

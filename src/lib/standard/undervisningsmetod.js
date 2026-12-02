@@ -981,6 +981,17 @@ export function forstaHelaLektionen(d) {
  * @param {string} [variant] variantens id, när veckan hör till variantens egna veckor
  */
 export const veckansAnkare = (vecka, variant) => `${variant ? `${variant}-` : ''}vecka-${vecka}`;
+/**
+ * Rutinerna i ett steg i Lär dig metoden: de som metoden lägger i stegets vecka i progressionen, i varje vecka steget pågår, så
+ * att stegets andra vecka och en vecka till har dem, en rot för veckans steg och lagrets lektion (Codex 2026-12-02, B3: veckan
+ * läste veckans nummer i planen, så att rutinen försvann i andra veckan av ett steg på två veckor, och knappen Veckan i metoden
+ * ledde till ett ankare som inte fanns). Knappens ankare tar samma vecka (veckansAnkare).
+ * @template {{ vecka: number | string }} R
+ * @param {R[]} rutiner
+ * @param {string | number | undefined} vecka stegets vecka i progressionen, som stegets rad har den
+ * @returns {R[]}
+ */
+export const stegetsRutiner = (rutiner, vecka) => (vecka === undefined ? [] : rutiner.filter((r) => String(r.vecka) === String(vecka)));
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess `nar`: "variant-ett-samarbete-i-en-vanlig-lektion". @param {string} nar */
 export const variantensAnkare = (nar) => `variant-${slugAv(String(nar ?? ''))}`;
 /**

@@ -555,7 +555,7 @@ async function larDigetsFall(R, data, mp, f, o) {
         data.lagret && veckansStallen(v).length ? (() => {
           const sk = s.lagretsSkala({ ...data.lagret, minuter }, veckansStallen(v)), forra = !v.efter && v.nr > 1 ? plan.veckor[v.nr - 2] : undefined;
           const nya = forra ? s.lagretsNya(data.lagret, stegRad(v)?.vecka, stegRad(forra)?.vecka) : [];
-          const rutiner = v.efter ? [] : s.lagretsRutiner(data.lagret, data.rutiner.filter((r) => String(r.vecka) === String(stegRad(v)?.vecka)));
+          const rutiner = v.efter ? [] : s.lagretsRutiner(data.lagret, s.stegetsRutiner(data.rutiner, stegRad(v)?.vecka));
           return `Din lektion: ${sk.stallen.map((x) => `${x.namn}${nya.includes(x.namn) ? ' (ny)' : ''}, ${s.stalletsTid(x)}`).join('; ')}${sk.grepp.length ? ` · grepp: ${sk.grepp.join(', ')}` : ''}${rutiner.length ? ` · rutiner: ${rutiner.map((r) => `${r.namn} i ${r.stalle}`).join(', ')}` : ''} · ${s.lagretsMening(sk, minuter, v.efter ? '' : 'veckans')} · skalan ${kort(s.lagretsSkalaHtml(sk.skala))} · ${s.inlagdaFragan(veckansStallen(v), { grepp: sk.grepp.length > 0 && !sk.stallen.length })}`;
         })() : '',
       ].filter(Boolean).join('\n');
