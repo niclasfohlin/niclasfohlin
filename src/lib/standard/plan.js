@@ -4135,6 +4135,19 @@ export const resultatensNycklar = (f) => Object.entries(f?.resultat ?? {}).filte
  * @param {number} rad
  */
 export const uppfoljningensNamn = (plan, info, rad) => (rad === plan.uppfoljning.find((x) => x.typ === 'efter')?.rad ? 'Efter insatsen' : narIText(info.uppfoljning[rad]?.nar ?? '', plan.borja));
+/**
+ * Märket på en vecka i listan där metodens uppföljning görs: det metoden gör, och inte när. "Varannan vecka", "Var tredje vecka",
+ * "Vecka 5" och "Efter vecka 4" säger när men inte vad, så märket heter Uppföljning, och "Gruppreflektion varannan vecka" heter
+ * Gruppreflektion (användbarhetsprovet inför 1.0: etiketterna sa inte vad som görs; märket sitter redan på veckan, så tiden i
+ * namnet säger inget mer).
+ * @param {string} nar uppföljningens namn, som uppfoljningensNamn ger det
+ */
+export const uppfoljningensMarke = (nar) => {
+  const t = utanFogar(String(nar ?? '')).trim();
+  if (!t || /^(?:efter\b|före\b|varannan\b|var\s(?:tredje|fjärde|\d+:e)\b|vecka\s\d|(?:\p{L}+\s)?veckor\sefter\b)/iu.test(t)) return 'Uppföljning';
+  const namn = t.replace(new RegExp(String.raw`\s+(?:varannan\svecka|var\s(?:tredje|fjärde|\d+:e)\svecka|vecka\s\d+(?:${STRECK}\d+)?)$`, 'iu'), '').trim();
+  return stor(namn);
+};
 /** Uppföljningens rader med datum, som sammanställningen, sidan och pdf:en visar dem. @param {Plan} plan @param {{ uppfoljning: { nar: string }[] }} info @param {string[]} [nycklar] resultatens nycklar (resultatensNycklar) */
 export const uppfoljningensRader = (plan, info, nycklar = []) => plan.uppfoljning.filter((u) => uppfoljningensDatum(u, nycklar).length).map((u) => uppfoljningensRad(plan, info, u, nycklar));
 /** Vad skattningen är, i en text: "skattning varje vecka, 1 till 5, av hur väl eleven klarar målet på egen hand". @param {string} vem eleven, eleverna eller gruppen @param {boolean} [varjeVecka] */

@@ -2528,6 +2528,29 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const astro = readFileSync(join(rot, 'src/components/Planera.astro'), 'utf8');
     ska('Börja på: beskedet och raden under Antal veckor kommer ur roten', sparr(sidKod, astro) && !sparr(sidKod.replace('borjansText(mp, n, falt.selectedOptions[0]?.textContent ?? \'\')', 'x'), astro) && !sparr(sidKod, astro.replace('id="pl-langd-borja"', '')));
   }
+  // 3. Märket på en vecka där metodens uppföljning görs säger vad som görs och inte när (användbarhetsprovet inför 1.0: "Varannan
+  // vecka", "Var tredje vecka" och "Vecka 5" sa inte vad). Varje metod, varje vecka: inget märke börjar med en tid, ingen vecka har
+  // samma märke två gånger, och namn som "Gruppreflektion varannan vecka" står utan tiden.
+  {
+    const tid = (x) => /^(efter|före|varannan|var\s(tredje|fjärde|\d+:e)|vecka\s\d)/i.test(x) || /(varannan\svecka|var\s(tredje|fjärde|\d+:e)\svecka|vecka\s\d+)$/i.test(x);
+    const marken = [];
+    for (const { id, d } of planbara) {
+      const m = s.metodplan(d).plan;
+      if (!m) continue;
+      const p = s.planera(m, s.forval(m, '2026-10-28'));
+      const info = { uppfoljning: d.uppfoljning.rader };
+      for (const v of p.veckor) {
+        const namn = p.uppfoljning.flatMap((u) => u.tillfallen.filter((t) => t.vecka === v.nr).map(() => s.uppfoljningensMarke(s.uppfoljningensNamn(p, info, u.rad))));
+        marken.push(...namn.map((x) => ({ id, vecka: v.nr, x })));
+      }
+    }
+    ska('märket på en vecka med uppföljning börjar eller slutar aldrig med en tid, i någon metod', marken.length > 20 && !marken.filter((m) => tid(m.x)).length, marken.filter((m) => tid(m.x)).slice(0, 5));
+    const rv = marken.filter((m) => m.id === 'relationell-vagledning').map((m) => m.x), ga = marken.filter((m) => m.id === 'gruppstarkande-aktiviteter').map((m) => m.x);
+    ska('märket är Uppföljning när namnet bara säger när, och namnet när det säger vad', rv.length > 0 && rv.every((x) => x === 'Uppföljning') && ga.includes('Gruppreflektion') && !ga.some((x) => /varannan/i.test(x)), [rv.slice(0, 3), ga.slice(0, 4)]);
+    ska('märket: enskilda namn', s.uppfoljningensMarke('Varannan vecka') === 'Uppföljning' && s.uppfoljningensMarke('Var tredje vecka') === 'Uppföljning' && s.uppfoljningensMarke('Vecka 5') === 'Uppföljning' && s.uppfoljningensMarke('Kort utan beröring vecka 1–4') === 'Kort utan beröring' && s.uppfoljningensMarke('Observation av ett pass') === 'Observation av ett pass' && s.uppfoljningensMarke('Fyra veckor efter vecka 8') === 'Uppföljning');
+    const sparr = (k) => k.includes('uppfoljningensMarke(uppfNamn(u.rad))') && k.includes('...[...new Set(uppfoljningI(v).map(');
+    ska('märket: sidan sätter märkena ur roten, och en vecka har varje märke en gång', sparr(sidKod) && !sparr(sidKod.replace('uppfoljningensMarke(uppfNamn(u.rad))', 'uppfNamn(u.rad)')) && !sparr(sidKod.replace('...[...new Set(uppfoljningI(v).map(', '...[...(uppfoljningI(v).map(')));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i

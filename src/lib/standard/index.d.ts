@@ -700,6 +700,8 @@ export declare function uppfoljningensDatum(u: Plan['uppfoljning'][number], nyck
 export declare const resultatensNycklar: (f: { resultat?: Record<string, Record<string, string>> } | null | undefined) => string[];
 /** Uppföljningens rad med sitt namn: Efter insatsen, eller radens namn i metoden. */
 export declare const uppfoljningensNamn: (plan: Plan, info: { uppfoljning: { nar: string }[] }, rad: number) => string;
+/** Märket på en vecka där metodens uppföljning görs: Uppföljning när namnet bara säger när, annars namnet utan tiden. */
+export declare const uppfoljningensMarke: (nar: string) => string;
 /** Uppföljningens rader med datum. */
 export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string }[] }, nycklar?: string[]) => string[];
 /** Veckorna där läraren har skattat hur veckan gick. */
