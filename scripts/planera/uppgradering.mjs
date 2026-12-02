@@ -150,7 +150,7 @@ function planenSomSidan(R, m, post, x, id, { kopia, uppdaterad } = {}) {
     return lagring.sparadPlan({ ...aktiv, val, foljd: { ...s.rensaFoljd({}), ...(x.foljd ?? {}) } }, { id: m.id, titel: post.g.data.titel, uppdaterad: post.g.data.uppdaterad }, plan, { samling: 'metoder', namn: '', folj: true, skapad: x.skapad ?? PLANERAD, bockade: 0 });
   }
   const plan = s.planera(post.g.mp, x.val), foljd = { ...TOM_FOLJD(), ...(x.foljd ?? {}) };
-  return lagring.sparadPlan({ ...aktiv, val: x.val, foljd }, { id: m.id, titel: post.g.u.titel, uppdaterad: post.g.u.uppdaterad }, plan, { omrade: post.g.u.omrade, namn: x.namn ?? '', folj: x.folj ?? foljerFranBorjan(post.g.mp), bockade: s.antalBockade(plan, foljd.gjorda) });
+  return lagring.sparadPlan({ ...aktiv, val: x.val, foljd }, { id: m.id, titel: post.g.u.titel, uppdaterad: post.g.u.uppdaterad }, plan, { omrade: post.g.u.omrade, namn: x.namn ?? '', folj: x.folj ?? foljerFranBorjan(post.g.mp), bockade: s.bockadePass ? s.bockadePass(plan, foljd.gjorda, x.idag).gjorda : s.antalBockade(plan, foljd.gjorda) });
 }
 
 /** Det sidan gör av en sparad plan när den öppnas (aktivUr i planera.ts och lardig.ts): valen ur länkens form och det införda. */
@@ -186,6 +186,8 @@ const fakta = (bild, samling) => {
     if (v === undefined) continue;
     ut[k] = vilka === true || !v || typeof v !== 'object' || v.fel ? v : Object.fromEntries(vilka.filter((x) => x in v).map((x) => [x, v[x]]));
   }
+  // Skattningarnas regler är text, som en lagning får formulera om; värdena är fakta.
+  if (Array.isArray(ut.sammanstallning?.skattningar)) ut.sammanstallning = { ...ut.sammanstallning, skattningar: ut.sammanstallning.skattningar.map((x) => (x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'reglerna')) : x)) };
   return ut;
 };
 /** Utfallet för ett fall ur en sparad plan: det baslinjen räknar ur valen och det införda, och det listorna säger. */
