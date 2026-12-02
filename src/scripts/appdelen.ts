@@ -6,7 +6,7 @@
 // the mini-infobar from appearing on mobile" med preventDefault, web.dev/articles/customize-install). Och att appen används
 // räknas en gång om dagen, utan namn eller värden.
 // Bara det minsta, så att skriptet inte läser in standarden på sidor som inte behöver den (src/scripts/raknare.ts).
-import { goatcounter, idagLokalt } from './raknare';
+import { goatcounter, harSparadePlaner, idagLokalt, LISTANS_KNAPPAR } from './raknare';
 import { arGamlaAppen, begarVaraktigLagring, GAMLA_APPEN, iAppen } from './webblasaren';
 import { APPEN } from '../lib/appen';
 
@@ -20,10 +20,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     .catch(() => { /* sidan fungerar utan */ });
 }
 
-// Med planer sparade ber sidan webbläsaren låta dem stå kvar, varje gång (begarVaraktigLagring i webblasaren.ts).
-try {
-  if (/"planer":\[\{/.test(localStorage.getItem('insatser') ?? '')) begarVaraktigLagring();
-} catch { /* lagringen är avstängd */ }
+// Med planer sparade ber sidan webbläsaren låta dem stå kvar, varje gång (begarVaraktigLagring i webblasaren.ts). Om planer
+// finns säger lagringens rot i raknare.ts (harSparadePlaner), som inte läser in standarden.
+if (harSparadePlaner()) begarVaraktigLagring();
 
 // Den gamla appen Stöd i iPhone och iPad visar överst hur läraren flyttar till Metodbanken, en gång i varje besök, med
 // knappen Ladda ner planer, som läser in lagringen först när den trycks (arGamlaAppen i webblasaren.ts).
@@ -49,7 +48,7 @@ function gamlaAppen() {
   const ner = document.createElement('button');
   ner.type = 'button';
   ner.className = 'knapp liten';
-  ner.textContent = 'Ladda ner planer';
+  ner.textContent = LISTANS_KNAPPAR.laddaNer;
   ner.dataset.goatcounterClick = 'app:gamla:ladda-ner';
   ner.dataset.goatcounterTitle = 'Appen Stöd: planerna nedladdade för flytten';
   ner.addEventListener('click', async () => {

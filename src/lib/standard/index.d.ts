@@ -467,6 +467,8 @@ export declare const AVSLUTETS_ANLEDNINGAR: Readonly<{ stodundervisning: readonl
 export declare const ANLEDNINGENS_LANGD: number;
 /** Metodens plan i Lär dig metoden ur sidans data. */
 export declare const larDigetsMetodplan: (data: { tid: string; period: string; progression: unknown; uppfoljning: unknown; passen: unknown[]; skattningar: unknown[] }) => ReturnType<typeof metodplan>;
+/** Metodens plan i Planera insatsen ur sidans data, med metodens egna skattningar som sidan bär dem. */
+export declare function planensMetodplan<S = never>(d: { grupp?: { text?: string }; tid?: string; period?: string; progression?: unknown; uppfoljning?: unknown; passen?: unknown[]; extraPass?: unknown; veckoval?: { text?: string; mer?: { namn?: string }; forval?: number }; foreVeckor?: number; sistaRaden?: boolean; versionsval?: { versioner: { namn: string; veckor?: number }[] }; skattningar?: S[] }): Omit<Metodplan, 'skattningar'> & { skattningar: S[] };
 export declare function svaraGickDet(plan: Plan, val: Val, f: Foljd, mandag: string, svar: 'ja' | 'inte' | undefined, o?: { utanUpprepa?: boolean }): { val: Val; gick: Record<string, 'ja' | 'inte'>; andrad: boolean; last: boolean };
 /** Om Gick det? frågas i veckan: i stegets sista vecka i planen. */
 export declare const fragarGickDet: (plan: Plan, v: { nr?: number; steg?: number | null }) => boolean;

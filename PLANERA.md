@@ -371,6 +371,9 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Målet | `malText`, `malensMening` och `kortetsMalFel` |
 | Saker med nummer, "Bildserie 2–6" | `sakspann` |
 | Planens adress | `planensAdress` i `src/scripts/insatser-lagring.ts` |
+| Metodens plan i Planera insatsen ur sidans data, som sidan räknar med | `planensMetodplan` |
+| Metodens planer i en samling, beskedet som en annan sida lämnade, när planerna har ändrats utanför sidan, så att listorna ritas om, och planen som fil: meningarna och beskedet när en plan är öppnad | `metodensPlaner`, `horTill`, `lamnatBesked`, `vidAndradePlaner`, `PLANEN_SOM_FIL` och `oppnadUrFilen` i `src/scripts/insatser-lagring.ts`, och vägen genom Öppna en nedladdad plan i båda lagren, `oppnaPlanenUrFaltet` i `src/scripts/byggstenar.ts` |
+| Lagringens nyckel, om planer finns och namnen på knapparna under listorna, som appens skript läser utan standarden | `PLANERNAS_NYCKEL`, `harSparadePlaner` och `LISTANS_KNAPPAR` i `src/scripts/raknare.ts` |
 | En apps egen webbläsare | `webblasaren` och `vagenUt` i `src/scripts/webblasaren.ts` |
 
 En ny sak som visas på flera ställen får sin rot och sitt prov i samma commit, och står i tabellen här; skrivs den på ett känt sätt får den också sitt mönster i `DRIFT`. En ny fil i modulen står i `MODULENS_FILER`. Säger spärren att samma kod står två gånger: lägg koden i en funktion, i standarden när fler än en fil behöver den, och använd den på båda ställena.

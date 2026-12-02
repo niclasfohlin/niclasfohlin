@@ -7,10 +7,10 @@
 // stödundervisning. [Men] Lär dig metoden ska bara såklart hamna i metoder"): elementets data-samling väljer samlingen och
 // orden, och Stödundervisning visar aldrig Metoders planer eller tvärtom. Appens sida, /app, visar båda listorna med samma kod
 // (K-644, src/components/Insatslista.astro).
-import { esc, liten, PLANERA } from '../lib/standard/index.js';
-import { allaPlanerna, APPENS_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, statusAv, vidNyttDygn, type Samling, type SparadPlan } from './insatser-lagring';
+import { esc, infort, liten, PLANERA, taBortFragan } from '../lib/standard/index.js';
+import { allaPlanerna, APPENS_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, statusAv, vidNyttDygn, vidAndradePlaner, metodensPlaner, lamnatBesked, laggTillbaka, taBortPlanen, LISTANS_KNAPPAR, PLANEN_SOM_FIL, type Samling, type SparadPlan } from './insatser-lagring';
 import { iAppen } from './webblasaren';
-import { goatFor, lagetsMarke } from './byggstenar';
+import { fragaForst, goatFor, lagetsMarke } from './byggstenar';
 import { APPEN } from '../lib/appen';
 import { laddaNer } from './skattning';
 
@@ -32,18 +32,18 @@ function ritaDin() {
   const ord = SAMLINGENS_ORD[samlingAv(din)];
   // Planen med nästa pass först; med flera grupper står gruppens namn vid läget, så att det syns vilken plan det gäller
   // (granskningen 2026-10-24).
-  const egna = planerI(samlingAv(din)).filter((p) => p.metod === din.dataset.metod).sort(iTurOrdning(idag));
-  if (egna.length) {
-    const p = egna[0];
-    const lage = lageAv(p, idag);
-    // Etiketten står med versaler, och gruppens namn efter den som läraren skrev det (buggjakten 2026-10-24).
-    const etikett = egna.length > 1 ? ord.dina(egna.length) : ord.din;
-    din.innerHTML = `<p><span class="pl-din-etikett">${esc(etikett)}${egna.length > 1 ? '' : ` · <span class="pl-din-namn">${esc(planensNamn(p))}</span>`}</span>${marke(p)}${esc(egna.length > 1 ? `${planensNamn(p)}: ${liten(lage.text)}` : lage.text)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goatFor(ord.led, p.metod, din.dataset.titel ?? p.titel)('din-insats', ord.pagar)}>${egna.length > 1 ? ord.flera : ord.enLank}</a>`;
-    din.hidden = false;
-    // En knapp som rutan ersätter, som Lär dig metoden på metodens sida under Metoder, går undan när rutan visar planen med
-    // sin länk (lagningen inför lanseringen, A9).
-    for (const k of document.querySelectorAll<HTMLElement>('[data-din-ersatter]')) k.hidden = true;
-  }
+  const egna = metodensPlaner(samlingAv(din), din.dataset.metod ?? '').sort(iTurOrdning(idag));
+  // Rutan och knappen den ersätter följer planerna som de är nu, åt båda hållen: en knapp som rutan ersätter, som Lär dig metoden
+  // på metodens sida under Metoder, går undan när rutan visar planen med sin länk (lagningen inför lanseringen, A9), och kommer
+  // tillbaka när planen har tagits bort i en annan flik (Codex B7 inför 1.0).
+  for (const k of document.querySelectorAll<HTMLElement>('[data-din-ersatter]')) k.hidden = egna.length > 0;
+  din.hidden = !egna.length;
+  if (!egna.length) { din.innerHTML = ''; return; }
+  const p = egna[0];
+  const lage = lageAv(p, idag);
+  // Etiketten står med versaler, och gruppens namn efter den som läraren skrev det (buggjakten 2026-10-24).
+  const etikett = egna.length > 1 ? ord.dina(egna.length) : ord.din;
+  din.innerHTML = `<p><span class="pl-din-etikett">${esc(etikett)}${egna.length > 1 ? '' : ` · <span class="pl-din-namn">${esc(planensNamn(p))}</span>`}</span>${marke(p)}${esc(egna.length > 1 ? `${planensNamn(p)}: ${liten(lage.text)}` : lage.text)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goatFor(ord.led, p.metod, din.dataset.titel ?? p.titel)('din-insats', ord.pagar)}>${egna.length > 1 ? ord.flera : ord.enLank}</a>`;
 }
 ritaDin();
 
@@ -53,16 +53,28 @@ ritaDin();
 // samma sak på varje sida (src/components/PlanernasKnappar.astro; lagningen inför lanseringen, A1; Niclas 2026-10-31:
 // "Ladda ner alla planer oavsett om man är på stöd eller metoder", "I zip").
 const listorna = [...document.querySelectorAll<HTMLElement>('.pl-insatser[data-samling]')];
-for (const lista of listorna) ritaListan(lista);
-// Ett nytt dygn medan sidan står öppen: raden och listorna ritas om med dagens läge, utan att knapparna läggs till igen
-// (vidNyttDygn; rotprovet 2026-10-31, Codex fynd 3).
-vidNyttDygn((ny) => { idag = ny; ritaDin(); for (const lista of listorna) ritaListan(lista, false); raknaPagaende(planerI('stodundervisning'), idag); }, idag);
-// Appens par står, som listorna där, också utan planer, med Öppna planer, men inte i en webbläsare som inte sparar.
-for (const block of document.querySelectorAll<HTMLElement>('[data-alla-planer]')) {
-  if (!lasPlaner().ok) continue;
-  block.hidden = false;
-  knapparna(block);
+// Blocken med knapparna Ladda ner planer och Öppna planer: under varje banks lista, och på appens sida ett par för båda listorna.
+const knappblocken = [...listorna, ...document.querySelectorAll<HTMLElement>('[data-alla-planer]')].filter((b) => !!b.querySelector('[data-alla-ner]'));
+// Planer som läraren har tagit bort ur listan under besöket, som en plan vars metod inte har någon sida längre: raden står kvar
+// med Ångra, så att inget tas bort utan en väg tillbaka.
+const borttagna = new Map<string, SparadPlan>();
+// Raden, listorna och knapparna ritas ur planerna som de är nu, med hela läget varje gång, tomt eller fyllt, en funktion för
+// varje tillfälle (Codex B7 inför 1.0: en plan som togs bort i en annan flik stod kvar i appens lista, och en tom lista visade
+// de gamla raderna under Inga planer än).
+function ritaAllt() {
+  ritaDin();
+  for (const lista of listorna) ritaListan(lista);
+  for (const block of knappblocken) knapparnasLage(block);
 }
+for (const lista of listorna) lista.addEventListener('click', vidTryckIListan);
+// Appens par står, som listorna där, också utan planer, med Öppna planer, men inte i en webbläsare som inte sparar.
+for (const block of document.querySelectorAll<HTMLElement>('[data-alla-planer]')) block.hidden = !lasPlaner().ok;
+for (const block of knappblocken) knapparna(block);
+ritaAllt();
+// Ett nytt dygn medan sidan står öppen: raden och listorna ritas om med dagens läge (vidNyttDygn; rotprovet 2026-10-31, Codex
+// fynd 3). Och när en annan flik har sparat eller tagit bort en plan, eller läraren kommer tillbaka till sidan (vidAndradePlaner).
+vidNyttDygn((ny) => { idag = ny; ritaAllt(); raknaPagaende(planerI('stodundervisning'), idag); }, idag);
+vidAndradePlaner(ritaAllt);
 // I appen står varför planerna ska laddas ner (APPENS_PLANER), en gång, under det sista paret knappar med planer att ladda
 // ner, så att en sida med två listor inte säger det två gånger.
 if (iAppen()) {
@@ -81,8 +93,8 @@ function knapparna(block: HTMLElement) {
   const samling = null;
   const nyckel = 'pl-alla-besked:alla';
   const besked = block.querySelector<HTMLElement>('[data-alla-besked]');
-  ner.hidden = !lasPlaner().planer.length;
-  try { const b = sessionStorage.getItem(nyckel); if (b && besked) { besked.textContent = b; besked.hidden = false; sessionStorage.removeItem(nyckel); } } catch { /* utan lagring */ }
+  const b = besked ? lamnatBesked(nyckel) : '';
+  if (b && besked) { besked.textContent = b; besked.hidden = false; }
   block.querySelector('[data-alla-oppna]')?.addEventListener('change', (e) => { const filer = valdaFiler(e); if (filer.length) void oppnaPlanerna(filer, nyckel, samling, (text) => { if (besked) { besked.textContent = text; besked.hidden = false; } }); });
   ner.addEventListener('click', () => {
     const fil = allaPlanerna(PLANERA.version, idag, samling);
@@ -91,31 +103,60 @@ function knapparna(block: HTMLElement) {
     if (besked) { besked.textContent = 'Alla planer är nedladdade i en zip. Lägg den bland skolans filer. Den har elevernas namn, så dela den inte.'; besked.hidden = false; }
   });
 }
-function ritaListan(lista: HTMLElement, medKnappar = true) {
+/** Ladda ner planer syns när det finns planer att ladda ner, och läget läses om varje gång listorna ritas (ritaAllt). */
+function knapparnasLage(block: HTMLElement) {
+  const ner = block.querySelector<HTMLElement>('[data-alla-ner]');
+  if (ner) ner.hidden = !lasPlaner().planer.length;
+}
+// En plan vars metod inte har någon sida med planen längre, som när en metod har bytt adress eller en fil kommer från en
+// annan sajt: listan vet vilka metoder som har sidan (data-metoder ur bygget, src/components/Insatslista.astro), och raden
+// leder då ingenstans utan säger det, med Ta bort planen (planfilerna inför 1.0: raden ledde till Sidan finns inte, och gick
+// varken att ta bort eller öppna). Planen följer med i Ladda ner planer som de andra.
+const harSida = (lista: HTMLElement, p: SparadPlan) => { const kanda = (lista.dataset.metoder ?? '').split(' ').filter(Boolean); return !kanda.length || kanda.includes(p.metod); };
+const UTAN_SIDA = 'Metoden har ingen sida med planen här längre, så planen går inte att öppna. Den följer med i';
+function vidTryckIListan(e: Event) {
+  const knapp = (e.target as Element).closest<HTMLButtonElement>('[data-ta-bort], [data-angra]');
+  if (!knapp) return;
+  if (knapp.dataset.angra) {
+    const p = borttagna.get(knapp.dataset.angra);
+    if (p && laggTillbaka(p)) borttagna.delete(p.id);
+    ritaAllt();
+    return;
+  }
+  const p = lasPlaner().planer.find((x) => x.id === knapp.dataset.taBort);
+  if (!p) return;
+  fragaForst(knapp, taBortFragan(infort(p.foljd ?? {}, { veckor: [] }).nagot, p.kopia), 'Ta bort planen', () => { if (taBortPlanen(p.id)) borttagna.set(p.id, p); ritaAllt(); });
+}
+function ritaListan(lista: HTMLElement) {
   const samling = samlingAv(lista);
   const planer = planerI(samling);
   const listansOrd = SAMLINGENS_ORD[samling];
   // Trycket på en plan räknas där listan står, metodbanken eller appens sida (insatser:metodbanken och insatser:app).
   const var_ = lista.dataset.plats === 'app' ? 'app' : 'metodbanken';
-  const tom = lista.querySelector<HTMLElement>('[data-tom]');
+  const tom = lista.querySelector<HTMLElement>('[data-tom]'), iEnFil = lista.querySelector<HTMLElement>('[data-tom-bank]');
+  const fall = lista.querySelector<HTMLElement>('.pl-avslutade');
+  const angrade = [...borttagna.values()].filter((p) => samlingen(p) === samling);
   // Utan planer syns listan på appens sida med raden om var planerna görs, och på en bank som raden om planer i en fil med
-  // Öppna planer, utan rubriken, men inte i en webbläsare som inte sparar.
-  if (!planer.length) {
-    const iEnFil = lista.querySelector<HTMLElement>('[data-tom-bank]');
-    if (!(tom || iEnFil) || !lasPlaner().ok) return;
-    if (tom) tom.hidden = false;
-    if (iEnFil) { iEnFil.hidden = false; lista.classList.add('pl-insatser-tom'); }
-    lista.hidden = false;
-    if (medKnappar) knapparna(lista);
+  // Öppna planer, utan rubriken, men inte i en webbläsare som inte sparar. Hela läget sätts varje gång, så att en lista som
+  // har blivit tom inte har kvar raderna, och en lista som har fått planer inte har kvar raden för den tomma.
+  const utan = !planer.length && !angrade.length;
+  if (tom) tom.hidden = !utan;
+  if (iEnFil) iEnFil.hidden = !utan;
+  lista.classList.toggle('pl-insatser-tom', utan && !!iEnFil);
+  if (utan) {
+    lista.querySelector('ul')!.innerHTML = '';
+    if (fall) { fall.hidden = true; fall.innerHTML = ''; }
+    lista.hidden = !(tom || iEnFil) || !lasPlaner().ok;
     return;
   }
-  lista.classList.remove('pl-insatser-tom');
   // Den som har nästa pass först. En avslutad plan står hopfälld sist, så att listan inte växer med gamla grupper.
   const rad = (p: SparadPlan) => {
     const lage = lageAv(p, idag);
     const gjorda = p.folj ? p.bockade ?? 0 : 0;
     const om = [lage.text, gjorda ? `${gjorda} pass bockade` : ''].filter(Boolean).join(' · ');
-    return `<li style="--omr:${FARG[p.omrade ?? ''] ?? 'var(--farg-accent)'}"><a href="${esc(planensAdress(p, lage.vecka))}" data-goatcounter-click="insatser:${var_}" data-goatcounter-title="${esc(var_ === 'app' ? `Appen ${APPEN.namn}: en plan under ${listansOrd.listan}` : listansOrd.lista)}"><span class="pl-metod">${esc(p.titel)} · ${esc(namnen.get(p.id) ?? planensNamn(p))}</span><span class="pl-om">${marke(p)}${esc(om)}</span><span class="pl-pil" aria-hidden="true">${samlingen(p) === 'metoder' ? 'Planen ›' : statusAv(p, idag) === 'avslutad' || nastaPassAv(p, idag) === INGET_PASS ? 'Efter ›' : 'Veckan ›'}</span></a></li>`;
+    const farg = `style="--omr:${FARG[p.omrade ?? ''] ?? 'var(--farg-accent)'}"`, vem = `<span class="pl-metod">${esc(p.titel)} · ${esc(namnen.get(p.id) ?? planensNamn(p))}</span>`;
+    if (!harSida(lista, p)) return `<li ${farg}><div class="pl-utan-sida">${vem}<span class="pl-om">${esc(`${UTAN_SIDA} ${LISTANS_KNAPPAR.laddaNer}.`)}</span><button type="button" class="pl-textknapp" data-ta-bort="${esc(p.id)}">Ta bort planen</button></div></li>`;
+    return `<li ${farg}><a href="${esc(planensAdress(p, lage.vecka))}" data-goatcounter-click="insatser:${var_}" data-goatcounter-title="${esc(var_ === 'app' ? `Appen ${APPEN.namn}: en plan under ${listansOrd.listan}` : listansOrd.lista)}">${vem}<span class="pl-om">${marke(p)}${esc(om)}</span><span class="pl-pil" aria-hidden="true">${samlingen(p) === 'metoder' ? 'Planen ›' : statusAv(p, idag) === 'avslutad' || nastaPassAv(p, idag) === INGET_PASS ? 'Efter ›' : 'Veckan ›'}</span></a></li>`;
   };
   const ordnade = [...planer].sort(iTurOrdning(idag));
   // Två planer med samma namn för samma metod skiljs åt med ett nummer.
@@ -129,12 +170,12 @@ function ritaListan(lista: HTMLElement, medKnappar = true) {
   const pagar = samling === 'metoder' ? ordnade : ordnade.filter((p) => statusAv(p, idag) !== 'avslutad');
   // I Metoder, en plan per metod, står en avslutad plan kvar bland de andra och fälls inte ihop (den kalla läsaren 2026-10-30).
   const slut = samling === 'metoder' ? [] : ordnade.filter((p) => statusAv(p, idag) === 'avslutad');
-  lista.querySelector('ul')!.innerHTML = pagar.map(rad).join('');
-  const fall = lista.querySelector<HTMLElement>('.pl-avslutade');
+  // En plan som togs bort här under besöket står sist, med Ångra.
+  const angrad = (p: SparadPlan) => `<li style="--omr:${FARG[p.omrade ?? ''] ?? 'var(--farg-accent)'}"><div class="pl-utan-sida"><span class="pl-metod">${esc(p.titel)} · ${esc(planensNamn(p))}</span><span class="pl-om">${esc(PLANEN_SOM_FIL.borttagen)}</span><button type="button" class="pl-textknapp" data-angra="${esc(p.id)}">Ångra</button></div></li>`;
+  lista.querySelector('ul')!.innerHTML = `${pagar.map(rad).join('')}${angrade.map(angrad).join('')}`;
   if (fall) {
     fall.hidden = !slut.length;
     fall.innerHTML = slut.length ? `<details><summary>${listansOrd.avslutade(slut.length)}</summary><ul>${slut.map(rad).join('')}</ul></details>` : '';
   }
   lista.hidden = false;
-  if (medKnappar) knapparna(lista);
 }

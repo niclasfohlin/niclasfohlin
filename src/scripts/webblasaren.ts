@@ -22,6 +22,7 @@
 
 // Med ändelsen, så att proven kan läsa filen i Node (scripts/planprov.mjs och scripts/appprov.mjs).
 import { APPEN } from '../lib/appen.ts';
+import { LISTANS_KNAPPAR } from './raknare.ts';
 
 export interface Webblasare {
   /** Appens namn i en mening, "Facebooks", eller tomt i en vanlig webbläsare och i appen Metodbanken. */
@@ -118,9 +119,9 @@ export function arGamlaAppen(start: string, w = webblasaren(), app = iAppen()): 
 export const GAMLA_APPEN = Object.freeze({
   rubrik: `Det finns en ny app, ${APPEN.namn}, med Stöd och Metoder.`,
   steg: [
-    'Tryck Ladda ner planer här nedanför, så har du alla planer i en fil.',
+    `Tryck ${LISTANS_KNAPPAR.laddaNer} här nedanför, så har du alla planer i en fil.`,
     `Öppna niclasfohlin.se${APPEN.adress} i Safari och lägg till ${APPEN.namn} på hemskärmen.`,
-    `Öppna filen i ${APPEN.namn} med Öppna planer. Sedan kan du ta bort appen Stöd.`,
+    `Öppna filen i ${APPEN.namn} med ${LISTANS_KNAPPAR.oppna}. Sedan kan du ta bort appen Stöd.`,
   ],
 });
 

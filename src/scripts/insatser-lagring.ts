@@ -4,7 +4,7 @@
 // någonstans, utom att en plan som pågår säger det till besöksstatistiken med bara metodens namn (pagaende nedan).
 // Lagringen kan vara avstängd eller rensas (privat läge, en skola som rensar webbläsaren); då säger sidan det, och
 // länken till planen är kopian som håller.
-import { goatcounter, idagLokalt } from './raknare.ts';
+import { goatcounter, idagLokalt, LISTANS_KNAPPAR, PLANERNAS_NYCKEL } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
 import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
@@ -40,7 +40,8 @@ export interface SparadPlan {
   bockade?: number;
 }
 
-const NYCKEL = 'insatser';
+// Nyckeln står i src/scripts/raknare.ts, som appens skript läser utan standarden (harSparadePlaner).
+const NYCKEL = PLANERNAS_NYCKEL;
 
 /** Samlingarna med planer: Stödundervisning med Planera insatsen och Metoder med Lär dig metoden (K-628). */
 export const SAMLINGAR = ['stodundervisning', 'metoder'] as const;
@@ -59,8 +60,10 @@ export const SAMLINGENS_ORD: Record<Samling, { led: string; listan: string; din:
  * Planera insatsens sida fick beskedet under Planeras nyckel).
  */
 export const BESKEDETS_NYCKEL: Record<Samling, string> = { stodundervisning: 'pl-besked', metoder: 'ld-besked' };
-/** Knapparna under listan med planerna, i båda samlingarna och på appens sida (Niclas 2026-10-28). */
-export const LISTANS_KNAPPAR = Object.freeze({ laddaNer: 'Ladda ner planer', oppna: 'Öppna planer' });
+/** Beskedet som en annan sida lämnade till planens sida, läst en gång och sedan borta, i båda lagren (rotprovet inför 1.0, nr 30: nyckeln skrevs som text och beskedet lästes för hand på tre ställen). */
+export function lamnatBesked(nyckel: string): string {
+  try { const b = sessionStorage.getItem(nyckel) ?? ''; sessionStorage.removeItem(nyckel); return b; } catch { return ''; }
+}
 /**
  * Raden på en bank när webbläsaren inte har några planer, med Öppna planer under, så att planerna går att öppna ur en fil på
  * varje sida, också på en ny dator (Niclas 2026-10-31: "ladda upp kan ta emot zip eller enskilda filer oavsett vilken sida man
@@ -71,6 +74,13 @@ export const PLANERNA_I_EN_FIL = 'Har du planer i en fil, från en annan dator e
 export const samlingen = (p: { samling?: unknown }): Samling => (p.samling === 'metoder' ? 'metoder' : 'stodundervisning');
 /** Planerna i en samling. */
 export const iSamlingen = <T extends { samling?: unknown }>(planer: T[], samling: Samling) => planer.filter((p) => samlingen(p) === samling);
+/**
+ * Hör planen till metoden i samlingen, och metodens planer i samlingen, ur planerna som de är nu eller ur en lista: en rot för
+ * planens sidor och listorna (rotprovet inför 1.0, nr 20: Planera insatsen valde bara på metodens id, och Lär dig metoden och
+ * raden på metodens sida på samlingen och metoden).
+ */
+export const horTill = (p: { samling?: unknown; metod: string }, samling: Samling, metod: string) => samlingen(p) === samling && p.metod === metod;
+export const metodensPlaner = (samling: Samling, metod: string, planer: SparadPlan[] = lasPlaner().planer) => planer.filter((p) => horTill(p, samling, metod));
 
 /** Är två värden lika, som text, och är ett värde ett objekt: en rot för sammanslagningen och rensningen nedan. */
 const lika = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
@@ -407,7 +417,7 @@ export function laggTillbaka(p: SparadPlan): 'tillbaka' | 'nyare' | false {
  * I Lär dig metoden har läraren en plan per metod: planen ersätter den plan i samlingen som har samma metod, ur listan som den är
  * nu (Codex B1: Ersätt med filen skrev tillbaka listan som lästes före frågan, och en annan metods plan försvann).
  */
-export const skrivMetodensPlan = (p: SparadPlan) => skrivPlaner([p, ...lasPlaner().planer.filter((x) => x.id !== p.id && !(samlingen(x) === samlingen(p) && x.metod === p.metod))]);
+export const skrivMetodensPlan = (p: SparadPlan) => skrivPlaner([p, ...lasPlaner().planer.filter((x) => x.id !== p.id && !horTill(x, samlingen(p), p.metod))]);
 /** Varje plan räknas om med fn, ur listan som den är nu, och sparas när någon ändrades; false när lagringen inte tog ändringen. */
 export function andraPlanerna(fn: (p: SparadPlan) => SparadPlan): boolean {
   const planer = lasPlaner().planer, nya = planer.map(fn);
@@ -418,7 +428,23 @@ export function andraPlanerna(fn: (p: SparadPlan) => SparadPlan): boolean {
 export const nyttId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 
 // Dagens datum i läsarens egen tid och GoatCounter står i src/scripts/raknare.ts, som appens skript läser utan standarden.
-export { goatcounter, idagLokalt };
+export { goatcounter, idagLokalt, LISTANS_KNAPPAR };
+/**
+ * När planerna i webbläsaren kan ha ändrats utan att sidan gjorde det: en annan flik sparade eller tog bort en plan, eller
+ * läraren kommer tillbaka till sidan. gor körs då, bara när det som är sparat är ett annat än sist, så att listorna med planerna
+ * ritas om ur planerna som de är (Codex B7 inför Planera 1.0: en plan som togs bort i en annan flik stod kvar i appens lista,
+ * också när läraren kom tillbaka samma dag). Planens sidor har sin egen plan att slå samman och läser flikarna med vidAndraFlikar.
+ */
+export function vidAndradePlaner(gor: () => void) {
+  const sparat = () => { try { return localStorage.getItem(NYCKEL) ?? ''; } catch { return ''; } };
+  let senast = sparat();
+  const prova = () => { const nu = sparat(); if (nu === senast) return; senast = nu; gor(); };
+  addEventListener('storage', (e) => { if (e.key === null || e.key === NYCKEL) prova(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') prova(); });
+  addEventListener('pageshow', prova);
+  addEventListener('focus', prova);
+  return prova;
+}
 /**
  * Ett nytt dygn medan sidan står öppen, en rot för Planera insatsen, Lär dig metoden och listorna med planerna (rotprovet
  * 2026-10-31, Codex fynd 3: dagens datum lästes en gång när sidan öppnades, så Avsluta i dag och en förlängning sparade
@@ -816,8 +842,24 @@ export async function oppnaPlanerna(filer: File[], nyckel: string, samling: Saml
   try { sessionStorage.setItem(nyckel, text); } catch { /* utan lagring */ }
   location.reload();
 }
-/** Beskedet när en plan är öppnad ur en fil, i båda lagren, före filens varningar. */
+/** Beskedet när en plan är öppnad ur en fil, i båda lagren, före filens varningar (oppnadUrFilen). */
 export const OPPNAD_UR_FILEN = 'Planen är öppnad ur filen, med allt som förts in.';
+export const oppnadUrFilen = (varningar: string[] = []) => [OPPNAD_UR_FILEN, ...varningar].join(' ');
+/**
+ * Meningarna om planen som fil, en uppsättning för Planera insatsen och Lär dig metoden (rotprovet inför 1.0, nr 11: samma
+ * mening stod med olika ord i de två lagren, "där du har skolans filer" och "bland skolans filer", och fyra besked stod
+ * ordagrant i båda filerna). Det som bara gäller ett lager, som elevernas namn i filen och länken, säger lagret efter meningen.
+ */
+export const PLANEN_SOM_FIL = Object.freeze({
+  sparaForst: 'Spara planen, så finns den i den här webbläsaren och går att ladda ner som fil. Har du laddat ner en plan på en annan dator? Öppna den här.',
+  laddaNer: 'Det du för in finns bara i den här webbläsaren. Ladda ner planen och lägg filen bland skolans filer, så finns den kvar och går att öppna på en annan dator.',
+  nedladdad: 'Planen är nedladdad. Lägg filen bland skolans filer, så går den att öppna på en annan dator.',
+  ersatt: 'Ersätt med filen',
+  gickInte: 'Planen i filen gick inte att spara i den här webbläsaren.',
+  somFore: 'Planen är som före filen.',
+  borttagen: 'Planen är borttagen ur den här webbläsaren.',
+  tillbaka: 'Planen är tillbaka.',
+});
 /**
  * En plan ur en fil som hör till en annan sida, en annan metod eller den andra samlingen, sparas och öppnas där, med beskedet
  * och filens varningar, en rot för båda lagren (rotprovet 2026-10-31, R4: Lär dig metoden sparade en sådan plan med
@@ -827,7 +869,7 @@ export const OPPNAD_UR_FILEN = 'Planen är öppnad ur filen, med allt som förts
  */
 export function oppnaPaSinSida(p: SparadPlan, varningar: string[]): boolean {
   if (!skrivPlanen(p)) return false;
-  try { sessionStorage.setItem(BESKEDETS_NYCKEL[samlingen(p)], [OPPNAD_UR_FILEN, ...varningar].join(' ')); } catch { /* utan lagring */ }
+  try { sessionStorage.setItem(BESKEDETS_NYCKEL[samlingen(p)], oppnadUrFilen(varningar)); } catch { /* utan lagring */ }
   location.href = planensAdress(p);
   return true;
 }

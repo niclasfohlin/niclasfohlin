@@ -5,7 +5,7 @@
 // (src/lib/standard/plan.js), och det som sparas i src/scripts/insatser-lagring.ts. Varje sida anropar byggstenen med sina
 // egna element och ord.
 import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, esc, isoVecka, kalendervecka, kalenderveckaUtskriven, lovetLast, sistaInfort, PLANKNAPPAR, skolveckan, spannKort, stor, utanFogar, veckonyckel } from '../lib/standard/index.js';
-import { APPENS_PLANER, LISTANS_KNAPPAR, STATUSNAMN, type Samling, type Status } from './insatser-lagring.ts';
+import { APPENS_PLANER, BESKEDETS_NYCKEL, filenErsatterNyare, filensFraga, horTill, lagringenArNyare, lasPlaner, LISTANS_KNAPPAR, NYARE_VERSION, oppnaPaSinSida, planenUrFaltet, PLANEN_SOM_FIL, STATUSNAMN, type Samling, type SparadPlan, type Status } from './insatser-lagring.ts';
 import { iAppen, vagenUt, webblasaren, webblasarensBesked } from './webblasaren.ts';
 
 /**
@@ -31,6 +31,32 @@ export function fragaForst(knapp: HTMLElement, fraga: string, ja: string, gor: (
     knapp.hidden = false;
     if (b.hasAttribute('data-ja')) gor(); else knapp.focus();
   });
+}
+
+/**
+ * Planen ur filfältet Öppna en nedladdad plan, hela vägen, en rot för båda lagren (rotprovet inför Planera 1.0, nr 11: flödet
+ * stod i två uppsättningar, och frågan före en äldre fil var en ruta med Avbryt i Planera insatsen och ett besked som gick bort
+ * efter en stund i Lär dig metoden). Roten läser filen (planenUrFaltet), öppnar en plan för en annan sida där (oppnaPaSinSida),
+ * frågar före en fil som är äldre än planen här, med Avbryt förvalt (filenErsatterNyare, filensFraga och fragaForst), och säger
+ * när planen inte gick att spara. Sidan ger sina egna delar: fore sparar det som väntar, forbered gör planen ur filen till
+ * sidans, som kopian av datumen ur valen, finns är planen som filen skulle ersätta, och oppna sparar och visar planen och
+ * säger om det gick.
+ */
+export async function oppnaPlanenUrFaltet(e: Event, o: { samling: Samling; metod: string; visaBesked: ReturnType<typeof beskedet>; fore?: () => void; forbered: (p: SparadPlan) => void; finns: (p: SparadPlan) => SparadPlan | undefined; oppna: (p: SparadPlan, varningar: string[], finns: SparadPlan | undefined) => boolean }) {
+  const vid = (e.target as HTMLElement).closest('label') as HTMLElement;
+  const last = await planenUrFaltet(e, BESKEDETS_NYCKEL[o.samling], o.samling, o.visaBesked);
+  if (!last) return;
+  const p = last.plan, har = horTill(p, o.samling, o.metod);
+  o.fore?.();
+  if (har) o.forbered(p);
+  const finns = har ? o.finns(p) : lasPlaner().planer.find((x) => x.id === p.id);
+  const oppna = () => {
+    if (har ? o.oppna(p, last.varningar, finns) : oppnaPaSinSida(p, last.varningar)) return;
+    if (lagringenArNyare()) o.visaBesked(NYARE_VERSION, { text: 'Ladda om sidan', gor: () => location.reload(), kvar: true });
+    else o.visaBesked(PLANEN_SOM_FIL.gickInte);
+  };
+  if (finns && filenErsatterNyare(finns, p)) fragaForst(vid, filensFraga(finns, p), PLANEN_SOM_FIL.ersatt, oppna);
+  else oppna();
 }
 
 /** Statistikens namn för ett tryck, en rot för båda lagren och samlingarna (granskningen rot-3, fynd 14): samlingens led, metoden och vad, och titeln med metodens namn. Svaret ger attributen. */

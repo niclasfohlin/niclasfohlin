@@ -10,6 +10,10 @@
 // till appen i iPhone.
 import { PLANERNA_I_EN_FIL, SAMLINGENS_ORD, type Samling } from '../scripts/insatser-lagring';
 import PlanernasKnappar from './PlanernasKnappar.astro';
+import { publicerade } from '../lib/innehall';
+import { planbar } from '../lib/insatsplan';
+import { harLarDig } from '../lib/lardig';
+import type { Um } from '../lib/undervisningsmetod';
 
 interface Props {
   samling: Samling;
@@ -21,9 +25,16 @@ interface Props {
 }
 const { samling, plats, id = 'pl-insatser', knappar = true } = Astro.props;
 const ord = SAMLINGENS_ORD[samling];
+// Metoderna som har en sida med planen, Planera insatsen eller Lär dig metoden, med samma urval som sidorna själva
+// (src/pages/stodundervisning/[id]/planera.astro och src/pages/metoder/[id]/lar-dig.astro), så att listan inte leder till en
+// sida som inte finns när en plan hör till en metod utan sida, som efter att en metod har bytt adress (planfilerna inför
+// Planera 1.0; src/scripts/insatser.ts).
+const metoder = samling === 'metoder'
+  ? (await publicerade('undervisningsmetoder')).filter((m) => harLarDig(m.data as Um)).map((m) => m.id)
+  : (await publicerade('stodundervisning')).filter((m) => planbar(m.data)).map((m) => m.id);
 ---
 
-<section class="pl-insatser" id={id} data-samling={samling} data-plats={plats} aria-labelledby={`${id}-rubrik`} hidden>
+<section class="pl-insatser" id={id} data-samling={samling} data-plats={plats} data-metoder={metoder.join(' ')} aria-labelledby={`${id}-rubrik`} hidden>
   <h2 id={`${id}-rubrik`}>{ord.listan}</h2>
   {plats === 'app' && <p class="pl-tom" data-tom hidden>{ord.tom} <a href={ord.bank.adress}>{ord.bank.namn}</a>.</p>}
   {plats === 'bank' && <p class="pl-tom" data-tom-bank hidden>{PLANERNA_I_EN_FIL}</p>}

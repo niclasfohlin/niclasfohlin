@@ -1943,6 +1943,27 @@ export const ANLEDNINGENS_LANGD = 200;
  */
 export const larDigetsMetodplan = (data) => metodplan(/** @type {any} */ ({ tid: data.tid, period: data.period, progression: data.progression, uppfoljning: data.uppfoljning, plan: { passen: data.passen, skattningar: data.skattningar } }));
 /**
+ * Metodens plan i Planera insatsen ur sidans data, en rot för sidan och allt som räknar som sidan (rotprovet inför Planera 1.0,
+ * nr 13: sidan byggde planen fält för fält i lagret, och ett fält som inte följde med gav en annan plan än motorns, som fem
+ * veckor där metoden säger åtta och Före en vecka där metoden säger tre; Rimligheten 2026-10-26): faktarutans grupp, tid och
+ * period, progressionen, uppföljningen och varje fält i plan som motorn läser (metodplan), och metodens egna skattningar, som
+ * läses på sajten, där metodens tabeller finns, och följer med sidans data (K-559). Planprovet stoppar ett fält i plan som
+ * inte följer med hit.
+ * @param {{ grupp?: { text?: string }, tid?: string, period?: string, progression?: unknown, uppfoljning?: unknown, passen?: unknown[], extraPass?: unknown, veckoval?: { text?: string, mer?: { namn?: string }, forval?: number }, foreVeckor?: number, sistaRaden?: boolean, versionsval?: { versioner: { namn: string, veckor?: number }[] }, skattningar?: unknown[] }} d
+ */
+export const planensMetodplan = (d) => ({
+  ...metodplan(/** @type {any} */ ({
+    grupp: d.grupp?.text, tid: d.tid, period: d.period, progression: d.progression, uppfoljning: d.uppfoljning,
+    plan: {
+      passen: d.passen, ...(d.extraPass ? { extraPass: true } : {}),
+      ...(d.veckoval?.forval ? { veckoval: { text: d.veckoval.text, mer: d.veckoval.mer?.namn, forval: d.veckoval.forval } } : {}),
+      ...(d.foreVeckor ? { foreVeckor: d.foreVeckor } : {}), ...(d.sistaRaden ? { sistaRaden: true } : {}),
+      ...(d.versionsval ? { versionsval: { versioner: d.versionsval.versioner.map((v) => ({ namn: v.namn, ...(v.veckor ? { veckor: v.veckor } : {}) })) } } : {}),
+    },
+  })).plan,
+  skattningar: d.skattningar ?? [],
+});
+/**
  * Reglerna som gällde i lärarens linjer, som det som hände, med uppföljningens rad och veckan: "Om du är osäker på metoden:
  * under 5 i två veckor utan att stiga, till och med vecka 2 (v. 47)". Gäller två regler samma vecka står den första.
  * @param {ReturnType<typeof larDigSammanstallning>} s
