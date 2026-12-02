@@ -2482,6 +2482,41 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('liggaren räknar en ändring i Lär dig metoden som en ändring i modulen, ur modulens lista', modulenAndrad(['src/scripts/lardig.ts']) && modulenAndrad(['README.md', 'src\\scripts\\lardigpdf.ts']) && !modulenAndrad(['README.md', 'src/content/artiklar/x.md']) && gamla.every((f) => modulenAndrad([f])) && MODULENS_FILER.every(iModulen), gamla.filter((f) => !modulenAndrad([f])));
   }
 }
+// Planera 1.0, sidan (K-851): fynden ur användbarhetsprovet, köns poster och avslutet med Ångra, lagade i rötterna och prövade här.
+// Varje prov prövas åt andra hållet: lägg tillbaka felet i koden eller i indatan och se att provet stannar.
+{
+  const sidKod = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+  const pl = (id) => ({ ...metod(id) });
+  // 1. Ångra avslutet lägger tillbaka utvärderingen som den var (K-850, del 1; K-818, del 3): anledningen i formuläret följde annars med
+  // i sammanställningen fast insatsen pågick, och ett Förläng som var valt före avslutet var borta.
+  {
+    const f0 = s.rensaFoljd({ elever: [{ id: 'a', namn: 'Ali' }], utvardering: { beslut: 'forlang', not: 'Gruppen behöver mer tid' } });
+    const a = s.rensaFoljd(s.avslutaUtvarderingen(f0, { not: 'Skolans andra arbete tar över' }));
+    const b = s.rensaFoljd(s.angraUtvarderingen(a));
+    ska('Ångra avslutet: avslutet har beslutet och anledningen, och minns utvärderingen före', a.utvardering?.beslut === 'avsluta' && a.utvardering.not === 'Skolans andra arbete tar över' && a.foreAvslutet?.beslut === 'forlang' && a.foreAvslutet.not === 'Gruppen behöver mer tid', a);
+    ska('Ångra avslutet: Förläng är valt igen och lärarens egen mening är tillbaka, utan avslutets anledning', b.utvardering?.beslut === 'forlang' && b.utvardering.not === 'Gruppen behöver mer tid' && !b.foreAvslutet, b);
+    const f1 = s.rensaFoljd({}), a1 = s.rensaFoljd(s.avslutaUtvarderingen(f1, { not: 'Skolans andra arbete tar över' })), b1 = s.rensaFoljd(s.angraUtvarderingen(a1));
+    ska('Ångra avslutet: utan utvärdering före är den tom efter, så att anledningen inte kommer med i sammanställningen', b1.utvardering === undefined && !b1.foreAvslutet && a1.foreAvslutet?.anledning === true, [a1, b1]);
+    const planen = s.planera(tsMp, { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom });
+    ska('Ångra avslutet: texten om utvärderingen efter Ångra säger inte anledningen medan insatsen pågår', !s.utvarderingenText(planen, b1.utvardering, true).includes('Skolans') && s.utvarderingenText(planen, b1.utvardering, true) === '');
+    // Avslutet utan anledning, som knappen i utvärderingen: bara beslutet återställs, och lärarens mening står kvar.
+    const f2 = s.rensaFoljd({ utvardering: { beslut: 'forlang', not: 'Egen mening' } }), a2 = s.avslutaUtvarderingen(f2, { beslut: 'avsluta' }), b2 = s.rensaFoljd(s.angraUtvarderingen({ ...a2, utvardering: { ...a2.utvardering, not: 'Ändrad mening' } }));
+    ska('Ångra avslutet: ett avslut utan anledning återställer bara beslutet, och en mening som läraren har ändrat står kvar', a2.foreAvslutet?.beslut === 'forlang' && !a2.foreAvslutet.anledning && b2.utvardering?.beslut === 'forlang' && b2.utvardering.not === 'Ändrad mening', [a2, b2]);
+    // Ett avslut som redan gäller sparar inte om, så att Ångra går tillbaka till det som var före det första avslutet.
+    const c = s.avslutaUtvarderingen(s.avslutaUtvarderingen(f0, { not: 'Första skälet' }), { not: 'Andra skälet' });
+    ska('Ångra avslutet: ett nytt avslut ovanpå ett som gäller behåller utvärderingen före det första', c.foreAvslutet?.beslut === 'forlang' && c.foreAvslutet.not === 'Gruppen behöver mer tid' && c.utvardering.not === 'Andra skälet', c);
+    // En plan från före 1.0 har inget foreAvslutet: beslutet tas bort och meningen står kvar, som förut.
+    const gammal = s.rensaFoljd({ utvardering: { beslut: 'avsluta', not: 'Skolans andra arbete tar över' } }), gb = s.rensaFoljd(s.angraUtvarderingen(gammal));
+    ska('Ångra avslutet: en plan utan sparad utvärdering behåller meningen, som i planerna före 1.0', gb.utvardering?.beslut === undefined && gb.utvardering?.not === 'Skolans andra arbete tar över', gb);
+    // Ett annat beslut än ett avslut rörs inte, och foreAvslutet som inte längre gäller släpps.
+    const annat = s.rensaFoljd(s.angraUtvarderingen({ ...a, utvardering: { beslut: 'forlang', not: 'Ny mening' } }));
+    ska('Ångra avslutet: har läraren valt om efter avslutet står det nya beslutet kvar', annat.utvardering?.beslut === 'forlang' && annat.utvardering.not === 'Ny mening' && !annat.foreAvslutet, annat);
+    ska('Ångra avslutet: filen och lagringen bär foreAvslutet, och ett trasigt värde tas bort', JSON.stringify(s.rensaFoljd(a).foreAvslutet) === JSON.stringify(a.foreAvslutet) && s.rensaFoljd({ foreAvslutet: 'x' }).foreAvslutet === undefined && s.rensaFoljd({ foreAvslutet: { beslut: 'finnsinte', anledning: 'ja' } }).foreAvslutet !== undefined && !('anledning' in s.rensaFoljd({ foreAvslutet: { beslut: 'finnsinte', anledning: 'ja' } }).foreAvslutet));
+    const sparr = (k) => ['aktiv.foljd = avslutaUtvarderingen(aktiv.foljd, { not });', 'aktiv.foljd = angraUtvarderingen(aktiv.foljd);', "aktiv.foljd = avslutaUtvarderingen(aktiv.foljd); }, 'Insatsen är avslutad.'", 'if (borttaget) { aktiv.foljd = angraUtvarderingen(aktiv.foljd); return; }'].every((x) => k.includes(x));
+    ska('Ångra avslutet: sidan avslutar och ångrar genom standardens rötter, i formuläret, knappen och beslutet', sparr(sidKod) && !sparr(sidKod.replace('aktiv.foljd = avslutaUtvarderingen(aktiv.foljd, { not });', "aktiv.foljd = { ...aktiv.foljd, utvardering: { ...(aktiv.foljd.utvardering ?? {}), beslut: 'avsluta', not } };")) && !sparr(sidKod.replace('aktiv.foljd = angraUtvarderingen(aktiv.foljd);', "aktiv.foljd = { ...aktiv.foljd, utvardering: { ...aktiv.foljd.utvardering, beslut: undefined } };")));
+  }
+  // (slut på sidan B: nästa lagning står ovanför den här raden)
+}
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
 // webbläsarens rot, och planprovet har kört den, så att en rot som alla vyer hämtar ur alltid räknar rätt (Niclas 2026-10-25:
 // "och att denna funktion måste fungera korrekt"). Det som har körts räknas genom importerna, så att ett namn i en

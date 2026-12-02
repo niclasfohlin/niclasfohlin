@@ -4360,9 +4360,13 @@ export function rensaFoljd(f) {
   const varden = per(valet.varden, (k, v) => (text(k, VALETS_NAMN) && text(v, VALETS_LANGD) ? text(v, VALETS_LANGD) : undefined));
   const valetRent = Object.keys(varden).length ? { varden, ...(valet.fran === RAKNAS_FORE || arDatum(valet.fran) ? { fran: valet.fran } : {}) } : undefined;
   const ovat = [...new Set(lista(g.ovat).filter((x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}#[1-9]$/.test(x) && arDatum(x.slice(0, 10))))].sort();
+  // Utvärderingen som den var före ett avslut, så att Ångra avslutet lägger tillbaka den (avslutaUtvarderingen).
+  const fa = obj(g.foreAvslutet), faNot = text(fa.not, 200);
+  const foreAvslutet = g.foreAvslutet && typeof g.foreAvslutet === 'object' && !Array.isArray(g.foreAvslutet) ? { ...(BESLUTEN.utvardering.includes(fa.beslut) ? { beslut: fa.beslut } : {}), ...(fa.anledning === true ? { anledning: true } : {}), ...(fa.anledning === true && faNot ? { not: faNot } : {}) } : undefined;
   const tidigare = avslutenFore(g.tidigareAvslut).slice(-AVSLUTENS_LANGD).flatMap((t) => { const x = obj(t), not = text(x.not, ANLEDNINGENS_LANGD); return Number.isInteger(x.pass) && x.pass > 0 ? [{ pass: x.pass, ...(not ? { not } : {}) }] : []; });
   return {
     ...(tidigare.length ? { tidigareAvslut: tidigare } : {}),
+    ...(foreAvslutet ? { foreAvslutet } : {}),
     ...(allaKlasser.length ? { klasser: allaKlasser } : {}),
     ...(Object.keys(kommentar).length ? { kommentar } : {}),
     ...(Object.keys(noter).length ? { noter } : {}),
@@ -4716,6 +4720,38 @@ export const AVSLUTENS_LANGD = 20;
  * plan sparade före listan (rotprovet 2026-10-31, B1). @param {unknown} x @returns {{ pass: number, not?: string }[]}
  */
 export const avslutenFore = (x) => /** @type {{ pass: number, not?: string }[]} */ ((Array.isArray(x) ? x : x && typeof x === 'object' ? [x] : []).filter((t) => t && typeof t === 'object'));
+/**
+ * Utvärderingen när läraren avslutar insatsen: beslutet blir Avsluta insatsen (eller Byt insats), och med en anledning, som
+ * formuläret överst ger, blir den utvärderingens mening. Utvärderingen som den var före sparas i foreAvslutet, så att Ångra
+ * avslutet lägger tillbaka den (angraUtvarderingen). K-850, verifieringen av K-848: Ångra lämnade anledningen, "Skolans andra
+ * arbete tar över", kvar i utvärderingens fält, så att den kom med i sammanställningens pdf fast insatsen pågick, och ett
+ * Förläng som var valt före avslutet var borta. Ett avslut som redan gäller sparar inte om: det som var före står kvar.
+ * @param {Foljd} f
+ * @param {{ not?: string, beslut?: string }} [o] not: anledningen, också ett tomt fält; beslut: det som avslutar, förvalt Avsluta insatsen
+ * @returns {Foljd}
+ */
+export function avslutaUtvarderingen(f, o = {}) {
+  const u = f.utvardering;
+  const anledning = o.not !== undefined;
+  const fore = AVSLUTANDE.includes(u?.beslut ?? '') ? f.foreAvslutet : { ...(u?.beslut ? { beslut: u.beslut } : {}), ...(anledning ? { anledning: true, ...(u?.not ? { not: u.not } : {}) } : {}) };
+  return { ...f, ...(fore ? { foreAvslutet: fore } : {}), utvardering: { ...(u ?? {}), beslut: o.beslut ?? 'avsluta', ...(anledning ? { not: o.not } : {}) } };
+}
+/**
+ * Utvärderingen när läraren ångrar avslutet: som den var före avslutet, beslutet och anledningen när avslutet skrev den. Utan
+ * en sparad utvärdering, som i en plan från före 1.0, tas bara beslutet bort och meningen står kvar. Har läraren valt om efter
+ * avslutet står det nya beslutet kvar.
+ * @param {Foljd} f
+ * @returns {Foljd}
+ */
+export function angraUtvarderingen(f) {
+  const { foreAvslutet: fore, ...utan } = f;
+  const u = f.utvardering;
+  if (!u || !AVSLUTANDE.includes(u.beslut ?? '')) return utan;
+  const { beslut: _beslut, ...resten } = u;
+  const ny = { ...resten, ...(fore?.beslut ? { beslut: fore.beslut } : {}) };
+  if (fore?.anledning) { delete ny.not; if (fore.not) ny.not = fore.not; }
+  return { ...utan, utvardering: ny };
+}
 /**
  * Uppehållets veckor efter en förlängning: måndagarna i de hela veckor som har varit utan pass (valens uppehall), en rot för
  * beskedet efter förlängningen, Hela planen och texterna (uppehalletsText).
@@ -5121,5 +5157,5 @@ export function kalenderfil(info, plan, o) {
  * @typedef {{ namn: string, vem: 'gruppen' | 'eleverna' | 'eleven' | 'lararen', rad: number, skala?: Skala, regler: (Regel & { rad: number })[], text?: string, antal?: { namn: string, mot: 'ned' | 'upp', text?: string }[], antalsregler?: (Regel & { antal: number, text: string })[], fore?: number }} Skattning
  * @typedef {{ namn: string, rad: number, foreRad?: number, serier: { namn: string, mot: 'ned' | 'upp', text?: string, fore?: number, varden: (number | undefined)[] }[], regler: (Regel & { antal: number, text: string })[], galler: number[][] }} Rakningen
  * @typedef {{ start: string, enhet: 'veckor' | 'pass', borja: number, forstaPass?: string, sistaPass?: string, sistaNr?: number, efter: string, pass: Pass[], veckor: PlanVecka[], lovveckor: string[], uppfoljning: { rad: number, typ: Tid['typ'], tillfallen: { datum: string, vecka: number | null }[], period?: true }[], fore: { mandag: string, overLov: boolean }, efterSteg?: number, mitt?: number, slut?: number, planerade?: number, struket?: { pass: Pass[], veckor: PlanVecka[] }, uppehall?: string[], skattningar?: Skattning[] }} Plan
- * @typedef {{ gjorda?: string[], elever?: { id: string, namn: string, utkast?: true }[], narvaro?: boolean, franvaro?: Record<string, string[]>, vecka?: Record<string, { varde?: number, not?: string }>, skattning?: Record<string, Record<string, number>>, resultat?: Record<string, Record<string, string>>, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, oppen?: string, borttagna?: string[], listan?: string, lamnade?: { id: string, namn: string, utkast?: true, fran?: string }[], matt?: Record<string, Record<string, number>>, lankar?: Record<string, { formular?: string, sammanstallning?: string }>, tidigareAvslut?: { pass: number, not?: string }[], valet?: { varden: Record<string, string>, fran?: string }, ovat?: string[] }} Foljd
+ * @typedef {{ gjorda?: string[], elever?: { id: string, namn: string, utkast?: true }[], narvaro?: boolean, franvaro?: Record<string, string[]>, vecka?: Record<string, { varde?: number, not?: string }>, skattning?: Record<string, Record<string, number>>, resultat?: Record<string, Record<string, string>>, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, oppen?: string, borttagna?: string[], listan?: string, lamnade?: { id: string, namn: string, utkast?: true, fran?: string }[], matt?: Record<string, Record<string, number>>, lankar?: Record<string, { formular?: string, sammanstallning?: string }>, tidigareAvslut?: { pass: number, not?: string }[], foreAvslutet?: { beslut?: string, anledning?: true, not?: string }, valet?: { varden: Record<string, string>, fran?: string }, ovat?: string[] }} Foljd
  */

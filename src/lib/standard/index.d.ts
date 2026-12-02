@@ -635,7 +635,7 @@ export declare function passdagar(val: Val): (datum: string, dag: number) => boo
 export declare function bytDagar(val: Val, dagar: number[], fran?: string, plan?: { pass: Pass[] }): Val;
 
 /** Det läraren för in när hen följer insatsen, allt valfritt: passen som blev av (passens dagar), skattningen vecka för vecka (veckans måndag, sedan elevens id eller grupp), elevlistan, resultaten i metodens uppföljning och besluten mitt i och efter. */
-export interface Foljd { gjorda?: string[]; elever?: { id: string; namn: string; utkast?: true; fran?: string }[]; narvaro?: boolean; franvaro?: Record<string, string[]>; vecka?: Record<string, { varde?: number; not?: string }>; skattning?: Record<string, Record<string, number>>; resultat?: Record<string, Record<string, string>>; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; oppen?: string; borttagna?: string[]; listan?: string; lamnade?: { id: string; namn: string; utkast?: true; fran?: string }[]; matt?: Record<string, Record<string, number>>; lankar?: Record<string, { formular?: string; sammanstallning?: string }>; lektionPa?: Record<string, number>; klasser?: Klass[]; kommentar?: Record<string, string>; noter?: Record<string, Record<string, string>>; gick?: Record<string, 'ja' | 'inte'>; bockat?: number[]; klassvarden?: Record<string, Record<string, number>>; inlagt?: Record<string, Record<string, true>>; mittI?: Record<string, string>; avslut?: { datum: string; not?: string }; tidigareAvslut?: Avslutet[]; valet?: { varden: Record<string, string>; fran?: string }; ovat?: string[] }
+export interface Foljd { gjorda?: string[]; elever?: { id: string; namn: string; utkast?: true; fran?: string }[]; narvaro?: boolean; franvaro?: Record<string, string[]>; vecka?: Record<string, { varde?: number; not?: string }>; skattning?: Record<string, Record<string, number>>; resultat?: Record<string, Record<string, string>>; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; oppen?: string; borttagna?: string[]; listan?: string; lamnade?: { id: string; namn: string; utkast?: true; fran?: string }[]; matt?: Record<string, Record<string, number>>; lankar?: Record<string, { formular?: string; sammanstallning?: string }>; lektionPa?: Record<string, number>; klasser?: Klass[]; kommentar?: Record<string, string>; noter?: Record<string, Record<string, string>>; gick?: Record<string, 'ja' | 'inte'>; bockat?: number[]; klassvarden?: Record<string, Record<string, number>>; inlagt?: Record<string, Record<string, true>>; mittI?: Record<string, string>; avslut?: { datum: string; not?: string }; tidigareAvslut?: Avslutet[]; foreAvslutet?: ForeAvslutet; valet?: { varden: Record<string, string>; fran?: string }; ovat?: string[] }
 export declare const passetsDag: (p: Pass) => string;
 /** Passet som redan ligger på en dag i veckan, utom passet som flyttas. */
 export declare const passetPaDagen: (plan: { pass: Pass[] }, v: PlanVecka, datum: string, utom: string) => Pass | undefined;
@@ -647,6 +647,12 @@ export declare function installtPass(plan: Plan, val: Val, dag: string): { val: 
 export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }) => string;
 /** Ett avslut som ett annat beslut har kommit efter: passet insatsen slutade med och lärarens anledning (Foljd.tidigareAvslut). */
 export interface Avslutet { pass: number; not?: string }
+/** Utvärderingen som den var före ett avslut: beslutet, och anledningen när avslutet skrev den (Foljd.foreAvslutet). */
+export interface ForeAvslutet { beslut?: string; anledning?: true; not?: string }
+/** Utvärderingen när läraren avslutar insatsen, med anledningen från formuläret när det ger en; den som var före sparas i foreAvslutet. */
+export declare function avslutaUtvarderingen<F extends Foljd>(f: F, o?: { not?: string; beslut?: string }): F;
+/** Utvärderingen när läraren ångrar avslutet: som den var före avslutet, och utan en sparad bara beslutet borttaget. */
+export declare function angraUtvarderingen<F extends Foljd>(f: F): F;
 /** Avsluten som en lista i ordning, också ur ett enda avslut som en plan sparade före listan. */
 export declare const avslutenFore: (x: unknown) => Avslutet[];
 /** Hur många avslut planen minns. */

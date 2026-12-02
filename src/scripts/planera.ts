@@ -20,7 +20,7 @@ import {
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor, avslutaUtvarderingen, angraUtvarderingen,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -84,7 +84,7 @@ let idag = idagLokalt();
 const uppfNamn = (rad: number) => uppfoljningensNamn(plan, info(), rad);
 
 // Lär dig metodens fält (klasserna, kommentarerna, Gick det? och checklistan, K-628) finns inte i Planera insatsen.
-type HelFoljd = Required<Omit<Foljd, 'avstamning' | 'utvardering' | 'narvaro' | 'oppen' | 'borttagna' | 'lamnade' | 'listan' | 'matt' | 'lankar' | 'lektionPa' | 'klasser' | 'kommentar' | 'noter' | 'gick' | 'bockat' | 'klassvarden' | 'inlagt' | 'mittI' | 'mittIDag' | 'avslut' | 'tidigareAvslut' | 'valet' | 'ovat'>> & Pick<Foljd, 'valet' | 'ovat' | 'avstamning' | 'utvardering' | 'narvaro' | 'oppen' | 'borttagna' | 'lamnade' | 'listan' | 'matt' | 'lankar' | 'lektionPa' | 'tidigareAvslut'>;
+type HelFoljd = Required<Omit<Foljd, 'avstamning' | 'utvardering' | 'narvaro' | 'oppen' | 'borttagna' | 'lamnade' | 'listan' | 'matt' | 'lankar' | 'lektionPa' | 'klasser' | 'kommentar' | 'noter' | 'gick' | 'bockat' | 'klassvarden' | 'inlagt' | 'mittI' | 'mittIDag' | 'avslut' | 'tidigareAvslut' | 'foreAvslutet' | 'valet' | 'ovat'>> & Pick<Foljd, 'valet' | 'ovat' | 'avstamning' | 'utvardering' | 'narvaro' | 'oppen' | 'borttagna' | 'lamnade' | 'listan' | 'matt' | 'lankar' | 'lektionPa' | 'tidigareAvslut' | 'foreAvslutet'>;
 const tomFoljd = (): HelFoljd => ({ gjorda: [], elever: [], franvaro: {}, vecka: {}, skattning: {}, resultat: {} });
 // tagenMed: en ny plan som läraren tog med ur en apps webbläsare (vagensAdress), vars adress bär valen tills den sparas.
 interface Aktiv { id: string; namn: string; val: Val; folj: boolean; foljd: HelFoljd; sparad: boolean; franLank: boolean; uppdaterad?: string; kopia?: string; tagenMed?: boolean }
@@ -2477,6 +2477,14 @@ $('pl-veckan').addEventListener('click', (e) => {
       : borttaget ? () => (avslutadNu() ? 'Beslutet är borttaget. Planen är avslutad av sig själv, och Ångra avslutet överst öppnar den igen.' : `Avslutet är ångrat. ${fortsatter()}`) : undefined;
     andra(() => {
       const fore = aktiv.foljd[slag], senaste = avsluten.at(-1);
+      // Ett beslut som avslutar sparar utvärderingen som den var, och ett tryck på det igen tar tillbaka den; ett annat beslut gör
+      // avslutet till historia (avslutaUtvarderingen och angraUtvarderingen; K-850: ett Förläng som var valt före avslutet var
+      // borta efter Ångra).
+      if (borttaget) { aktiv.foljd = angraUtvarderingen(aktiv.foljd); return; }
+      if (slag === 'utvardering') {
+        if (AVSLUTANDE.includes(beslut) && !AVSLUTANDE.includes(fore?.beslut ?? '')) aktiv.foljd = avslutaUtvarderingen(aktiv.foljd, { beslut });
+        else delete aktiv.foljd.foreAvslutet;
+      }
       aktiv.foljd = { ...aktiv.foljd, [slag]: { ...(fore ?? {}), beslut: fore?.beslut === beslut ? undefined : beslut, ...(avslutetsMening ? { not: '' } : {}), ...(avslutIgen && !fore?.not && senaste?.not ? { not: senaste.not } : {}) } };
       if (avslutetsMening) aktiv.foljd.tidigareAvslut = [...avsluten.filter((t) => t.pass !== plan.slut), { pass: plan.slut!, ...(fore?.not ? { not: fore.not } : {}) }];
       if (avslutIgen) aktiv.foljd.tidigareAvslut = avsluten.length > 1 ? avsluten.slice(0, -1) : undefined;
@@ -3331,8 +3339,9 @@ function avslutaKlar() {
   andra(() => {
     aktiv.val.mitt ??= mittVeckan(plan) ?? undefined;
     aktiv.val.slut = nr;
-    // Anledningen är det som står i fältet, också ett tömt fält (Codex 2026-10-25: den gamla meningen stod kvar).
-    aktiv.foljd = { ...aktiv.foljd, utvardering: { ...(aktiv.foljd.utvardering ?? {}), beslut: 'avsluta', not } };
+    // Anledningen är det som står i fältet, också ett tömt fält (Codex 2026-10-25: den gamla meningen stod kvar), och utvärderingen
+    // som den var sparas, så att Ångra avslutet lägger tillbaka den (avslutaUtvarderingen; K-850).
+    aktiv.foljd = avslutaUtvarderingen(aktiv.foljd, { not });
     visa = sista.vecka;
     nyssAvslutad = true;
     avslutaFor(false);
@@ -3350,7 +3359,7 @@ $('pl-lage').addEventListener('click', (e) => {
   // avslutet öppnar den igen (verifieringen 2026-10-25).
   if (gor === 'avsluta-nu') {
     nyssAvslutad = true;
-    andra(() => { aktiv.foljd = { ...aktiv.foljd, utvardering: { ...(aktiv.foljd.utvardering ?? {}), beslut: 'avsluta' } }; }, 'Insatsen är avslutad.', true);
+    andra(() => { aktiv.foljd = avslutaUtvarderingen(aktiv.foljd); }, 'Insatsen är avslutad.', true);
     return;
   }
   if (knapp.dataset.vy) { tillVy(knapp.dataset.vy === 'efter' ? 'efter' : Number(knapp.dataset.vy)); return; }
@@ -3388,21 +3397,20 @@ $('pl-lage').addEventListener('change', (e) => {
 // den aktiveras igen och kan läggas till veckor mm").
 function angraAvslutet() {
   const tillbaka = plan.struket ? struketText(plan) : '';
-  const mening = !!aktiv.foljd.utvardering?.not;
   andra(() => {
     const avsluten = aktiv.foljd.tidigareAvslut ?? [];
     if (avsluten.at(-1)?.pass === aktiv.val.slut) aktiv.foljd.tidigareAvslut = avsluten.length > 1 ? avsluten.slice(0, -1) : undefined;
     delete aktiv.val.slut;
-    const u = aktiv.foljd.utvardering;
-    // Beslutet tas bort, och lärarens mening står kvar under utvärderingen, där den går att ändra (Codex 2026-10-25: Ångra
-    // avslutet tog bort meningen som läraren hade skrivit).
-    if (u && AVSLUTANDE.includes(u.beslut ?? '')) aktiv.foljd = { ...aktiv.foljd, utvardering: { ...u, beslut: undefined } };
+    // Utvärderingen blir som den var före avslutet: beslutet, och anledningen som avslutet skrev. Lärarens egen mening står kvar
+    // (Codex 2026-10-25: Ångra avslutet tog bort meningen som läraren hade skrivit), och anledningen i formuläret försvinner, så
+    // att den inte följer med i sammanställningen fast insatsen pågår (K-850).
+    aktiv.foljd = angraUtvarderingen(aktiv.foljd);
     // Ett avslut av sig själv ångras för planens sista pass: förlängs planen avslutas den två veckor efter det nya sista
     // passet (Niclas 2026-10-25: "Man kan ångra det som vanligt").
     const ny = planera(mp, aktiv.val);
     if (ny.sistaPass && insatsenAvslutad(ny.sistaPass, aktiv.foljd.utvardering?.beslut, idag, aktiv.foljd.oppen, planensSistaDag(ny), !!ny.slut)) aktiv.foljd = { ...aktiv.foljd, oppen: ny.sistaPass };
     if (visa === 'efter') visa = undefined;
-  }, () => `${slutNu() ? `Avslutet är ångrat. ${fortsatter()}${aktiv.folj ? ' Förläng insatsen under utvärderingen lägger till veckor.' : ''}` : `Insatsen pågår igen.${tillbaka ? ` ${stor(tillbaka)} är tillbaka i planen.` : ''}`}${mening ? ' Meningen under utvärderingen står kvar.' : ''}`, true);
+  }, () => `${slutNu() ? `Avslutet är ångrat. ${fortsatter()}${aktiv.folj ? ' Förläng insatsen under utvärderingen lägger till veckor.' : ''}` : `Insatsen pågår igen.${tillbaka ? ` ${stor(tillbaka)} är tillbaka i planen.` : ''}`}${aktiv.foljd.utvardering?.not ? ' Meningen under utvärderingen står kvar.' : ''}`, true);
 }
 
 // En annan flik med samma plan: det den sparar visas här också, så att den här fliken inte skriver över det med det den hade
