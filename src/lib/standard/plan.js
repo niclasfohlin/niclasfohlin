@@ -3439,6 +3439,15 @@ export function passetsBeskrivning(roller, passet, lage) {
  * @param {Plan} plan
  * @returns {{ rad: number, fran: number, vidBehov: boolean }[]}
  */
+/**
+ * Det som planen börjar på i en stege och har kvar därifrån, i beskedet efter Börja på och under Antal veckor, så att längden som
+ * ett senare steg ger syns som metodens, och inte som ett val bland dess längder (K-528; användbarhetsprovet inför 1.0: Antal
+ * veckor visade 2 bland metodens 6, 7 och 8 utan att säga varför). Från första steget säger den bara steget.
+ * @param {Metodplan} mp
+ * @param {number} borja steget planen börjar på, som progressionens första vecka
+ * @param {string} steget stegets namn
+ */
+export const borjansText = (mp, borja, steget) => `Planen börjar på ${steget}${borja > 1 ? ` och har ${veckorText(forvaldLangd(mp, borja))} kvar i metoden` : ''}.`;
 export function stegUtanfor(mp, plan) {
   const sista = mp.stegEnhet === 'pass' ? hogstaPassnr(plan) : Math.max(0, ...plan.veckor.map((v) => v.innehall));
   // Ett steg som en vecka eller ett pass har fått räknas som nått, också den sista raden som plan.sistaRaden ger planens

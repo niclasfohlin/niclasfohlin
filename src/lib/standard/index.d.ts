@@ -275,6 +275,8 @@ export declare function utanPlanensFalt<T extends Record<string, any>>(d: T): T;
 export declare function forval(mp: Metodplan, idag: string): Val;
 /** Planens längd som förval: så många veckor att gruppen når progressionens sista steg, när det ryms i perioden. */
 export declare function forvaldLangd(mp: Metodplan, borja?: number): number;
+/** Planen börjar på ett steg i en stege och har de veckor som är kvar i metoden, i beskedet efter Börja på och under Antal veckor. */
+export declare const borjansText: (mp: Metodplan, borja: number, steget: string) => string;
 /** Planens första måndag: startveckan, eller nästa vecka när ingen vald dag är kvar i den. */
 export declare function forstaMandagen(val: Val): string;
 /** Planera insatsens modul: namnet, versionen och om den är en beta (sajtens METODER.md under Planera insatsen). */

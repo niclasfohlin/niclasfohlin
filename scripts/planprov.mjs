@@ -2515,6 +2515,19 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sparr = (k) => ['aktiv.foljd = avslutaUtvarderingen(aktiv.foljd, { not });', 'aktiv.foljd = angraUtvarderingen(aktiv.foljd);', "aktiv.foljd = avslutaUtvarderingen(aktiv.foljd); }, 'Insatsen är avslutad.'", 'if (borttaget) { aktiv.foljd = angraUtvarderingen(aktiv.foljd); return; }'].every((x) => k.includes(x));
     ska('Ångra avslutet: sidan avslutar och ångrar genom standardens rötter, i formuläret, knappen och beslutet', sparr(sidKod) && !sparr(sidKod.replace('aktiv.foljd = avslutaUtvarderingen(aktiv.foljd, { not });', "aktiv.foljd = { ...aktiv.foljd, utvardering: { ...(aktiv.foljd.utvardering ?? {}), beslut: 'avsluta', not } };")) && !sparr(sidKod.replace('aktiv.foljd = angraUtvarderingen(aktiv.foljd);', "aktiv.foljd = { ...aktiv.foljd, utvardering: { ...aktiv.foljd.utvardering, beslut: undefined } };")));
   }
+  // 2. Börja på högre upp i en stege säger vilket steg planen börjar på och hur många veckor metoden har kvar, i beskedet och under
+  // Antal veckor, så att längden som ett senare steg ger inte ser ut som ett val bland metodens längder (K-528; användbarhetsprovet
+  // inför 1.0: Antal veckor visade 2 bland 6, 7 och 8 i Upprepad läsning).
+  {
+    const ul = s.metodplan(metod('upprepad-lasning')), ulMp = ul.plan;
+    const draken = ulMp.steg.find((x) => x.fran === 7);
+    ska('Börja på: ett senare steg säger veckorna som är kvar, och det första steget bara steget', s.borjansText(ulMp, 7, 'Draken') === 'Planen börjar på Draken och har två veckor kvar i metoden.' && s.borjansText(ulMp, 8, 'Vanten') === 'Planen börjar på Vanten och har en vecka kvar i metoden.' && s.borjansText(ulMp, 1, 'Katten') === 'Planen börjar på Katten.' && !!draken, s.borjansText(ulMp, 7, 'Draken'));
+    const felText = planbara.flatMap(({ id, d }) => { const m = s.metodplan(d).plan; if (!m || m.stegEnhet !== 'veckor') return []; return m.steg.filter((x) => !x.efter && !x.vidBehov && x.fran > 1).filter((x) => s.borjansText(m, x.fran, 'Steget') !== `Planen börjar på Steget och har ${s.veckorText(s.forvaldLangd(m, x.fran))} kvar i metoden.`).map((x) => `${id} ${x.fran}`); });
+    ska('Börja på: texten säger alltid längden som förvalet ger, i varje metod med en stege', !felText.length, felText);
+    const sparr = (k, a) => ['borjansText(mp, n, falt.selectedOptions[0]?.textContent ?? \'\')', 'borjansText(mp, aktiv.val.borja, borjaval.selectedOptions[0]?.textContent ?? \'\')', "document.getElementById('pl-langd-borja')"].every((x) => k.includes(x)) && a.includes('id="pl-langd-borja"');
+    const astro = readFileSync(join(rot, 'src/components/Planera.astro'), 'utf8');
+    ska('Börja på: beskedet och raden under Antal veckor kommer ur roten', sparr(sidKod, astro) && !sparr(sidKod.replace('borjansText(mp, n, falt.selectedOptions[0]?.textContent ?? \'\')', 'x'), astro) && !sparr(sidKod, astro.replace('id="pl-langd-borja"', '')));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i

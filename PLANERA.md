@@ -311,7 +311,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Kalenderveckan | `kalendervecka`, `kalenderveckor` och, för skärmläsare, `kalenderveckaUtskriven` |
 | Veckan i planen | `planveckan`, `planveckanKort`, `planveckansKort`, `gangen`, `veckansNamn` och `planveckansNamn` |
 | Metodens vecka, när en stege börjar högre upp | `metodveckan`, och i metodens texter `veckornaIPlanen` |
-| Stegets namn, med ledet först, stegets innehåll utan ledet i texten till åtgärdsprogrammet, och stegens takt i Börja på | `stegetsNamnIPlanen`, `stegetsInnehall` och `stegensTakt` |
+| Stegets namn, med ledet först, stegets innehåll utan ledet i texten till åtgärdsprogrammet, stegens takt i Börja på, och beskedet om steget planen börjar på med veckorna som är kvar, efter Börja på och under Antal veckor | `stegetsNamnIPlanen`, `stegetsInnehall`, `stegensTakt` och `borjansText` |
 | Veckorna i en rubrik, "vecka 1–2", och i början av en tabellrad, "7–8 Gruppen väljer modell" | `veckorI` och `radensVeckor` |
 | Veckans pass och datumordningen, en vecka där alla pass är inställda, och en dag med ett pass, som en flytt och Ångra läser | `veckansPass`, `veckansDagar`, `efterDatum`, `iDatumordning`, `allaPassInstallda`, `passetPaDagen`, `flyttatHit` och, när läraren ställer in ett pass och det sista, efter ett avslut eller i en period i veckor, ger slutet till passet före, `installtPass` med beskedet `installtBesked` |
 | Ett datum, och dagarna mellan två datum | `datumText`, `dagOchManad`, `dagText`, `dagKort`, `spannKort`, `datumspann`, `arDatum` och `dagarMellan` |
