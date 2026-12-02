@@ -2334,6 +2334,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const grupp2 = text(await pdf.gruppPdf(p, sm, { ...pinfo }, idag)), elev2 = text(await pdf.elevPdf(p, sm, 'a1', pinfo, idag, f.franvaro));
     ska('Före med kalenderveckan, diagrammen i tabellens kolumner och vem som arbetar med innehållet', rk.foreVecka === s.kalendervecka(s.isoVecka(rp.fore.mandag).vecka) && skatt2.raknadGraf(rk, rp.veckor.map((v) => s.planveckansNamn(rp, v))).includes(`>${rk.foreVecka}</text>`) && /p\.linje\([^;]*kolumner \}\)/.test(pdfKoden2) && /p\.antalsstaplar\([^;]*kolumner \}\)/.test(pdfKoden2) && !!grupp2?.includes('Eleverna arbetar med') && !grupp2.includes('Eleven arbetar med') && !!elev2?.includes('Eleven arbetar med') && s.arbetarMed() === 'Eleven arbetar med', [rk.foreVecka, grupp2?.match(/Elev\w* arbetar med/)?.[0]]);
   }
+  // svar-konsistens 2026-12-02: Före i planens lista säger "till" första passets dag när veckan har varit, och inte "Före före 15 dec".
+  ska('Före i planens lista utan "Före före"', /<span class="pl-v">Före<\/span><span class="pl-d">\$\{esc\(skolveckanHarVarit\(plan\.fore\.mandag, idag\) && plan\.forstaPass \? `till \$\{spannKort/.test(readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8')));
   // svar-utskrifter 2026-12-02: en tabell som ryms på en sida står hel där, med sin rubrik, och tabellen med eleverna står på samma
   // sida som skalan under den.
   {
