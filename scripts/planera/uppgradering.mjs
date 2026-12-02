@@ -408,6 +408,8 @@ process.exit(oavsedda ? 1 : 0);
 //     som slår ihop sina ändringar, beskeden och frågan före en äldre fil. Provet gör det sidan gör med rötterna (sparadPlan,
 //     skrivPlanen, lasVal och rensaFoljd), och planprovet prövar sidan i Chrome.
 //   - Lagringar från äldre versioner än den som ligger ute. Dem prövar planprovet med filerna i scripts/planera/filer/.
-//   - En zip som datorn har packat om och komprimerat, en skadad fil och en lagring som inte går att läsa (planprovet).
+//   - En skadad fil i en zip och en lagring som inte går att läsa (planprovet).
+//   - En zip som datorn har packat om och komprimerat (deflate, som packaUpp läser med webbläsarens DecompressionStream). Den
+//     utlagda koden skriver zip-filen utan komprimering, så provet läser den så, och planprovet har inget prov för den heller.
 //   - Det som byggets lager lägger till (src/lib/insatsplan.ts och src/lib/lardig.ts), som baslinjen inte heller ser.
 //   - Planer som lärare har gjort med val som fallen inte har. Fallen är baslinjens, ur Scenarierna i PLANERA.md.
