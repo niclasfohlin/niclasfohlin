@@ -173,7 +173,9 @@ function larDigDataFor(id: string, d: Um): LarDigData {
       const k = x.kalla ? kallor.get(strang(x.kalla)) : undefined;
       // En post ur referenslistan har källans titel och adress, och upphovet är referensens namn före året.
       const upphov = x.upphov ? strang(x.upphov) : k?.text ? rentText(strang(k.text).split(/\s\(\d{4}/)[0], 120) : undefined;
-      return { titel: strang(x.titel) || strang(k?.titel), ...(upphov ? { upphov } : {}), ...(x.ar ? { ar: Number(x.ar) } : {}), ...(x.adress || k?.adress ? { adress: strang(x.adress) || strang(k?.adress) } : {}), text: strang(x.text), ...(x.slag ? { slag: strang(x.slag) } : {}) };
+      // Året ur referensen, som Läs mer på metodens sida läser det (K-690: en post ur referenslistan stod utan år).
+      const ar = x.ar ? Number(x.ar) : Number(/\((\d{4})\)/.exec(strang(k?.text))?.[1]) || undefined;
+      return { titel: strang(x.titel) || strang(k?.titel), ...(upphov ? { upphov } : {}), ...(ar ? { ar } : {}), ...(x.adress || k?.adress ? { adress: strang(x.adress) || strang(k?.adress) } : {}), text: strang(x.text), ...(x.slag ? { slag: strang(x.slag) } : {}) };
     }).filter((l) => l.titel),
     // Metodens saker som på metodens sida och i lathunden (undervisningsmetodensSaker), med samma ankare, så att samma ord leder
     // till samma sak (granskningen rot-3, fynd 6, och den kalla läsaren 2026-10-30, nr 12).

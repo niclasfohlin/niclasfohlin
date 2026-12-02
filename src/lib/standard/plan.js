@@ -1861,8 +1861,11 @@ export function stallenasTabell(veckor, f) {
   const kolumner = veckor.flatMap((_, i) => (rader.some((r) => r.ja[i]) ? [i] : []));
   return { veckor: kolumner, rader: rader.map((r) => ({ id: r.id, etikett: r.etikett, ja: kolumner.map((i) => r.ja[i]) })) };
 }
-/** Meningen över tabellen, på sidan och i pdf:en. */
-export const STALLENAS_TABELL = Object.freeze({ rubrik: 'Lektionerna med ställena', text: 'Ja betyder att det som veckans stund frågade om kom in i klassens lektioner den veckan. En tom ruta betyder att du inte tryckte på klassen.', tom: 'inget svar' });
+/**
+ * Rubriken och meningen över tabellen, på sidan och i pdf:en. Rubriken säger det stunden frågade, i vilka klasser det kom in, och
+ * inte metodens ord ställena, som den som får pdf:en inte känner (Lär dig metoden 2026-12-02, P3).
+ */
+export const STALLENAS_TABELL = Object.freeze({ rubrik: 'Klasserna där det kom in', text: 'Ja betyder att det som veckans stund frågade om kom in i klassens lektioner den veckan. En tom ruta betyder att du inte tryckte på klassen.', tom: 'inget svar' });
 /**
  * Raden Klasserna i sammanställningen, på sidan och i pdf:en, med det tabellen visar (B11): klasserna i listan, och de
  * borttagna, som står kvar med det läraren förde in (klasserUrText). Tom utan klasser.

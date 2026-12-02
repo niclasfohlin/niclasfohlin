@@ -736,7 +736,8 @@ $('ld-vyn').addEventListener('click', (e) => {
     if (!spara()) { aktiv.sparad = false; return; }
     visa = standardVy();
     rendera(true);
-    visaBesked('Planen är sparad i den här webbläsaren. Ladda ner den som fil ibland, så finns den kvar.');
+    // Filen är det som skyddar planen, så beskedet gör den inte valfri (Lär dig metoden 2026-12-02, P2: "ibland").
+    visaBesked('Planen är sparad i den här webbläsaren. Ladda ner den som fil, så finns den kvar.');
     return;
   }
   if (b.dataset.variant !== undefined) {

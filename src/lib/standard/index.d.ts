@@ -455,7 +455,7 @@ export declare const klassensEtikett: (k: { namn: string; borta?: boolean }) => 
 export declare const inlagdaFragan: (stallen: string[], val?: { grepp?: boolean }) => string;
 /** En klass, eller Mina lektioner, in eller ut ur veckans svar. */
 export declare const vaxlaInlagt: (inlagt: Record<string, Record<string, true>> | undefined, mandag: string, id: string) => Record<string, Record<string, true>>;
-/** Rubriken och meningen över tabellen Lektionerna med ställena. */
+/** Rubriken och meningen över tabellen med klasserna där veckans ställen kom in i lagret. */
 export declare const STALLENAS_TABELL: { readonly rubrik: string; readonly text: string; readonly tom: string };
 export declare function larDigetsKlasser(f: Foljd): string;
 export declare function larDigetsSpann(plan: Plan, f: Foljd): { fran: string; till: string } | null;
