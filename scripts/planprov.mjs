@@ -2402,6 +2402,22 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('K-851, Codex A9 och B2: lovet prövas mot det som är infört efter hämtningen, i Planera insatsen och Lär dig metoden', lovSparr(sidKod) && lovSparr(ldKod) && !lovSparr(sidKod.replace('if (lovknappLast(b, aktiv.foljd, plan)) return false; ', '')));
     delete globalThis.localStorage;
   }
+  // Planera 1.0, sidan, listorna och filerna (K-851; rotprovet svar-rot-fable.md och granskningarna inför 1.0). Varje prov är
+  // prövat åt andra hållet med felet inlagt.
+  {
+    // Rotprovet nr 5 och Codex A12: har läraren fört in något räknas av en rot, infort, med tre led.
+    const pl6 = s.planera(tsMp, v6);
+    const inf = (f) => s.infort(s.rensaFoljd(f), pl6);
+    const ledet = (x) => [x.iPlanen, x.visas, x.nagot].map(Number).join('');
+    const fall = { tom: {}, bock: { gjorda: ['2026-11-02'] }, mening: { vecka: { '2026-11-02': { not: 'Det gick bra.' } } }, ovning: { ovat: ['2026-11-02#1'] }, tomtResultat: { resultat: { '0-2026-11-02': { e1: '' } } }, foreStart: { matt: { 'Svåra stunder': { fore: 6 } } }, beslutetsMening: { avstamning: { not: 'Vi väntar en vecka.' } }, valet: { valet: { varden: { Tecknet: 'Tummen upp' } } }, elever: { elever: [{ id: 'e1', namn: 'Ali' }] }, lankar: { lankar: { Enkäten: { formular: 'https://forms.gle/abc' } } }, klasser: { klasser: [{ id: 'k1', namn: '5A' }] }, checklistan: { bockat: [1] }, avslutLD: { avslut: { datum: '2026-11-20' } } };
+    const led = Object.fromEntries(Object.entries(fall).map(([k, f]) => [k, ledet(inf(f))]));
+    ska('1.0, rot nr 5: infort säger om något står i planen, om sammanställningen har något att visa och om något alls är infört', JSON.stringify(led) === JSON.stringify({ tom: '000', bock: '111', mening: '111', ovning: '111', tomtResultat: '000', foreStart: '011', beslutetsMening: '011', valet: '011', elever: '001', lankar: '001', klasser: '001', checklistan: '001', avslutLD: '011' }) && inf(fall.bock).datum.join() === '2026-11-02', led);
+    // Sidan räknar inte själv: rådet vid sparfel, påminnelsen, raden om filen, frågan före Ta bort planen, versionens och Börja
+    // pås lås och sammanställningen läser roten, i båda lagren.
+    const infortSparr = (a, b) => /const infortNu = \(\) => infort\(aktiv\.foljd, plan\);\nconst harInfort = \(\) => infortNu\(\)\.nagot;\nconst harIPlanen = \(\) => infortNu\(\)\.iPlanen;/.test(a) && /else if \(harInfort\(\)\) visaBesked\('Det gick inte att spara i den här webbläsaren\. Ladda ner planen som fil/.test(a) && /if \(!aktiv\.sparad \|\| !aktiv\.folj \|\| !harInfort\(\)\) return '';/.test(a) && /taBortFragan\(harInfort\(\), aktiv\.kopia\)/.test(a) && /return infortNu\(\)\.datum\.some\(\(d\) => d >= forstaVeckan\);/.test(a) && /aktiv\.folj && \(infortNu\(\)\.visas \|\| s\.slut\)/.test(a)
+      && !/aktiv\.foljd\.gjorda\.length > 0 \|\||Object\.keys\(aktiv\.foljd\.(skattning|resultat)\)\.length > 0/.test(a) && /taBortFragan\(infort\(aktiv\.foljd, plan\)\.nagot, aktiv\.kopia\)/.test(b);
+    ska('1.0, rot nr 5 och Codex A12: sidan läser roten för det som är infört, i båda lagren', infortSparr(sidKod, ldKod) && !infortSparr(`${sidKod}\nconst x = () => aktiv.foljd.gjorda.length > 0 || y;`, ldKod) && !infortSparr(sidKod.replace('else if (harInfort()) visaBesked(', 'else if (aktiv.folj && harInfort()) visaBesked('), ldKod) && !infortSparr(sidKod, ldKod.replace('infort(aktiv.foljd, plan).nagot', '!!sistaInfort(aktiv.foljd, plan)')));
+  }
   // R5, Codex fynd 5 och 6: rutan med texten till åtgärdsprogrammet görs om med allt som sparas, som knappen, och staplarnas
   // skala är standardens.
   {

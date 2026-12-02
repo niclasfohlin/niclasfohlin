@@ -24,7 +24,7 @@ import {
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
-import { ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD } from '../lib/standard/index.js';
+import { infort, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD } from '../lib/standard/index.js';
 import { antalBockade, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
 import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, skrivPlaner, STATUSNAMN, type SparadPlan } from './insatser-lagring';
@@ -90,8 +90,6 @@ const tomFoljd = (): HelFoljd => ({ gjorda: [], elever: [], franvaro: {}, vecka:
 interface Aktiv { id: string; namn: string; val: Val; folj: boolean; foljd: HelFoljd; sparad: boolean; franLank: boolean; uppdaterad?: string; kopia?: string; tagenMed?: boolean }
 // Veckorna med ett värde i metodens egna skattningar (K-559), som räknas som infört, som skattningarna mot målet.
 const mattVeckor = () => Object.values(aktiv.foljd.matt ?? {}).flatMap((v) => Object.keys(v ?? {}).filter((k) => k !== FORE_START));
-// Något i dem, också veckan före start, som bara står i filen och inte i länken (Codex 2026-11-23).
-const harMatt = () => Object.values(aktiv.foljd.matt ?? {}).some((v) => Object.keys(v ?? {}).length > 0);
 // En metod med en egen skattning av gruppen, som Gruppstärkande aktiviteters Lärarens skattning, följer insatsen från början,
 // eftersom skattningen är en del av metoden, och läraren kan välja bort det (Niclas 2026-10-28: "Tycker den ska med om den
 // är en del av metoden. Men kan ju väljas bort också"). En sparad plan behåller lärarens val.
@@ -184,14 +182,17 @@ function uppdateraAdressen() {
   if (aktiv.sparad || aktiv.franLank) history.replaceState(null, '', `#${kodaVal(aktiv.val, { id: aktiv.id })}`);
   else if (aktiv.tagenMed) history.replaceState(null, '', `#${medValen()}`);
 }
-// Lärarens länkar till formuläret och sammanställningen står inte i länken till planen, så de räknas som infört (Codex
-// 2026-10-26).
-const harLankar = () => Object.values(aktiv.foljd.lankar ?? {}).some((l) => !!(l?.formular || l?.sammanstallning));
-const harInfort = () => aktiv.foljd.gjorda.length > 0 || Object.keys(aktiv.foljd.skattning).length > 0 || harMatt() || harLankar() || aktiv.foljd.elever.length > 0 || Object.keys(aktiv.foljd.resultat).length > 0 || !!aktiv.foljd.avstamning?.beslut || !!aktiv.foljd.utvardering?.beslut;
-// Gick det inte att spara, säger beskedet vad som håller: kopian när läraren har fört in något, annars länken.
+// Har läraren fört in något, ur standardens rot (infort), som varje ställe på sidan läser: något alls som bara står här och i
+// filen (harInfort), som en mening om veckan, elevlistan eller lärarens länkar, och något på planens dagar och veckor
+// (harIPlanen), som en ändring av planen skulle flytta (rotprovet inför 1.0, nr 5; Codex A12).
+const infortNu = () => infort(aktiv.foljd, plan);
+const harInfort = () => infortNu().nagot;
+const harIPlanen = () => infortNu().iPlanen;
+// Gick det inte att spara, säger beskedet vad som håller: filen när läraren har fört in något, eftersom länken bara bär planen,
+// och annars länken.
 function sparfel() {
   if (lagringenArNyare()) visaBesked(NYARE_VERSION, { text: 'Ladda om sidan', gor: () => location.reload(), kvar: true });
-  else if ((aktiv.folj && harInfort()) || harLankar()) visaBesked('Det gick inte att spara i den här webbläsaren. Ladda ner planen som fil, så finns det du har fört in kvar.', { text: PLANKNAPPAR.laddaNer, gor: sparaKopia, kvar: true });
+  else if (harInfort()) visaBesked('Det gick inte att spara i den här webbläsaren. Ladda ner planen som fil, så finns det du har fört in kvar.', { text: PLANKNAPPAR.laddaNer, gor: sparaKopia, kvar: true });
   else visaBesked('Planen gick inte att spara i den här webbläsaren. Kopiera länken, så finns planen kvar.', { text: 'Kopiera länken', gor: () => void kopieraLanken(), kvar: true });
 }
 
@@ -393,7 +394,7 @@ function andra(fn: () => void | false, meddelande?: string | (() => string | und
   // I en serie följer veckornas lektioner sina måndagar när något är infört, så att en skattning står kvar mot samma
   // lektions mål när veckorna flyttas (lektionernaPaVeckorna, Codex 2026-10-27). Inte när ändringen själv gällde
   // lektionerna eller en annan plan, som ett byte av lektion, Ångra eller en annan plan.
-  if (serien && aktiv.id === idFore && JSON.stringify(aktiv.val.lektioner ?? []) === lektionerFore && harFortIn() && ((aktiv.val.lektioner ?? []).length || Object.keys(aktiv.foljd.lektionPa ?? {}).length)) {
+  if (serien && aktiv.id === idFore && JSON.stringify(aktiv.val.lektioner ?? []) === lektionerFore && harIPlanen() && ((aktiv.val.lektioner ?? []).length || Object.keys(aktiv.foljd.lektionPa ?? {}).length)) {
     const { lektioner, minne } = lektionernaPaVeckorna(planenFore, plan, aktiv.val.lektioner ?? [], aktiv.foljd.lektionPa);
     aktiv.foljd.lektionPa = minne;
     if (JSON.stringify(lektioner) !== JSON.stringify(aktiv.val.lektioner)) { aktiv.val.lektioner = lektioner; rakna(); }
@@ -418,24 +419,21 @@ function sparaTyst() {
 }
 // En ändring som flyttar passen i en plan med bockar säger vad som hände och kan ångras.
 // Det som har förts in räknas på värdena, så att en skattning, en mening eller ett resultat som har tömts inte räknas (Codex
-// 2026-10-25). Ett resultat räknas från ett datum: dess nyckel är uppföljningens rad och tillfällets datum.
-const harSkattning = () => Object.values(aktiv.foljd.skattning).some((v) => Object.keys(v ?? {}).length > 0) || mattVeckor().length > 0;
-const harVeckans = () => Object.values(aktiv.foljd.vecka).some((v) => !!v?.varde || !!v?.not);
-const harResultat = (fran = '') => Object.entries(aktiv.foljd.resultat).some(([k, v]) => k.slice(k.indexOf('-') + 1) >= fran && Object.values(v ?? {}).some(Boolean));
-function harFortIn(): boolean { return aktiv.foljd.gjorda.length > 0 || (aktiv.foljd.ovat ?? []).length > 0 || harSkattning() || harVeckans() || harResultat(); }
-// Börja på ändrar vad varje vecka i planen är, så den låses av det som hör till planens veckor: bockar, skattningar, veckans
-// gång och resultaten från första passet (Codex 2026-10-25, två gånger: det som förts in hamnade under ett annat steg).
-// Läsningen före låser inte, eftersom den görs för att välja steget (användbarhetsprovet samma dag), också när starten
-// flyttas och läsningens datum inte längre är veckan före (Codex samma dag).
+// 2026-10-25), ur standardens rot (harIPlanen ovan).
+// Börja på ändrar vad varje vecka i planen är, så den låses av det som står i planens veckor, från veckan med första passet:
+// bockar, skattningar, veckans gång, övningens bockar och resultaten (Codex 2026-10-25, två gånger: det som förts in hamnade
+// under ett annat steg). Läsningen före låser inte, eftersom den görs för att välja steget (användbarhetsprovet samma dag).
+// Tillägget ovanpå roten är bara gränsen: dagarna är rotens.
 function borjaLast(): boolean {
-  return aktiv.foljd.gjorda.length > 0 || harSkattning() || harVeckans() || harResultat(plan.forstaPass ?? '9999');
+  const forstaVeckan = plan.forstaPass ? mandagen(plan.forstaPass) : '';
+  return infortNu().datum.some((d) => d >= forstaVeckan);
 }
 // Versionen ändrar vad varje vecka är, så den låses som Börja på av det som har förts in, och en ny plan byter den (Codex
 // 2026-10-27: bockar och skattningar i Guideboken hamnade under Skattjaktens pass, och en veckoanteckning låste inte).
 // Allt som har förts in låser, var det än ligger, så att en flyttad start inte släpper ett resultat före den (Codex samma dag).
 function lasVersion() {
   if (!versionsknappar.length) return;
-  const last = harFortIn();
+  const last = harIPlanen();
   for (const b of versionsknappar) b.disabled = last;
   $('pl-version-not').hidden = !last;
 }
@@ -448,7 +446,7 @@ function lasBorja() {
   const fore = document.getElementById('pl-borja-fore') as HTMLSelectElement | null;
   if (fore) fore.disabled = last;
 }
-const flyttar = () => aktiv.sparad && harFortIn();
+const flyttar = () => aktiv.sparad && harIPlanen();
 // Det som har förts in men står utanför planen efter en ändring: bockar på dagar utan pass och skattningar i veckor som
 // planen inte har. Det står kvar på sina datum och syns igen när planen ändras tillbaka.
 function utanforPlanen(): string {
@@ -526,7 +524,7 @@ for (const b of nivaknappar) b.addEventListener('click', () => andra(() => { akt
 for (const b of versionsknappar) b.addEventListener('click', () => {
   const vv = bas.versionsval;
   const v = vv?.versioner.find((x) => x.slug === b.dataset.version);
-  if (!vv || !v || harFortIn()) return;
+  if (!vv || !v || harIPlanen()) return;
   andra(() => { aktiv.val.version = v.slug === vv.versioner[0].slug ? undefined : v.slug; if (v.veckor) aktiv.val.langd = v.veckor; }, `${vv.rubrik}: ${v.namn}.`, true);
 });
 // Ingången byter vecka 1:s lektion som veckans val gör, med samma besked och Ångra: veckans skattning står kvar och gäller
@@ -2879,8 +2877,9 @@ const elevernaHarNagot = (s: Sammanstallning) => s.elever.some((e) => e.id !== G
 
 // Sammanställningen står så snart något är ifyllt, och går att nå från veckan (Niclas 2026-10-24: "både sammanställning av
 // alla elever i gruppen och en elev när som").
-const ifyllt = (s: Sammanstallning) => s.gjorda > 0 || valetsVarden().length > 0 || (aktiv.foljd.ovat ?? []).length > 0 || (!!s.rakningen && rakningenHarNagot(s.rakningen)) || s.skattningar.some((x) => x.varden.some((y) => y !== undefined)) || s.elever.some((e) => e.skattningar.length) || s.veckor.some((v) => v.skattning || v.not) || Object.keys(aktiv.foljd.resultat).length > 0 || !!(s.avstamning?.beslut || s.avstamning?.not || s.utvardering?.beslut || s.utvardering?.not);
-const harSamman = (s: Sammanstallning) => (aktiv.sparad || aktiv.franLank) && aktiv.folj && (ifyllt(s) || s.slut);
+// Vad som räknas står i standardens rot (infort, ledet visas), som påminnelsen, raden om filen och frågan före Ta bort planen
+// också läser.
+const harSamman = (s: Sammanstallning) => (aktiv.sparad || aktiv.franLank) && aktiv.folj && (infortNu().visas || s.slut);
 
 // En elevs utveckling, eller gruppens: skattningen vecka för vecka som graf med avstämningen mitt i, närvaron, resultaten i
 // metodens uppföljning och elevens utskrift. Den står när eleven fälls ut i sammanställningen och under namnet i veckan, så
@@ -2981,7 +2980,7 @@ $('pl-samman').addEventListener('click', (e) => { const knapp = (e.target as Ele
 // in något och inte har laddat ner på en vecka, och efter sista passet när filen är äldre än det. I appen säger den varför
 // (filensSkal i byggstenarna); i Safari i iPhone säger beskedet överst det.
 function kopiansPaminnelse(): string {
-  if (!aktiv.sparad || !aktiv.folj || !harFortIn()) return '';
+  if (!aktiv.sparad || !aktiv.folj || !harInfort()) return '';
   const alder = kopiansAlder(aktiv.kopia, idag);
   const efterSista = !!plan.sistaPass && plan.sistaPass <= idag && (aktiv.kopia ?? '') < plan.sistaPass;
   if (alder !== null && alder <= KOPIANS_GRANS && !efterSista) return '';
@@ -3208,7 +3207,7 @@ $('pl-kalender').addEventListener('click', () => {
 });
 $('pl-ta-bort').addEventListener('click', (e) => {
   // Frågan säger det som gäller: med det som förts in, och om det finns en kopia (taBortFragan i standarden).
-  fragaForst(e.currentTarget as HTMLElement, taBortFragan(!!aktiv.folj && harInfort(), aktiv.kopia), 'Ta bort planen', () => {
+  fragaForst(e.currentTarget as HTMLElement, taBortFragan(harInfort(), aktiv.kopia), 'Ta bort planen', () => {
     skrivVantande(true);
     const borttagen = lasPlaner().planer.find((p) => p.id === aktiv.id) ?? sparadAv();
     if (!taBortPlanen(aktiv.id)) { sparfel(); return; }

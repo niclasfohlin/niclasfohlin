@@ -1314,6 +1314,31 @@ export function infordaDatum(f, plan) {
 }
 /** Det senast införda datumet, som låser lovet och ett steg eller en vecka att ta om, i båda lagren. @param {Foljd} f */
 export const sistaInfort = (f, plan) => infordaDatum(f, plan).at(-1);
+/**
+ * Har läraren fört in något? En rot för varje ställe som frågar det (rotprovet inför Planera 1.0, nr 5, och Codex A12: sidan
+ * räknade det på fyra sätt, så att påminnelsen överst, raden om planen som fil, frågan före Ta bort planen och rådet vid ett
+ * sparfel sa olika saker om samma plan, och rådet ledde till länken när bara en mening om veckan var skriven). Svaret har tre
+ * led, och varje ställe läser det som gäller:
+ * - iPlanen: något står på en dag eller en vecka (infordaDatum), så att en ändring som flyttar passen flyttar det: lovet,
+ *   versionen, Börja på och ett byte av dagar. datum är dagarna, i ordning.
+ * - visas: det sammanställningen har att visa: det som står i planen, och utan dag veckan före start i det läraren räknar,
+ *   avstämningen och utvärderingen med beslut eller mening, det eleven har valt, och i Lär dig metoden svaret Mitt i och
+ *   avslutet.
+ * - nagot: allt som bara står här och i planen som fil, aldrig i länken: det som visas, och elevlistan, klasserna, lärarens
+ *   länkar, checklistans bockar och avsluten som ett annat beslut har kommit efter.
+ * Bara det som har ett värde räknas, som i infordaDatum.
+ * @param {Foljd} f
+ * @param {{ mitt?: number, veckor: { mandag: string }[] }} plan
+ * @returns {{ datum: string[], iPlanen: boolean, visas: boolean, nagot: boolean }}
+ */
+export function infort(f, plan) {
+  const datum = infordaDatum(f, plan);
+  const har = (/** @type {unknown} */ o) => !!o && Object.keys(o).length > 0;
+  const beslutet = (/** @type {{ beslut?: string, not?: string } | undefined} */ b) => !!(b?.beslut || b?.not);
+  const visas = datum.length > 0 || Object.values(f.matt ?? {}).some(har) || beslutet(f.avstamning) || beslutet(f.utvardering) || har(f.valet?.varden) || har(f.mittI) || !!f.avslut;
+  const nagot = visas || (f.elever ?? []).length > 0 || (f.klasser ?? []).some((k) => !k.borta) || Object.values(f.lankar ?? {}).some((l) => !!(l?.formular || l?.sammanstallning)) || (f.bockat ?? []).length > 0 || (f.tidigareAvslut ?? []).length > 0;
+  return { datum, iPlanen: datum.length > 0, visas, nagot };
+}
 /** Har klassen något infört: en rad, en skattning eller ett svar Mitt i, så att den står kvar som borttagen (klasserUrText). @param {Foljd} f @param {string} id */
 export const klassenHarNagot = (f, id) => [f.noter, f.klassvarden, f.inlagt].some((x) => Object.values(x ?? {}).some((n) => n[id] !== undefined)) || !!f.mittI?.[id];
 /**

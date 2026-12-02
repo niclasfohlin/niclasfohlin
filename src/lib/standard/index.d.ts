@@ -343,6 +343,8 @@ export declare function forlangSteget(val: Val, innehall: number, n?: number): V
 export declare function infordaDatum(f: Foljd, plan: { mitt?: number; veckor: { mandag: string }[] }): string[];
 /** Det senast införda datumet. */
 export declare const sistaInfort: (f: Foljd, plan: { mitt?: number; veckor: { mandag: string }[] }) => string | undefined;
+/** Har läraren fört in något: dagarna, om något står i planen, om sammanställningen har något att visa, och om något alls finns som bara står här och i filen. */
+export declare function infort(f: Foljd, plan: { mitt?: number; veckor: { mandag: string }[] }): { datum: string[]; iPlanen: boolean; visas: boolean; nagot: boolean };
 /** Veckan i planen kort, till remsan. */
 export declare const planveckansKort: (plan: Plan, v: PlanVecka) => { tal: string; om: string };
 /** Har klassen något infört: en rad, en skattning eller ett svar Mitt i. */
