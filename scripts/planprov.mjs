@@ -2393,6 +2393,10 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     // Codex A14 och buggjakten: nästa pass i listorna är nästa pass som inte är bockat, som på planens sida.
     const lage = lager.lageAv(sparadMed(v6, { gjorda: ['2026-11-04'] }), '2026-11-04'), lageUtan = lager.lageAv(sparadMed(v6, {}), '2026-11-04');
     ska('K-851, Codex A14: listans nästa pass hoppar över ett bockat pass', /pass 3 fredag 6 november/.test(lage.text) && /pass 2 i dag/.test(lageUtan.text), [lage.text, lageUtan.text]);
+    // Codex A9 och B2: lovknappen prövar spärren igen i ändringen, efter att en annan fliks plan har hämtats, i båda lagren,
+    // och en ändring som inte går ritar om sidan.
+    const lovSparr = (k) => /andra\(\(\) => \{ if \(lovknappLast\(b, aktiv\.foljd, plan\)\) return false;/.test(k) && /if \(\w+\(\) === false\) \{ rendera\(\); return; \}/.test(k);
+    ska('K-851, Codex A9 och B2: lovet prövas mot det som är infört efter hämtningen, i Planera insatsen och Lär dig metoden', lovSparr(sidKod) && lovSparr(ldKod) && !lovSparr(sidKod.replace('if (lovknappLast(b, aktiv.foljd, plan)) return false; ', '')));
     delete globalThis.localStorage;
   }
   // R5, Codex fynd 5 och 6: rutan med texten till åtgärdsprogrammet görs om med allt som sparas, som knappen, och staplarnas

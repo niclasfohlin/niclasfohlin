@@ -4,7 +4,7 @@
 // sak"). Här räknas inget: det som räknas och de texter som visas på flera ställen står i standarden
 // (src/lib/standard/plan.js), och det som sparas i src/scripts/insatser-lagring.ts. Varje sida anropar byggstenen med sina
 // egna element och ord.
-import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, esc, isoVecka, kalendervecka, kalenderveckaUtskriven, lovetLast, PLANKNAPPAR, skolveckan, spannKort, stor, utanFogar, veckonyckel } from '../lib/standard/index.js';
+import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, esc, isoVecka, kalendervecka, kalenderveckaUtskriven, lovetLast, sistaInfort, PLANKNAPPAR, skolveckan, spannKort, stor, utanFogar, veckonyckel } from '../lib/standard/index.js';
 import { APPENS_PLANER, LISTANS_KNAPPAR, STATUSNAMN, type Samling, type Status } from './insatser-lagring.ts';
 import { iAppen, vagenUt, webblasaren, webblasarensBesked } from './webblasaren.ts';
 
@@ -180,11 +180,16 @@ export function beskedet(id: string) {
   return visa;
 }
 
+/**
+ * Är lovknappens vecka låst mot det som är infört nu? Prövas igen när knappen trycks, efter att en annan fliks plan har hämtats,
+ * i båda lagren (K-851, Codex A9 och B2: knappen var olåst när den ritades, och ett lov flyttade det som förts in sedan).
+ */
+export const lovknappLast = (b: HTMLElement, foljd: Parameters<typeof sistaInfort>[0], plan: Parameters<typeof sistaInfort>[1]) => lovetLast(b.dataset.mandag ?? '', sistaInfort(foljd, plan));
 /** En lovvecka som knapp: kalenderveckan och skolveckans dagar, tryckt när veckan är lov, och låst när något är infört i veckan eller senare, ur det senast införda datumet (lovetLast i standarden). */
 // etikett står under datumet, som Före på veckan där det som görs före start står (lovetsEtikett i standarden).
 export function lovknapp(m: string, lov: Set<string>, sista: string | undefined, etikett = '') {
   const k = veckonyckel(m), pa = lov.has(k), v = isoVecka(m).vecka, dagar = esc(spannKort(m, skolveckan(m).till));
-  return `<button type="button" class="pl-chip pl-lovchip" data-lovvecka="${k}" aria-pressed="${pa}"${lovetLast(m, sista) ? ' disabled' : ''} aria-label="${stor(kalenderveckaUtskriven(v))}, ${dagar}${pa ? ', lov' : ''}${lovetLast(m, sista) ? ', går inte att ändra' : ''}"><span>${kalendervecka(v)}</span><small>${dagar}</small>${etikett ? `<small class="pl-lovchip-etikett">${esc(etikett)}</small>` : ''}</button>`;
+  return `<button type="button" class="pl-chip pl-lovchip" data-lovvecka="${k}" data-mandag="${m}" aria-pressed="${pa}"${lovetLast(m, sista) ? ' disabled' : ''} aria-label="${stor(kalenderveckaUtskriven(v))}, ${dagar}${pa ? ', lov' : ''}${lovetLast(m, sista) ? ', går inte att ändra' : ''}"><span>${kalendervecka(v)}</span><small>${dagar}</small>${etikett ? `<small class="pl-lovchip-etikett">${esc(etikett)}</small>` : ''}</button>`;
 }
 
 /** En vecka i remsan överst, i båda lagren: talet och vilken gång, vald när den visas, och märkt när den är veckan läraren eller gruppen är i, med steg som det aktuella steget för en skärmläsare. */

@@ -34,7 +34,7 @@ import { elevPdf, gruppPdf } from './planpdf';
 import { antalsknappar, FORE_START, laddaNer, linjegraf, mittfaltet, pdfOrd, raknadGraf, skalansKnappar, visaPdf } from './skattning';
 import { iAppen, webblasaren } from './webblasaren';
 import { APPEN } from '../lib/appen';
-import { $, ANGRA_AVSLUTET, fragaForst, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, fallut, filensSkal, goatFor, knappen, knappraden, kopiera, kvittera, lagesraden, linjensRegler, lovknapp, markeraAnledningen, notisen, remsansKnapp, vagenUtNu, webblasarensRad, webblasarensTryck } from './byggstenar';
+import { $, ANGRA_AVSLUTET, fragaForst, lovknappLast, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, fallut, filensSkal, goatFor, knappen, knappraden, kopiera, kvittera, lagesraden, linjensRegler, lovknapp, markeraAnledningen, notisen, remsansKnapp, vagenUtNu, webblasarensRad, webblasarensTryck } from './byggstenar';
 
 const sida = $('plan');
 // Beskedet längst ned på skärmen (byggstenarna).
@@ -378,13 +378,15 @@ function aterstall(o: ReturnType<typeof ogonblick>, meddelande: string) {
   rendera();
   if (!ok) sparfel(); else visaBesked(meddelande);
 }
-function andra(fn: () => void, meddelande?: string | (() => string | undefined), kanAngra = false) {
+function andra(fn: () => void | false, meddelande?: string | (() => string | undefined), kanAngra = false) {
   // Flikens minne hämtar först en annan fliks sparade plan (hamta i insatser-lagring.ts), så att till exempel en upprepad vecka
   // prövas mot en skattning som den andra fliken förde in i en senare vecka (Codex 2026-11-08, nr 3).
   minne.hamta(sparadAv(), (ihop) => { const vy = visa; aktiv = aktivUr(ihop); visa = vy; rakna(); });
   const fore = kanAngra ? ogonblick() : null;
   const planenFore = plan, idFore = aktiv.id, lektionerFore = JSON.stringify(aktiv.val.lektioner ?? []);
-  fn();
+  // En ändring som inte går mot planen som den är efter hämtningen, som ett lov där något har förts in sedan, görs inte, och
+  // sidan ritas om med det som gäller, som i Lär dig metoden (K-851, Codex A9).
+  if (fn() === false) { rendera(); return; }
   rakna();
   // Resultatet före start följer Före när samma plan flyttas (resultatenFoljerFore i standarden).
   if (aktiv.id === idFore && planenFore !== plan) aktiv.foljd.resultat = resultatenFoljerFore(aktiv.foljd.resultat, planenFore, plan);
@@ -561,7 +563,8 @@ $('pl-lovveckor').addEventListener('click', (e) => {
   const har = (aktiv.val.lov ?? []).includes(k);
   // Flyttar trycket Före säger beskedet vart (andra ögat 2026-12-02, nr 3: "Lov i v. 1. Planen: …" sa inte att Före flyttade).
   const foreFore = plan.fore.mandag;
-  andra(() => { aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(Number(k.slice(5)))} längre.` : `Lov i ${kalendervecka(Number(k.slice(5)))}.`}${harFore() && plan.fore.mandag !== foreFore ? ` Det du gör före första passet står i ${skolveckansText(plan.fore.mandag)}.` : ''} Planen: ${sammanfattning()}.`, true);
+  // Spärren prövas igen efter hämtningen i andra (lovknappLast).
+  andra(() => { if (lovknappLast(b, aktiv.foljd, plan)) return false; aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(Number(k.slice(5)))} längre.` : `Lov i ${kalendervecka(Number(k.slice(5)))}.`}${harFore() && plan.fore.mandag !== foreFore ? ` Det du gör före första passet står i ${skolveckansText(plan.fore.mandag)}.` : ''} Planen: ${sammanfattning()}.`, true);
   fokusPaPlats($('pl-lovveckor').querySelector<HTMLButtonElement>(`[data-lovvecka="${k}"]`), plats);
 });
 foljruta.addEventListener('change', () => andra(() => { aktiv.folj = foljruta.checked; if (aktiv.folj) bedOmVaraktig(); }, foljruta.checked ? 'Du följer insatsen. Veckan visar passen att bocka och skattningen mot målet.' : 'Planen visar bara planen. Det du har fört in finns kvar om du slår på uppföljningen igen.'));
