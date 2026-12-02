@@ -4,7 +4,7 @@
 // kopieras till dokumentationen har inga namn. Typsnittet är pdf:ens eget (Helvetica). Ett tecken som det inte har skrivs
 // utan sina accenter, så att utskriften aldrig går sönder (Niclas: "Ł, Ş och č är så ovanliga att du kan hoppa över dem").
 import type { PDFFont, PDFPage } from 'pdf-lib';
-import { valetsText, antaletsText, BESLUT, beslutText, lektionernasMal, datumspann, datumText, decimal, elevensResultat, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, elevenHarNagot, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, uppehalletsText, utanNamn, utvarderingenText, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
+import { valetsText, antaletsText, beslutensRader, lektionernasMal, datumspann, datumText, decimal, elevensResultat, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, elevenHarNagot, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
 
 const A4: [number, number] = [595.28, 841.89];
 const KANT = 50;
@@ -334,12 +334,12 @@ const malet = (p: Pdf, info: PdfInfo, s: Sammanstallning, e?: Sammanstallning['e
   if (info.valet?.length) p.text(valetsText(info.valet), { luft: 2 });
   if (lektionernasMal(s, e)) p.text(lektionernasMal(s, e), { luft: 2 });
 };
-// Avstämningen mitt i och utvärderingen efter, med besluten och lärarens mening, i en tabell.
+// Besluten, avstämningen mitt i, förlängningen och utvärderingen efter, med lärarens mening, i en tabell under samma rubrik som
+// på sidan (beslutensRader).
 const besluten = (p: Pdf, rader: { etikett: string; text: string }[]) => {
-  const med = rader.filter((r) => r.text);
-  if (!med.length) return;
-  p.rubrik('Avstämning och utvärdering', 40);
-  p.tabell(med);
+  if (!rader.length) return;
+  p.rubrik('Besluten', 40);
+  p.tabell(rader);
 };
 // Skalan med frågan, före staplarna.
 const skalan = (p: Pdf, info: PdfInfo, luft: number) => p.text(`${info.fragan} 1 till ${SKALAN.length}: ${SKALAN.map((x, i) => `${i + 1} ${x.toLocaleLowerCase('sv')}`).join(', ')}.`, { farg: p.farg.svag, storlek: 9.5, luft });
@@ -404,11 +404,7 @@ export async function gruppPdf(plan: Plan, s: Sammanstallning, info: PdfInfo, id
   // Utvärderingen, med avslutet och anledningen när insatsen avslutades tidigare (utvarderingenText i standarden, K-542).
   // Avslutet före förlängningen med anledningen, och uppehållet, ur samma rot som texten till åtgärdsprogrammet (verifieringen 3
   // inför lanseringen: pdf:en sa inget om avslut, uppehåll eller förlängning).
-  besluten(p, [
-    { etikett: 'Förlängningen', text: uppehalletsText(plan, s.tidigareAvslut) },
-    { etikett: 'Mitt i insatsen', text: s.avstamning?.beslut || s.avstamning?.not ? beslutText(s.avstamning) : '' },
-    { etikett: 'Efter insatsen', text: utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut) },
-  ]);
+  besluten(p, beslutensRader(plan, s));
   return p.avsluta(`${info.metod} · Planera insatsen på niclasfohlin.se · lärarens egen plan, sparas inte på sajten`);
 }
 
@@ -436,12 +432,7 @@ export async function elevPdf(plan: Plan, s: Sammanstallning, id: string, info: 
   for (const t of elevensResultat(plan, e.resultat)) p.text(mening(resultatText(plan, info, t)));
   // Utvärderingen med lärarens mening, och avslutet med anledningen när insatsen avslutades tidigare (K-542; Niclas
   // 2026-10-25: "kommer med på totala sammaställningen och för varje elev"). Meningen gäller gruppen, så de andra elevernas
-  // namn står inte i den här elevens utskrift.
-  besluten(p, [
-    { etikett: 'Förlängningen', text: utanNamn(uppehalletsText(plan, s.tidigareAvslut), s.namnen.filter((x) => x.namn !== e.namn), [e]) },
-    // Avstämningen med beslutet utan lärarens mening, som kan handla om de andra eleverna.
-    { etikett: 'Mitt i insatsen', text: s.avstamning?.beslut ? `${BESLUT[s.avstamning.beslut as keyof typeof BESLUT] ?? s.avstamning.beslut}.` : '' },
-    { etikett: 'Efter insatsen', text: utanNamn(utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut), s.namnen.filter((x) => x.namn !== e.namn), [e]) },
-  ]);
+  // namn står som "en elev" i den här elevens utskrift, också i avstämningens mening (beslutensRader med eleven).
+  besluten(p, beslutensRader(plan, s, e));
   return p.avsluta(`${e.namn} · ${info.metod} · Planera insatsen på niclasfohlin.se · lärarens egen plan`);
 }

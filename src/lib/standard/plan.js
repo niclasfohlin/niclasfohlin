@@ -4730,6 +4730,25 @@ export const avslutenFore = (x) => /** @type {{ pass: number, not?: string }[]} 
 export const uppehalletsVeckor = (plan) => plan.lovveckor.filter((m) => (plan.uppehall ?? []).includes(veckonyckel(m)));
 export const avstamningensRad = (veckan, a) => (a?.beslut || a?.not ? { etikett: `Avstämning mitt i insatsen${veckan ? `, ${veckan}` : ''}`, text: beslutText(a) } : null);
 /**
+ * Besluten i sammanställningen, i den ordning de kom och med samma etiketter på sidan, i båda pdf:erna och i texterna som
+ * kopieras (svar-rot-fable 2026-12-02, nr 7, och K-651: sidan och pdf:en hade olika ordning och etiketter): avstämningen mitt i
+ * med veckan, förlängningen med avslutet före den och uppehållet, och utvärderingen efter. Med en elev står de andra elevernas
+ * namn som "en elev", också i avstämningens mening, som i utvärderingens (svar-konsistens: elevens pdf saknade avstämningens
+ * mening men hade utvärderingens).
+ * @param {Plan} plan
+ * @param {{ mitt: number | null, veckor: { nr: number, vecka: number, innehall: number, gang?: number }[], avstamning: { beslut?: string, not?: string } | null, utvardering: { beslut?: string, not?: string } | null, avslutad: boolean, tidigareAvslut: { pass: number, not?: string }[] | { pass: number, not?: string } | null, namnen: { namn: string }[] }} s
+ * @param {{ namn: string }} [e]
+ * @returns {{ etikett: string, text: string }[]}
+ */
+export function beslutensRader(plan, s, e) {
+  const rader = [
+    avstamningensRad(s.mitt ? veckansNamn(s.veckor[s.mitt - 1]).text : '', s.avstamning),
+    { etikett: 'Förlängningen', text: uppehalletsText(plan, s.tidigareAvslut) },
+    { etikett: 'Utvärdering efter insatsen', text: utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut) },
+  ].filter((r) => !!r?.text);
+  return /** @type {{ etikett: string, text: string }[]} */ (rader).map((r) => (e ? { ...r, text: utanNamn(r.text, s.namnen.filter((x) => x.namn !== e.namn), [e]) } : r));
+}
+/**
  * Planens bockade pass, en rot för sammanställningen, texten till åtgärdsprogrammet, planens kopia och Dina insatser (svar-rot-fable
  * 2026-12-02, nr 1: listan och texten räknade alla bockade, och sammanställningen bara dem som hade varit): passen planen har,
  * också versionens extra pass före pass 1 (Codex 2026-10-27), de bockade, de som har varit och de bockade bland dem. Ett bockat
@@ -4989,11 +5008,8 @@ export function sammanstallningstext(info, plan, s) {
   if (veckorna.length) rader.push(`Hur veckorna gick, 1 till 5: ${veckorna.map((v) => `${veckansNamn(v).text}: ${v.skattning}`).join(', ')}. Medel ${decimal(s.veckomedel)}.`);
   const noter = s.veckor.filter((v) => v.not);
   if (noter.length) rader.push(`Anteckningar: ${noter.map((v) => mening(`${veckansNamn(v).text}: ${v.not}`)).join(' ')}`);
-  if (uppehalletsText(plan, s.tidigareAvslut)) rader.push(uppehalletsText(plan, s.tidigareAvslut));
-  const avstamningen = avstamningensRad(s.mitt ? veckansNamn(s.veckor[s.mitt - 1]).text : '', s.avstamning);
-  if (avstamningen) rader.push(radText(avstamningen));
-  const utvarderingen = utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut);
-  if (utvarderingen) rader.push(`Utvärdering efter insatsen: ${utvarderingen}`);
+  // Besluten i ordning, med etiketterna ur roten (beslutensRader).
+  for (const r of beslutensRader(plan, s)) rader.push(radText(r));
   const tider = uppfoljningensRader(plan, info, s.resultat);
   if (tider.length) rader.push(`Uppföljning: ${tider.join('. ')}.`);
   return utanNamn(rader.join('\n'), s.namnen);
@@ -5018,9 +5034,8 @@ export function elevtext(info, plan, s, id) {
   for (const t of elevensResultat(plan, e.resultat)) delar.push(mening(resultatText(plan, info, t)));
   // Utvärderingen, med avslutet och anledningen när insatsen avslutades tidigare, står också i elevens rad (K-542; Niclas
   // 2026-10-25: "kommer med på totala sammaställningen och för varje elev").
-  if (uppehalletsText(plan, s.tidigareAvslut)) delar.push(uppehalletsText(plan, s.tidigareAvslut));
-  const utvarderingen = utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut);
-  if (utvarderingen) delar.push(`Utvärdering efter insatsen: ${utvarderingen}`);
+  // Besluten, med avstämningen som i elevens pdf (beslutensRader).
+  for (const r of beslutensRader(plan, s, e)) delar.push(radText(r));
   return utanNamn(delar.join(' '), s.namnen);
 }
 

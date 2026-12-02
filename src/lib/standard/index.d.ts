@@ -729,6 +729,8 @@ export declare const elevenHarInfort: (f: Foljd, id: string) => boolean;
 export declare const nyaElevensDag: (f: Foljd, fore: number, idag: string) => string | undefined;
 /** Avstämningen mitt i insatsen som en rad, lika i sammanställningen och i texten till åtgärdsprogrammet. */
 export declare const avstamningensRad: (veckan: string, a: { beslut?: string; not?: string } | null | undefined) => { etikett: string; text: string } | null;
+/** Besluten i sammanställningen i ordning, avstämningen, förlängningen och utvärderingen, med etiketterna; med en elev står de andra elevernas namn som "en elev". */
+export declare function beslutensRader(plan: Plan, s: Sammanstallning, e?: { namn: string }): { etikett: string; text: string }[];
 /** Passens rad: läget, de som har varit utan bock, och de inställda och helgdagarna. */
 export declare function passensRad(s: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean; installda: number; helgdagar: number; helgdagarKvar?: number; helgdagsdagar?: { namn: string; kvar: boolean }[] }): string;
 /** Passen som läraren har bockat, i en mening. */
