@@ -300,7 +300,7 @@ async function stodetsFall(R, u, mp, f, o) {
   const sparad = () => lagring.sparadPlan({ id: 'bas001', val, foljd }, { id: u.id, titel: u.titel, uppdaterad: u.uppdaterad }, plan, { omrade: u.omrade, namn, folj, bockade: s.bockadePass(plan, foljd.gjorda, idag).gjorda });
   const sm = forsok(() => s.sammanstallning(plan, foljd, idag, veckornasLektioner));
   const etiketter = () => sm.veckor.map(s.veckansNamn);
-  const pdfInfo = () => ({ ...(valetsVarden.length ? { valet: valetsVarden } : {}), ...(ovningsRaden ? { ovning: ovningsRaden } : {}), metod: metodensNamn, grupp: namn || undefined, niva: nivaNamn, mal: s.malText(aktivtMal), fragan: s.skattningsfragan(!harElever), uppfoljning: u.uppfoljning.rader, ingress: u.ingress, undertitel: u.undertitel, insatsen: s.dokumentationsrader(...atgardsunderlag()) });
+  const pdfInfo = () => ({ ...(valetsVarden.length ? { valet: valetsVarden } : {}), ...(ovningsRaden ? { ovning: ovningsRaden } : {}), metod: metodensNamn, grupp: namn || undefined, niva: nivaNamn, mal: s.malText(aktivtMal), fragan: s.skattningsfragan(!harElever && !s.arEnElev({ grupp: u.grupp })), uppfoljning: u.uppfoljning.rader, ingress: u.ingress, undertitel: u.undertitel, insatsen: s.dokumentationsrader(...atgardsunderlag()) });
   const ut = delar({
     val: () => { const kod = s.kodaVal(val); const tillbaka = s.lasVal(`#${kod}`); return { lank: kod, sammaTillbaka: !!tillbaka && s.kodaVal(tillbaka.val) === kod, folj, namn }; },
     plan: () => planbild(plan),

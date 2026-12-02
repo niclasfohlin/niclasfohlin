@@ -814,6 +814,16 @@ if (tsMp) {
     const text = s.sammanstallningstext(ginfo, gpl, sam);
     const ap = s.dokumentationstext(ginfo, gpl, gval, { minuter: 30, folj: true });
     const ord = s.skattningensText(sam, sam.skattningar[0], ginfo);
+    // svar-rot-fable 2026-12-02, nr 15: med metodens skattning av gruppen står eleverna när någon har något, också gruppens
+    // skattning mot målet från före elevlistan, lika på sidan och i pdf:en (sammanstallningensElever), och inte med bara listan.
+    {
+      const fore = s.sammanstallning(gpl, s.rensaFoljd({ ...gfoljd, elever: [{ id: 'a1', namn: 'Ali' }], skattning: { [mandag(0)]: { [s.GRUPPEN]: 3 } } }), '2026-11-20');
+      const bara = s.sammanstallning(gpl, s.rensaFoljd({ ...gfoljd, elever: [{ id: 'a1', namn: 'Ali' }] }), '2026-11-20');
+      const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+      ska('eleverna i sammanställningen ur en rot: gruppens skattning från före listan visas, bara listan inte', s.sammanstallningensElever(fore).planens && s.sammanstallningensElever(fore).visas.map((e) => e.id).join() === s.GRUPPEN && s.sammanstallningensElever(fore).utan.map((e) => e.id).join() === 'a1' && !s.sammanstallningensElever(bara).planens && !s.sammanstallningensElever(bara).visas.length && s.sammanstallningensElever(s.sammanstallning(gpl, s.rensaFoljd({}), '2026-11-20')).planens === false && (sidan.match(/!eleverVisas\(s\) \? '' :/g) ?? []).length === 2 && sidan.includes('if (eleverVisas(s)) delar.push(') && !sidan.includes('elevernaHarNagot')
+        // Frågan i pdf:en är sidans, med eleven i en plan för en elev.
+        && (sidan.match(/skattningsfragan\(!harElever\(\) && !enElev\)/g) ?? []).length === 2, [s.sammanstallningensElever(fore).planens, s.sammanstallningensElever(bara).planens]);
+    }
     const lucka = s.rensaFoljd({ matt: { 'Lärarens skattning': { [mandag(0)]: 7, [mandag(1)]: 7, [mandag(3)]: 7, [mandag(4)]: 7 } } });
     const minstRegel = g.regler.findIndex((r) => r.typ === 'minst');
     ska('metodens skattningar: en vecka utan kryss bryter följden, länken prövas lika och det eleverna fyller i har en tid med datum', !s.linjen(gpl, lucka, g).galler[4].includes(minstRegel) && s.rensadLank("https://example.org/O'Brien") === "https://example.org/O'Brien" && s.rensadLank('javascript:alert(1)') === undefined && s.rensadLank('https://a b') === undefined && felen([{ ...vargrupp, rad: lararens.rad }]).some((x) => x.includes('behöver en tid med datum')), s.linjen(gpl, lucka, g).galler);

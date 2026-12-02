@@ -4629,6 +4629,22 @@ export function sammanstallning(plan, f, idag, lektioner) {
  * @param {{ id: string, skattningar: unknown[], resultat: Record<string, string>, narvaro: number | null, passen?: number }} e
  */
 export const elevenHarNagot = (s, e) => e.skattningar.length > 0 || Object.values(e.resultat ?? {}).some(Boolean) || harNarvaro(s, e);
+/**
+ * Eleverna som sammanställningen visar med planens skattning mot målet, lika på sidan, i avstämningen, i utvärderingen och i
+ * gruppens pdf (svar-rot-fable 2026-12-02, nr 15: sidan och pdf:en avgjorde det var för sig): de med något infört och de
+ * utan. Med metodens egen skattning av gruppen, eller det läraren räknar om eleven, står eleverna bara när någon har något
+ * infört, också gruppens skattning mot målet från före elevlistan (den kalla testaren av K-559 2026-10-26: 22 rader "Inte
+ * skattad än").
+ * @template {{ id: string, skattningar: unknown[], resultat: Record<string, string>, narvaro: number | null, passen?: number }} E
+ * @param {{ gjorda: number, elever: E[], skattningar: unknown[], rakningen?: unknown }} s
+ * @returns {{ planens: boolean, visas: E[], utan: E[] }}
+ */
+export function sammanstallningensElever(s) {
+  const visas = s.elever.filter((e) => elevenHarNagot(s, e));
+  // Gruppens rad räknas med sina skattningar mot målet; dess resultat står med metodens egen skattning eller räkning.
+  const planens = !(s.skattningar.length || s.rakningen) || s.elever.some((e) => e.skattningar.length > 0 || (e.id !== GRUPPEN && elevenHarNagot(s, e)));
+  return { planens, visas: planens ? visas : [], utan: planens ? s.elever.filter((e) => !elevenHarNagot(s, e)) : [] };
+}
 /** Riktningen från första till senaste skattningen: upp, samma eller ned, och null med färre än två. @param {{ forsta: { varde: number } | null, senaste: { varde: number } | null, skattningar: unknown[] }} e */
 export const riktning = (e) => (e.skattningar.length < 2 || !e.forsta || e.forsta === e.senaste ? null : e.senaste.varde > e.forsta.varde ? 'upp' : e.senaste.varde < e.forsta.varde ? 'ned' : 'samma');
 const RIKTNING = { upp: 'framåt', samma: 'som förut', ned: 'bakåt' };

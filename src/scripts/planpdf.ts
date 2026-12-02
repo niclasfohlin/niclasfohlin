@@ -4,7 +4,7 @@
 // kopieras till dokumentationen har inga namn. Typsnittet är pdf:ens eget (Helvetica). Ett tecken som det inte har skrivs
 // utan sina accenter, så att utskriften aldrig går sönder (Niclas: "Ł, Ş och č är så ovanliga att du kan hoppa över dem").
 import type { PDFFont, PDFPage } from 'pdf-lib';
-import { valetsText, antaletsText, beslutensRader, lektionernasMal, datumspann, datumText, elevensResultat, gangensText, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, elevenHarNagot, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
+import { valetsText, antaletsText, beslutensRader, sammanstallningensElever, lektionernasMal, datumspann, datumText, elevensResultat, gangensText, elevensVarden, harNarvaro, mening, narvaronKort, narvaronText, passensRad, prickarna, resultatText, passensNarvaro, prickarnasText, riktningText, skattadeVeckor, rakningenHarNagot, rakningensJamforelse, rakningensText, skattningensGranser, skattningensText, SKALAN, stegetsSpann, stapelnsKant, veckansNamn, vemsOrd, type Plan, type Rakningen, type Sammanstallning, type Veckonamn } from '../lib/standard/index.js';
 
 const A4: [number, number] = [595.28, 841.89];
 const KANT = 50;
@@ -381,8 +381,7 @@ export async function gruppPdf(plan: Plan, s: Sammanstallning, info: PdfInfo, id
   // Eleverna med något infört står i tabellen och de andra i en mening, och med metodens egen skala för gruppen står
   // eleverna bara när någon har något (den kalla testaren av K-559 2026-10-26). Överst passen vecka för vecka och sist
   // veckans skattning av gruppen, när läraren har gjort den.
-  const visas = s.elever.filter((e) => elevenHarNagot(s, e)), utan = s.elever.filter((e) => !elevenHarNagot(s, e));
-  const planens = !s.rakningen && (!s.skattningar.length || visas.length > 0);
+  const { planens, visas, utan } = sammanstallningensElever(s);
   const narvaro = (e: (typeof s.elever)[number]) => (harNarvaro(s, e) ? narvaronKort(e, s).replace(/^med i /, '') : '');
   const veckorna = skattadeVeckor(s);
   const rader = [

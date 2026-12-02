@@ -677,6 +677,8 @@ export declare const narvaronKort: (e: SammanstallningElev, s: { gjorda: number 
 export declare const prickarnasText: (e: { fran?: string }) => string;
 export declare const passensNarvaro: (s: Sammanstallning, e: { id: string; fran?: string }, franvaro: Record<string, string[]>) => ('med' | 'borta' | 'inte')[][];
 export declare const elevenHarNagot: (s: { gjorda: number }, e: SammanstallningElev) => boolean;
+/** Eleverna som sammanställningen visar med planens skattning mot målet: om de visas, de med något infört och de utan. */
+export declare function sammanstallningensElever(s: Sammanstallning): { planens: boolean; visas: SammanstallningElev[]; utan: SammanstallningElev[] };
 export declare const riktning: (e: SammanstallningElev) => 'upp' | 'samma' | 'ned' | null;
 /** Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". */
 export declare const riktningText: (e: SammanstallningElev) => string;
