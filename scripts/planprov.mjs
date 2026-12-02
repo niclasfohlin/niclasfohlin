@@ -2562,6 +2562,10 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       lyssnare.focus();
       for (const [k, v] of Object.entries(sparade)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
       const listSparr = (k) => /vidAndradePlaner\(ritaAllt\);/.test(k) && /k\.hidden = egna\.length > 0;/.test(k) && /din\.hidden = !egna\.length;/.test(k) && /if \(tom\) tom\.hidden = !utan;\n\s*if \(iEnFil\) iEnFil\.hidden = !utan;/.test(k) && /if \(utan\) \{\n\s*lista\.querySelector\('ul'\)!\.innerHTML = '';\n\s*if \(fall\) \{ fall\.hidden = true; fall\.innerHTML = ''; \}/.test(k) && /if \(ner\) ner\.hidden = !lasPlaner\(\)\.planer\.length;/.test(k);
+      // Det listan läser när den ritas står före första ritningen: en const efter anropet finns inte när skriptet körs (provet i
+      // Chrome inför 1.0: listan stannade på harSida, som stod efter ritaAllt).
+      const foreRitningen = (k) => ['const harSida = ', 'const UTAN_SIDA = ', 'const borttagna = ', 'const knappblocken = ', 'const marke = ', 'const FARG'].every((x) => k.includes(x) && k.indexOf(x) < k.indexOf('\nritaAllt();'));
+      ska('1.0: det listorna läser står före första ritningen', foreRitningen(listan) && !foreRitningen(listan.replace('\nritaAllt();', '').replace('const harSida = ', '\nritaAllt();\nconst harSida = ')));
       ska('1.0, Codex B7: listorna med planerna ritas om när planerna har ändrats i en annan flik eller läraren kommer tillbaka, och en lista som har blivit tom har inga rader kvar', utanAndring === 0 && annanNyckel === 0 && efterBorttagen === 1 && ritat === 2 && listSparr(listan) && !listSparr(listan.replace("lista.querySelector('ul')!.innerHTML = '';", '')) && !listSparr(listan.replace('vidAndradePlaner(ritaAllt);', '')), [utanAndring, annanNyckel, efterBorttagen, ritat]);
       // Planfilerna: en plan vars metod inte har någon sida med planen leder ingenstans och går att ta bort, med Ångra.
       const astro = readFileSync(join(rot, 'src/components/Insatslista.astro'), 'utf8');
@@ -4539,6 +4543,59 @@ try {
     await zv.tryck('.pl-fraga-forst [data-ja]');
     await vanta(400);
     sant('Ersätt med filen ersätter planen', (await lagrade())?.includes('zip001:stodundervisning:Äldre'), await lagrade());
+    // Planera 1.0, sidan, listorna och filerna, i sidan som läraren ser den.
+    // 5. Frågan säger vilken som är nyare (planfilerna inför 1.0), och raden om planen ur länken går bort när en nedladdad plan
+    // har öppnats (konsistensen och buggjakten: den stod kvar tills sidan laddades om).
+    sant('1.0: frågan före en äldre fil säger att planen här är nyare', fragan?.startsWith('Planen här är nyare än filen: den ändrades 17 november 2026 kl. 10.00, och filen 10 november 2026 kl. 10.00.'), fragan);
+    const sammaFil = join(profil, 'samma.json');
+    writeFileSync(sammaFil, lagringen.planfilen(stodPlan, s.PLANERA.version));
+    await zv.oppna(`${bas}/stodundervisning`);
+    await zv.kor('localStorage.clear()');
+    await zv.oppna(`${PLAN}#${stodPlan.val}&p=zip001`);
+    const lankNotis = await zv.text('#pl-besked-text');
+    await zv.filTill('#pl-kopia-fil', sammaFil);
+    await vanta(600);
+    sant('1.0: raden om planen ur länken går bort när en nedladdad plan har öppnats', lankNotis?.startsWith('Planen kommer från en länk.') && !(await zv.text('#pl-besked-text'))?.includes('från en länk') && (await zv.text('#pl-toast'))?.startsWith('Planen är öppnad ur filen') && (await lagrade())?.includes('zip001:stodundervisning:Zipgrupp'), [lankNotis, await zv.text('#pl-besked-text'), await zv.text('#pl-toast')]);
+    // 6. Lär dig metoden frågar före en äldre fil i samma ruta med Avbryt som Planera insatsen (rotprovet nr 11: där var frågan
+    // ett besked som gick bort efter en stund), och Avbryt låter planen stå.
+    const aldreLd = join(profil, 'aldre-ld.json');
+    writeFileSync(aldreLd, lagringen.planfilen({ ...ldPlan, andrad: '2026-11-10T10:00:00', foljd: { ...(ldPlan.foljd ?? {}), kommentar: { '2026-11-16': 'Ur den äldre filen' } } }, s.PLANERA.version));
+    await zv.kor(`localStorage.clear(); localStorage.setItem('insatser', ${lagrat([ldPlan])})`);
+    await zv.oppna(`${bas}/metoder/${ldPlan.metod}/lar-dig#p=${ldPlan.id}`);
+    await zv.filTill('#ld-fil', aldreLd);
+    await vanta(600);
+    const ldFragan = await zv.text('.pl-fraga-forst p');
+    await zv.tryck('.pl-fraga-forst [data-nej]');
+    await vanta(300);
+    const ldKommentar = () => zv.kor(`JSON.parse(localStorage.getItem('insatser')).planer[0].foljd?.kommentar?.['2026-11-16'] ?? ''`);
+    const efterAvbryt = await ldKommentar();
+    await zv.filTill('#ld-fil', aldreLd);
+    await vanta(600);
+    await zv.tryck('.pl-fraga-forst [data-ja]');
+    await vanta(500);
+    sant('1.0: Lär dig metoden frågar före en äldre fil i en ruta med Avbryt, och Ersätt med filen öppnar den', ldFragan?.startsWith('Planen här är nyare än filen:') && ldFragan?.endsWith('så har filen det senaste.') && efterAvbryt === '' && (await ldKommentar()) === 'Ur den äldre filen' && (await zv.text('#ld-toast'))?.startsWith('Planen är öppnad ur filen'), [ldFragan, efterAvbryt, await ldKommentar(), await zv.text('#ld-toast')]);
+    // 7. Listorna ritas om när en annan flik har tagit bort planerna, och en tom lista har inga rader kvar (Codex B7). En plan
+    // vars metod inte har någon sida med planen står utan länk, med Ta bort planen och Ångra (planfilerna inför 1.0).
+    const utanSidaPlan = { ...stodPlan, id: 'zip009', metod: 'finns-inte-metoden', titel: 'Metoden som inte finns', namn: 'Utan sida' };
+    await zv.kor(`localStorage.clear(); localStorage.setItem('insatser', ${lagrat([stodPlan, utanSidaPlan])})`);
+    await zv.oppna(`${bas}/app`);
+    const raderna = () => zv.kor(`[...document.querySelectorAll('#pl-insatser-stod li')].map((li) => (li.querySelector('a') ? 'länk:' : 'utan:') + li.querySelector('.pl-metod').textContent).sort().join('|')`);
+    const forst = await raderna();
+    const utanText = await zv.text('#pl-insatser-stod .pl-utan-sida .pl-om');
+    await zv.tryck('#pl-insatser-stod [data-ta-bort="zip009"]');
+    await vanta(200);
+    await zv.tryck('#pl-insatser-stod .pl-fraga-forst [data-ja]');
+    await vanta(300);
+    const efterBort = [await lagrade(), await zv.text('#pl-insatser-stod .pl-utan-sida .pl-om')];
+    await zv.tryck('#pl-insatser-stod [data-angra="zip009"]');
+    await vanta(300);
+    sant('1.0: en plan vars metod inte har någon sida står utan länk i appens lista, går att ta bort och kommer tillbaka med Ångra', forst === `länk:${ts.titel} · Zipgrupp|utan:Metoden som inte finns · Utan sida` && utanText?.startsWith('Metoden har ingen sida med planen här längre') && efterBort[0]?.length === 1 && efterBort[1] === 'Planen är borttagen ur den här webbläsaren.' && (await lagrade())?.length === 2 && (await raderna()) === forst, [forst, utanText, efterBort, await raderna()]);
+    await zv.kor(`localStorage.setItem('insatser', ${lagrat([])}); window.dispatchEvent(new StorageEvent('storage', { key: 'insatser' }))`);
+    await vanta(300);
+    sant('1.0: listan på appens sida ritas om när planerna har tagits bort i en annan flik, utan gamla rader', (await zv.kor(`document.querySelectorAll('#pl-insatser-stod li').length`)) === 0 && (await zv.kor(`document.querySelector('#pl-insatser-stod [data-tom]')?.checkVisibility() ?? false`)) === true && (await zv.kor(`document.querySelector('[data-alla-ner]')?.hidden`)) === true, await raderna());
+    await zv.kor(`localStorage.setItem('insatser', ${lagrat([stodPlan])}); window.dispatchEvent(new Event('focus'))`);
+    await vanta(300);
+    sant('1.0: och när läraren kommer tillbaka står planen som har kommit till', (await raderna()) === `länk:${ts.titel} · Zipgrupp` && (await zv.kor(`document.querySelector('#pl-insatser-stod [data-tom]')?.hidden`)) === true && (await zv.kor(`document.querySelector('[data-alla-ner]')?.hidden`)) === false, await raderna());
     sant('filerna: inga fel', !zv.undantag.length && !(await zv.kor('window.__fel.length')), zv.undantag);
     zv.stang();
   }

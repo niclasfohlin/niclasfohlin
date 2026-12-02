@@ -55,6 +55,13 @@ ritaDin();
 const listorna = [...document.querySelectorAll<HTMLElement>('.pl-insatser[data-samling]')];
 // Blocken med knapparna Ladda ner planer och Öppna planer: under varje banks lista, och på appens sida ett par för båda listorna.
 const knappblocken = [...listorna, ...document.querySelectorAll<HTMLElement>('[data-alla-planer]')].filter((b) => !!b.querySelector('[data-alla-ner]'));
+// En plan vars metod inte har någon sida med planen längre, som när en metod har bytt adress eller en fil kommer från en
+// annan sajt: listan vet vilka metoder som har sidan (data-metoder ur bygget, src/components/Insatslista.astro), och raden
+// leder då ingenstans utan säger det, med Ta bort planen (planfilerna inför 1.0: raden ledde till Sidan finns inte, och gick
+// varken att ta bort eller öppna). Planen följer med i Ladda ner planer som de andra.
+const harSida = (lista: HTMLElement, p: SparadPlan) => { const kanda = (lista.dataset.metoder ?? '').split(' ').filter(Boolean); return !kanda.length || kanda.includes(p.metod); };
+const UTAN_SIDA = 'Metoden har ingen sida med planen här längre, så planen går inte att öppna. Den följer med i';
+// Båda står före första ritningen, som de andra värdena listan läser.
 // Planer som läraren har tagit bort ur listan under besöket, som en plan vars metod inte har någon sida längre: raden står kvar
 // med Ångra, så att inget tas bort utan en väg tillbaka.
 const borttagna = new Map<string, SparadPlan>();
@@ -108,12 +115,6 @@ function knapparnasLage(block: HTMLElement) {
   const ner = block.querySelector<HTMLElement>('[data-alla-ner]');
   if (ner) ner.hidden = !lasPlaner().planer.length;
 }
-// En plan vars metod inte har någon sida med planen längre, som när en metod har bytt adress eller en fil kommer från en
-// annan sajt: listan vet vilka metoder som har sidan (data-metoder ur bygget, src/components/Insatslista.astro), och raden
-// leder då ingenstans utan säger det, med Ta bort planen (planfilerna inför 1.0: raden ledde till Sidan finns inte, och gick
-// varken att ta bort eller öppna). Planen följer med i Ladda ner planer som de andra.
-const harSida = (lista: HTMLElement, p: SparadPlan) => { const kanda = (lista.dataset.metoder ?? '').split(' ').filter(Boolean); return !kanda.length || kanda.includes(p.metod); };
-const UTAN_SIDA = 'Metoden har ingen sida med planen här längre, så planen går inte att öppna. Den följer med i';
 function vidTryckIListan(e: Event) {
   const knapp = (e.target as Element).closest<HTMLButtonElement>('[data-ta-bort], [data-angra]');
   if (!knapp) return;
