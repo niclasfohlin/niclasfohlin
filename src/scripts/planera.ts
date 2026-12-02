@@ -20,7 +20,7 @@ import {
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor, avslutaUtvarderingen, angraUtvarderingen, borjansText, uppfoljningensMarke, passetBehoverText, bockaPunkt,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor, avslutaUtvarderingen, angraUtvarderingen, borjansText, uppfoljningensMarke, passetBehoverText, bockaPunkt, tillbakaBesked,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -598,7 +598,7 @@ const sagdaBorta = new Map<string, Set<string>>();
 const iEnFraga = (plan: string, id: string) => elevFraga.plan === plan && elevFraga.par.some((p) => p.kandidater.some((k) => k.id === id));
 // Beskedet om elever som har lämnat listan, med det som förts in om dem (borttagnasBesked i standarden).
 const bortasBesked = (borta: Elev[]) => borttagnasBesked(borta.map((e) => ({ namn: e.namn, harInfort: elevenHarInfort(aktiv.foljd, e.id) })));
-const tillbakaMening = (namn: string[]) => `${uppraknat(namn)} är tillbaka i listan, med det som förts in.`;
+const tillbakaMening = (e: Elev[]) => tillbakaBesked(e.map((x) => ({ namn: x.namn, harInfort: elevenHarInfort(aktiv.foljd, x.id) })));
 // Elevlistan ur det läraren skriver, med namnlistans princip i standarden, samma rot som klasslistan i Lär dig metoden (lagning-3,
 // Elevlistans princip; Niclas 2026-10-31: "Om det går hitta en stabil rot för elevlistan"). Sidan har inga egna regler för
 // vem en rad är: den lägger bara till dagen en elev kom till, så att närvaron räknas därifrån.
@@ -712,9 +712,9 @@ function uppdateraElevlistan(lage: 'skriver' | 'tyst' | 'klar' | 'slut') {
   const rattade = r.fore.flatMap((e) => { const ny = elever.find((x) => x.id === e.id); return ny && ny.namn !== e.namn ? [`${e.namn} heter nu ${ny.namn}`] : []; });
   // En elev som kommer tillbaka sägs alltid, också när en annan togs bort i samma ändring, så att en namne som fick en tidigare
   // elevs skattningar syns och går att ångra (Codex 2026-10-26).
-  const tillbakaText = tillbaka.length ? ` ${tillbakaMening(tillbaka.map((e) => e.namn))}` : '';
+  const tillbakaText = tillbaka.length ? ` ${tillbakaMening(tillbaka)}` : '';
   if (bara.length) visaBesked(`${bortasBesked(bara)}${tillbakaText}`, angra);
-  else if (rattade.length) visaBesked(`${uppraknat(rattade)}, med det som förts in.${tillbakaText}`, angra);
+  else if (rattade.length) visaBesked(`${uppraknat(rattade)}${r.fore.some((e) => elever.some((x) => x.id === e.id && x.namn !== e.namn) && elevenHarInfort(aktiv.foljd, e.id)) ? ', med det som förts in' : ''}.${tillbakaText}`, angra);
   else if (tillbaka.length) visaBesked(tillbakaText.trim(), angra);
   else if (gruppSkattad && elever.length) visaBesked('Gruppens skattningar finns kvar i sammanställningen, under Gruppen.');
 }
@@ -765,7 +765,7 @@ function tillbakaIListan(plan: string, ut: Elev[], fore: string) {
   sparaTyst();
   elevfalt.value = aktiv.foljd.elever.map((e) => e.namn).join('\n');
   rendera();
-  visaBesked(tillbakaMening(igen.map((e) => e.namn)));
+  visaBesked(tillbakaMening(igen));
 }
 function sammaElevSom(ny: Elev, forut: Elev) {
   const f = aktiv.foljd;

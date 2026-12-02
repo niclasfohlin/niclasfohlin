@@ -2828,6 +2828,19 @@ export function borttagnasBesked(borta, o = {}) {
   return `${uppraknat(borta.map((e) => e.namn))} ${borta.length === 1 ? 'är borttagen' : 'är borttagna'} ur ${o.klasser ? 'listan' : 'elevlistan'}.${infort.length ? ` Det som har förts in om ${uppraknat(infort.map((e) => e.namn))} ${vad}.` : ''}`;
 }
 /**
+ * Beskedet när elever kommer tillbaka i listan efter att ha lämnat den: namnen, och att det som förts in om dem finns kvar bara när
+ * något har förts in om dem (K-656: texten sa alltid "med det som förts in", också om eleven inget hade fått in). Samma rot som
+ * borttagnasBesked, åt andra hållet.
+ * @param {{ namn: string, harInfort: boolean }[]} tillbaka
+ */
+export function tillbakaBesked(tillbaka) {
+  if (!tillbaka.length) return '';
+  const namn = uppraknat(tillbaka.map((e) => e.namn)), infort = tillbaka.filter((e) => e.harInfort);
+  if (!infort.length) return `${namn} är tillbaka i listan.`;
+  if (infort.length === tillbaka.length) return `${namn} är tillbaka i listan, med det som förts in.`;
+  return `${namn} är tillbaka i listan. Det som har förts in om ${uppraknat(infort.map((e) => e.namn))} finns kvar.`;
+}
+/**
  * Dagen en ny elev kom till elevlistan, så att närvaron räknas därifrån, i allt som läser den (sammanställningen, pdf:erna,
  * texterna och kalenderfilen): i dag, när gruppen har haft en elevlista före i dag och ett pass är bockat före i dag, och annars
  * ingen, så att en lista som skrivs in första gången, också i flera steg samma dag, är gruppen från början. Listans historia

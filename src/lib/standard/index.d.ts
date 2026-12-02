@@ -736,6 +736,8 @@ export declare function uppehalletsText(plan: Plan, tidigare?: Avslutet[] | Avsl
 export declare const uppehalletsVeckor: (plan: Plan) => string[];
 /** Beskedet när elever lämnar elevlistan, eller klasser listan i Lär dig metoden (klasser), med vad som händer med det som förts in om dem. */
 export declare function borttagnasBesked(borta: { namn: string; harInfort: boolean }[], o?: { klasser?: boolean }): string;
+/** Beskedet när elever kommer tillbaka i listan: namnen, och att det som förts in finns kvar när något har förts in om dem. */
+export declare function tillbakaBesked(tillbaka: { namn: string; harInfort: boolean }[]): string;
 /** Har läraren fört in något om eleven: en skattning, ett resultat eller frånvaro. */
 export declare const elevenHarInfort: (f: Foljd, id: string) => boolean;
 /** Dagen en ny elev kom till elevlistan, ur listans historia: i dag när gruppen har haft en lista före i dag och ett pass är bockat före i dag, annars ingen. */

@@ -2605,6 +2605,14 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('passen som har varit: ett pass', lage({}) === 'Passet som har varit är bockat. Planen har 18 pass.' && lage({ gjorda: 2, gjordaVarit: 0 }) === 'Passet som har varit är inte bockat. Planen har 18 pass.', [lage({}), lage({ gjorda: 2, gjordaVarit: 0 })]);
     ska('passen som har varit: alla, inget och en del av flera', lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }) === 'Alla 5 pass som har varit är bockade. Planen har 18 pass.' && lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }) === 'Inget av de 4 pass som har varit är bockat. Planen har 18 pass.' && lage({ gjorda: 3, varit: 5, gjordaVarit: 2 }) === '2 av de 5 pass som har varit är bockade. Planen har 18 pass.', [lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }), lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }), lage({ gjorda: 3, varit: 5, gjordaVarit: 2 })]);
   }
+  // 9. Beskedet när elever kommer tillbaka i listan säger att det som förts in finns kvar bara när något har förts in (K-656: "med det som
+  // förts in" stod också när eleven inget hade fått in).
+  {
+    const b = (x) => s.tillbakaBesked(x);
+    ska('beskedet när elever kommer tillbaka: inget infört, allt infört och en del', b([{ namn: 'Ali', harInfort: false }]) === 'Ali är tillbaka i listan.' && b([{ namn: 'Ali', harInfort: true }, { namn: 'Bea', harInfort: true }]) === 'Ali och Bea är tillbaka i listan, med det som förts in.' && b([{ namn: 'Ali', harInfort: true }, { namn: 'Bea', harInfort: false }]) === 'Ali och Bea är tillbaka i listan. Det som har förts in om Ali finns kvar.' && b([]) === '', [b([{ namn: 'Ali', harInfort: false }]), b([{ namn: 'Ali', harInfort: true }, { namn: 'Bea', harInfort: false }])]);
+    const sparr = (k) => k.includes('tillbakaBesked(e.map((x) => ({ namn: x.namn, harInfort: elevenHarInfort(aktiv.foljd, x.id) })))') && !k.includes('är tillbaka i listan, med det som förts in') && k.includes("elevenHarInfort(aktiv.foljd, e.id)) ? ', med det som förts in' : ''}");
+    ska('beskedet när elever kommer tillbaka: sidan säger det ur roten och efter vad som förts in, också vid ett rättat namn', sparr(sidKod) && !sparr(sidKod.replace('tillbakaBesked(e.map(', 'x(e.map(')) && !sparr(sidKod.replace("? ', med det som förts in' : ''}", "? ', med det som förts in' : ', med det som förts in'}")));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
