@@ -814,6 +814,20 @@ if (tsMp) {
     const text = s.sammanstallningstext(ginfo, gpl, sam);
     const ap = s.dokumentationstext(ginfo, gpl, gval, { minuter: 30, folj: true });
     const ord = s.skattningensText(sam, sam.skattningar[0], ginfo);
+    // svar-rot-fable 2026-12-02, nr 16, och svar-konsistens samma dag: uppföljningens rader är desamma i planens sammanfattning,
+    // texten till åtgärdsprogrammet, sammanställningen och pdf:en, med det som görs i varje pass och utan perioderna.
+    {
+      const fy = metod('fyra-raknesatten'), fyMp = s.metodplan(fy).plan, fyVal = { ...s.forval(fyMp, '2026-10-26'), start: '2026-11-02' }, fyPl = s.planera(fyMp, fyVal);
+      const fyInfo = { titel: fy.titel, adress: 'x', mal: fy.mal.overgripande, uppfoljning: fy.uppfoljning.rader };
+      const lika = (pl, inf, val, sam) => {
+        const sidan = s.uppfoljningensRader(pl, inf, [], s.egnaSkattningen(pl)?.rad).join('. ');
+        const ap = s.dokumentationsrader(inf, pl, val, { minuter: 30, folj: true }).find((r) => r.etikett === 'Uppföljning')?.text;
+        const text = s.sammanstallningstext(inf, pl, sam).split('\n').find((r) => r.startsWith('Uppföljning: '));
+        return { sidan, ap, text, lika: !!sidan && ap === `${sidan}.` && text === `Uppföljning: ${sidan}.` };
+      };
+      const g = lika(gpl, ginfo, gval, sam), fyr = lika(fyPl, fyInfo, fyVal, s.sammanstallning(fyPl, s.rensaFoljd({}), '2026-11-20'));
+      ska('uppföljningens rader ur en rot: sammanfattningen, texten till åtgärdsprogrammet och sammanställningen säger samma rader', g.lika && fyr.lika && !g.sidan.includes('Kort utan beröring') && !g.sidan.includes('Lärarens skattning') && fyr.sidan.includes('Efter varje pass'), [g, fyr]);
+    }
     // svar-rot-fable 2026-12-02, nr 15: med metodens skattning av gruppen står eleverna när någon har något, också gruppens
     // skattning mot målet från före elevlistan, lika på sidan och i pdf:en (sammanstallningensElever), och inte med bara listan.
     {
@@ -1856,7 +1870,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   ska('veckans pass och dagar, med ett flyttat pass', s.veckansPass(p, v1).map((x) => x.nr).join() === v1.pass.join() && s.veckansDagar(p, v1).fran === '2026-11-30' && s.veckansDagar(p, v1).till === '2026-12-03' && s.gangen(p, p.veckor[3]) === 1 && s.metodveckan(3) === 'vecka 3 i metoden', [s.veckansDagar(p, v1), p.veckor.map((v) => v.innehall)]);
   const info = { titel: ts.titel, mal: ts.mal.overgripande, uppfoljning: ts.uppfoljning.rader };
   const rader = s.uppfoljningensRader(p, info);
-  ska('uppföljningens rader: Efter insatsen och kalenderveckorna, en gång per vecka', rader.length === p.uppfoljning.filter((u) => u.tillfallen.length).length && rader.some((r) => /^Efter insatsen, v\. \d+$/.test(r)) && rader.every((r) => !/(v\. \d+).*\1/.test(r)) && s.uppfoljningensRad(p, info, p.uppfoljning[0]) === rader[0], rader);
+  ska('uppföljningens rader: Efter insatsen och kalenderveckorna, en gång per vecka', rader.length === p.uppfoljning.filter((u) => (u.tillfallen.length || u.typ === 'lopande') && !u.period).length &&rader.some((r) => /^Efter insatsen, v\. \d+$/.test(r)) && rader.every((r) => !/(v\. \d+).*\1/.test(r)) && s.uppfoljningensRad(p, info, p.uppfoljning[0]) === rader[0], rader);
   const f = s.rensaFoljd({ gjorda: ['2026-11-30', '2026-12-02'], elever: [{ id: 'a1', namn: 'Ali' }], skattning: { '2026-11-30': { a1: 2 }, '2026-12-07': { a1: 3 } }, vecka: { '2026-11-30': { varde: 4 } }, resultat: { '0-2026-11-23': { a1: '4 av 8.' } }, avstamning: { beslut: 'fortsatt', not: 'Mer tid.' } });
   const sm = s.sammanstallning(p, f, '2026-12-09');
   const e = sm.elever[0];

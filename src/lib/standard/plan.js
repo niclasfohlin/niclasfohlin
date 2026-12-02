@@ -4135,7 +4135,28 @@ export const resultatensNycklar = (f) => Object.entries(f?.resultat ?? {}).filte
  */
 export const uppfoljningensNamn = (plan, info, rad) => (rad === plan.uppfoljning.find((x) => x.typ === 'efter')?.rad ? 'Efter insatsen' : narIText(info.uppfoljning[rad]?.nar ?? '', plan.borja));
 /** Uppföljningens rader med datum, som sammanställningen, sidan och pdf:en visar dem. @param {Plan} plan @param {{ uppfoljning: { nar: string }[] }} info @param {string[]} [nycklar] resultatens nycklar (resultatensNycklar) */
-export const uppfoljningensRader = (plan, info, nycklar = []) => plan.uppfoljning.filter((u) => uppfoljningensDatum(u, nycklar).length).map((u) => uppfoljningensRad(plan, info, u, nycklar));
+/**
+ * Uppföljningens rader i en text, lika i planens sammanfattning, texten till åtgärdsprogrammet, sammanställningen och pdf:en
+ * (svar-rot-fable 2026-12-02, nr 16, och svar-konsistens samma dag: sammanfattningen och den kopierade sammanställningen tog
+ * raderna med datum och perioderna, texten och pdf:en också det som görs i varje pass): raderna med datum, och det som görs i
+ * varje pass eller vecka. En följd av veckor, som Kort utan beröring vecka 1–4, är ingen mätning och står inte med (planera,
+ * verifieringen av K-559), en rad vars tillfällen ligger efter planens slut inte heller, och villkoren, som läraren bedömer när
+ * det händer, inte heller (buggjakten inför lanseringen, C1). utan är raden med metodens egen skattning när läraren följer
+ * insatsen, som har en egen mening (egnaSkattningen).
+ * @param {Plan} plan
+ * @param {{ uppfoljning: { nar: string }[] }} info
+ * @param {string[]} [nycklar] resultatens nycklar (resultatensNycklar)
+ * @param {number} [utan]
+ */
+export const uppfoljningensRader = (plan, info, nycklar = [], utan) => plan.uppfoljning.filter((u) => (uppfoljningensDatum(u, nycklar).length || u.typ === 'lopande') && !u.period && u.rad !== utan).map((u) => uppfoljningensRad(plan, info, u, nycklar));
+/**
+ * Metodens egen skattning som läraren följer insatsen med, i stället för skattningen mot målet: skattningen av gruppen med en
+ * skala, eller det läraren räknar om eleven (K-559, K-815). Dess rad i uppföljningen står i en egen mening i texterna.
+ * @template {{ vem: string, skala?: unknown, antal?: unknown[] }} T
+ * @param {{ skattningar?: T[] }} plan
+ * @returns {T | undefined}
+ */
+export const egnaSkattningen = (plan) => (plan.skattningar ?? []).find((x) => (x.vem === 'gruppen' && !!x.skala) || (x.vem === 'eleven' && !!x.antal?.length));
 /** Vad skattningen är, i en text: "skattning varje vecka, 1 till 5, av hur väl eleven klarar målet på egen hand". @param {string} vem eleven, eleverna eller gruppen @param {boolean} [varjeVecka] */
 export const skattningenText = (vem, varjeVecka = true, mal = 'målet') => `skattning${varjeVecka ? ' varje vecka' : ''}, 1 till ${SKALAN.length}, av hur väl ${vem} klarar ${mal} på egen hand`;
 
@@ -4179,7 +4200,7 @@ export function dokumentationsrader(info, plan, val, o) {
   const dagar = dagarText(val, plan);
   // Metodens skattning av gruppen står i meningen om att följa insatsen, och inte en gång till bland uppföljningens rader (den
   // kalla testaren av K-559 2026-10-26).
-  const gruppens = o.folj ? (plan.skattningar ?? []).find((x) => (x.vem === 'gruppen' && x.skala) || (x.vem === 'eleven' && x.antal?.length)) : undefined;
+  const gruppens = o.folj ? egnaSkattningen(plan) : undefined;
   const v1 = plan.veckor[0]?.vecka.vecka, v2 = plan.veckor[plan.veckor.length - 1]?.vecka.vecka;
   if (plan.forstaPass && plan.sistaPass) rader.push({ etikett: 'Omfattning', text: `${plan.pass.length} pass om ${minuterText(passensMinuter(val, o.minuter, plan))} minuter, ${dagar}, ${datumspann(plan.forstaPass, plan.sistaPass)} (${kalenderveckor(v1, v2, ' till ')})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
   // Förlängningens uppehåll, med samma mening som sammanställningen (uppehalletsText; lagning-3, L3).
@@ -4210,10 +4231,8 @@ export function dokumentationsrader(info, plan, val, o) {
     const efter = grupper.slice(sistaSteget + 1).flatMap((g) => g.datum);
     rader.push({ etikett: 'Eleven arbetar med', text: `${[...innehall, ...(efter.length ? [`fortsättning på stegen (${kalenderveckornaFor(efter)})`] : [])].join('; ')}.` });
   }
-  // Uppföljningens rader som planen har kvar: de med datum, och det som görs i varje pass eller vecka. En rad vars tillfällen
-  // ligger efter planens slut står inte med, och villkoren, som läraren bedömer när det händer, inte heller (buggjakten
-  // inför lanseringen, C1: efter ett avslut i vecka 3 stod "Var tredje vecka." och "Vecka 6 i insatsen." utan veckor).
-  const tider = plan.uppfoljning.filter((u) => (uppfoljningensDatum(u, o.resultat).length || u.typ === 'lopande') && u.rad !== gruppens?.rad && !u.period).map((u) => uppfoljningensRad(plan, info, u, o.resultat));
+  // Uppföljningens rader ur roten, som sammanfattningen och sammanställningen (uppfoljningensRader).
+  const tider = uppfoljningensRader(plan, info, o.resultat, gruppens?.rad);
   if (tider.length) rader.push({ etikett: 'Uppföljning', text: `${tider.join('. ')}.` });
   if (o.folj) {
     const m = mittVeckan(plan);
@@ -5047,7 +5066,7 @@ export function sammanstallningstext(info, plan, s) {
   if (noter.length) rader.push(`Anteckningar: ${noter.map((v) => mening(`${veckansNamn(v).text}: ${v.not}`)).join(' ')}`);
   // Besluten i ordning, med etiketterna ur roten (beslutensRader).
   for (const r of beslutensRader(plan, s)) rader.push(radText(r));
-  const tider = uppfoljningensRader(plan, info, s.resultat);
+  const tider = uppfoljningensRader(plan, info, s.resultat, egnaSkattningen(plan)?.rad);
   if (tider.length) rader.push(`Uppföljning: ${tider.join('. ')}.`);
   return utanNamn(rader.join('\n'), s.namnen);
 }

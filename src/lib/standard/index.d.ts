@@ -700,7 +700,9 @@ export declare const resultatensNycklar: (f: { resultat?: Record<string, Record<
 /** Uppföljningens rad med sitt namn: Efter insatsen, eller radens namn i metoden. */
 export declare const uppfoljningensNamn: (plan: Plan, info: { uppfoljning: { nar: string }[] }, rad: number) => string;
 /** Uppföljningens rader med datum. */
-export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string }[] }, nycklar?: string[]) => string[];
+export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string }[] }, nycklar?: string[], utan?: number) => string[];
+/** Metodens egen skattning som läraren följer insatsen med: skattningen av gruppen med en skala, eller det läraren räknar om eleven. */
+export declare const egnaSkattningen: <T extends { vem: string; skala?: unknown; antal?: unknown[] }>(plan: { skattningar?: T[] }) => T | undefined;
 /** Veckorna där läraren har skattat hur veckan gick. */
 export declare const skattadeVeckor: <T extends { skattning?: number }>(s: { veckor: T[] }) => T[];
 /** Vad skattningen är, i en text. */
