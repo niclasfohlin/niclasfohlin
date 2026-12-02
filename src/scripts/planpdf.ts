@@ -100,10 +100,11 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   };
   // En rubrik står aldrig ensam sist på en sida: den får plats med det som följer, behov punkter.
   const rubrik = (s: string, behov = 40) => { plats(Math.min(behov, SIDANS_HOJD) + 30); y -= 10; text(s, { storlek: 13, fet: true, luft: 4 }); };
-  // Tabellens höjd, med samma radbrytning som tabellen ritar, så att en rubrik och dess tabell står på samma sida.
+  // Tabellens höjd, med samma radbrytning som tabellen ritar, så att en rubrik och dess tabell står på samma sida: varje rad med
+  // luften över och under, utan luften under den sista, som får stå i sidans kant.
   const tabellensHojd = (rader: { etikett?: string; text: string }[], o: { etikett?: number } = {}) => {
     const storlek = 9.5, rad = storlek * 1.35, xt = KANT + (o.etikett ?? 112);
-    return rader.reduce((h, r) => h + Math.max(brytt(r.text, font, storlek, A4[0] - KANT - (r.etikett ? xt : KANT) - 4).length, r.etikett ? brytt(r.etikett, fet, storlek, xt - KANT - 10).length : 0) * rad + 8, 0) + 6;
+    return rader.reduce((h, r) => h + Math.max(brytt(r.text, font, storlek, A4[0] - KANT - (r.etikett ? xt : KANT) - 4).length, r.etikett ? brytt(r.etikett, fet, storlek, xt - KANT - 10).length : 0) * rad + 8, 0) - 4;
   };
   // En rubrik med sin tabell, på samma sida när tabellen ryms på en sida.
   const rubrikOchTabell = (s: string, rader: { etikett?: string; text: string }[]) => { if (!rader.length) return; rubrik(s, tabellensHojd(rader)); tabell(rader); };
