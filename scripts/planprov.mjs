@@ -2175,6 +2175,15 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   };
   const grupp = text(await pdf.gruppPdf(p, sm, pinfo, idag)), elev = text(await pdf.elevPdf(p, sm, 'a1', pinfo, idag, f.franvaro));
   ska('pdf:erna går att läsa (pdftotext behövs)', grupp !== null && elev !== null);
+  // Codex 2026-12-02, svar-b nr 4 och 5: ett långt namn utan mellanslag delas inom sin kolumn, och radbrytningen i lärarens text
+  // står kvar, så att "7" och "8" på var sin rad aldrig blir "78". Roten är brytt i dokument, som Lär dig metodens pdf också läser.
+  {
+    const d = await pdf.dokument('prov');
+    const langt = d.rader('Alexandros-Konstantinopoulos', 9, 96, true), utanStreck = d.rader('Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yy', 9, 60);
+    const radbrytt = { ...sm, veckor: sm.veckor.map((v, i) => (i ? v : { ...v, not: 'Rad ett 7\n8 rad två' })), elever: sm.elever.map((e, i) => (i ? e : { ...e, namn: 'Alexandros-Konstantinopoulos' })) };
+    const brytt = text(await pdf.gruppPdf(p, radbrytt, pinfo, idag));
+    ska('pdf:en: ett långt namn delas inom kolumnen och radbrytningen i lärarens text står kvar', langt.length === 2 && langt[0] === 'Alexandros-' && [...langt, ...utanStreck].every((r, i) => d.bredden(r, 9, i < 2) <= (i < 2 ? 96 : 60)) && utanStreck.length > 2 && d.rader('1\n2', 10, 400).join('|') === '1|2' && !!brytt?.includes('Rad ett 7 8 rad två') && !brytt.includes('Alexandros-Konstantinopoulos'), [langt, utanStreck, brytt?.match(/Rad ett.{0,12}/)?.[0]]);
+  }
   // Verifieringen 4 inför lanseringen, fynd 3: resultaten i gruppens och elevens pdf säger vad talen står för, ur metodens delar.
   {
     const lj = metod('ljudlek-i-grupp'), ljMp = s.metodplan(lj).plan, lp = s.planera(ljMp, { ...s.forval(ljMp, '2026-10-26'), start: '2026-11-02', langd: 6 });

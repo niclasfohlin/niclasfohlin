@@ -10,8 +10,10 @@ const A4: [number, number] = [595.28, 841.89];
 const KANT = 50;
 // Tecknen som pdf:ens typsnitt har (WinAnsi): ASCII, Latin-1 och några skiljetecken.
 const TILLATET = /[\x20-\x7E\xA0-\xFF–—‘’“”„•…€]/;
-const ERSATT: Record<string, string> = { Ł: 'L', ł: 'l', Đ: 'D', đ: 'd', ı: 'i', Ø: 'Ø', '→': '-', '↑': '', '↓': '', '⁠': '', '­': '', '​': '' };
-const ren = (s: string) => [...s].map((c) => (TILLATET.test(c) ? c : ERSATT[c] ?? [...c.normalize('NFD').replace(/\p{M}/gu, '')].filter((x) => TILLATET.test(x)).join(''))).join('');
+const ERSATT: Record<string, string> = { Ł: 'L', ł: 'l', Đ: 'D', đ: 'd', ı: 'i', Ø: 'Ø', '→': '-', '↑': '', '↓': '', '⁠': '', '­': '', '​': '', '\t': ' ' };
+// Radbrytningen står kvar, så att brytt delar texten i stycken där läraren bytte rad, och "1" och "2" på var sin rad aldrig
+// blir "12" (Codex 2026-12-02, svar-b nr 5). En rot för Planera insatsens och Lär dig metodens pdf:er.
+const ren = (s: string) => [...s].map((c) => (c === '\n' || TILLATET.test(c) ? c : ERSATT[c] ?? [...c.normalize('NFD').replace(/\p{M}/gu, '')].filter((x) => TILLATET.test(x)).join(''))).join('');
 
 export interface PdfInfo {
   metod: string;
@@ -53,14 +55,32 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   const sidor: PDFPage[] = [sida];
   const ny = () => { sida = doc.addPage(A4); sidor.push(sida); y = A4[1] - KANT; };
   const plats = (h: number) => { if (y - h < KANT + 30) ny(); };
-  // Raderna i en text som ryms inom bredden, en rot för texten, tabellernas celler och sidfoten.
+  // Raderna i en text som ryms inom bredden, en rot för texten, tabellernas celler och sidfoten. Ett ord som ensamt är
+  // bredare än raden, som ett långt namn utan mellanslag, delas efter ett bindestreck eller där raden tar slut, så att det
+  // aldrig går in i nästa kolumn eller utanför sidan (Codex 2026-12-02, svar-b nr 4).
   const brytt = (s: string, f: PDFFont, storlek: number, bredd: number) => {
+    const bred = (t: string) => f.widthOfTextAtSize(t, storlek) > bredd;
+    const delat = (ord: string) => {
+      if (!bred(ord)) return [ord];
+      const bitar: string[] = [];
+      let nu = '';
+      for (const tecken of ord) {
+        if (nu && bred(nu + tecken)) {
+          const streck = nu.lastIndexOf('-');
+          if (streck > 0 && streck < nu.length - 1) { bitar.push(nu.slice(0, streck + 1)); nu = nu.slice(streck + 1); } else { bitar.push(nu); nu = ''; }
+        }
+        nu += tecken;
+      }
+      return [...bitar, nu];
+    };
     const rader: string[] = [];
-    for (const stycke of ren(s).split('\n')) {
+    for (const stycke of ren(s).replace(/\r/g, '').split('\n')) {
       let rad = '';
       for (const ord of stycke.split(' ')) {
-        const prov = rad ? `${rad} ${ord}` : ord;
-        if (f.widthOfTextAtSize(prov, storlek) > bredd && rad) { rader.push(rad); rad = ord; } else rad = prov;
+        const bitar = delat(ord);
+        const prov = rad ? `${rad} ${bitar[0]}` : bitar[0];
+        if (bred(prov) && rad) { rader.push(rad); rad = bitar[0]; } else rad = prov;
+        for (const bit of bitar.slice(1)) { rader.push(rad); rad = bit; }
       }
       rader.push(rad);
     }
@@ -282,7 +302,10 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
       y -= h + (sist ? (o.mitt ? 38 : 30) : 10);
     });
   };
-  return { text, rubrik, huvudet, not, staplar, namnMedStaplar, linje, antalsstaplar, avsluta, tabell, matris, farg };
+  // Radbrytningen och bredden som en text får, så att planprovet kan pröva att ingen rad går utanför sin bredd.
+  const rader = (s: string, storlek: number, bredd: number, fetStil = false) => brytt(s, fetStil ? fet : font, storlek, bredd);
+  const bredden = (s: string, storlek: number, fetStil = false) => (fetStil ? fet : font).widthOfTextAtSize(s, storlek);
+  return { text, rubrik, huvudet, not, staplar, namnMedStaplar, linje, antalsstaplar, avsluta, tabell, matris, farg, rader, bredden };
 }
 
 const veckoetiketter = (s: Sammanstallning) => s.veckor.map(veckansNamn);
