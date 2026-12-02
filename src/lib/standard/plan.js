@@ -3487,6 +3487,14 @@ export function veckanFor(plan, datum) {
   if (v) return v;
   return datum < plan.veckor[0].mandag ? plan.veckor[0] : plan.veckor.find((x) => x.mandag > datum) ?? plan.veckor[plan.veckor.length - 1];
 }
+/**
+ * Veckan läraren är i, som remsan, märket Den här veckan och diagrammet under Räkna veckan märker den: veckanFor, till och med
+ * söndagen, och ingen när planens sista vecka har varit (svar-rot-fable 2026-12-02, nr 4: diagrammet räknade själv veckan efter
+ * fredagen, så att remsan och diagrammet märkte olika veckor på lördagen och söndagen).
+ * @param {Plan} plan
+ * @param {string} idag
+ */
+export const veckanNu = (plan, idag) => { const sista = plan.veckor[plan.veckor.length - 1]; return sista && idag <= skolveckan(sista.mandag).sondag ? veckanFor(plan, idag) : null; };
 /** Nästa pass från och med ett datum, eller inget när planen är slut. @param {Plan} plan @param {string} datum */
 export const nastaPass = (plan, datum) => iDatumordning(plan.pass).find((p) => p.datum >= datum) ?? null;
 /**

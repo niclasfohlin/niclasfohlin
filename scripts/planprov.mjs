@@ -110,6 +110,9 @@ if (tsMp) {
   ska('nästa pass onsdag 18 november är pass 8', s.nastaPass(p, '2026-11-18').nr === 8);
   ska('nästa pass som inte är bockat, med de bockade före det', s.nastaObockade(p, '2026-11-18', (x) => x.nr === 8 || x.nr === 9).pass.nr === 10 && s.nastaObockade(p, '2026-11-18', (x) => x.nr === 8 || x.nr === 9).bockade.map((x) => x.nr).join() === '8,9' && s.nastaObockade(p, '2026-11-18', () => false).pass.nr === 8 && s.nastaObockade(p, '2026-11-18', () => false).bockade.length === 0 && s.nastaObockade(p, '2026-11-18', () => true).pass === null);
   ska('veckanFor före start är vecka 1 och efter slut sista', s.veckanFor(p, '2026-10-01').nr === 1 && s.veckanFor(p, '2027-01-10').nr === 6);
+  // svar-rot-fable 2026-12-02, nr 4: veckan läraren är i, som remsan och räknediagrammet märker, är veckan till och med söndagen,
+  // och ingen efter planens sista vecka.
+  ska('veckanNu: lördagen och söndagen hör till veckan, och efter planen finns ingen', s.veckanNu(p, '2026-11-21').nr === 3 && s.veckanNu(p, '2026-11-22').nr === 3 && s.veckanNu(p, '2026-11-23').nr === 4 && s.veckanNu(p, '2026-10-01').nr === 1 && s.veckanNu(p, s.skolveckan(p.veckor[5].mandag).sondag).nr === 6 && s.veckanNu(p, s.plusDagar(p.veckor[5].mandag, 7)) === null && s.veckanNu({ veckor: [] }, '2026-11-21') === null, s.veckanNu(p, '2026-11-21')?.nr);
   // Upprepa vecka 3: den tas en gång till, och resten flyttas fram.
   p = s.planera(tsMp, { ...val, upprepa: [3] });
   ska('upprepad vecka ger 21 pass och sju veckor', p.pass.length === 21 && p.veckor.length === 7);
@@ -1674,6 +1677,8 @@ const DRIFT = [
   // Inför lanseringen: förlängningen med dagen (E1) och en skolvecka som har varit (C5).
   [/forlangdaVal\(\w+, [\w.]+, \w+\)/, 'en förlängning tas med dagen läraren förlänger, forlangdaVal(mp, val, n, idag), så att den aldrig läggs på veckor som har varit'],
   [/fore\.mandag (?:<|>=) mandagen\(idag\)|idag > skolveckan\([^)]*\)\.till/, 'en skolvecka som har varit prövas med skolveckanHarVarit()'],
+  // Veckan läraren är i (svar-rot-fable 2026-12-02, nr 4), också skriven åt andra hållet.
+  [/skolveckan\([^)]*\)\.till >= idag/, 'veckan läraren är i tas med veckanFor() eller veckanNu(), och en skolvecka som har varit med skolveckanHarVarit()'],
   // Avslutet i nutid eller dåtid efter läget, som märket (E2), inte efter om sista passet har varit: på sidan avslutadNu(),
   // och i sammanställningen och pdf:erna s.avslutad, som är samma rot (insatsenAvslutad).
   [/(?:avslutetText|utvarderingenText)\([^;]*?!(?:s\.)?slut(?:Nu\(\))?\)|\? avslutetText\(plan\) :|pagar: [^,]*!slutNu\(\)/, 'avslutet står i nutid eller dåtid efter läget, avslutadNu() eller sammanställningens avslutad, så att texten säger samma sak som märket'],

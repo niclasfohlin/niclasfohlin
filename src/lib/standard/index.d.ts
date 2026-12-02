@@ -561,6 +561,8 @@ export declare const stegetsNamnIPlanen: (r: { led?: string }, kort: string) => 
 /** Stegets innehåll utan ledet, för raden Eleven arbetar med i texten till åtgärdsprogrammet. */
 export declare const stegetsInnehall: (r: { led?: string; kort: string }) => string;
 export declare function veckanFor(plan: Plan, datum: string): PlanVecka | null;
+/** Veckan läraren är i, till och med söndagen, och ingen när planens sista vecka har varit. */
+export declare const veckanNu: (plan: Plan, idag: string) => PlanVecka | null;
 export declare function nastaPass(plan: Plan, datum: string): Pass | null;
 /** Nästa pass som inte är bockat, från och med datumet, och de bockade före det. */
 export declare function nastaObockade(plan: Plan, datum: string, gjort: (p: Pass) => boolean): { pass: Pass | null; bockade: Pass[] };
