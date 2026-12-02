@@ -146,6 +146,8 @@ const snabbmallensNamn = snabbmall ? mallnamn(snabbmall.rubrik) : '';
                 {langder.map((n) => <button type="button" class="sk-antal" data-langd={n} aria-pressed="false">{n}</button>)}
               </div>
               {data.period && <p class="pl-hjalp">Metoden: {liten(data.period)}.{periodensNot}</p>}
+              {/* I en stege som börjar högre upp säger raden hur många steg planen har (stegenKvarText i standarden, K-528 och M8). */}
+              <p class="pl-hjalp" id="pl-steg-kvar" hidden></p>
               {data.veckoval && <StodForValet id="pl-veckostod" stod={data.veckoval} metod={data} slag="veckostod" vad="antalet veckor" />}
             </fieldset>
             {minuter.length > 0 && (

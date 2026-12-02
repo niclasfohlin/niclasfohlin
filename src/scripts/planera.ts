@@ -20,7 +20,7 @@ import {
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, medPassensPlatser, passetsPlats, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, medPassensPlatser, passetsPlats, efterProgressionen, efterProgressionenText, langderFranSteget, stegenKvarText, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -247,9 +247,16 @@ function renderaVal() {
     b.addEventListener('click', () => valjLangd(b));
   }
   for (const b of langdknappar) b.setAttribute('aria-pressed', String(Number(b.dataset.langd) === aktiv.val.langd));
+  // I en stege som börjar högre upp visas bara de längder som ryms i stegen som är kvar, och raden under säger hur många steg
+  // planen har (langderFranSteget och stegenKvarText i standarden; M8, användbarheten: Börja på Draken visade 2, 6, 7 och 8
+  // veckor under metodens sex till åtta). En längd som planen redan har står kvar som egen knapp.
+  const ryms = new Set(langderFranSteget(mp, langdknappar.filter((b) => !b.dataset.egen).map((b) => Number(b.dataset.langd)), aktiv.val.borja));
+  for (const b of langdknappar) b.hidden = !b.dataset.egen && !ryms.has(Number(b.dataset.langd));
+  const stegKvar = document.getElementById('pl-steg-kvar');
+  if (stegKvar) { stegKvar.textContent = stegenKvarText(mp, aktiv.val.borja); stegKvar.hidden = !stegKvar.textContent; }
   // En metod med en enda längd har ingen knapp att välja, bara metodens rad, tills en förlängning ger en längd till
   // (Rimligheten 2026-10-26: ett val med en enda knapp såg ut som ett fel).
-  langdknappar[0].parentElement!.hidden = langdknappar.length < 2;
+  langdknappar[0].parentElement!.hidden = langdknappar.filter((b) => !b.hidden).length < 2;
   // I en metod med en enda längd är hela gruppen dold, och den syns när en förlängning ger en längd till (Codex 2026-11-23).
   const langdgruppen = langdknappar[0].closest<HTMLElement>('[data-fast-langd]');
   if (langdgruppen) langdgruppen.hidden = langdknappar.length < 2;
@@ -548,7 +555,7 @@ function valjBorja(falt: HTMLSelectElement) {
   // Ett val som har hunnit låsas, som när ett resultat skrevs efter att valet ritades, går inte igenom (Codex 2026-10-25).
   if (borjaLast()) { rendera(); visaBesked($('pl-borja-not').textContent ?? ''); return; }
   const n = Number(falt.value);
-  andra(() => { aktiv.val.borja = n > 1 ? n : undefined; aktiv.val.langd = forvaldLangd(mp, n); }, nyPlan(`Planen börjar på ${falt.selectedOptions[0]?.textContent ?? ''}.`), flyttar());
+  andra(() => { aktiv.val.borja = n > 1 ? n : undefined; aktiv.val.langd = forvaldLangd(mp, n); }, nyPlan([`Planen börjar på ${falt.selectedOptions[0]?.textContent ?? ''}.`, stegenKvarText(mp, n)].filter(Boolean).join(' ')), flyttar());
 }
 borjaval?.addEventListener('change', () => valjBorja(borjaval));
 // Gruppens namn står i planen direkt och ritas och sparas en stund efter sista tangenten (Codex 2026-10-24: ett byte av plan
@@ -1114,8 +1121,8 @@ function renderaSumma() {
   const langdText = mp.stegEnhet === 'pass' ? `${plan.pass.length} pass` : veckorText(aktiv.val.langd);
   const ejNadda = data.progression ? stegUtanfor(mp, plan).filter((x) => !x.vidBehov).map((x) => data.progression!.rader[x.rad].kort) : [];
   const kortare = ejNadda.length && !plan.slut ? `Med ${langdText} når ${ORD.den} inte ${uppraknat(ejNadda)} i metoden.` : '';
-  const tomma = data.progression && mp.stegEnhet === 'veckor' ? plan.veckor.filter((v) => v.steg === null).length : 0;
-  const langre = tomma ? `Planen är längre än metodens progression, så ${veckorText(tomma)} har inget eget fokus i metoden.` : '';
+  // Veckorna efter metodens progression ur standardens rot, som veckan läser (efterProgressionen, M7).
+  const langre = data.progression ? efterProgressionenText(plan.veckor.filter((v) => efterProgressionen(mp, v)).length) : '';
   $('pl-summa-text').innerHTML = n
     ? `<p class="pl-tal">${n} pass om ${esc(minuterText(langd))} minuter</p>${extraPassetsText() ? `<p>Och det extra passet före pass 1, ${esc(extraPassetsText())}.</p>` : ''}<p>${esc(dagar)}, ${esc(datumspann(plan.forstaPass!, plan.sistaPass!))}.</p>${uppehalletsText(plan, aktiv.foljd.tidigareAvslut) ? `<p>${esc(uppehalletsText(plan, aktiv.foljd.tidigareAvslut))}</p>` : ''}${plan.slut ? `<p>${esc(utvarderingenText(plan, aktiv.foljd.utvardering, !avslutadNu(), aktiv.foljd.tidigareAvslut))}</p>` : ''}${uppf.length ? `<p>${esc(uppf.join('. '))}.</p>` : ''}${[redanVarit, extraVarit, foreVarit, farre, annanLangd, kortare, langre].filter(Boolean).map((x) => `<p class="pl-varning">${esc(x)}</p>`).join('')}${julveckor.length ? `<p class="pl-varning">${esc(julensText(julveckor, 'pass', `under Lov${aktiv.sparad ? ' i Ändra planen' : ''}`))}</p>` : ''}${hostlov ? `<p class="pl-varning">Det du gör före första passet hamnar i v. 44, som är höstlov i de flesta kommuner. Är det lov hos er, ${elevensRakning()?.fore !== undefined ? '' : 'gör det efter lovet före första passet, eller '}tryck på v. 44 under Lov${aktiv.sparad ? ' i Ändra planen' : ''}, så flyttar det till veckan före lovet.</p>` : ''}${foreJul ? `<p class="pl-varning">Det du gör före första passet hamnar i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}, vid jul och nyår, när de flesta skolor har jullov. Är det lov hos er, välj ett senare datum under Från och med, så att hela veckan före första passet är en skolvecka.</p>` : ''}${lovetsUppfoljning(julUppfoljning, 'vid jul och nyår', `Är det lov hos er, tryck på ${julUppfoljning.length > 1 ? 'veckorna' : 'veckan'}`)}${lovetsUppfoljning(sommarUppfoljning, 'under sommarlovet', 'Tryck på sommarlovets veckor')}${malRad('planen')}`
     : '<p>Planen har inga pass. Välj dagar och första passet.</p>';
@@ -1606,7 +1613,9 @@ function passetsRuta(p: Pass | undefined, oppna: Set<string>, mitt = ''): string
   // Metodens vecka, som på korten, och "i metoden" när planens vecka heter något annat, efter en stege som börjar högre upp
   // eller en vecka som har tagits om.
   const pv = p ? plan.veckor[p.vecka - 1] : undefined;
-  const metodens = !pv ? '' : String(planveckansNamn(plan, pv).plan) === String(pv.innehall) ? rubrikVecka(pv) : stor(metodveckan(pv.innehall));
+  // En vecka efter metodens progression har ingen vecka i metoden och heter som i planen (efterProgressionen; M8: "Vecka 9 i
+  // metoden" i en metod med åtta veckor).
+  const metodens = !pv ? '' : String(planveckansNamn(plan, pv).plan) === String(pv.innehall) || efterProgressionen(mp, pv) ? rubrikVecka(pv) : stor(metodveckan(pv.innehall));
   // Heter passet redan efter sin plats i veckan, som Värdeskapandes "Dag 1", står inte "pass 1" också (samma sak överallt
   // 2026-10-27: "Vecka 2 · pass 1 · Dag 1 · 3 av 8").
   const sammaPlats = !!b.namn && new RegExp(`^(?:dag|pass) ${iVeckan}$`, 'i').test(b.namn.trim());
@@ -2146,6 +2155,10 @@ function veckansInnehall(v: PlanVecka, oppna: Set<string>): string[] {
   // överallt 2026-10-25: "Vecka 4 i metoden" stod under planens vecka 2, och planen hade en egen vecka 4). Ledet står först,
   // som i stegets namn i listan och i Börja på (stegetsNamnIPlanen; Samma sak överallt inför lanseringen, E4).
   for (const r of allaPassInstallda(v) ? [] : radernaI(v)) delar.push(`<div class="pl-fokusruta">${iPass || r.led || r.rubrik ? `<p class="pl-led">${[iPass ? `Pass ${esc(r.vecka.replace(/^pass\s+/i, ''))}` : '', r.led ? lankad(r.led) : '', r.rubrik ? lankad(r.rubrik) : ''].filter(Boolean).join(' · ')}</p>` : ''}<span class="pl-etikett">${iPass ? 'Passens fokus' : 'Veckans fokus'}</span>${samma ? `<p class="pl-not">Samma fokus som ${esc(rubrikVecka(forraV).toLocaleLowerCase('sv'))}.</p>` : ''}<p>${lankad(mening(r.fokus))}</p><span class="pl-etikett">Det du gör</span><p>${lankad(mening(r.roll))}</p></div>`);
+  // En vecka efter metodens progression, som efter Förläng insatsen, säger att progressionen är slut och visar metodens egen
+  // regel för beslutet efter insatsen, där metoden säger vad en period till innehåller. Planen skriver inget eget innehåll
+  // (efterProgressionen i standarden; M7: Veckans fokus och Det du gör var tomma).
+  if (!allaPassInstallda(v) && efterProgressionen(mp, v)) delar.push(`<div class="pl-fokusruta" id="pl-efter-progressionen"><span class="pl-etikett">Veckans fokus</span><p>${esc(efterProgressionenText())}</p>${data.utvardering?.length ? `<span class="pl-etikett">Metoden om beslutet efter insatsen</span>${data.utvardering.map((x) => `<p>${lankad(mening(x))}</p>`).join('')}` : ''}</div>`);
   // Metodens principer, hopfällda, där läraren är när något går snett (Opus 2026-10-24).
   if (data.principer) delar.push(`<details class="pl-fallut" data-ruta="principer"${oppna.has('principer') ? ' open' : ''}><summary>${esc(data.principer.rubrik)}</summary><p>${lankad(mening(data.principer.text))}</p></details>`);
   // En progression med kolumnen När är råd utan veckor (K-553; Niclas 2026-10-26 sa ja): raderna står i en ruta att fälla ut

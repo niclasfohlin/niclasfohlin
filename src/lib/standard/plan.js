@@ -3529,6 +3529,49 @@ export function passetsBeskrivning(roller, passet, lage) {
 }
 
 /**
+ * Ligger veckan efter metodens progression? En plan som är längre än progressionen, som efter Förläng insatsen eller med fler
+ * veckor än stegen som är kvar i en stege som börjar högre upp, har veckor som metoden inte har något eget fokus för. En rot
+ * för veckan, planens ruta och veckans namn, så att planen säger det där läraren står i stället för att tiga (Planera 1.0, M7;
+ * sajtens K-538, K-581 och K-829: Veckans fokus och Det du gör var tomma i veckorna efter progressionen). En progression vars
+ * sista rad saknar slut, som "7 till det sista", har ingen vecka efter sig.
+ * @param {Metodplan} mp
+ * @param {PlanVecka} v
+ */
+export function efterProgressionen(mp, v) {
+  if (mp.stegEnhet !== 'veckor' || (v.steg !== null && v.steg !== undefined)) return false;
+  const steg = mp.steg.filter((s) => !s.efter);
+  return steg.length > 0 && steg.every((s) => s.till !== undefined) && v.innehall > Math.max(...steg.map((s) => /** @type {number} */ (s.till)));
+}
+/**
+ * Det planen säger om veckorna efter metodens progression (efterProgressionen): i planens ruta hur många de är, och i veckan
+ * att progressionen är slut. Planen skriver inget innehåll som metoden inte har; veckan visar metodens egen regel för beslutet
+ * efter insatsen under meningen, där metoden säger vad en period till innehåller.
+ * @param {number} [antal] veckorna efter progressionen i planen, till planens ruta; utan antal veckans mening
+ */
+export const efterProgressionenText = (antal) => (antal === undefined ? 'Metodens progression är slut, så veckan har inget eget fokus i metoden.' : antal > 0 ? `Planen är längre än metodens progression, så ${veckorText(antal)} har inget eget fokus i metoden.` : '');
+/**
+ * Längderna att välja i en plan som börjar högre upp i en stege (val.borja): bara de som ryms i stegen som är kvar, så att
+ * planen inte bjuder på veckor som metoden inte har något för (Planera 1.0, M8, användbarheten: Upprepad läsning med Börja på
+ * Draken visade 2, 6, 7 och 8 veckor under "Metoden: sex till åtta veckor", och med 6 hade vecka 3 till 6 ingen text). Från
+ * första steget gäller metodens längder som de står.
+ * @param {Metodplan} mp
+ * @param {number[]} langder metodens längder, som knapparna visar dem
+ * @param {number} [borja]
+ * @returns {number[]}
+ */
+export function langderFranSteget(mp, langder, borja = 1) {
+  if (!(borja > 1) || mp.stegEnhet !== 'veckor' || mp.period.enhet !== 'veckor' || !mp.steg.length) return langder;
+  const kvar = forvaldLangd(mp, borja);
+  return langder.filter((n) => n <= kvar);
+}
+/**
+ * Hur många steg planen har när den börjar högre upp i en stege, i en mening till valet Börja på och beskedet efter det:
+ * "Planen har de två steg som är kvar." (sajtens K-528). Tom från första steget.
+ * @param {Metodplan} mp
+ * @param {number} [borja]
+ */
+export const stegenKvarText = (mp, borja = 1) => (borja > 1 && mp.stegEnhet === 'veckor' && mp.period.enhet === 'veckor' && mp.steg.length ? ((n) => (n === 1 ? 'Planen har det steg som är kvar.' : `Planen har de ${talText(n)} steg som är kvar.`))(forvaldLangd(mp, borja)) : '');
+/**
  * Progressionens steg som planen inte når: steg som börjar efter planens sista vecka (eller pass), med de steg som görs vid
  * behov för sig. Det som kommer efter insatsen räknas inte. Planen säger till, så att en kortare plan inte tyst tappar ett
  * steg (de kalla testarna 2026-10-24: sex veckor nådde inte Läslista 6).

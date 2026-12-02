@@ -181,6 +181,8 @@ Det som händer en lärare med en grupp under en insats, på ett ställe. Planpr
 | S39 | Planen börjar i veckor där varje pass faller på en röd dag, som juldagen och nyårsdagen med pass bara på fredagar, eller direkt efter ett lov i veckan med trettondagen | `M4: planens första vecka är den första med ett pass, också efter två röda fredagar och efter ett lov` |
 | S40 | Läraren flyttar ett pass till en dag utan pass och gör sedan den dagen till en passdag under Ändra planen | `M5: en dag har ett pass, också när dagen blir en passdag efter att ett pass har flyttats dit` |
 | S41 | Läraren lägger till en dag och tar bort den igen samma dag, eller har flyttat ett pass förbi ett byte av dagar, och läser dagarna i planens namn och i texten till åtgärdsprogrammet | `M6: dagarnas avsnitt slutar aldrig efter att nästa har börjat, och avsnitt med samma dagar är ett avsnitt`; `Dina insatser och planens namn säger samma dagar efter en flytt och ett byte` |
+| S42 | Läraren förlänger insatsen förbi metodens progression och öppnar en av de nya veckorna | `M7: veckorna efter metodens progression säger att progressionen är slut, i veckan och i planens ruta` |
+| S43 | Gruppen börjar högre upp i en stege, och läraren ser på Antal veckor | `M8: en stege som börjar högre upp visar bara längderna som ryms i stegen som är kvar, och säger hur många steg planen har` |
 
 ## Agenterna och uppdragen
 
@@ -318,6 +320,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Veckan i planen | `planveckan`, `planveckanKort`, `planveckansKort`, `gangen`, `veckansNamn` och `planveckansNamn` |
 | Metodens vecka, när en stege börjar högre upp | `metodveckan`, och i metodens texter `veckornaIPlanen` |
 | Stegets namn, med ledet först, stegets innehåll utan ledet i texten till åtgärdsprogrammet, och stegens takt i Börja på | `stegetsNamnIPlanen`, `stegetsInnehall` och `stegensTakt` |
+| Veckorna efter metodens progression, i veckan, i planens ruta och i veckans namn, och längderna och stegen som är kvar i en stege som börjar högre upp | `efterProgressionen`, `efterProgressionenText`, `langderFranSteget` och `stegenKvarText` |
 | Veckorna i en rubrik, "vecka 1–2", och i början av en tabellrad, "7–8 Gruppen väljer modell" | `veckorI` och `radensVeckor` |
 | Veckans pass och datumordningen, en vecka där alla pass är inställda, och en dag med ett pass, som en flytt och Ångra läser | `veckansPass`, `veckansDagar`, `efterDatum`, `iDatumordning`, `allaPassInstallda`, `passetPaDagen`, `flyttatHit` och, när läraren ställer in ett pass och det sista, efter ett avslut eller i en period i veckor, ger slutet till passet före, `installtPass` med beskedet `installtBesked` |
 | Ett datum, och dagarna mellan två datum | `datumText`, `dagOchManad`, `dagText`, `dagKort`, `spannKort`, `datumspann`, `arDatum` och `dagarMellan` |

@@ -554,6 +554,14 @@ export declare function tidsschematsFel(d: { tid?: string; tidsschema?: { text?:
 export declare function varianternasFel(d: { tidsschema?: { varianter?: Variant[] } }, texter: string[], o: { lathund?: boolean; var: string }): string[];
 /** Progressionens steg som planen inte når. */
 export declare function stegUtanfor(mp: Metodplan, plan: Plan): { rad: number; fran: number; vidBehov: boolean }[];
+/** Ligger veckan efter metodens progression, som efter Förläng insatsen? En rot för veckan, planens ruta och veckans namn. */
+export declare function efterProgressionen(mp: Metodplan, v: PlanVecka): boolean;
+/** Det planen säger om veckorna efter metodens progression: med antalet meningen i planens ruta, och utan antal veckans mening. */
+export declare const efterProgressionenText: (antal?: number) => string;
+/** Längderna att välja i en plan som börjar högre upp i en stege: de som ryms i stegen som är kvar. */
+export declare function langderFranSteget(mp: Metodplan, langder: number[], borja?: number): number[];
+/** "Planen har de två steg som är kvar.", i en stege som börjar högre upp; tom från första steget. */
+export declare const stegenKvarText: (mp: Metodplan, borja?: number) => string;
 /** Hur länge varje steg varar, i en mening till Börja på, eller tom när stegen är olika långa. */
 export declare function stegensTakt(rader: { vecka: string }[]): string;
 /** Stegets namn i planen: ledet före det korta namnet, "Vi gör · Paren ställer frågorna …". */
