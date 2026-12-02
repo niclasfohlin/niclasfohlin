@@ -2584,6 +2584,19 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const rvRader = s.uppfoljningensRader(rvP, { uppfoljning: rv.uppfoljning.rader });
     ska('Relationell vägledning: Vecka 5 står som veckan i insatsen, och inte som en kalendervecka efter ett komma', rvRader.some((x) => /^Vecka\s5 i insatsen, v\. \d+$/.test(x)) && !rvRader.some((x) => /^Vecka\s5, v\./.test(x)), rvRader);
   }
+  // 7. Checklistan i Före har ett kryss per punkt, som lathunden och metodens sida, och kryssen sparas med planen (K-850, del 5: Före
+  // start gick att kryssa i lathunden och på metodens sida men inte i planen, och kryssen följde inte med).
+  {
+    const k1 = s.bockaPunkt(undefined, 2, true), k2 = s.bockaPunkt(k1, 0, true), k3 = s.bockaPunkt(k2, 2, false), k4 = s.bockaPunkt(k2, 2, true);
+    ska('checklistan: ett kryss läggs till i ordning, tas bort, och en punkt kryssas inte två gånger', JSON.stringify([k1, k2, k3, k4]) === '[[2],[0,2],[0],[0,2]]', [k1, k2, k3, k4]);
+    ska('checklistan: kryssen sparas med planen, och ett värde som inte är en punkt tas bort', JSON.stringify(s.rensaFoljd({ bockat: k2 }).bockat) === '[0,2]' && JSON.stringify(s.rensaFoljd({ bockat: [3, 0, 0, 500, -1, 'x', 1.5] }).bockat) === '[0,3]' && s.rensaFoljd({}).bockat === undefined);
+    const bygg7 = foljd(await import('../src/scripts/byggstenar.ts'));
+    const lista = bygg7.kryssLista('pl-checklista', ['Första', 'Andra <b>'], [1], 'data-bocka-punkt', (p) => p);
+    ska('checklistan: kryssrutorna är en per punkt efter nummer, och bara de kryssade är ikryssade', lista.includes('data-bocka-punkt="0" /> <span>Första') && lista.includes('data-bocka-punkt="1" checked /> <span>Andra') && !lista.includes('data-bocka-punkt="0" checked'), lista);
+    const ctl = readFileSync(join(rot, 'src/styles/global.css'), 'utf8'), ldKod = readFileSync(join(rot, 'src/scripts/lardig.ts'), 'utf8');
+    const sparr = (k, l, c) => k.includes("kryssLista('pl-checklista pl-kryssad', data.checklista, aktiv.foljd.bockat, 'data-bocka-punkt'") && k.includes('bockat: bockaPunkt(aktiv.foljd.bockat, nr, vald)') && k.includes('(aktiv.foljd.bockat ?? []).length > 0 ||') && l.includes("kryssLista('ld-checklista', data.checklista.punkter, aktiv.foljd.bockat, 'data-bock'") && l.includes('bockat: bockaPunkt(aktiv.foljd.bockat, i, t.checked)') && c.includes('.pl-checklista.pl-kryssad');
+    ska('checklistan: Före och Lär dig metoden ritar kryssen ur en byggsten och sparar dem genom roten, och kryssen räknas som infört', sparr(sidKod, ldKod, ctl) && !sparr(sidKod.replace('bockat: bockaPunkt(aktiv.foljd.bockat, nr, vald)', 'bockat: []'), ldKod, ctl) && !sparr(sidKod.replace("kryssLista('pl-checklista pl-kryssad'", "kryssa('pl-checklista pl-kryssad'"), ldKod, ctl) && !sparr(sidKod.replace('(aktiv.foljd.bockat ?? []).length > 0 ||', ''), ldKod, ctl) && !sparr(sidKod, ldKod.replace('bockat: bockaPunkt(aktiv.foljd.bockat, i, t.checked)', 'bockat: []'), ctl) && !sparr(sidKod, ldKod, ctl.replaceAll('.pl-checklista.pl-kryssad', '.x')));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i

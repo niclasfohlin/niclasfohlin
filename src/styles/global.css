@@ -3918,6 +3918,9 @@ button.pl-veckoknapp:hover { background: var(--farg-ton-svag); }
 .pl-veckans > summary { line-height: 1.35; }
 .pl-checklista { margin: 0.3rem 0 0.2rem; padding-left: 1.2rem; }
 .pl-checklista li { margin: 0.25rem 0; }
+/* Checklistan i Före med ett kryss per punkt: utan siffror och med kryssen på rad (K-850). */
+.pl-checklista.pl-kryssad { list-style: none; padding-left: 0; }
+.pl-checklista.pl-kryssad .pl-kryss { align-items: flex-start; font-weight: 400; padding: 0.3rem 0; }
 .pl-bladdra { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 1.5rem 0 0; }
 .pl-foljtips { margin-top: 1.25rem; }
 

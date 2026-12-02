@@ -3948,6 +3948,15 @@ export const datumspann = (fran, till) => `${fran.slice(0, 4) === till.slice(0, 
 /** "måndag, onsdag och fredag". @param {string[]} ord */
 export const uppraknat = (ord) => (ord.length <= 1 ? ord.join('') : `${ord.slice(0, -1).join(', ')} och ${ord[ord.length - 1]}`);
 /**
+ * Checklistans kryss som en lista med punkternas nummer, i ordning: en punkt kryssas, eller får sitt kryss borttaget (Foljd.bockat;
+ * checklistan i Före i Planera insatsen, och i Lär dig metoden). K-850: Före start gick att kryssa i lathunden och på metodens sida
+ * men inte i planen, och kryssen följde inte med planen.
+ * @param {number[] | undefined} bockat de kryssade punkterna
+ * @param {number} i punktens nummer
+ * @param {boolean} vald kryssad eller inte
+ */
+export const bockaPunkt = (bockat, i, vald) => { const kvar = new Set(bockat ?? []); if (vald) kvar.add(i); else kvar.delete(i); return [...kvar].sort((a, b) => a - b); };
+/**
  * Meningen när ett pass är kortare än det behöver vara, som Gruppstärkande aktiviteters gruppreflektion på 30 minuter i pass på 20:
  * i passets ruta, vid uppföljningen i passet och i Planen när planen görs, så att tiden bokas före dagen och inte först på den
  * (användbarhetsprovet inför 1.0: varningen stod bara i passets ruta på dagen). Med passens nummer säger den vilka pass det gäller.

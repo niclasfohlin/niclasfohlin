@@ -41,6 +41,11 @@ export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.g
 export const knappen = <T extends Element = HTMLButtonElement>(e: Event, valjare = 'button') => (e.target as Element).closest<T>(valjare);
 /** Ett tryck på en knapp i rutan, som rutan tar hand om: rutans knappar ritas om, så trycket lyssnas efter på rutan. */
 export const vidTryck = (ruta: HTMLElement, gor: (b: HTMLButtonElement) => void) => ruta.addEventListener('click', (e) => { const b = knappen(e); if (b) gor(b); });
+/**
+ * Checklistan med ett kryss per punkt, lika i Före i Planera insatsen och i Lär dig metoden: punkterna som kryssrutor efter sitt
+ * nummer, de kryssade ur foljd.bockat (K-850). attr är rutans dataattribut, som sidan lyssnar efter, och text ritar punktens text.
+ */
+export const kryssLista = (klass: string, punkter: string[], bockat: number[] | undefined, attr: string, text: (punkt: string) => string) => `<ul class="${klass}">${punkter.map((p, i) => `<li><label class="pl-kryss"><input type="checkbox" ${attr}="${i}"${(bockat ?? []).includes(i) ? ' checked' : ''} /> <span>${text(p)}</span></label></li>`).join('')}</ul>`;
 /** En rad med knappar, eller inget utan knappar. */
 export const knappraden = (knappar: string[]) => (knappar.length ? `<p class="pl-andra-knappar">${knappar.join('')}</p>` : '');
 

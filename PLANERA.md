@@ -355,6 +355,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Lär dig metoden: klassernas skattning, tabellen med klasserna vecka för vecka och raden Klasserna | `KLASSERNAS_SKALA`, `klassensFraga`, `klassernasTabell`, `larDigetsKlasser`, `klassernasSkalaText`, `klassenHarNagot` och `skalansAndarText` |
 | Lär dig metoden: lärarens väg, listan med klasserna och kommentarernas längd, Före och ett steg till | `forlangSteget`, `larDigetsForval`, `FORE_VECKOR`, `EFTER_STEGEN_VAR`, `KLASSLISTANS_LANGD`, `KLASSENS_NAMN`, `KOMMENTARENS_LANGD`, `KLASSNOTENS_LANGD` och `regelnIOrd` |
 | Det som är infört, i båda samlingarna, och det senaste | `infordaDatum` och `sistaInfort` |
+| Checklistan med ett kryss per punkt, i Före i Planera insatsen och i Lär dig metoden: kryssen som en lista med punkternas nummer, och kryssrutorna | `bockaPunkt` och `kryssLista` i `src/scripts/byggstenar.ts` |
 | Skolveckan, måndag till fredag, och dess söndag, om den har varit, en period i ord, veckan efter planen förbi lov, veckorna att trycka som lov och påminnelsen om jul och nyår i båda lagren | `skolveckan`, `skolveckanHarVarit`, `skolveckansText`, `periodensText`, `forstaSkolveckanEfter`, `mandagarna`, `iSommarlovet`, `lovveckornaAttValja`, `iJulen`, `julveckorna` och `julensText` |
 | Följderna i en lista, som pass 1–3, veckorna 1–2 och kalenderveckorna v. 48–49 | `foljderna` |
 | Dagen ur ett datum i en metods fil | `dagAv` |
