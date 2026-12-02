@@ -364,10 +364,14 @@ export declare const larDigetsFas: (plan: Plan, idag: string) => 'fore' | 'under
 export declare const forstaLektionensMening: (namn: string, forsta: string, idag: string, mandag?: string) => string;
 export declare const forensMening: (fran: string, forsta: string, idag: string) => string;
 /** Var läraren är i Lär dig metoden, en regel för sidan, listan och pdf:en. */
-export declare function larDigetsLaget(p: { forsta: string | null; mandagar: string[]; efter: string; avslutad?: boolean }, idag: string): { fas: 'fore' | 'under' | 'efter'; vecka: number | null; lage: 'kommande' | 'pagaende' | 'avslutad' };
+export declare function larDigetsLaget(p: { forsta: string | null; mandagar: string[]; efter: string; avslutad?: boolean }, idag: string): { fas: 'fore' | 'under' | 'efter'; vecka: number | null; mellan: boolean; lage: 'kommande' | 'pagaende' | 'avslutad' };
 export declare const larDigetsLagetFor: (plan: Plan, idag: string, avslutad?: boolean) => ReturnType<typeof larDigetsLaget>;
+/** Steget som kommer efter en vecka utan steg, som ett lov, i en mening, för raden överst och listan med planerna. */
+export declare const nastaStegetsText: (o: { lov: boolean; nummer: number; antal?: number; namn?: string; mandag: string }) => string;
 /** Hur ofta läraren skattar efter stegen, i ord. */
 export declare const efterStegensTakt: () => string;
+/** Vad svaret Inte än gör med stegen, i en mening, för ingressen och Din plan; med metodens veckor fasta följer steget med in i nästa vecka. */
+export declare const stegensGang: (utanUpprepa?: boolean) => string;
 export declare const uppfoljningIDatumordning: <T extends { tillfallen: { datum: string }[] }>(lista: T[]) => T[];
 /** Stegen i Lär dig metoden: antalet, ett stegs nummer och om veckan har det sista steget. */
 export declare const larDigetsSteg: (plan: { veckor: { nr?: number; steg?: number | null }[] }) => { antal: number; rad: (v: { nr?: number; steg?: number | null }) => number | null; nummer: (v: { nr?: number; steg?: number | null }) => number; sista: (v: { nr?: number; steg?: number | null }) => boolean };

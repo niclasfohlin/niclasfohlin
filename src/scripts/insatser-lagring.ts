@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, nastaStegetsText, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -494,8 +494,12 @@ function larDigetsLage(p: SparadPlan, idag: string): { text: string; vecka?: num
   // En plan som läraren har avslutat säger när (K-631). Märket Avslutad står före texten (statusAv).
   if (p.foljd?.avslut) return { text: `Du avslutade planen ${narText(p.foljd.avslut.datum, idag)}` };
   const varden = larDigetsLagetsVarden(p, veckor), l = larDigetsLaget(varden, idag);
-  if (l.fas === 'fore') return { text: varden.forsta ? `Före. Första lektionen ${narText(varden.forsta, idag)}` : 'Före' };
+  // Dagen utan startens namn, som efter metodens slag heter första lektionen eller första samarbetet (planensStart), eftersom
+  // kopian inte har metodens slag (rotprovet 2026-12-02, nr 2: listan sa Första lektionen i strukturerna).
+  if (l.fas === 'fore') return { text: varden.forsta ? `Före. Stegen börjar ${narText(varden.forsta, idag)}` : 'Före' };
   const v = l.vecka ? veckor[l.vecka - 1] : undefined;
+  // En vecka utan steg, som ett lov, säger steget som kommer, som raden överst i planen (nastaStegetsText; K-648).
+  if (l.fas === 'under' && v && l.mellan) return { text: utanPunkt(nastaStegetsText({ lov: (lasVal(p.val)?.val.lov ?? []).includes(veckonyckel(mandagen(idag))), nummer: v[5] ?? v[1], mandag: varden.mandagar[l.vecka! - 1] })), vecka: v[0] };
   return l.fas === 'under' && v ? { text: `Steg ${v[5] ?? v[1]}${v[2] ? ', en vecka till' : ''}`, vecka: v[0] } : { text: 'Efter stegen' };
 }
 

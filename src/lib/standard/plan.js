@@ -1421,21 +1421,37 @@ export const larDigetsFas = (plan, idag) => larDigetsLagetFor(plan, idag).fas;
 /**
  * Var läraren är i Lär dig metoden, en regel för sidan, listan med planerna och pdf:en (granskningen rot-3, fynd 2 och 3): Före
  * till första lektionen, Efter från veckan efter stegen, och annars stegens vecka som pågår, nästa under ett lov och den sista
- * när stegen är slut. Läget som märke: Avslutad när läraren har avslutat planen, Kommande i Före och annars Pågående.
- * Värdena är de som både planen och kopian av den i lagringen har.
+ * när stegen är slut. mellan säger att veckan i dag inte har något steg, som under ett lov, och att vecka är steget som kommer
+ * (Lär dig metoden 2026-12-02 och K-648: raden överst och listan sa "Nu: steg 2" under ett jullov). Läget som märke: Avslutad
+ * när läraren har avslutat planen, Kommande i Före och annars Pågående. Värdena är de som både planen och kopian av den i
+ * lagringen har.
  * @param {{ forsta: string | null, mandagar: string[], efter: string, avslutad?: boolean }} p
  * @param {string} idag
- * @returns {{ fas: 'fore' | 'under' | 'efter', vecka: number | null, lage: 'kommande' | 'pagaende' | 'avslutad' }}
+ * @returns {{ fas: 'fore' | 'under' | 'efter', vecka: number | null, mellan: boolean, lage: 'kommande' | 'pagaende' | 'avslutad' }}
  */
 export function larDigetsLaget(p, idag) {
   const fas = !p.forsta || idag < p.forsta ? 'fore' : idag >= p.efter ? 'efter' : 'under';
   const i = p.mandagar.findIndex((m) => idag <= skolveckan(m).sondag);
-  return { fas, vecka: fas === 'under' && p.mandagar.length ? (i >= 0 ? i : p.mandagar.length - 1) + 1 : null, lage: p.avslutad ? 'avslutad' : fas === 'fore' ? 'kommande' : 'pagaende' };
+  return { fas, vecka: fas === 'under' && p.mandagar.length ? (i >= 0 ? i : p.mandagar.length - 1) + 1 : null, mellan: fas === 'under' && i >= 0 && idag < p.mandagar[i], lage: p.avslutad ? 'avslutad' : fas === 'fore' ? 'kommande' : 'pagaende' };
 }
+/**
+ * Steget som kommer efter en vecka utan steg, som ett lov, i en mening, en rot för raden överst och listan med planerna: "Lov
+ * nu. Steg 2 av 5, Träningen: Hjälpens trappa, börjar v. 1." Utan antalet och namnet "Lov nu. Steg 2 börjar v. 1."
+ * @param {{ lov: boolean, nummer: number, antal?: number, namn?: string, mandag: string }} o mandag är stegets måndag
+ */
+export const nastaStegetsText = (o) => `${o.lov ? 'Lov' : 'Uppehåll'} nu. Steg ${o.nummer}${o.antal ? ` av ${o.antal}` : ''}${o.namn ? `, ${o.namn},` : ''} börjar ${kalendervecka(isoVecka(o.mandag).vecka)}.`;
 /** Läget ur planen. @param {Plan} plan @param {string} idag @param {boolean} [avslutad] */
 export const larDigetsLagetFor = (plan, idag, avslutad = false) => larDigetsLaget({ forsta: forstaLektionen(plan), mandagar: plan.veckor.map((v) => v.mandag), efter: plan.efter, avslutad }, idag);
 /** Hur ofta läraren skattar efter stegen, i ord, ur EFTER_STEGEN_VAR (granskningen rot-3, fynd 19). */
 export const efterStegensTakt = () => (EFTER_STEGEN_VAR === 1 ? 'varje vecka' : EFTER_STEGEN_VAR === 2 ? 'varannan vecka' : `var ${ORDNINGSTAL[EFTER_STEGEN_VAR]} vecka`);
+/**
+ * Vad svaret Inte än gör med stegen, i en mening, en rot för sidans ingress och Din plan: steget får en vecka till, och med
+ * metodens veckor fasta (plan.utanUpprepa, svaraGickDet) följer steget med in i nästa vecka (Lär dig metoden 2026-12-02, P2:
+ * Värdeskapande lärande sa "Varje steg tar en vecka eller längre" och "Nästa steg kommer när det här sitter", fast veckorna ligger
+ * fast och stegen följer kalendern när läraren inte svarar).
+ * @param {boolean} [utanUpprepa]
+ */
+export const stegensGang = (utanUpprepa = false) => `Sitter ett steg inte, svarar du Inte än, så ${utanUpprepa ? 'följer det med in i nästa vecka, och veckorna efter ligger kvar' : 'får det en vecka till'}.`;
 /**
  * Uppföljningens rader i datumordning efter första tillfället, och i metodens ordning när dagen är densamma. Med start i
  * november kommer Nästa termin före Sex veckor senare (andra ögat, den kalla läsaren och riggen på Reciprok undervisning
@@ -1983,7 +1999,10 @@ export function gickDetsFoljd(plan, mandag, svar, rubriker, last = false, utanUp
   if (svar === 'inte') return sista.nr > v.nr ? `Steget får en vecka till: ${planveckansNamn(plan, sista).text}.` : last ? GICK_LAST : 'Steget står kvar till nästa vecka.';
   const nasta = plan.veckor[v.nr];
   const r = nasta ? larDigetsSteg(plan).rad(nasta) : null;
-  return nasta ? `Nästa vecka: ${planveckansNamn(plan, nasta).text}, ${r !== null ? rubriker[r] ?? '' : ''}.` : `Efter stegen börjar ${kalendervecka(isoVecka(plan.efter).vecka)}.`;
+  // Nästa vecka bara när steget kommer veckan efter, och efter lovet när ett lov står emellan (Lär dig metoden 2026-12-02, P2:
+  // "Nästa vecka: vecka 2 (v. 1)" när nästa vecka var jullov).
+  const ord = !nasta || nasta.mandag === plusDagar(v.mandag, 7) ? 'Nästa vecka' : plan.lovveckor.some((m) => m > v.mandag && m < nasta.mandag) ? 'Efter lovet' : 'Nästa steg';
+  return nasta ? `${ord}: ${planveckansNamn(plan, nasta).text}, ${r !== null ? rubriker[r] ?? '' : ''}.` : `Efter stegen börjar ${kalendervecka(isoVecka(plan.efter).vecka)}.`;
 }
 /**
  * Den senaste veckan med ett steg som har varit utan svar på Gick det?, när det är veckan före den läraren är i, så att
