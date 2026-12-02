@@ -2597,6 +2597,14 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sparr = (k, l, c) => k.includes("kryssLista('pl-checklista pl-kryssad', data.checklista, aktiv.foljd.bockat, 'data-bocka-punkt'") && k.includes('bockat: bockaPunkt(aktiv.foljd.bockat, nr, vald)') && k.includes('(aktiv.foljd.bockat ?? []).length > 0 ||') && l.includes("kryssLista('ld-checklista', data.checklista.punkter, aktiv.foljd.bockat, 'data-bock'") && l.includes('bockat: bockaPunkt(aktiv.foljd.bockat, i, t.checked)') && c.includes('.pl-checklista.pl-kryssad');
     ska('checklistan: Före och Lär dig metoden ritar kryssen ur en byggsten och sparar dem genom roten, och kryssen räknas som infört', sparr(sidKod, ldKod, ctl) && !sparr(sidKod.replace('bockat: bockaPunkt(aktiv.foljd.bockat, nr, vald)', 'bockat: []'), ldKod, ctl) && !sparr(sidKod.replace("kryssLista('pl-checklista pl-kryssad'", "kryssa('pl-checklista pl-kryssad'"), ldKod, ctl) && !sparr(sidKod.replace('(aktiv.foljd.bockat ?? []).length > 0 ||', ''), ldKod, ctl) && !sparr(sidKod, ldKod.replace('bockat: bockaPunkt(aktiv.foljd.bockat, i, t.checked)', 'bockat: []'), ctl) && !sparr(sidKod, ldKod, ctl.replaceAll('.pl-checklista.pl-kryssad', '.x')));
   }
+  // 8. Passen som har varit säger ett pass och alla pass utan "1 av de 1" (användbarhetsprovet inför 1.0: "1 av de 1 pass som har varit är
+  // bockade").
+  {
+    const sm = { planerade: 18, gjorda: 1, varit: 1, gjordaVarit: 1, slut: false };
+    const lage = (o) => s.passensLage({ ...sm, ...o });
+    ska('passen som har varit: ett pass', lage({}) === 'Passet som har varit är bockat. Planen har 18 pass.' && lage({ gjorda: 2, gjordaVarit: 0 }) === 'Passet som har varit är inte bockat. Planen har 18 pass.', [lage({}), lage({ gjorda: 2, gjordaVarit: 0 })]);
+    ska('passen som har varit: alla, inget och en del av flera', lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }) === 'Alla 5 pass som har varit är bockade. Planen har 18 pass.' && lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }) === 'Inget av de 4 pass som har varit är bockat. Planen har 18 pass.' && lage({ gjorda: 3, varit: 5, gjordaVarit: 2 }) === '2 av de 5 pass som har varit är bockade. Planen har 18 pass.', [lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }), lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }), lage({ gjorda: 3, varit: 5, gjordaVarit: 2 })]);
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i

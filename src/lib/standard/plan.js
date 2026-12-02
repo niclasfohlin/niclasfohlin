@@ -4832,7 +4832,11 @@ export function passensLage(s) {
   if (!s.varit) return `Inget pass har varit än. Planen har ${s.planerade} pass.`;
   if (!s.gjorda) return `Inga pass är bockade än. Planen har ${s.planerade} pass.`;
   if (s.slut) return `${s.gjorda} av ${s.planerade} pass är bockade som genomförda.`;
-  return `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade. Planen har ${s.planerade} pass.`;
+  // Ett pass som har varit, eller alla, säger det utan "1 av de 1" (användbarhetsprovet inför 1.0).
+  const rest = `Planen har ${s.planerade} pass.`;
+  if (s.gjordaVarit === s.varit) return `${s.varit === 1 ? 'Passet som har varit är bockat.' : `Alla ${s.varit} pass som har varit är bockade.`} ${rest}`;
+  if (!s.gjordaVarit) return `${s.varit === 1 ? 'Passet som har varit är inte bockat.' : `Inget av de ${s.varit} pass som har varit är bockat.`} ${rest}`;
+  return `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade. ${rest}`;
 }
 /** Elevens närvaro i en mening: "Var med i 5 av 6 bockade pass." @param {{ narvaro: number | null }} e @param {{ gjorda: number }} s */
 export const narvaronText = (e, s) => `Var med i ${e.narvaro} av ${e.passen ?? s.gjorda} bockade pass.`;
