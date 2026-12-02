@@ -1212,6 +1212,11 @@ if (tsMp) {
     const sidaLd = readFileSync(join(rot, 'src/pages/metoder/[id]/lar-dig.astro'), 'utf8');
     const relSparr = (lib, sida) => sida.includes('larDigData(m.id, m.data as Um, await relateradeMetoder(m.data))') && lib.includes('...relaterade.map((r) => ({ namn: r.titel, adress: r.href, versal: true }))');
     ska('K-639: metoderna som metoden hör ihop med är länkar i Lär dig metodens texter', relSparr(libLardig, sidaLd) && !relSparr(libLardig, sidaLd.replace(', await relateradeMetoder(m.data)', '')) && s.sakernasText('Den som behöver mer stöd får Textsamtal i grupp.', [{ namn: 'Textsamtal i grupp', adress: '/stodundervisning/textsamtal-i-grupp', versal: true }], (x, t) => `[${t}](${x.adress})`, (t) => t) === 'Den som behöver mer stöd får [Textsamtal i grupp](/stodundervisning/textsamtal-i-grupp).');
+    // K-694: i en metod där läraren läser delarna under vecka 1, som Formativ bedömning, står Läs in dig också i stegets första
+    // vecka, ur samma byggsten som under Före. Prövat åt andra hållet.
+    const vecka1Sparr = (ld, lib) => ld.includes("${data.lasvag.vecka1 && v.nr === 1 ? lasvagenHtml() : ''}") && (ld.match(/lasvagenHtml\(\)/g) ?? []).length === 2 && lib.includes('...(nar !== SLAGENS_FORM.lektionsforlopp.lasning ? { vecka1: true as const } : {})');
+    const formativ = allaUm.find((d) => d.titel === 'Formativ bedömning');
+    ska('K-694: Läs in dig i stegets första vecka när läraren läser under vecka 1', s.slagensOrd(formativ).lasning !== s.SLAGENS_FORM.lektionsforlopp.lasning && s.slagensOrd(eu).lasning === s.SLAGENS_FORM.lektionsforlopp.lasning && vecka1Sparr(ldEtikett, libLardig) && !vecka1Sparr(ldEtikett.replace("${data.lasvag.vecka1 && v.nr === 1 ? lasvagenHtml() : ''}", ''), libLardig));
     // K-690: en post i Läs mer ur referenslistan har året, som på metodens sida. Prövat åt andra hållet.
     const arSparr = (lib) => lib.includes('const ar = x.ar ? Number(x.ar) : Number(/\\((\\d{4})\\)/.exec(strang(k?.text))?.[1]) || undefined;') && lib.includes('...(ar ? { ar } : {})');
     ska('K-690: Läs mer har året ur referensen', arSparr(libLardig) && !arSparr(libLardig.replace('...(ar ? { ar } : {})', "...(x.ar ? { ar: Number(x.ar) } : {})")) && Number(/\((\d{4})\)/.exec('Rosenshine, B. (2012). Principles of instruction.')?.[1]) === 2012);

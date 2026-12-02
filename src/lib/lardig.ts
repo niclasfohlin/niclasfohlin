@@ -2,7 +2,7 @@
 // visar ur metodens fil, som JSON till sidans skript (src/scripts/lardig.ts), och bygget stannar på en metod vars plan inte
 // går att räkna. Motorn och allt som räknar står i standarden (src/lib/standard/plan.js, under Lär dig metoden), och
 // formen och faserna i underlag/prov/metoder/PLANERA-LAGRET.md och riggens standard för undervisningsmetoder, avsnitt 16.
-import { arbetslagetsMoten, arForstaLektionen, dagAv, forstaHelaLektionen, forstaLektionensForm, lasvagen, metodensVarianter, metodIVarianten, planensStart, rentText, slagensOrd, slugAv, somLista, variantensAnkare, variantensForm } from './standard/index.js';
+import { arbetslagetsMoten, arForstaLektionen, SLAGENS_FORM, dagAv, forstaHelaLektionen, forstaLektionensForm, lasvagen, metodensVarianter, metodIVarianten, planensStart, rentText, slagensOrd, slugAv, somLista, variantensAnkare, variantensForm } from './standard/index.js';
 import { lagretI, materialetsNamn, metodensAdress, stegetsAnkare, UM_NAMN, utfalletsAnkare, undervisningsmetodensSaker, type Um } from './undervisningsmetod';
 import type { Lagret } from './standard/index.js';
 import { metodensStrukturer, metodensKortAdress, ALLA_KORTENS_ADRESS, kortensVersion, allaKortensAntal, allaKortensStorlek, TVA_PA_A4 } from './strukturer';
@@ -57,7 +57,8 @@ export interface LarDigData {
   /** Metodens saker som en text kan nämna, med adressen: bladen och affischerna i Materialet för klassen, lektionskortet och mallarna. Checklistan länkar dem (sakdelar i standarden). */
   saker: { namn: string; versal?: boolean; forst?: boolean; adress: string }[];
   /** Läsvägen i metoden, med ankarna på metodens sida. */
-  lasvag: { delar: { namn: string; adress: string }[]; minuter: number; nar: string };
+  /** vecka1 när läraren läser delarna under vecka 1, efter metodens slag (slagensOrd), så att stegets första vecka har läsvägen. */
+  lasvag: { delar: { namn: string; adress: string }[]; minuter: number; nar: string; vecka1?: true };
   /** Verktyget Innehåll i Före (K-795; Niclas 2026-11-15: ”det alltid bör rekommenderas i Lär dig metoden, i Före, för att
    *  tänka till om innehållet på lektionen”): riggens mening, de fem frågorna och den sista ur rutan Börja här, mallen och kortet
    *  till verktyget, ur verktygets rot (src/lib/innehallsverktyg.ts), lika i alla metoder. */
@@ -185,7 +186,7 @@ function larDigDataFor(id: string, d: Um, relaterade: { titel: string; href: str
     // Metoderna som metoden hör ihop med är saker med sin titel, som på metodens sida och i lathunden (K-639).
     saker: [...undervisningsmetodensSaker(d, id, { ...sakernasFiler(id, d), strukturer: metodensStrukturer(d, strang(d.titel)) }), ...[...new Map([...metodensCentrala(d), ...namndaVerktyg(JSON.stringify(d))].map((c) => [c.id, c])).values()].map((c) => ({ namn: c.namn, adress: c.adress, versal: true })), ...relaterade.map((r) => ({ namn: r.titel, adress: r.href, versal: true }))],
     verktyg: metodensCentrala(d).map((c) => ({ namn: c.namn, knapp: c.knapp ?? c.namn, adress: c.adress })),
-    lasvag: (() => { const l = lasvagen(d); return { delar: l.delar.map((x) => ({ namn: x.namn, adress: `${sida}#${x.ankare}` })), minuter: l.minuter, nar: slagensOrd(d).lasning }; })(),
+    lasvag: (() => { const l = lasvagen(d), nar = slagensOrd(d).lasning; return { delar: l.delar.map((x) => ({ namn: x.namn, adress: `${sida}#${x.ankare}` })), minuter: l.minuter, nar, ...(nar !== SLAGENS_FORM.lektionsforlopp.lasning ? { vecka1: true as const } : {}) }; })(),
     innehall: {
       text: INNEHALL.fore,
       fragor: INNEHALL.fragor.map((f) => ({ nr: f.nr, fraga: f.fraga, kort: f.kort, adress: `${INNEHALLETS_ADRESS}#${fragansAnkare(f)}` })),
