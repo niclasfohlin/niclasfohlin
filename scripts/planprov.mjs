@@ -159,6 +159,16 @@ if (tsMp) {
   ska('länken åt båda hållen', tillbaka && s.kodaVal(tillbaka.val, { id: tillbaka.id, visa: tillbaka.visa }) === lank, [lank, tillbaka]);
   ska('länken har inget namn', !/namn|2B/.test(lank));
   for (const trasig of ['', '#', '#s=2026-02-30&d=135&l=6', '#s=2026-11-02&d=9&l=6', '#s=2026-11-02&d=135&l=0', '#s=2026-11-02&d=135&l=999', '#lista=bas-1']) ska(`trasig länk "${trasig}"`, s.lasVal(trasig) === null);
+  // M13 (K-850): förslaget börjar inte mitt i jul och nyår eller i sommarlovet, ur samma rot som i Lär dig metoden, och en ny
+  // plan har loven som läraren redan har valt i sina andra planer och som inte har varit. Förlängningens uppehåll är inga lov.
+  {
+    const lagringskod = readFileSync(join(rot, 'src/scripts/insatser-lagring.ts'), 'utf8'), sidkod = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    const loven = s.lovenUrPlanerna([{ ...val, lov: ['2026-44', '2026-52', '2026-53'] }, { ...val, lov: ['2026-52', '2027-09', 'x'], uppehall: ['2027-09'] }, null, undefined, { ...val }], '2026-11-18');
+    ska('M13: förslaget börjar efter jul och nyår och efter sommarlovet, och en ny plan har loven ur lärarens andra planer', s.forval(tsMp, '2026-12-21').start === '2027-01-11' && s.forval(tsMp, '2026-12-14').start === '2027-01-11' && s.forval(tsMp, '2026-12-07').start === '2026-12-14' && s.forval(tsMp, '2027-01-04').start === '2027-01-11' && s.forval(tsMp, '2027-06-21').start === '2027-08-16' && s.forval(tsMp, '2026-10-28').start === '2026-11-02'
+      && s.forbiLangaLov('2026-12-28') === '2027-01-11' && s.forbiLangaLov('2026-11-02') === '2026-11-02' && s.larDigetsForval(tsMp, '2026-12-11').start >= '2027-01-11' && loven.join() === '2026-52,2026-53' && s.forval(tsMp, '2026-11-18', loven).lov.join() === '2026-52,2026-53' && s.forval(tsMp, '2026-11-18').lov.length === 0 && s.lovenUrPlanerna([], '2026-11-18').length === 0
+      && s.planera(tsMp, s.forval(tsMp, '2026-12-07', ['2026-51', '2026-52', '2026-53', '2027-01'])).forstaPass === '2027-01-11'
+      && /export const sparadeLov = \(idag: string\): string\[\] => lovenUrPlanerna\(lasPlaner\(\)\.planer\.map\(\(p\) => lasVal\(p\.val\)\?\.val\), idag\);/.test(lagringskod) && /const nyAktiv = \(val: Val = forval\(mp, idag, sparadeLov\(idag\)\)/.test(sidkod) && !/iJulen\(start\) \|\| iJulen\(plusDagar\(start, 4\)\)/.test(readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8')), [s.forval(tsMp, '2026-12-21').start, s.forval(tsMp, '2027-06-21').start, loven, s.larDigetsForval(tsMp, '2026-12-11').start]);
+  }
   // M11: startdatumets gränser står i en rot, som länken och fältet för första dagen i båda lagren läser, så att sidan aldrig
   // sparar ett datum som länken sedan inte läser. Ingen annan fil i modulen skriver gränserna.
   {

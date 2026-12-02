@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, lovenUrPlanerna, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -374,6 +374,12 @@ export function andraPlanerna(fn: (p: SparadPlan) => SparadPlan): boolean {
   const planer = lasPlaner().planer, nya = planer.map(fn);
   return nya.some((p, i) => p !== planer[i]) ? skrivPlaner(nya) : true;
 }
+
+/**
+ * Lovveckorna i lärarens sparade planer som inte har varit, till en ny plans förval (lovenUrPlanerna i standarden; Planera 1.0,
+ * M13: en ny plan mindes inte loven från den förra). En lagring som inte går att läsa ger inga.
+ */
+export const sparadeLov = (idag: string): string[] => lovenUrPlanerna(lasPlaner().planer.map((p) => lasVal(p.val)?.val), idag);
 
 /** Ett nytt id för en plan, sex tecken. Det står i länken, så att samma plan känns igen på en annan enhet. */
 export const nyttId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');

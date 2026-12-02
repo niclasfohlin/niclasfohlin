@@ -188,6 +188,7 @@ Det som händer en lärare med en grupp under en insats, på ett ställe. Planpr
 | S46 | Läraren skriver ett år långt bort i fältet för första dagen, i Planera insatsen eller Lär dig metoden | `M11: startdatumets gränser i en rot, som länken och fältet för första dagen i båda lagren läser` |
 | S47 | Ett pass behöver längre tid än planens pass för det eleverna fyller i, som gruppreflektionen varannan vecka, och läraren hämtar kalenderfilen | `M9: passen som behöver längre tid än planens pass, ur metodens fält, i planens ruta och med sin längd i kalendern`; `M15: passets längd i planen ur en rot`; `kalenderfilen har ett pass som behöver längre tid med sin längd, och säger det` |
 | S48 | Läraren öppnar sammanställningen på morgonen en dag med ett pass senare samma dag | `M12: dagens pass har varit när det är bockat, och annars först i morgon`; `sammanställningen räknar passen` |
+| S49 | Läraren gör en ny plan veckan före jul, eller har redan valt skolans lov i en annan plan | `M13: förslaget börjar efter jul och nyår och efter sommarlovet, och en ny plan har loven ur lärarens andra planer` |
 
 ## Agenterna och uppdragen
 
@@ -374,6 +375,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Lär dig metoden: lärarens väg, listan med klasserna och kommentarernas längd, Före och ett steg till | `forlangSteget`, `larDigetsForval`, `FORE_VECKOR`, `EFTER_STEGEN_VAR`, `KLASSLISTANS_LANGD`, `KLASSENS_NAMN`, `KOMMENTARENS_LANGD`, `KLASSNOTENS_LANGD` och `regelnIOrd` |
 | Det som är infört, i båda samlingarna, och det senaste | `infordaDatum` och `sistaInfort` |
 | Skolveckan, måndag till fredag, och dess söndag, om den har varit, en period i ord, veckan efter planen förbi lov, veckorna att trycka som lov och påminnelsen om jul och nyår i båda lagren | `skolveckan`, `skolveckanHarVarit`, `skolveckansText`, `periodensText`, `forstaSkolveckanEfter`, `mandagarna`, `iSommarlovet`, `lovveckornaAttValja`, `iJulen`, `julveckorna` och `julensText` |
+| Förslagets första dag förbi jul och nyår och sommarlovet, i båda lagren, och loven ur lärarens andra planer till en ny plans förval | `forbiLangaLov` och `lovenUrPlanerna` |
 | Följderna i en lista, som pass 1–3, veckorna 1–2 och kalenderveckorna v. 48–49 | `foljderna` |
 | Dagen ur ett datum i en metods fil | `dagAv` |
 | Regeln som gällde i en vecka på linjen, och om linjen ritas | `regelnIVeckan` och `linjenRitas` |

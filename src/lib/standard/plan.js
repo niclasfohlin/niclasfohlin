@@ -1481,9 +1481,7 @@ export const FORE_VECKOR = 3;
 export const larDigetsForval = (mp, idag) => {
   // Förslaget hoppar över jul och nyår och sommarlovet, som sidan själv varnar för (granskaren 2026-11-08: öppnad 11 december
   // föreslog sidan måndag 28 december; K-746).
-  let start = plusDagar(mandagen(idag), 7 * FORE_VECKOR);
-  for (let i = 0; i < 12 && (iJulen(start) || iJulen(plusDagar(start, 4)) || iSommarlovet(start)); i++) start = plusDagar(start, 7);
-  return larDigetsStart({ ...forval(mp, idag) }, start);
+  return larDigetsStart({ ...forval(mp, idag) }, forbiLangaLov(plusDagar(mandagen(idag), 7 * FORE_VECKOR)));
 };
 /**
  * Valen med dagen läraren väljer som första lektionen: dagarna rymmer dagens veckodag, i stället för den första av förvalets
@@ -2349,18 +2347,30 @@ export function forvaldLangd(mp, borja = 1) {
 
 /**
  * Planens förval: första passet nästa måndag, metodens minsta antal pass i veckan på jämnt fördelade dagar, och längden
- * som når progressionens sista steg (forvaldLangd).
+ * som når progressionens sista steg (forvaldLangd). Förslaget börjar inte mitt i jul och nyår eller i sommarlovet, utan
+ * veckan efter (forbiLangaLov, samma rot som i Lär dig metoden; Planera 1.0, M13, sajtens K-850: en plan gjord 21 december
+ * föreslog första passet 28 december). Med lärarens lov ur de andra planerna (lovenUrPlanerna) har förslaget dem från början,
+ * så att en ny plan minns loven från den förra.
  * @param {Metodplan} mp
  * @param {string} idag
+ * @param {string[]} [lov] lovveckorna som läraren redan har valt i andra planer
  * @returns {Val}
  */
-export function forval(mp, idag) {
+export function forval(mp, idag, lov = []) {
   const ganger = Math.min(5, Math.max(1, mp.takt.min));
   // Räknar läraren veckan före start om en elev (K-815) börjar planen en vecka senare, så att hela den veckan är kvar att räkna
   // (användbarheten 2026-11-23: Före hamnade i veckan där läraren planerade).
   const raknasFore = (mp.skattningar ?? []).some((s) => s.vem === 'eleven' && s.fore !== undefined);
-  return { start: plusDagar(mandagen(idag), raknasFore ? 14 : 7), dagar: FORVALDA_DAGAR[ganger], langd: forvaldLangd(mp), lov: [], upprepa: [], flytta: {}, stryk: [] };
+  return { start: forbiLangaLov(plusDagar(mandagen(idag), raknasFore ? 14 : 7)), dagar: FORVALDA_DAGAR[ganger], langd: forvaldLangd(mp), lov: Array.isArray(lov) ? [...lov] : [], upprepa: [], flytta: {}, stryk: [] };
 }
+/**
+ * Lovveckorna som läraren har valt i sina planer och som inte har varit, till en ny plans förval: skolans lov är desamma i
+ * alla lärarens planer, så en ny plan börjar med dem (M13). Förlängningens uppehåll är inga lov och följer inte med.
+ * @param {(Val | null | undefined)[]} valen valen i lärarens sparade planer
+ * @param {string} idag
+ * @returns {string[]}
+ */
+export const lovenUrPlanerna = (valen, idag) => [...new Set(valen.flatMap((v) => (v?.lov ?? []).filter((k) => /^\d{4}-\d{2}$/.test(k) && !(v?.uppehall ?? []).includes(k))))].filter((k) => k >= veckonyckel(mandagen(idag))).sort();
 
 /**
  * Dagarna som gällde före ett byte av dagar mitt i insatsen (sajtens K-546): för varje byte bytets dag, dagarna före den
@@ -2718,7 +2728,7 @@ function planen(mp, val, upptagna, helPlan) {
         if (forsta) datum = mandagen(forsta.datum);
         let iLovet = false;
         for (let i = 0; i < 60; i++) {
-          const langtLov = iJulen(datum) || iJulen(plusDagar(datum, 4)) || iSommarlovet(datum);
+          const langtLov = iLangtLov(datum);
           if (langtLov) iLovet = true;
           else if (iLovet) break;
           datum = plusDagar(datum, 7);
@@ -4174,6 +4184,13 @@ export const iSommarlovet = (datum) => { const v = isoVecka(datum).vecka; return
  * @param {string} datum
  */
 export const iJulen = (datum) => { const [, m, d] = delar(datum); return (m === 12 && d >= 21) || (m === 1 && d <= 6); };
+/** Ligger skolveckan med måndagen i ett långt lov: jul och nyår, också när bara veckans fredag gör det, eller sommarlovet? @param {string} mandag */
+const iLangtLov = (mandag) => iJulen(mandag) || iJulen(plusDagar(mandag, 4)) || iSommarlovet(mandag);
+/**
+ * Första måndagen från och med en måndag som inte ligger i ett långt lov, till förslagets första dag i båda lagren (forval och
+ * larDigetsForval) och till nästa termin i planen. @param {string} mandag
+ */
+export const forbiLangaLov = (mandag) => { let m = mandag; for (let i = 0; i < 12 && iLangtLov(m); i++) m = plusDagar(m, 7); return m; };
 /** Kalenderveckorna vid jul och nyår bland dagarna som inte har varit: ["v. 52", "v. 53"]. @param {string[]} dagar @param {string} idag */
 export const julveckorna = (dagar, idag) => [...new Set(dagar.filter((d) => iJulen(d) && d >= idag).map((d) => kalendervecka(isoVecka(d).vecka)))];
 /**

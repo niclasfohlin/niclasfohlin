@@ -144,6 +144,8 @@ export declare const mandagarna: (fran: string, till: string) => string[];
 /** Är veckan i sommarlovet. */
 export declare const iSommarlovet: (datum: string) => boolean;
 export declare const iJulen: (datum: string) => boolean;
+/** Första måndagen från och med en måndag som inte ligger i jul och nyår eller i sommarlovet, till förslagets första dag. */
+export declare const forbiLangaLov: (mandag: string) => string;
 export declare const julveckorna: (dagar: string[], idag: string) => string[];
 export declare const julensText: (veckor: string[], vad: string, plats: string) => string;
 /** Veckorna som går att trycka som lov. */
@@ -276,7 +278,9 @@ export declare function stodetsPlats(d: Record<string, any>, mer: string | undef
 export declare const skattningensBlad: <B extends { nr: number; rubrik: string; google?: string }>(d: { pabordet?: B[] }, namn: string) => B | undefined;
 /** Metodens fil utan planens fält (`plan`, uppföljningens `tid`, progressionens `taggar` och `rubrik`), som bara planens sida läser. */
 export declare function utanPlanensFalt<T extends Record<string, any>>(d: T): T;
-export declare function forval(mp: Metodplan, idag: string): Val;
+export declare function forval(mp: Metodplan, idag: string, lov?: string[]): Val;
+/** Lovveckorna som läraren har valt i sina planer och som inte har varit, till en ny plans förval. */
+export declare const lovenUrPlanerna: (valen: (Val | null | undefined)[], idag: string) => string[];
 /** Planens längd som förval: så många veckor att gruppen når progressionens sista steg, när det ryms i perioden. */
 export declare function forvaldLangd(mp: Metodplan, borja?: number): number;
 /** Planens första måndag: startveckan, eller nästa vecka när ingen vald dag är kvar i den. */
