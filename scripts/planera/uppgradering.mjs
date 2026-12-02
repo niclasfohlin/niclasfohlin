@@ -35,7 +35,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fallenI, fallets, fastTid, felet, foljerFranBorjan, laddaRotterna, lasMetoderna, PLANERAD, skillnader, urvalet } from './baslinje.mjs';
 
 const rot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -166,9 +166,31 @@ function listan(R, p, idag) {
   const { lagring } = R, status = lagring.statusAv(p, idag), lage = lagring.lageAv(p, idag);
   return { status: lagring.STATUSNAMN[status], lage: lage.text, vecka: lage.vecka ?? null, namn: lagring.planensNamn(p), adress: lagring.planensAdress(p, lage.vecka) };
 }
+/**
+ * Fakta i utfallet, det som jämförs mellan den utlagda och den nya koden: valen, planens veckor och pass med datum och nummer,
+ * läget, uppföljningens tillfällen, sammanställningens tal, skattningar och närvaro, och det listorna vet om planen. Texterna
+ * jämförs inte här, eftersom en lagning får ändra en formulering; de granskas i baslinjens jämförelse (baslinje.mjs --jamfor)
+ * av den som lagar. Provet ska visa att lärarnas data öppnas med allt och att det som räknas ur dem är detsamma (Niclas
+ * 2026-12-02: "deras data får inte bli korrupt"). Ett fel i en text som den utlagda koden inte kan räkna, som en rot som har
+ * kommit till sedan, stör då inte jämförelsen av fakta.
+ */
+const FAKTA = {
+  stodundervisning: { val: true, plan: true, laget: ['veckan', 'nastaPass', 'nastaObockade', 'bockadeFore', 'slut', 'avslutad', 'sistaDag', 'mitt', 'dagar', 'minuter', 'hogstaPassnr'], uppfoljning: ['tillfallen', 'medDatum'], sammanstallning: ['tal', 'skattningar', 'narvaron'], lagring: ['status', 'veckan', 'schema', 'bockade'], listan: ['status', 'vecka'] },
+  metoder: { val: true, plan: true, laget: ['fas', 'vecka', 'lage', 'nu', 'steg', 'mitt', 'sistaInfort', 'spann'], sammanstallning: ['tal'], lagring: ['status', 'veckan', 'schema'], listan: ['status', 'vecka'] },
+};
+const fakta = (bild, samling) => {
+  if (!bild || typeof bild !== 'object' || bild.fel) return bild;
+  const ut = {};
+  for (const [k, vilka] of Object.entries(FAKTA[samling] ?? FAKTA.stodundervisning)) {
+    const v = bild[k];
+    if (v === undefined) continue;
+    ut[k] = vilka === true || !v || typeof v !== 'object' || v.fel ? v : Object.fromEntries(vilka.filter((x) => x in v).map((x) => [x, v[x]]));
+  }
+  return ut;
+};
 /** Utfallet för ett fall ur en sparad plan: det baslinjen räknar ur valen och det införda, och det listorna säger. */
-async function utfallet(R, samling, post, p, f) {
-  try { return { vad: f.vad, idag: f.idag, ...(await fallets(R, samling, post, somSidan(R, samling, p, f.idag), { pdf: PDF, fall: 'alla', oppet: true })), listan: forsok(() => listan(R, p, f.idag)) }; } catch (e) { return { vad: f.vad, idag: f.idag, ...felet(e) }; }
+async function utfallet(R, B, samling, post, p, f) {
+  try { return { vad: f.vad, idag: f.idag, ...(await B.fallets(R, samling, post, somSidan(R, samling, p, f.idag), { pdf: PDF, fall: 'alla', oppet: true })), listan: forsok(() => listan(R, p, f.idag)) }; } catch (e) { return { vad: f.vad, idag: f.idag, ...felet(e) }; }
 }
 /** Listan med metodens planer en dag: ordningen under Dina insatser och händelserna för planerna som pågår. */
 const listorna = (R, planer) => forsok(() => ({ ordning: [...planer].sort(R.lagring.iTurOrdning(LISTANS_DAG)).map((p) => p.id), pagar: R.lagring.pagaendeHandelser(planer, LISTANS_DAG).map((h) => `${h.id} ${h.path}`) }));
@@ -180,7 +202,7 @@ async function denUtlagdaSparar(Rg, m, alla, mapp) {
   webblasare();
   const fall = {}, poster = {}, utan = {};
   // Läraren gör planen och för in det fallet säger, och sidan sparar den.
-  const { bild, poster: allaPoster } = fallenI(Rg, m, alla, { fall: 'alla' });
+  const { bild, poster: allaPoster } = Bg.fallenI(Rg, m, alla, { fall: 'alla' });
   if (!allaPoster.length) utan.metoden = bild.metoden?.fel ?? 'Metoden har inga fall.';
   for (const post of allaPoster) {
     if (post.fel) { utan[post.nyckel] = post.fel.fel; continue; }
@@ -196,7 +218,7 @@ async function denUtlagdaSparar(Rg, m, alla, mapp) {
   const listor = listorna(Rg, Object.values(lasta));
   // Utfallet, ur planen som den utlagda koden själv läser den ur lagringen.
   for (const [nyckel, f] of Object.entries(fall)) {
-    f.bild = await utfallet(Rg, m.samling, poster[nyckel].post, lasta[f.id], f);
+    f.bild = await utfallet(Rg, Bg, m.samling, poster[nyckel].post, lasta[f.id], f);
     // Sammanhanget som de avsedda skillnaderna prövas mot: är nästa pass bockat, och vilka pass är bockade.
     f.sammanhang = forsok(() => {
       const x = somSidan(Rg, m.samling, lasta[f.id], f.idag), plan = s.planera(poster[nyckel].post.g.mp, x.val), gjorda = x.foljd?.gjorda ?? [];
@@ -333,13 +355,13 @@ async function denNyaLaser(Rn, Rg, m, allaNya, mapp, nyMapp) {
       if (femte.length) iFallet(nyckel, 'planen sparad igen av den nya sidan', [`Kopians pass har fått dagen före flytten: ${femte.join(', ')}`], 'kopians femte värde');
       if (andra.length) iFallet(nyckel, 'planen sparad igen av den nya sidan', [`Nya fält, som inte tar bort något: ${andra.join(', ')}`], 'nya fält');
     }
-    const ny = await utfallet(Rn, m.samling, post, p, f);
+    const ny = await utfallet(Rn, Bn, m.samling, post, p, f);
     bilder[nyckel] = ny;
     const rensad = structuredClone(ny), sammanhang = { samling: m.samling, nastaBockat: false, bockade: [], ...(f.sammanhang?.fel ? {} : f.sammanhang) };
     // Passet som den nya koden ska säga, ur dess egen rot.
     sammanhang.vantat = forsok(() => { const x = somSidan(Rn, m.samling, p, f.idag); return m.samling === 'metoder' ? null : Rn.s.nastaObockade(Rn.s.planera(post.g.mp, x.val), f.idag, (y) => (x.foljd?.gjorda ?? []).includes(Rn.s.passetsDag(y))).pass?.nr ?? null; });
     for (const a of AVSEDDA.filter((x) => x.gor)) { const fore = structuredClone(rensad), antal = forsok(() => a.gor(f.bild, rensad, sammanhang)); if (antal > 0) iFallet(nyckel, 'utfallet', VISA_AVSEDDA ? skillnader(rensad, fore).flatMap((x) => [x.vag, ...x.rader.map((r) => `  ${r}`)]) : [`${antal} ställen`], a.namn); }
-    for (const d of skillnader(f.bild, rensad)) {
+    for (const d of skillnader(fakta(f.bild, m.samling), fakta(rensad, m.samling))) {
       const a = AVSEDDA.find((x) => x.vag && x.vag.test(d.vag) && (!x.metod || x.metod.test(m.id)) && (!x.fall || x.fall.test(nyckel)));
       iFallet(nyckel, `utfallet${d.vag ? `, ${d.vag}` : ''}`, d.rader, a?.namn);
     }
@@ -362,6 +384,13 @@ async function denNyaLaser(Rn, Rg, m, allaNya, mapp, nyMapp) {
 // ---------- Körningen ----------
 
 const commit = hamtaUtlagd();
+// Baslinjens funktioner i den version som skrevs mot den utlagda koden räknar dess utfall, och skriptet som det är nu den nya
+// kodens, så att en rot som en lagning har lagt till, och som baslinjen nu läser, inte får den utlagda koden att kasta. Versionen
+// står i BASLINJEN_FOR_UTLAGDA och flyttas fram när det utlagda flyttas fram (K-851).
+const BASLINJEN_FOR_UTLAGDA = '7a9ed84c';
+const Bg = await (async () => { const fil = join(UTLAGD, 'scripts', 'planera', 'baslinje-utlagd.mjs'); writeFileSync(fil, `${git(['show', `${BASLINJEN_FOR_UTLAGDA}:scripts/planera/baslinje.mjs`])}
+`); return import(pathToFileURL(fil).href); })();
+const Bn = { fallenI, fallets };
 const Rg = await laddaRotterna(UTLAGD), Rn = await laddaRotterna(rot);
 const utlagda = lasMetoderna(UTLAGD), nya = lasMetoderna(rot);
 const metoder = urvalet(Rg, utlagda).filter((m) => !bara || bara.includes(m.id));
