@@ -489,13 +489,13 @@ async function stodetsBild(R, id, d, alla, o) {
  * Sidans data ur metodens fil, det som larDigDataFor i src/lib/lardig.ts ger sidan, för de fält som rötterna läser: tiden,
  * perioden, stegen, uppföljningen, lärarens skattningar, planens rader, rutinerna, startens namn, mötets frågor och lagret.
  */
-export function larDigetsUnderlag(R, id, d) {
+export function larDigetsUnderlag(R, id, d, variant) {
   const { s } = R;
   const strang = (x) => (typeof x === 'string' ? x : '');
   const lagret = s.lagretAv(d, R.lagret[id]);
   const mote = s.arbetslagetsMoten(d)?.moten.find((x) => x.id === 'mote-2');
   return {
-    id, titel: d.titel, uppdaterad: s.dagAv(d.uppdaterad), forstaLektionen: s.forstaLektionensForm(d).namn, forstaVeckan: s.forstaVeckansNamn(d), startNamn: s.planensStart(d), ...(s.forstaHelaLektionen(d) ? { forstaHela: s.forstaHelaLektionen(d) } : {}), tid: d.tid, period: d.period,
+    id, titel: d.titel, uppdaterad: s.dagAv(d.uppdaterad), forstaLektionen: s.forstaLektionensForm(d).namn, startNamn: s.planensStart(d, variant), ...(s.forstaHelaLektionen(d) ? { forstaHela: s.forstaHelaLektionen(d) } : {}), tid: d.tid, period: d.period,
     progression: { rader: s.somLista(d.progression?.rader).map((r) => ({ vecka: String(r?.vecka ?? ''), rubrik: strang(r?.rubrik), ...(r?.led ? { led: strang(r.led) } : {}), fokus: strang(r?.fokus) || undefined, eleverna: strang(r?.eleverna) || undefined, roll: strang(r?.roll) || undefined, vidare: strang(r?.vidare) || undefined, fraga: strang(r?.fraga) || undefined })) },
     uppfoljning: { rader: s.somLista(d.uppfoljning?.rader).map((r) => ({ ...(r?.id ? { id: String(r.id) } : {}), nar: strang(r?.nar), tid: strang(r?.tid), vad: strang(r?.vad) })) },
     skattningar: s.somLista(d.plan?.skattningar).filter((x) => x?.vem === 'lararen').map((x) => ({ namn: strang(x.namn), vem: 'lararen', rad: strang(x.rad), ...(x.text ? { text: strang(x.text) } : {}), skala: { fran: Number(x.skala?.fran), till: Number(x.skala?.till) }, regler: s.somLista(x.regler).map((r) => ({ om: strang(r?.om), rad: strang(r?.rad) })) })),
@@ -550,7 +550,7 @@ async function larDigetsFall(R, data, mp, f, o) {
       return [
         `${v.namn.Text} · ${v.efter ? 'efter stegen' : `steg ${st.nummer(v)} av ${st.antal}${st.sista(v) ? ' (sista)' : ''}, ${rubrikerna[st.rad(v)] ?? ''}${v.gang ? ', en vecka till' : ''}`}`,
         pv ? `Gick det? ${s.fragarGickDet(plan, pv) ? `frågas: ${stegRad(pv)?.fraga ?? ''}` : `frågas i ${s.planveckansNamn(plan, s.stegetsSistaVecka(plan, pv) ?? pv).text}`}${svar ? ` · svar: ${s.gickDetSvaret(stegRad(pv)?.fraga, svar)} ${s.gickDetsFoljd(plan, v.mandag, svar, rubrikerna, s.harInfortEfter(foljd, v.mandag, plan), !!data.utanUpprepa)}` : ''}` : '',
-        passen.length ? `Planens rader: ${passen.map((p) => `${/^första lektionen$/i.test(p.nar.trim()) ? data.forstaVeckan : s.stor(p.nar)}${p.kort ? `: ${p.kort}` : ''}`).join(' | ')}` : '',
+        passen.length ? `Planens rader: ${passen.map((p) => s.passetsEtikett(p, data.startNamn)).join(' | ')}` : '',
         veckans.length ? `Uppföljning: ${veckans.map((x) => uppfNar(x.rad, x.typ === 'vecka' || x.typ === 'intervall' || x.typ === 'sista-veckan' ? s.skolveckansText(v.mandag) : s.dagText(x.tillfallen.find((t) => t.vecka === v.nr).datum))).join(' | ')}` : '',
         data.lagret && veckansStallen(v).length ? (() => {
           const sk = s.lagretsSkala({ ...data.lagret, minuter }, veckansStallen(v)), forra = !v.efter && v.nr > 1 ? plan.veckor[v.nr - 2] : undefined;
@@ -654,11 +654,11 @@ async function larDigetsBild(R, id, d, o) {
   bild.fall = {};
   for (const { v, i } of omgangar) {
     const led = v && i ? `variant-${v.id}/` : '';
-    const g = forsok(() => { const data = larDigetsUnderlag(R, id, i ? s.metodIVarianten(d, v.id) : d); const ut = s.larDigetsMetodplan(data); if (!ut.plan) throw new Error(`Metodens plan går inte att läsa: ${ut.fel.join(' ')}`); return { data, mp: ut.plan }; });
+    const g = forsok(() => { const data = larDigetsUnderlag(R, id, i ? s.metodIVarianten(d, v.id) : d, i ? v : undefined); const ut = s.larDigetsMetodplan(data); if (!ut.plan) throw new Error(`Metodens plan går inte att läsa: ${ut.fel.join(' ')}`); return { data, mp: ut.plan }; });
     if (g.fel) { bild.fall[`${led}metoden`] = g; continue; }
     const m = delar({
       metodplan: () => g.mp,
-      start: () => `${g.data.startNamn} · ${g.data.forstaLektionen} · ${g.data.forstaVeckan}${g.data.forstaHela ? ` · ${JSON.stringify(g.data.forstaHela)}` : ''}`,
+      start: () => `${g.data.startNamn} · ${g.data.forstaLektionen}${g.data.forstaHela ? ` · ${JSON.stringify(g.data.forstaHela)}` : ''}`,
       stegen: () => g.data.progression.rader.map((r) => `${r.vecka} · ${s.veckansRubrik(r, { vecka: false, nummer: false })} · ${r.fraga ?? ''}`),
       uppfoljning: () => g.data.uppfoljning.rader.map((r) => `${r.id ?? ''} · ${r.nar} · ${r.tid} · ${JSON.stringify(s.tolkaTid(r.tid))}`),
       planensRader: () => g.data.passen.map((p) => `${p.nar} · ${JSON.stringify(s.variantensNar(p.nar))}`),

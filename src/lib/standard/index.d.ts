@@ -385,12 +385,14 @@ export declare const larDigetsForval: (mp: Metodplan, idag: string) => Val;
 export declare function larDigetsNu(plan: Plan, veckor: LarDigVecka[], idag: string): number | null;
 /** Det som inte kom med när läraren skrev klasserna, i en mening. */
 export declare function klasslistansBesked(text: string): string;
-/** Dagen planen börjar på i Lär dig metoden, efter metodens slag. */
-export declare const planensStart: (d: Record<string, any>) => string;
+/** Dagen planen börjar på i Lär dig metoden, efter metodens slag, och första lektionen i en variant med egna veckor. */
+export declare const planensStart: (d: Record<string, any>, variant?: { progression?: unknown }) => string;
+/** Gäller raden eller tidsschemats variant första lektionen (nar: första lektionen)? */
+export declare const arForstaLektionen: (nar: unknown) => boolean;
+/** Etiketten på planens rad om en lektion i Lär dig metoden: första lektionen med startens namn, och passets korta namn efter ett kolon. */
+export declare const passetsEtikett: (p: { nar: string; kort?: string }, start: string) => string;
 /** Den första hela lektionen när den kommer efter vecka 1, med metodens mening och veckan. */
 export declare function forstaHelaLektionen(d: Record<string, any>): { namn: string; text: string; vecka: number } | null;
-/** Namnet på rutan med planens rad om första lektionen, efter metodens slag. */
-export declare const forstaVeckansNamn: (d: Record<string, any>) => string;
 /** Är två namn på en klass nästan lika, som en rättning. */
 export declare function namnenNastanLika(a: string, b: string): boolean;
 /** Namnlistan, en rot för elevlistan och klasslistan: listan med id ur det läraren skriver, med de lämnade, frågorna och det som inte kom med. */

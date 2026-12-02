@@ -941,9 +941,25 @@ export const planerasRad = (d) => (d?.slag === 'strategier' && d.tidsschema?.rad
 export const planerasNamn = (d) => slagensOrd(d).planera;
 /**
  * Dagen planen börjar på i Lär dig metoden, efter metodens slag: första lektionen, och i strukturerna det första samarbetet,
- * eftersom första hela lektionen kommer senare (granskningen inför lanseringen, F1). @param {Record<string, any>} d
+ * eftersom första hela lektionen kommer senare (granskningen inför lanseringen, F1). En variant med egna veckor börjar med
+ * första lektionen, eftersom klasserna i Äldre med yngre möts först i steg 3 (Samma sak överallt 2026-12-02, P2), en rot för
+ * sidans data och baslinjen. @param {Record<string, any>} d @param {{ progression?: unknown }} [variant] lärarens variant
  */
-export const planensStart = (d) => (/** @type {Record<string, { start: string }>} */ (SLAGENS_FORM)[d?.slag] ?? SLAGENS_FORM.lektionsforlopp).start;
+export const planensStart = (d, variant) => (variant?.progression ? SLAGENS_FORM.lektionsforlopp : /** @type {Record<string, { start: string }>} */ (SLAGENS_FORM)[d?.slag] ?? SLAGENS_FORM.lektionsforlopp).start;
+/**
+ * Gäller en rad i planen eller en variant i tidsschemat första lektionen, `nar: första lektionen`? En rot för mönstret, som
+ * Lär dig metoden, lagret och vägen till måndag läser (rotprovet 2026-12-02, nr 36). @param {unknown} nar
+ */
+export const arForstaLektionen = (nar) => /^första lektionen$/i.test(String(nar ?? '').trim());
+/**
+ * Etiketten på planens rad om en lektion i Lär dig metoden: första lektionen med startens namn efter metodens slag
+ * (planensStart), andra lektioner med radens när, och passets korta namn efter ett kolon: "Första samarbetet med eleverna:
+ * Rollerna och trappan" (Lär dig metoden 2026-12-02 och K-845: veckans rad stod före det korta namnet, "Vecka 1, Träningen:
+ * Rollerna och platserna: Rollerna och trappan", med två kolon, direkt under stegets egen rubrik).
+ * @param {{ nar: string, kort?: string }} p
+ * @param {string} start startens namn (planensStart)
+ */
+export const passetsEtikett = (p, start) => `${arForstaLektionen(p.nar) ? start : stor(p.nar)}${p.kort ? `: ${p.kort}` : ''}`;
 /**
  * Den första hela lektionen när den kommer efter vecka 1, som i strukturerna: namnet, metodens egen mening om den
  * (tidsschemats variant för första lektionen) och veckan meningen nämner först, som Lär dig metoden visar i den veckan. Inget
@@ -953,7 +969,7 @@ export const planensStart = (d) => (/** @type {Record<string, { start: string }>
  */
 export function forstaHelaLektionen(d) {
   const namn = forstaLektionensForm(d).namn;
-  const text = somLista(d?.tidsschema?.varianter).find((/** @type {{ nar?: string }} */ v) => /^första lektionen$/i.test(String(v?.nar ?? '').trim()))?.text;
+  const text = somLista(d?.tidsschema?.varianter).find((/** @type {{ nar?: string }} */ v) => arForstaLektionen(v?.nar))?.text;
   const vecka = Number(/\bvecka[\s⁠]+(\d+)/i.exec(String(text ?? ''))?.[1]);
   return namn !== forstaLektionensForm({}).namn && text && vecka > 1 ? { namn, text: String(text), vecka } : null;
 }
@@ -984,7 +1000,7 @@ export function vagenTillMandag(d) {
   const lista = (/** @type {unknown} */ x) => /** @type {any[]} */ (Array.isArray(x) ? x : x ? [x] : []);
   // En variants längd: minuten där dess sista del slutar.
   const slut = (/** @type {{ delar?: { tid?: string }[] }} */ v) => Math.max(0, ...lista(v.delar).map((x) => Number(/(\d+)\D*$/.exec(String(x.tid ?? '').replace(/\s*min\s*$/, ''))?.[1] ?? 0)));
-  const kort = lista(d.tidsschema?.varianter).filter((v) => !/^första lektionen$/i.test(String(v.nar ?? '').trim()) && lista(v.delar).length).sort((a, b) => slut(a) - slut(b))[0];
+  const kort = lista(d.tidsschema?.varianter).filter((v) => !arForstaLektionen(v.nar) && lista(v.delar).length).sort((a, b) => slut(a) - slut(b))[0];
   return {
     vecka1: meningarna(lista(d.forsta?.text)[0])[0] ?? '',
     kort: kort ? { nar: String(kort.nar), rubrik: stor(String(kort.nar)), ankare: variantensAnkare(kort.nar), minuter: forstaLektionensMinuter(d, kort.nar) } : null,
@@ -1022,13 +1038,6 @@ export function veckansRubrik(r, { vecka = true, nummer = true } = {}) {
   if (!vecka) return `${r.vecka}. ${led ? `${led}: ` : ''}${rubrik}`;
   return led ? `Vecka ${r.vecka}, ${led}: ${rubrik}` : `Vecka ${r.vecka}: ${rubrik}`;
 }
-/**
- * Namnet på rutan med planens rad om första lektionen, i veckan med den i Lär dig metoden: Första lektionen, och i en metod
- * där första hela lektionen kommer senare, som strukturerna, veckans rad i progressionen, "Vecka 1, Klimatet: …", så att
- * vecka 1 inte heter Den första hela lektionen (granskningen inför lanseringen, B5).
- * @param {Record<string, any>} d
- */
-export const forstaVeckansNamn = (d) => (forstaLektionensForm(d).namn === forstaLektionensForm({}).namn || !d.progression?.rader?.[0] ? forstaLektionensForm(d).namn : veckansRubrik(d.progression.rader[0]));
 /** Det svåraste i kort form (hinder.kort), som lathunden visar: risken och vad läraren gör (sajtens K-632, Niclas 2026-10-30). */
 export const HINDRETS_KORT = Object.freeze({ meningar: 2, tecken: 220 });
 /**
