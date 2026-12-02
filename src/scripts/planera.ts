@@ -2792,7 +2792,8 @@ function rakningsruta(s: Sammanstallning, medRegler = true) {
 function oraknadeVeckor(s: Sammanstallning) {
   const rk = s.rakningen;
   const tomma = rk && rakningenHarNagot(rk) ? s.veckor.filter((_, i) => rk.serier.some((x) => x.varden[i] === undefined)) : [];
-  return tomma.length ? `<p class="pl-not">${esc(`${tomma.length === 1 ? 'En vecka' : `${stor(talText(tomma.length))} veckor`} är inte helt räknade: ${uppraknat(tomma.map((v) => String(v.nr)))}.`)}</p>` : '';
+  // Veckorna med sina namn i planen, som en vecka som tas om (svar-rot-fable nr 19: löpnumret sa vecka 5 om Vecka 4 igen).
+  return tomma.length ? `<p class="pl-not">${esc(`${tomma.length === 1 ? 'En vecka är inte helt räknad' : `${stor(talText(tomma.length))} veckor är inte helt räknade`}: ${uppraknat(tomma.map((v) => veckansNamn(v).text))}.`)}</p>` : '';
 }
 // Visa stort: diagrammet och läget i en ruta över hela skärmen, utan namn, regler och knappar, att visa för eleven och
 // vårdnadshavarna.

@@ -1712,6 +1712,8 @@ const DRIFT = [
   [/\.map\(\(?\w*\)? ?=?>? ?veckodagKort(?:\(\w+\))?\)\.join\(/, 'dagarna i planens namn tas med planensDagar(), som säger dagarna före och efter ett byte'],
   // Lagningen av sammanställningen inför Planera 1.0 (svar-rot-fable 2026-12-02, nr 3): närvaron står där roten säger det.
   // Skalorna 1 till 5 ur SKALAN och GANG, och aldrig som tal i en text (svar-rot-fable nr 14).
+  // En vecka med sitt namn i planen, inte med sitt löpnummer, som räknas om när en vecka tas om (svar-rot-fable nr 19).
+  [/String\(v\.nr\)/, 'en vecka skrivs med veckansNamn() eller planveckan(), inte med sitt löpnummer'],
   [/\b(?:av|till) 5\b/, 'skalan för målet tas med SKALAN och skattningenText(), och veckans gång med GANG och gangensText()'],
   [/^(?!.*harNarvaro\().*narvaron(?:Text|Kort)\(\w/, 'elevens närvaro visas när harNarvaro() säger det, så att en elev som kom till i dag inte får "med i 0 av 0 pass"'],
 ];
@@ -1738,7 +1740,8 @@ const drift = (fil, text) => {
 };
 ska('spärren mot drift hittar en vecka, ett datum, en veckodag, ett klockslag, stor bokstav och HTML-skyddet som skrivs ut för sig', drift('x.ts', 'const a = `v. ${n}`;').length === 1 && drift('x.ts', 'const b = `Vecka ${v.innehall}`;').length === 1 && drift('x.ts', "const m = ['januari', 'februari'];").length === 1 && drift('x.ts', 'const c = kalendervecka(n);').length === 0
   && drift('x.ts', "const d = ['Mån', 'Tis'];").length === 1 && drift('x.ts', "const t = String(m).padStart(2, '0');").length === 1 && drift('x.ts', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 1 && drift('x.ts', 'const e = s.replace(/[&<>"]/g, f);').length === 1 && drift('x.ts', "const k = r.split(':')[0];").length === 1 && drift('x.ts', 'const o = [...p].sort((a, b) => (a.datum < b.datum ? -1 : 1));').length === 1 && drift('src/lib/standard/text.js', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 0
-  && drift('x.ts', 'const n = elev && e.narvaro !== null ? narvaronKort(e, s) : "";').length === 1 && drift('x.ts', 'const n = harNarvaro(s, e) ? narvaronKort(e, s) : "";').length === 0);
+  && drift('x.ts', 'const n = elev && e.narvaro !== null ? narvaronKort(e, s) : "";').length === 1 && drift('x.ts', 'const n = harNarvaro(s, e) ? narvaronKort(e, s) : "";').length === 0
+  && drift('x.ts', 'const t = tomma.map((v) => String(v.nr));').length === 1 && drift('x.ts', 'const t = tomma.map((v) => veckansNamn(v).text);').length === 0);
 const driftfynd = MODULENS_FILER.flatMap((f) => drift(f, readFileSync(join(rot, f), 'utf8')));
 // Knappen som öppnar planer, med filfältet och filernas slag under, står i en komponent som planens sidor, bankerna och appens
 // sida läser (OppnaPlaner.astro; Niclas 2026-10-31: "Tänk på en rot. Därför så viktigt för att inte få drift på modulen").
