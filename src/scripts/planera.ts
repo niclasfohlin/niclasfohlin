@@ -1095,7 +1095,7 @@ function renderaSumma() {
   // vecka har varit när dess fredag är förbi, och då varnar planen inte heller för höstlovet i den (skolveckanHarVarit;
   // användbarhetsprovet inför lanseringen, C5: en lördag i v. 44).
   const foreRaknad = !!elevensRakning()?.antal.every((a) => mattVarde(a.namn, FORE_START) !== undefined);
-  const foreVarit = harFore() && !foreRaknad && skolveckanHarVarit(plan.fore.mandag, idag) && plan.forstaPass && plan.forstaPass >= idag ? `Det du gör före första passet hamnar i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}, som redan har varit. Gör det så snart du kan före första passet, eller välj ett senare datum under Från och med${aktiv.sparad ? ' i Ändra planen' : ''}, så hamnar det före det nya första passet.` : '';
+  const foreVarit = harFore() && !foreRaknad && skolveckanHarVarit(plan.fore.mandag, idag) && plan.forstaPass && plan.forstaPass >= idag ? `Det du gör före första passet hamnar i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}, vars skolvecka är slut. Gör det så snart du kan före första passet, eller välj ett senare datum under Från och med${aktiv.sparad ? ' i Ändra planen' : ''}, så hamnar det före det nya första passet.` : '';
   const hostlov = (harFore() && !skolveckanHarVarit(plan.fore.mandag, idag) && isoVecka(plan.fore.mandag).vecka === 44) || (!!extraDatum && extraDatum >= idag && isoVecka(extraDatum).vecka === 44);
   // Räknas veckan före start om en elev, säger planen till när den veckan är vid jul (den kalla testaren 2026-11-23).
   const foreJul = harFore() && elevensRakning()?.fore !== undefined && !skolveckanHarVarit(plan.fore.mandag, idag) && iJulen(plan.fore.mandag);
@@ -1171,7 +1171,8 @@ function renderaVeckor() {
   }
   // Före första passet först, med det som görs då (Opus och Sonnet 2026-10-24).
   if (harFore() && plan.veckor.length) {
-    const marken = uppfoljningensTillfallen(plan).filter((x) => x.vecka === 0).map((x) => `<span class="pl-markering uppf">${esc(uppfNamn(x.rad))}</span>`).join('');
+    // Märket står bara när det säger mer än raden: Före säger redan Före (användbarhetsprovet inför 1.0: Före fyra gånger på raden).
+    const marken = [...new Set(uppfoljningensTillfallen(plan).filter((x) => x.vecka === 0).map((x) => uppfoljningensMarke(uppfNamn(x.rad))).filter((m) => m !== 'Uppföljning'))].map((m) => `<span class="pl-markering uppf">${esc(m)}</span>`).join('');
     rader.unshift(`<li class="fore${vy === 'fore' ? ' nu' : ''}">${rad('data-vy="fore"', `<span class="pl-v">Före</span><span class="pl-d">${esc(skolveckanHarVarit(plan.fore.mandag, idag) && plan.forstaPass ? `före ${spannKort(plan.forstaPass, plan.forstaPass)}` : spannKort(plan.fore.mandag, skolveckan(plan.fore.mandag).till))}</span><span class="pl-innehall"><span class="pl-pass">${kalendervecka(isoVecka(plan.fore.mandag).vecka)}</span><span class="pl-fokus">Före första passet</span>${marken ? `<span class="pl-marken">${marken}</span>` : ''}</span>`)}</li>`);
   }
   for (const m of plan.lovveckor.filter((x) => plan.veckor.length && x > plan.veckor[plan.veckor.length - 1].mandag)) rader.push(lovrad(m));
@@ -2397,6 +2398,8 @@ $('pl-veckan').addEventListener('click', (e) => {
     ($('pl-andra') as HTMLDetailsElement).open = true;
     $('pl-elevruta').scrollIntoView({ block: 'center' });
     elevfalt.focus({ preventScroll: true });
+    // Elevlistan står långt ned, så beskedet har en väg tillbaka till veckan (användbarhetsprovet inför 1.0: ingen väg tillbaka).
+    visaBesked('Skriv eleverna här, en per rad.', { text: 'Tillbaka till veckan', gor: () => $('pl-veckan').scrollIntoView({ block: 'start' }), kvar: true });
     return;
   }
   if (d.utveckling) {

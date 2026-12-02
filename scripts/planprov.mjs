@@ -2666,6 +2666,11 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const spar15 = (k) => k.includes('const knappar = forra ? lektionsval(v.nr, forra, nasta) : ingangar;') && k.includes('const knappar = lektionsval(nasta.nr, l, n, forslag);') && k.includes('`Upprepa ${forra.namn}`, forslag === \'upprepa\', forslag === \'upprepa\')') && !k.includes('`Samma: ');
     ska('valet av veckans lektion: samma namn på knapparna i rutan och efter veckan, ur en funktion', spar15(sidKod) && !spar15(sidKod.replace('lektionsval(v.nr, forra, nasta)', '[]')) && !spar15(`${sidKod}\`Samma: \${x}\``));
   }
+  // 16. Före-raden säger inte Före två gånger till, ett Före i en skolvecka som är slut säger det, och Skriv in eleverna har en väg tillbaka.
+  {
+    const spar16 = (k) => k.includes(".filter((m) => m !== 'Uppföljning'))].map((m) => `<span class=\"pl-markering uppf\">${esc(m)}</span>`).join('')") && k.includes(', vars skolvecka är slut. Gör det så snart du kan före första passet,') && k.includes("{ text: 'Tillbaka till veckan', gor: () => $('pl-veckan').scrollIntoView({ block: 'start' }), kvar: true }") && !k.includes('som redan har varit. Gör det så snart du kan');
+    ska('Före-raden, Före i en skolvecka som är slut och vägen tillbaka från elevlistan', spar16(sidKod) && !spar16(sidKod.replace(".filter((m) => m !== 'Uppföljning'))]", '))]')) && !spar16(sidKod.replace(', vars skolvecka är slut.', ', som redan har varit.')) && !spar16(sidKod.replace("text: 'Tillbaka till veckan'", "text: 'Ångra'")));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
