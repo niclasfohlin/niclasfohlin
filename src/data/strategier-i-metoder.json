@@ -313,39 +313,25 @@
       "plocka-fram",
       "fraga-varfor"
     ],
-    "skal": "Den som övar tänker högt och säger varför i varje runda, varianten en egen del var låter båda lära ut sin del, och två av metodens strukturkort är att plocka fram ur minnet och att fråga varför. Riggen prövade strategierna mot metodens text 2026-12-02 (out/kamratlarande/TILL-SAJTEN.md, punkt 9) och strök Pröva dig själv, Avlasta minnet och Jämför två.",
+    "skal": "Den som övar tänker högt och säger varför i varje runda, varianten en egen del var låter båda lära ut sin del, och två av metodens strukturkort är att plocka fram ur minnet och att fråga varför. Riggen prövade strategierna mot metodens text 2026-12-02 (out/kamratlarande/TILL-SAJTEN.md, punkt 9) och strök Pröva dig själv, Avlasta minnet och Jämför två. Sajten samlade platserna 2026-12-02: Förklara stegen och Lär ut till någon efter Rundorna, och Plocka fram och Fråga varför vid exemplet i SO och NO, där korten Förhöra varandra inför provet och Fråga och förklara varför står, så att fyra rutor i rad inte bryter lektionens ordning (den kalla läsaren Maria).",
     "platser": [
       {
         "efter": "steg 2",
         "delar": [
-          "forklara-stegen"
-        ],
-        "slag": "form",
-        "om": "Den som övar säger varför"
-      },
-      {
-        "efter": "steg 2",
-        "delar": [
+          "forklara-stegen",
           "lar-ut-till-nagon"
         ],
         "slag": "form",
-        "om": "En egen del var: båda lär ut"
+        "om": "Rundorna"
       },
       {
-        "efter": "steg 2",
+        "efter": "exempel: so-no",
         "delar": [
-          "plocka-fram"
-        ],
-        "slag": "forslag",
-        "om": "Kortet Förhöra varandra inför provet"
-      },
-      {
-        "efter": "steg 2",
-        "delar": [
+          "plocka-fram",
           "fraga-varfor"
         ],
         "slag": "forslag",
-        "om": "Kortet Fråga och förklara varför"
+        "om": "Korten i SO och NO"
       }
     ]
   }
