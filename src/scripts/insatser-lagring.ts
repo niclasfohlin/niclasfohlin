@@ -67,6 +67,8 @@ export const LISTANS_KNAPPAR = Object.freeze({ laddaNer: 'Ladda ner planer', opp
  * är på"; planprovet i en tom webbläsare).
  */
 export const PLANERNA_I_EN_FIL = 'Har du planer i en fil, från en annan dator eller telefon?';
+/** Raden i listorna när det som är sparat inte går att läsa, med vägen vidare: en plan som är nedladdad (K-851; användbarhetsprovet inför 1.0: /app sa Inga insatser än). */
+export const OLASBARA_PLANER = 'Det som är sparat i den här webbläsaren går inte att läsa. Öppna en plan du har laddat ner.';
 /** Planens samling, med Stödundervisning för en plan utan fältet. */
 export const samlingen = (p: { samling?: unknown }): Samling => (p.samling === 'metoder' ? 'metoder' : 'stodundervisning');
 /** Planerna i en samling. */
@@ -160,15 +162,19 @@ export function lasPlanfil(innehall: unknown): { plan: SparadPlan; varningar: st
   return p ? { plan: p, varningar } : null;
 }
 
-/** Planerna i webbläsaren, konverterade från lagringens version och rensade, om lagringen gick att läsa, och varningarna, som när en nyare version har sparat dem (Codex 2026-10-25). */
-export function lasPlaner(): { planer: SparadPlan[]; ok: boolean; varningar: string[] } {
+/**
+ * Planerna i webbläsaren, konverterade från lagringens version och rensade, om lagringen gick att läsa, och varningarna, som när en
+ * nyare version har sparat dem (Codex 2026-10-25). olasbar: det som är sparat är en text som inte går att läsa som planer, och
+ * inte en webbläsare som saknar lagring (K-851: listorna sa Inga insatser än).
+ */
+export function lasPlaner(): { planer: SparadPlan[]; ok: boolean; olasbar: boolean; varningar: string[] } {
   try {
     const varde = JSON.parse(localStorage.getItem(NYCKEL) ?? `{"v":${PLANFORMAT},"planer":[]}`);
     const varningar = new Set<string>();
     const planer = Array.isArray(varde?.planer) ? varde.planer.map((x: unknown) => { const k = konverteraPlan(x, varde.v); k.varningar.forEach((w) => varningar.add(w)); return rensaPlan(k.plan); }).filter((p: SparadPlan | null): p is SparadPlan => !!p) : [];
-    return { planer, ok: true, varningar: [...varningar] };
-  } catch {
-    return { planer: [], ok: false, varningar: [] };
+    return { planer, ok: true, olasbar: !Array.isArray(varde?.planer), varningar: [...varningar] };
+  } catch (e) {
+    return { planer: [], ok: false, olasbar: e instanceof SyntaxError, varningar: [] };
   }
 }
 

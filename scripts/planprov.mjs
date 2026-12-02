@@ -2642,6 +2642,17 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const spar12 = (k, c) => ['egna.map(rad).join(\'\')', 'ord.dina(egna.length)', 'skiljNamnen(egna.map(planensNamn))', 'const lage = lageAv(p, idag); return `<div class="pl-din-plan">'].every((x) => k.includes(x)) && c.includes('.pl-din-plan {') && !k.includes('ord.flera');
     ska('Din insats: en rad per plan när metoden har flera, med läge och länk ur listans rötter', spar12(listKod12, css12) && !spar12(listKod12.replace("egna.map(rad).join('')", 'rad(egna[0], 0)'), css12) && !spar12(listKod12, css12.replace('.pl-din-plan {', '.x {')));
   }
+  // 13. Det som är sparat men inte går att läsa säger det i listorna, och skiljs från en webbläsare som saknar lagring (användbarhetsprovet
+  // inför 1.0: /app sa Inga insatser än efter en lagring som inte gick att läsa).
+  {
+    const lager13 = foljd(await import('../src/scripts/insatser-lagring.ts'));
+    const sattLagring = (varde, kast = false) => { globalThis.localStorage = { getItem: () => { if (kast) throw new DOMException('nekad', 'SecurityError'); return varde; }, setItem: () => {}, removeItem: () => {} }; return lager13.lasPlaner(); };
+    const [tom13, laglig, utanPlaner, trasig, nekad] = [sattLagring(null), sattLagring('{"v":6,"planer":[]}'), sattLagring('{"v":6}'), sattLagring('{"v":6,"pla'), sattLagring(null, true)];
+    ska('lasPlaner skiljer en lagring som inte går att läsa från en som saknas och från en som är tom', !tom13.olasbar && tom13.ok && !laglig.olasbar && laglig.ok && utanPlaner.olasbar && utanPlaner.ok && trasig.olasbar && !trasig.ok && !nekad.olasbar && !nekad.ok, [tom13, laglig, utanPlaner, trasig, nekad].map((x) => `${x.ok}/${x.olasbar}`));
+    const listKod13 = readFileSync(join(rot, 'src/scripts/insatser.ts'), 'utf8');
+    const spar13 = (k) => k.includes('if (tom) { tom.hidden = false; if (olasbar) tom.textContent = OLASBARA_PLANER; }') && k.includes('if (olasbar) iEnFil.textContent = OLASBARA_PLANER;') && k.includes('if (!lasPlaner().ok && !lasPlaner().olasbar) continue;') && lager13.OLASBARA_PLANER === 'Det som är sparat i den här webbläsaren går inte att läsa. Öppna en plan du har laddat ner.';
+    ska('listorna säger att det sparade inte går att läsa, med Öppna planer kvar, i stället för att vara tomma', spar13(listKod13) && !spar13(listKod13.replace('if (tom) { tom.hidden = false; if (olasbar) tom.textContent = OLASBARA_PLANER; }', 'if (tom) tom.hidden = false;')) && !spar13(listKod13.replace('if (!lasPlaner().ok && !lasPlaner().olasbar) continue;', 'if (!lasPlaner().ok) continue;')));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
