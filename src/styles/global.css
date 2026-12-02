@@ -4021,7 +4021,7 @@ button.pl-veckoknapp:hover { background: var(--farg-ton-svag); }
 .pl-raknetal .pl-skalsteg { height: 3rem; font-size: 1.1rem; }
 .pl-raknetal .pl-skalsteg:nth-child(8n + 1) { border-left: 0; }
 .pl-raknetal .pl-skalsteg:nth-child(n + 9) { border-top: 1px solid var(--farg-kant); }
-.pl-raknetal .pl-fler { font-size: 0.9rem; font-weight: 600; background: var(--farg-accent-ljus); }
+.pl-raknetal button.pl-fler { font-size: 0.9rem; font-weight: 600; background: var(--farg-accent-ljus); }
 .pl-raknas[data-mot="ned"] .pl-skalsteg[aria-pressed="true"] { background: var(--farg-socialt); }
 .pl-raknas-laget { margin: 0 0 0.9rem; font-size: 1.08rem; font-weight: 700; line-height: 1.35; }
 .pl-graf .pl-rakn-namn { font: 700 15px var(--typsnitt-ui); }

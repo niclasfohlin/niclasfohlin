@@ -2613,6 +2613,21 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sparr = (k) => k.includes('tillbakaBesked(e.map((x) => ({ namn: x.namn, harInfort: elevenHarInfort(aktiv.foljd, x.id) })))') && !k.includes('är tillbaka i listan, med det som förts in') && k.includes("elevenHarInfort(aktiv.foljd, e.id)) ? ', med det som förts in' : ''}");
     ska('beskedet när elever kommer tillbaka: sidan säger det ur roten och efter vad som förts in, också vid ett rättat namn', sparr(sidKod) && !sparr(sidKod.replace('tillbakaBesked(e.map(', 'x(e.map(')) && !sparr(sidKod.replace("? ', med det som förts in' : ''}", "? ', med det som förts in' : ', med det som förts in'}")));
   }
+  // 10. Småfynden på sidan ur användbarhetsprovet inför 1.0 och köns poster: texterna och formen i koden, var och en prövad åt andra
+  // hållet genom att ta bort det som ska stå där. Sidans prov i Chrome läser samma texter.
+  {
+    const css10 = readFileSync(join(rot, 'src/styles/global.css'), 'utf8');
+    const spar = (k, delar) => delar.every((t) => k.includes(t)) && delar.every((t) => !delar.every((x) => k.split(t).join('').includes(x)));
+    ska('K-833: beskedet när passen flyttar på sig säger att det som förts in står kvar, ur en konstant', spar(sidKod, ["const PASSEN_FLYTTADE = 'Passen har flyttats. Det du har bockat och fört in står kvar på sina datum.';", 'flyttar() ? PASSEN_FLYTTADE : undefined)']) && !sidKod.includes("'Passen har flyttats.'"));
+    ska('K-533: nivåvalet i veckans texter säger inte slagen', spar(sidKod, ['Välj nivå, så visar veckan ${esc(data.bank.flera)} på den nivån.']) && !sidKod.includes('nivåns ${esc(data.bank.flera)} med'));
+    ska('Justera insatsen: elevhälsan är ett villkor och står inte ensam', spar(sidKod, ['fortfarande inte mot målet efter justeringen, ta upp det med elevhälsan.']) && !sidKod.includes("['Ta upp det med elevhälsan.']"));
+    ska('K-805: listan Byt lektion stängs när lektionen är vald', spar(sidKod, ["knapp.closest('details')?.removeAttribute('open');"]));
+    ska('Planens förslag i lektionsknappen står med ord och inte bara som en blå knapp', spar(sidKod, ["forslag = false) =>", "Planens förslag</span>' : ''}</button>", "forslag === 'upprepa', forslag === 'upprepa')"]));
+    ska('Det du gör i veckans fokus står inte en gång till när rutan med passet säger det överst', spar(sidKod, ["const rutansTopp = ruta.split('<div class=\"pl-delar\">')[0];", 'rutansTopp.includes(lankad(mening(roll)))', '${rutanSagerRollen(r.roll) ? \'\' :']));
+    ska('K-582: ett pass som är längre än delarna säger det, och delarna räknas från passets början', spar(sidKod, ['const langdNot = !klockslag && !!tid && slut > 0 && delarIFoljd(delar)', 'Delarna räknas från passets början och tar ${slut} minuter, och passet är']));
+    ska('Stegets namn står inom citattecken i meningen om det planen inte når', spar(sidKod, ['uppraknat(ejNadda.map((x) => `”${x}”`))']));
+    ska('Räkningen: platsen där Färre ska stå är en knapp med text, och den tomma platsen är inte en knapp i knappens färg', spar(css10, ['.pl-raknetal button.pl-fler {']) && !css10.includes('.pl-raknetal .pl-fler {'));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
