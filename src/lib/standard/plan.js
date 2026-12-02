@@ -4245,8 +4245,40 @@ export function uppfoljningensRad(plan, info, u, nycklar = []) {
  */
 export function uppfoljningensDatum(u, nycklar = []) {
   const egna = u.tillfallen.map((t) => t.datum).sort();
-  const forut = u.typ !== 'efter' ? [] : nycklar.map((k) => /^(\d+)-(\d{4}-\d{2}-\d{2})$/.exec(k)).flatMap((m) => (m && Number(m[1]) === u.rad && !egna.includes(m[2]) && (!egna.length || m[2] < egna[0]) ? [m[2]] : []));
+  const forut = u.typ !== 'efter' ? [] : resultatensDatum(nycklar, u.rad).filter((d) => !egna.includes(d) && (!egna.length || d < egna[0]));
   return [...new Set([...forut, ...egna])].sort();
+}
+/** Dagarna med resultat för en rad i uppföljningen, ur resultatens nycklar, "rad-datum" (resultatensNycklar). @param {string[]} nycklar @param {number} rad */
+const resultatensDatum = (nycklar, rad) => nycklar.map((k) => /^(\d+)-(\d{4}-\d{2}-\d{2})$/.exec(k)).flatMap((m) => (m && Number(m[1]) === rad ? [m[2]] : []));
+/**
+ * Planen med uppföljningen där resultaten är införda: det som är infört bestämmer. En uppföljning i en av metodens veckor
+ * står i den sista gången veckan tas (planera), så när läraren tar om veckan flyttar uppföljningen till den upprepade veckan.
+ * Har läraren redan fört in resultat i veckan står uppföljningen kvar där, i varje lager som läser planen: veckan, Hela planen,
+ * raden Uppföljning, texten till åtgärdsprogrammet, sammanställningen, pdf:erna och kalenderfilen (Planera 1.0, M16, Samma
+ * sak överallt: efter Upprepa veckan stod uppföljningen i v. 6 i planen och kalendern och resultaten i v. 5 i elevens rad,
+ * och veckan där de skrevs tappade rutan). Har flera av veckans gånger resultat står uppföljningen i var och en av dem.
+ * @param {Plan} plan
+ * @param {string[]} [nycklar] resultatens nycklar, "rad-datum" (resultatensNycklar)
+ * @returns {Plan}
+ */
+export function medInfordaResultat(plan, nycklar = []) {
+  if (!nycklar.length) return plan;
+  // Hör dagen till veckan i planen: en av veckans pass, också ett som har flyttats ur veckan, eller en dag i skolveckan.
+  const iVeckan = (/** @type {PlanVecka} */ w, /** @type {string} */ d) => plan.pass.some((p) => p.vecka === w.nr && p.datum === d) || (d >= w.mandag && d <= skolveckan(w.mandag).sondag);
+  let andrad = false;
+  const uppfoljning = plan.uppfoljning.map((u) => {
+    const datum = u.typ === 'vecka' && !u.period ? resultatensDatum(nycklar, u.rad) : [];
+    if (!datum.length) return u;
+    const tillfallen = u.tillfallen.flatMap((t) => {
+      const v = t.vecka ? plan.veckor[t.vecka - 1] : undefined;
+      const forut = v ? plan.veckor.filter((w) => w.innehall === v.innehall && w.nr < v.nr).flatMap((w) => datum.filter((d) => iVeckan(w, d)).map((d) => ({ datum: d, vecka: w.nr }))) : [];
+      if (!forut.length) return [t];
+      andrad = true;
+      return datum.includes(t.datum) ? [...forut, t] : forut;
+    });
+    return { ...u, tillfallen: tillfallen.filter((t, i) => tillfallen.findIndex((x) => x.datum === t.datum) === i).sort(efterDatum) };
+  });
+  return andrad ? { ...plan, uppfoljning } : plan;
 }
 /** Nycklarna till resultaten som har förts in, "rad-datum", med något värde. @param {{ resultat?: Record<string, Record<string, string>> } | null | undefined} f */
 /**

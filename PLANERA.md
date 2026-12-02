@@ -183,6 +183,7 @@ Det som händer en lärare med en grupp under en insats, på ett ställe. Planpr
 | S41 | Läraren lägger till en dag och tar bort den igen samma dag, eller har flyttat ett pass förbi ett byte av dagar, och läser dagarna i planens namn och i texten till åtgärdsprogrammet | `M6: dagarnas avsnitt slutar aldrig efter att nästa har börjat, och avsnitt med samma dagar är ett avsnitt`; `Dina insatser och planens namn säger samma dagar efter en flytt och ett byte` |
 | S42 | Läraren förlänger insatsen förbi metodens progression och öppnar en av de nya veckorna | `M7: veckorna efter metodens progression säger att progressionen är slut, i veckan och i planens ruta` |
 | S43 | Gruppen börjar högre upp i en stege, och läraren ser på Antal veckor | `M8: en stege som börjar högre upp visar bara längderna som ryms i stegen som är kvar, och säger hur många steg planen har` |
+| S44 | Läraren för in resultat vid en uppföljning i en av metodens veckor och tar sedan om veckan | `M16: en uppföljning med resultat står kvar i veckan där de fördes in när veckan tas om` |
 
 ## Agenterna och uppdragen
 
@@ -346,6 +347,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Filnamnen på det som laddas ner | `filnamnet` |
 | Knapparnas namn för planen som fil | `PLANKNAPPAR` |
 | Uppföljningen, och det läraren för in vid en mätning, ett mått i taget, med en mätning vid ett slut som en förlängning har flyttat | `uppfoljningensNamn`, `uppfoljningensRad`, `uppfoljningensRader`, `uppfoljningensDatum`, `resultatensNycklar`, `resultatText` och `resultatetsFel`, och varje värde med sin del ur metodens resultat, `resultatetsDelar`, `resultatMedDelar` och `resultatetsVarde` |
+| Planen med uppföljningen där resultaten är införda, som varje lager läser: en uppföljning i en vecka som tas om står kvar i veckan där läraren förde in resultaten | `medInfordaResultat` |
 | Skattningen | `skattningenText`, `elevensVarden`, `skattadeVeckor`, `skattningenMittI`, `riktningText`, `medel` och, om eleven har något infört, `elevenHarNagot` |
 | Nästa pass | `nastaPass`, och `nastaObockade` för rutan med nästa pass, som hoppar över det som är bockat |
 | Avslutet och utvärderingen, förlängningen efter dagen läraren förlänger och aldrig på veckor som har varit, och lärarens anledning i båda lagren, också efter ett nytt beslut och efter förlängningen, med uppehållets hela veckor | `avslutetText`, `utvarderingenText`, `forlangdaVal`, `uppehalletsText`, `uppehalletsVeckor`, `anledningen`, `AVSLUTETS_ANLEDNINGAR` och `ANLEDNINGENS_LANGD`, och varje avslut som ett annat beslut har kommit efter, i ordning, också ur en plan med ett enda (`avslutenFore` och `AVSLUTENS_LANGD`) |

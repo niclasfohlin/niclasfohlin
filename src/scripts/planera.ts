@@ -20,7 +20,7 @@ import {
   arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, elevenHarNagot, narvaronKort, passensNarvaro, prickarnasText, formularetText, linjen, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rensaFoljd, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText,
   kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn,
   type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val,
-  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, medPassensPlatser, passetsPlats, efterProgressionen, efterProgressionenText, langderFranSteget, stegenKvarText, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
+  ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, medPassensPlatser, medInfordaResultat, passetsPlats, efterProgressionen, efterProgressionenText, langderFranSteget, stegenKvarText, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -80,7 +80,10 @@ function tillVersionen() {
 // En plan eller en länk från före Planera 1.0 pekar på avslutets pass och på pass med egen tid med passets nummer. När planen
 // räknas får de passets plats, ur standardens rot, så att allt sidan sparar sedan pekar på passet självt (medPassensPlatser).
 function passensPlatser() { const u = medPassensPlatser(mp, aktiv.val, aktiv.foljd); if (u.andrat) { aktiv.val = u.val; aktiv.foljd = u.foljd; } }
-function rakna() { tillVersionen(); passensPlatser(); plan = planera(mp, aktiv.val); }
+// Planen som sidan visar: motorns plan med uppföljningen där resultaten är införda (medInfordaResultat i standarden, M16), så
+// att varje lager som läser planen ser uppföljningen i samma vecka som resultaten.
+const planenNu = (): Plan => medInfordaResultat(planera(mp, aktiv.val), resultatensNycklar(aktiv.foljd));
+function rakna() { tillVersionen(); passensPlatser(); plan = planenNu(); }
 // Dagens datum, som sidan läser om när ett nytt dygn har börjat medan den stod öppen (vidNyttDygn nedan).
 let idag = idagLokalt();
 // Uppföljningens rad med sitt namn ur standarden, som i raden, texterna och pdf:en: Efter insatsen, och en vecka som i planen.
@@ -150,7 +153,7 @@ try { lamnatBesked = sessionStorage.getItem('pl-besked') ?? ''; sessionStorage.r
 }
 tillVersionen();
 passensPlatser();
-let plan: Plan = planera(mp, aktiv.val);
+let plan: Plan = planenNu();
 
 // ---------- Lagringen och länken ----------
 const lank = (vecka?: number | 'fore') => `${location.origin}${location.pathname}#${kodaVal(aktiv.val, { id: aktiv.id, ...(vecka ? { visa: vecka } : {}) })}`;

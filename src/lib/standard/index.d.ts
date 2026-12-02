@@ -696,6 +696,8 @@ export declare function elevtext(info: { mal?: string; uppfoljning: { nar: strin
 export declare function uppfoljningensRad(plan: Plan, info: { uppfoljning: { nar: string }[] }, u: Plan['uppfoljning'][number], nycklar?: string[]): string;
 /** Uppföljningens datum för en rad, med en mätning vid ett tidigare slut som en förlängning har flyttat. */
 export declare function uppfoljningensDatum(u: Plan['uppfoljning'][number], nycklar?: string[]): string[];
+/** Planen med uppföljningen där resultaten är införda: en uppföljning i en vecka som tas om står kvar i veckan där läraren förde in resultaten. */
+export declare function medInfordaResultat(plan: Plan, nycklar?: string[]): Plan;
 /** Nycklarna till resultaten som har förts in, "rad-datum". */
 export declare const resultatensNycklar: (f: { resultat?: Record<string, Record<string, string>> } | null | undefined) => string[];
 /** Uppföljningens rad med sitt namn: Efter insatsen, eller radens namn i metoden. */

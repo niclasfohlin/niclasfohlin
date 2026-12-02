@@ -564,6 +564,25 @@ if (tsMp) {
     ska('efter en förlängning: mätningen vid det första slutet i raden Uppföljning, och förlängningens veckor i Eleven arbetar med', rader2.includes('Efter insatsen, v. 51 och v. 53') && forsta === 'Efter insatsen, v. 51: 6 av 8' && s.uppfoljningensRader(tp2, tInfo).includes('Efter insatsen, v. 53')
       && s.uppfoljningensDatum(tp2.uppfoljning.find((u) => u.typ === 'efter'), [nyckel]).length === 2 && s.uppfoljningensDatum(tp2.uppfoljning.find((u) => u.typ === 'efter'), [nyckel])[0] === efter.tillfallen[0].datum
       && s.resultatensNycklar({ resultat: { [nyckel]: { a: '6 av 8' }, '1-2026-10-26': { a: ' ' } } }).join() === nyckel && arbetarF.endsWith('; fortsättning på stegen (v. 6).'), { rader2, forsta, arbetarF });
+    // M16 (Samma sak överallt, P1): De fyra räknesätten har uppföljningen Vecka 4. Läraren för in resultat där och tar sedan om
+    // vecka 4. Det som är infört bestämmer: uppföljningen står kvar i veckan där resultaten fördes in, i planen som varje lager
+    // läser, och utan resultat står den i den upprepade veckan som förut.
+    {
+      const fr = metod('fyra-raknesatten'), frMp = s.metodplan(fr).plan, frVal = s.forval(frMp, '2027-01-04'), frInfo = { titel: fr.titel, uppfoljning: fr.uppfoljning.rader, fokus: [] };
+      const frPlan = s.planera(frMp, frVal), v4 = frPlan.uppfoljning.find((u) => u.typ === 'vecka' && !u.period), t4 = v4.tillfallen[0], nyckel4 = `${v4.rad}-${t4.datum}`;
+      const omtagen = s.planera(frMp, { ...frVal, upprepa: [4] }), flyttad = omtagen.uppfoljning.find((u) => u.rad === v4.rad).tillfallen[0];
+      const kvar = s.medInfordaResultat(omtagen, [nyckel4]), kvarRad = kvar.uppfoljning.find((u) => u.rad === v4.rad);
+      const bada = s.medInfordaResultat(omtagen, [nyckel4, `${v4.rad}-${flyttad.datum}`]).uppfoljning.find((u) => u.rad === v4.rad);
+      // Uppföljningens händelse i kalenderfilen, med sin dag.
+      const ics = (pl) => { const rader = s.kalenderfil(frInfo, pl, { id: 'ab12cd', lank: () => 'https://niclasfohlin.se/x', nu: new Date(Date.UTC(2026, 11, 2, 12)) }).replace(/\r\n /g, '').split('\r\n'); return rader.slice(rader.indexOf(`UID:ab12cd-u${v4.rad}-1@niclasfohlin.se`)).find((r) => r.startsWith('DTSTART')); };
+      const sidan16 = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+      const sparr16 = (k) => /const planenNu = \(\): Plan => medInfordaResultat\(planera\(mp, aktiv\.val\), resultatensNycklar\(aktiv\.foljd\)\);\nfunction rakna\(\) \{ tillVersionen\(\); passensPlatser\(\); plan = planenNu\(\); \}/.test(k) && /let plan: Plan = planenNu\(\);/.test(k);
+      ska('M16: en uppföljning med resultat står kvar i veckan där de fördes in när veckan tas om', t4.datum === '2027-02-04' && t4.vecka === 4 && flyttad.datum === '2027-02-11' && flyttad.vecka === 5 && kvarRad.tillfallen.length === 1 && kvarRad.tillfallen[0].datum === t4.datum && kvarRad.tillfallen[0].vecka === 4
+        && s.uppfoljningensRad(kvar, frInfo, kvarRad, [nyckel4]) === s.uppfoljningensRad(frPlan, frInfo, v4, [nyckel4]) && s.uppfoljningensRad(kvar, frInfo, kvarRad, [nyckel4]).endsWith('v. 5') && s.uppfoljningensRad(omtagen, frInfo, omtagen.uppfoljning.find((u) => u.rad === v4.rad)).endsWith('v. 6')
+        && ics(kvar) === 'DTSTART;VALUE=DATE:20270204' && ics(omtagen) === 'DTSTART;VALUE=DATE:20270211'
+        && s.medInfordaResultat(omtagen, []) === omtagen && s.medInfordaResultat(omtagen, [`${v4.rad}-${flyttad.datum}`]) === omtagen && s.medInfordaResultat(frPlan, [nyckel4]) === frPlan && s.medInfordaResultat(omtagen, ['9-2027-02-04', 'x']) === omtagen
+        && bada.tillfallen.map((t) => `${t.datum} ${t.vecka}`).join() === '2027-02-04 4,2027-02-11 5' && kvar.pass === omtagen.pass && sparr16(sidan16) && !sparr16(sidan16.replace('plan = planenNu(); }', 'plan = planera(mp, aktiv.val); }')), [t4, flyttad, kvarRad.tillfallen, bada.tillfallen]);
+    }
     // Lagning-4, M1 och M4: beskedet när en elev lämnar listan säger att det som förts in inte står i sammanställningen och kommer
     // tillbaka med samma namn, när något är infört.
     ska('beskedet när en elev lämnar listan säger vad som händer med det som förts in', s.borttagnasBesked([{ namn: 'Elsa', harInfort: true }]) === 'Elsa är borttagen ur elevlistan. Det som har förts in om Elsa står inte i sammanställningen och kommer tillbaka om du skriver namnet igen.' && s.borttagnasBesked([{ namn: 'Bo', harInfort: false }]) === 'Bo är borttagen ur elevlistan.'

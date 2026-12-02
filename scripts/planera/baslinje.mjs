@@ -259,7 +259,8 @@ async function stodetsFall(R, u, mp, f, o) {
   const { val, foljd } = s.medPassensPlatser(mp, f.val, s.rensaFoljd(f.foljd ?? {}));
   const folj = f.folj ?? mp.skattningar.some((x) => (x.vem === 'gruppen' && !!x.skala) || (x.vem === 'eleven' && !!x.antal?.length));
   const namn = f.namn ?? '';
-  const plan = s.planera(mp, val);
+  // Som sidan (planenNu i src/scripts/planera.ts): uppföljningen står där resultaten är införda.
+  const plan = s.medInfordaResultat(s.planera(mp, val), s.resultatensNycklar(foljd));
   const harElever = folj && foljd.elever.length > 0;
   const metodensNamn = u.version ? `${u.titel}, ${u.version.namn}` : u.titel;
   const minuter = val.minuter ?? s.passetsLangder(mp.minuter).forval;
