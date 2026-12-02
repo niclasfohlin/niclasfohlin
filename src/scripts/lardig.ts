@@ -15,7 +15,7 @@
 import {
   inlagdaFragan, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt,
   taBortFragan, lovetLast, ANLEDNINGENS_LANGD, veckansRubrik, arDatum, datumspann, forensMening, forstaLektionensMening, julensText, julveckorna, efterStegensTakt, uppfoljningIDatumordning, gickDetSvaret, gickDetsFoljd, GICK_LAST, fragarGickDet, stegetsSistaVecka, lovveckornaAttValja, lovetsEtikett, forensFlytt, linjenRitas, medDecimaler, veckornaMedDatum, infordaDatum, klassenHarNagot, borttagnasBesked, planveckansKort, sistaInfort, klassernasSkalaText, larDigetsLagetFor, larDigetsMittLast, larDigetsSteg, larDigetsStart, klasslistansBesked, sakdelar, veckorI, periodensText, regelnIVeckan, skolveckan, skolveckansText, stegetsRad, SKATTNINGARNAS_GRANS, dagarMellan, dagOchManad, dagText, decimal, esc, filnamnet, forstaLektionen, gangen, larDigetsForval, harInfortEfter, isoVecka, kalendervecka, klassensFraga, KLASSERNAS_SKALA, klasserUrText, larDigetsAvslutText, larDigetsKvar, larDigetsMetodplan,
-  larDigetsRegler, larDigSammanstallning, lasVal, lovetsText, mandagen, medVardet, mening, mittIFragan, mittIText, MITT_I_LANGD, passetsLage, passetTraffas, planera, planveckansNamn, plusDagar, PLANERA, rensaFoljd, rentMal, rentText, sakernasText, spannKort,
+  larDigetsRegler, larDigSammanstallning, lasVal, lovetsText, malEfterKarnan, mandagen, medVardet, mening, mittIFragan, mittIText, MITT_I_LANGD, passetsLage, passetTraffas, planera, planveckansNamn, plusDagar, PLANERA, rensaFoljd, rentMal, rentText, sakernasText, spannKort,
   rutinensRubrik, stor, talText, uppraknat, veckansPass, veckonyckel, vidareMening, granslinjensText, obesvaradVecka, skalansAndar, svaraGickDet, KLASSENS_NAMN, KLASSLISTANS_LANGD, KLASSNOTENS_LANGD, KOMMENTARENS_LANGD, type Foljd, type LarDigSammanstallning, type Plan, type PlanVecka, type Val,
 } from '../lib/standard/index.js';
 import type { LarDigData } from '../lib/lardig';
@@ -735,14 +735,12 @@ $('ld-vyn').addEventListener('click', (e) => {
     }, () => `Din variant: ${v.namn}.`, true);
     return;
   }
+  // En kärna i målet: ett mål som trycket byter eller tar bort, som kan vara lärarens egna ord, sägs med Ångra (malEfterKarnan;
+  // Lär dig metoden 2026-12-02, P1: ett eget mål byttes mot kärnans text utan ett ord).
   if (b.dataset.mal !== undefined) {
-    const mal = aktiv.val.mal === b.dataset.mal ? undefined : rentMal(b.dataset.mal) || undefined;
-    aktiv.val = { ...aktiv.val, ...(mal ? { mal } : {}) };
-    if (!mal) delete aktiv.val.mal;
-    const falt = document.getElementById('ld-mal') as HTMLInputElement | null;
-    if (falt) falt.value = mal ?? '';
-    for (const x of document.querySelectorAll<HTMLButtonElement>('[data-mal]')) x.setAttribute('aria-pressed', String(x.dataset.mal === mal));
-    sparaForet();
+    skrivKlart();
+    const { mal, borta } = malEfterKarnan(aktiv.val.mal, b.dataset.mal);
+    andra(() => { const { mal: _forut, ...utan } = aktiv.val; aktiv.val = mal ? { ...utan, mal } : utan; }, () => (borta ? (mal ? 'Målet är bytt mot kärnans text.' : 'Målet är borttaget.') : ''), !!borta);
     return;
   }
   if (b.dataset.lovvecka) {

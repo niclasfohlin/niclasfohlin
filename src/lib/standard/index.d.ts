@@ -590,6 +590,8 @@ export declare function passensMinuter(val: Val, standard: number, plan?: { pass
 export declare const minuterText: (minuter: number[]) => string;
 /** Ett mål som läraren har skrivit, rensat: en rad, högst 200 tecken. */
 export declare const rentMal: (s: unknown) => string;
+/** Målet efter ett tryck på en av kärnans rader i Lär dig metoden, och målet som trycket tog bort, som sidan säger med Ångra. */
+export declare const malEfterKarnan: (forut: string | undefined, karnan: string) => { mal: string | undefined; borta: string | undefined };
 /** Målet som en mening med stor bokstav och punkt. */
 export declare const malText: (mal?: string) => string;
 /** En text där elevlistans namn och förnamn har blivit "en elev". */

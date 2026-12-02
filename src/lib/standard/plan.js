@@ -3861,6 +3861,18 @@ export const minuterText = (minuter) => (minuter.length <= 1 ? minuter.join('') 
 
 /** Ett mål som läraren har skrivit: en rad, högst 200 tecken, utan styrtecken. @param {unknown} s */
 export const rentMal = (s) => rentText(String(s ?? ''), 200);
+/**
+ * Målet efter ett tryck på en av kärnans rader i Lär dig metoden: radens text, och samma rad en gång till tömmer målet. borta är
+ * målet som trycket tog bort, så att sidan säger det med Ångra, eftersom det kan vara lärarens egna ord (Lär dig metoden
+ * 2026-12-02, P1: ett eget mål byttes mot kärnans text utan ett ord när läraren tryckte på en kärna).
+ * @param {string | undefined} forut målet före trycket
+ * @param {string} karnan kärnans text
+ * @returns {{ mal: string | undefined, borta: string | undefined }}
+ */
+export const malEfterKarnan = (forut, karnan) => {
+  const mal = forut === karnan ? undefined : rentMal(karnan) || undefined;
+  return { mal, borta: forut && forut !== mal ? forut : undefined };
+};
 
 // ---------- Texterna ----------
 
