@@ -1364,6 +1364,24 @@ export function efterStegen(plan, val, f, idag) {
   }
   return [...ut].sort();
 }
+/**
+ * Skattningen efter stegen i en mening, ovanför veckans stund under Efter stegen: veckan den gäller, och i veckan mellan två
+ * skattningar om den är gjord och när nästa är, så att läraren ser vilken skattning som gäller i dag (Lär dig metoden 2026-12-02,
+ * P2: i v. 11 stod "Skattningen efter stegen (v. 10)" utan att säga att den inte var gjord eller när nästa kom).
+ * @param {Plan} plan
+ * @param {Val} val
+ * @param {Foljd} f
+ * @param {{ mandag: string, namn: { text: string } }} w veckan efter stegen som stunden visar
+ * @param {string} idag
+ */
+export function efterSkattningensText(plan, val, f, w, idag) {
+  const veckan = mandagen(idag);
+  if (veckan <= w.mandag) return `Skattningen ${w.namn.text}.`;
+  const gjord = Object.values(f.matt ?? {}).some((x) => x?.[w.mandag] !== undefined);
+  const nasta = efterStegen(plan, val, f, plusDagar(veckan, 7 * EFTER_STEGEN_VAR)).find((m) => m > veckan);
+  const namn = nasta ? larDigetsNamn({ innehall: 0, vecka: isoVecka(nasta).vecka, efter: true }).text : '';
+  return `Skattningen ${w.namn.text} ${gjord ? 'är gjord' : 'är inte gjord än, och du kan göra den här'}.${namn ? ` Nästa är ${namn}.` : ''}`;
+}
 
 /**
  * Lärarens veckor i Lär dig metoden: stegen i planen, med stegets rad i progressionen och vilken gång steget tas, och sedan
@@ -2053,6 +2071,15 @@ export const fragarGickDet = (plan, v) => {
   const nasta = v.nr !== undefined ? plan.veckor[v.nr] : undefined;
   return !nasta || st.nummer(nasta) !== st.nummer(v);
 };
+/**
+ * Frågar veckans stund Gick det? i dag: i stegets sista vecka (fragarGickDet), från veckans sista skoldag, så att frågan om
+ * veckan som pågår väntar till slutet av veckan, som stunden (K-720: på tisdagen frågade sidan både om förra veckan överst och
+ * om veckan som just hade börjat, med samma knapp).
+ * @param {Plan} plan
+ * @param {{ nr?: number, steg?: number | null, mandag: string }} v
+ * @param {string} idag
+ */
+export const fragarGickDetNu = (plan, v, idag) => fragarGickDet(plan, v) && idag >= skolveckan(v.mandag).till;
 /**
  * Stegets sista vecka i planen, där Gick det? frågas (fragarGickDet).
  * @param {Plan} plan

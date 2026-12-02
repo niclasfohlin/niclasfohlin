@@ -361,6 +361,8 @@ export declare const lovetLast: (mandag: string, sista: string | undefined) => b
 /** Lovveckorna i en mening, "Lov v. 48–49."; tom utan lov. */
 export declare const lovetsText: (lov: string[]) => string;
 export declare function efterStegen(plan: Plan, val: Val, f: Foljd, idag: string): string[];
+/** Skattningen efter stegen i en mening: veckan den gäller, och i veckan mellan två skattningar om den är gjord och när nästa är. */
+export declare function efterSkattningensText(plan: Plan, val: Val, f: Foljd, w: { mandag: string; namn: { text: string } }, idag: string): string;
 export declare function larDigetsVeckor(plan: Plan, val: Val, f: Foljd, idag: string): LarDigVecka[];
 export declare const larDigetsFas: (plan: Plan, idag: string) => 'fore' | 'under' | 'efter';
 export declare const forstaLektionensMening: (namn: string, forsta: string, idag: string, mandag?: string) => string;
@@ -478,6 +480,8 @@ export declare const larDigetsMetodplan: (data: { tid: string; period: string; p
 export declare function svaraGickDet(plan: Plan, val: Val, f: Foljd, mandag: string, svar: 'ja' | 'inte' | undefined, o?: { utanUpprepa?: boolean }): { val: Val; gick: Record<string, 'ja' | 'inte'>; andrad: boolean; last: boolean };
 /** Om Gick det? frågas i veckan: i stegets sista vecka i planen. */
 export declare const fragarGickDet: (plan: Plan, v: { nr?: number; steg?: number | null }) => boolean;
+/** Frågar veckans stund Gick det? i dag: i stegets sista vecka, från veckans sista skoldag. */
+export declare const fragarGickDetNu: (plan: Plan, v: { nr?: number; steg?: number | null; mandag: string }, idag: string) => boolean;
 /** Stegets sista vecka i planen. */
 export declare const stegetsSistaVecka: (plan: Plan, v: { nr?: number; steg?: number | null }) => PlanVecka | null;
 export declare function obesvaradVecka(plan: Plan, f: Foljd, idag: string, skapad?: string): PlanVecka | null;
