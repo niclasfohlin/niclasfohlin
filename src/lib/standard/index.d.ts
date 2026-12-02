@@ -835,6 +835,10 @@ export declare function delarnasText(del: { id: string; rad: string; text: strin
 export declare function utfallensGranser(n: number): { nastanAlla: number; deFlesta: [number, number]; halften: number };
 /** Utfallens namn i beslutsstället, i ordning. */
 export declare const UTFALLEN: readonly [{ id: 'nastanAlla'; namn: 'Nästan alla kan' }, { id: 'deFlesta'; namn: 'De flesta kan' }, { id: 'halften'; namn: 'Hälften eller färre kan' }];
+/** Formen på de fält i en undervisningsmetod som spärrarna och Lär dig metoden läser: listor med objekt, listor med texter, texter och texter som krävs, med [] för varje rad. */
+export declare const UNDERVISNINGSMETODENS_FORM: Readonly<{ listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[] }>;
+/** Fälten som har en annan form än formen säger, med vägen och vad som är fel. Tom när formen stämmer. */
+export declare function formensFel(d: unknown, form: { listor: readonly string[]; texter: readonly string[]; text: readonly string[]; krav: readonly string[] }): string[];
 /** Det som saknas eller har fel form i en undervisningsmetods fil för att sajten ska kunna visa den. Tom lista när allt finns. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function undervisningsmetodensFel(d: Record<string, any>): string[];

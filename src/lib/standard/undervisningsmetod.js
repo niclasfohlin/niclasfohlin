@@ -383,6 +383,49 @@ export function namnetsForstaOrdFel(d) {
   return fel;
 }
 /**
+ * Formen på de fält i en undervisningsmetod som spärrarna och Lär dig metoden läser (metodfuzzen 2026-12-02: en lista som var
+ * ett tal, en rad som var null eller en text som var ett tal gav ett TypeError i spärren, och en rad i uppföljningen utan
+ * `nar` eller `vad` gick igenom och gav en rad med en lucka i Lär dig metoden). `[]` står för varje rad i listan. listor är
+ * listor med objekt, texter listor med texter, text en text när fältet finns, och krav en text som inte är tom.
+ */
+export const UNDERVISNINGSMETODENS_FORM = Object.freeze({
+  listor: Object.freeze(['steg.rader', 'tidsschema.rader', 'tidsschema.varianter', 'tidsschema.varianter[].delar', 'progression.rader', 'uppfoljning.rader', 'rutiner.rader', 'plan.skattningar', 'plan.skattningar[].regler', 'plan.passen', 'karna.komponenter', 'kallor', 'varianter', 'varianter[].uppfoljning', 'fallgropar.rader', 'hallFast.rader', 'lasMer', 'filmer', 'tabeller', 'larandet.omraden']),
+  texter: Object.freeze(['material', 'checklista.punkter', 'plan.fore', 'plan.utvardering', 'rutiner.rader[].steg', 'uppdrag.forbered.fragor']),
+  text: Object.freeze(['titel', 'tid', 'period', 'progression.rader[].rubrik', 'progression.rader[].eleverna', 'progression.rader[].roll', 'progression.rader[].fraga', 'progression.rader[].vidare', 'tidsschema.rader[].tid', 'tidsschema.rader[].vad', 'tidsschema.varianter[].text', 'rutiner.rader[].namn', 'rutiner.rader[].vad', 'plan.passen[].nar', 'plan.passen[].text']),
+  krav: Object.freeze(['uppfoljning.rader[].nar', 'uppfoljning.rader[].vad', 'varianter[].uppfoljning[].nar', 'varianter[].uppfoljning[].vad', 'tidsschema.rader[].fas', 'tidsschema.varianter[].nar', 'tidsschema.varianter[].delar[].fas', 'tidsschema.varianter[].delar[].tid']),
+});
+/**
+ * Värdena på en väg i metodens fil, med vägen till vart och ett: "uppfoljning.rader[].nar" ger varje rads nar med radens nummer.
+ * `[]` går bara in i raderna som är objekt, eftersom en rad som inte är det redan är ett fel i listan.
+ * @param {unknown} d
+ * @param {string} vag
+ * @returns {[string, unknown][]}
+ */
+const vardenPa = (d, vag) => vag.split('.').reduce((/** @type {[string, unknown][]} */ ut, del) => ut.flatMap(([v, x]) => {
+  const obj = (/** @type {unknown} */ z) => !!z && typeof z === 'object' && !Array.isArray(z);
+  const varje = del.endsWith('[]'), namn = varje ? del.slice(0, -2) : del, vn = v ? `${v}.${namn}` : namn;
+  const y = obj(x) ? /** @type {Record<string, unknown>} */ (x)[namn] : undefined;
+  return !varje ? [/** @type {[string, unknown]} */ ([vn, y])] : Array.isArray(y) ? y.flatMap((z, i) => (obj(z) ? [/** @type {[string, unknown]} */ ([`${vn}[${i}]`, z])] : [])) : [];
+}), [['', d]]);
+/**
+ * Fälten som har en annan form än formen säger, med vägen och vad som är fel, en rot för spärrarna som läser metodens fil, så
+ * att riggens leveransprov, som kör standarden utan sajtens schema, får ett fel om metoden och inget TypeError. Tom när formen
+ * stämmer.
+ * @param {unknown} d metodens fil, läst
+ * @param {{ listor: readonly string[], texter: readonly string[], text: readonly string[], krav: readonly string[] }} form
+ * @returns {string[]}
+ */
+export function formensFel(d, form) {
+  const obj = (/** @type {unknown} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const finns = (/** @type {unknown} */ x) => x !== undefined && x !== null;
+  return [
+    ...form.listor.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) ? [] : !Array.isArray(x) ? [`${v} är inte en lista.`] : x.flatMap((y, i) => (obj(y) ? [] : [`${v}[${i}] är inte ett objekt med fält.`]))))),
+    ...form.texter.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) ? [] : !Array.isArray(x) ? [`${v} är inte en lista.`] : x.flatMap((y, i) => (typeof y === 'string' ? [] : [`${v}[${i}] är inte en text.`]))))),
+    ...form.text.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) || typeof x === 'string' ? [] : [`${v} är inte en text.`]))),
+    ...form.krav.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (typeof x === 'string' && x.trim() ? [] : [`${v} saknas eller är tom.`]))),
+  ];
+}
+/**
  * Det som saknas eller har fel form i en undervisningsmetods fil för att sajten ska kunna visa den: fälten som metodens
  * sida, metodkortet och Lär dig metoden läser, källorna som kortet nämner, stegen med de tre rutorna och beslutsstället,
  * frågan Gick det? för varje vecka, lärarens två skattningar med regler i formen "under X i N veckor i rad" mot en rad i
@@ -393,6 +436,10 @@ export function namnetsForstaOrdFel(d) {
  * @returns {string[]}
  */
 export function undervisningsmetodensFel(d) {
+  // Formen först: ett fält med en annan form säger fältet och stoppar där, så att spärrarna nedan aldrig stannar på ett
+  // TypeError i stället för att säga vad som är fel i metoden (metodfuzzen 2026-12-02).
+  const formen = formensFel(d, UNDERVISNINGSMETODENS_FORM);
+  if (formen.length) return formen;
   /** @type {string[]} */
   const fel = [];
   const finns = (/** @type {unknown} */ v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length);
@@ -868,7 +915,7 @@ export const slagensOrd = (d) => {
   // lektionen (andra ögat på Testbaserat lärande 2026-11-02: Läs in dig sa vecka 1, och metoden säger före första mötet).
   if (d?.slag !== 'strategier') return form;
   const kortet = lagretIDinLektion(d) ? 'I din lektion' : form.kortet;
-  const lasning = (d?.checklista?.punkter ?? []).some((/** @type {unknown} */ p) => /\bunder\s+vecka\s+1\s+läser du\b/i.test(String(p))) ? form.lasning : SLAGENS_FORM.lektionsforlopp.lasning;
+  const lasning = somLista(d?.checklista?.punkter).some((/** @type {unknown} */ p) => /\bunder\s+vecka\s+1\s+läser du\b/i.test(String(p))) ? form.lasning : SLAGENS_FORM.lektionsforlopp.lasning;
   return kortet === form.kortet && lasning === form.lasning ? form : { ...form, kortet, lasning };
 };
 /**
@@ -906,7 +953,7 @@ export const planensStart = (d) => (/** @type {Record<string, { start: string }>
  */
 export function forstaHelaLektionen(d) {
   const namn = forstaLektionensForm(d).namn;
-  const text = (d?.tidsschema?.varianter ?? []).find((/** @type {{ nar?: string }} */ v) => /^första lektionen$/i.test(String(v.nar ?? '').trim()))?.text;
+  const text = somLista(d?.tidsschema?.varianter).find((/** @type {{ nar?: string }} */ v) => /^första lektionen$/i.test(String(v?.nar ?? '').trim()))?.text;
   const vecka = Number(/\bvecka[\s⁠]+(\d+)/i.exec(String(text ?? ''))?.[1]);
   return namn !== forstaLektionensForm({}).namn && text && vecka > 1 ? { namn, text: String(text), vecka } : null;
 }
