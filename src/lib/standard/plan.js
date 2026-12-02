@@ -4338,6 +4338,10 @@ export const installtBesked = (inst) => (inst.fore ? `Passet är inställt. Insa
  * "Så man vet vad man skattar för"). Stegen har korta namn, så att två lärare skattar lika.
  */
 export const SKALAN = Object.freeze(['Inte än', 'Med mycket stöd', 'Med visst stöd', 'Oftast själv', 'Själv och säkert']);
+/** Veckans gång i ord, när läraren vill säga hur veckan gick: steg 1 till 5, som sidan visar och sparar (K-651: listan fanns bara på sidan). */
+export const VECKANS_GANG = Object.freeze(['Dåligt', 'Ganska dåligt', 'Okej', 'Bra', 'Mycket bra']);
+/** Avstämningen mitt i insatsen som rubrik och etikett, lika på sidan, i pdf:en och i texterna (K-651: tre etiketter för samma sak). */
+export const AVSTAMNINGENS_NAMN = 'Avstämning mitt i insatsen';
 /** Frågan till skattningen, om eleven eller gruppen. @param {boolean} [grupp] */
 export const skattningsfragan = (grupp = false) => `Hur väl klarar ${grupp ? 'gruppen' : 'eleven'} målet på egen hand?`;
 /** Gruppens nyckel i skattningen, när läraren följer insatsen utan elevlista. */
@@ -4814,7 +4818,7 @@ export function angraUtvarderingen(f) {
  * @param {Plan} plan
  */
 export const uppehalletsVeckor = (plan) => plan.lovveckor.filter((m) => (plan.uppehall ?? []).includes(veckonyckel(m)));
-export const avstamningensRad = (veckan, a) => (a?.beslut || a?.not ? { etikett: `Avstämning mitt i insatsen${veckan ? `, ${veckan}` : ''}`, text: beslutText(a) } : null);
+export const avstamningensRad = (veckan, a) => (a?.beslut || a?.not ? { etikett: `${AVSTAMNINGENS_NAMN}${veckan ? `, ${veckan}` : ''}`, text: beslutText(a) } : null);
 /**
  * Passen som läraren har bockat, i en mening, lika på sidan, i pdf:en och i texten som kopieras: de bockade bland passen som
  * har varit, så att ett pass som är bockat i förväg inte räknas (buggjakten 2026-10-24), och efter insatsen alla.

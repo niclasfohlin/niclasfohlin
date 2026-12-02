@@ -660,6 +660,10 @@ export declare const avslutenFore: (x: unknown) => Avslutet[];
 /** Hur många avslut planen minns. */
 export declare const AVSLUTENS_LANGD: number;
 export declare const SKALAN: readonly string[];
+/** Veckans gång i ord, steg 1 till 5. */
+export declare const VECKANS_GANG: readonly string[];
+/** Avstämningen mitt i insatsen som rubrik och etikett. */
+export declare const AVSTAMNINGENS_NAMN: string;
 export declare const skattningsfragan: (grupp?: boolean) => string;
 /** Etiketten som en rad i ett fält börjar med, ur metodens radetiketter, som den står i raden. */
 export declare const radensEtikett: (rad: string, etiketter: readonly string[] | undefined) => string | undefined;

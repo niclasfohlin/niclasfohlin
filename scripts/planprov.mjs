@@ -2408,8 +2408,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const apSparr = (k) => /function sparaTyst\(\) \{\s*if \(!spara\(\)\) sparfel\(\);\s*renderaSamman\(\);\s*renderaAptext\(\);/.test(k) && /function renderaAptext\(\) \{ \$<HTMLTextAreaElement>\('pl-aptext'\)\.value = plan\.pass\.length \? vanligText\(atgardstext\(\)\) : ''; \}/.test(k) && (k.match(/\('pl-aptext'\)\.value =/g) ?? []).length === 1;
     ska('rotprovet, Codex fynd 5: rutan med texten till åtgärdsprogrammet görs om när en mening sparas', apSparr(sidKod) && !apSparr(sidKod.replace(/renderaSamman\(\);\s*renderaAptext\(\);/, 'renderaSamman();')));
     const skalSparr = (a, b) => ![a, b].some((k) => /\[1, 2, 3, 4, 5\]|[nxv] \/ 5\) \* h|v <= 5; v\+\+|1 till 5: \$\{SKALAN/.test(k));
-    const gangSparr = (k) => /const skalan = o\.skala \?\? SKALAN, hogst = skalan\.length;/.test(k) && /namn: 'Hur veckorna gick, 1 till 5', skala: GANG \}/.test(k);
-    ska('rotprovet, Codex fynd 6: staplarna på sidan och i pdf:en har standardens skala, och veckans gång sin egen', skalSparr(sidKod, pdfKod) && gangSparr(sidKod) && !skalSparr(`${sidKod}[1, 2, 3, 4, 5]`, pdfKod) && !skalSparr(sidKod, `${pdfKod}(x / 5) * h`) && !gangSparr(sidKod.replace(", skala: GANG })", ' })')));
+    const gangSparr = (k) => /const skalan = o\.skala \?\? SKALAN, hogst = skalan\.length;/.test(k) && /namn: 'Hur veckorna gick, 1 till 5', skala: VECKANS_GANG \}/.test(k);
+    ska('rotprovet, Codex fynd 6: staplarna på sidan och i pdf:en har standardens skala, och veckans gång sin egen', skalSparr(sidKod, pdfKod) && gangSparr(sidKod) && !skalSparr(`${sidKod}[1, 2, 3, 4, 5]`, pdfKod) && !skalSparr(sidKod, `${pdfKod}(x / 5) * h`) && !gangSparr(sidKod.replace(", skala: VECKANS_GANG })", ' })')));
   }
   // R4: en fil med en plan för en annan sida öppnas på sin sida med samma besked och varningar från båda lagren, och sidan frågar
   // först när filen skulle ersätta en nyare plan (Lär dig metoden sparade den med sparaPlanerna, som lät den nyare stå kvar, och
@@ -2627,6 +2627,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('K-582: ett pass som är längre än delarna säger det, och delarna räknas från passets början', spar(sidKod, ['const langdNot = !klockslag && !!tid && slut > 0 && delarIFoljd(delar)', 'Delarna räknas från passets början och tar ${slut} minuter, och passet är']));
     ska('Stegets namn står inom citattecken i meningen om det planen inte når', spar(sidKod, ['uppraknat(ejNadda.map((x) => `”${x}”`))']));
     ska('Räkningen: platsen där Färre ska stå är en knapp med text, och den tomma platsen är inte en knapp i knappens färg', spar(css10, ['.pl-raknetal button.pl-fler {']) && !css10.includes('.pl-raknetal .pl-fler {'));
+  }
+  // 11. Veckans gång i ord och avstämningens namn har rötter i standarden, och sidan läser dem (K-651: listan med veckans gång fanns bara
+  // på sidan, och avstämningen hade tre etiketter).
+  {
+    ska('veckans gång i ord: fem steg, som skalan', s.VECKANS_GANG.length === s.SKALAN.length && s.VECKANS_GANG.join() === 'Dåligt,Ganska dåligt,Okej,Bra,Mycket bra' && s.avstamningensRad('vecka 3', { beslut: 'fortsatt' })?.etikett === `${s.AVSTAMNINGENS_NAMN}, vecka 3` && s.AVSTAMNINGENS_NAMN === 'Avstämning mitt i insatsen');
+    const rot11 = (k) => !k.includes("const GANG = ") && k.includes('${VECKANS_GANG.map((x, i) =>') && k.includes('skala: VECKANS_GANG })') && k.includes('<h3>${AVSTAMNINGENS_NAMN}</h3>') && k.includes('<span class="pl-etikett">${AVSTAMNINGENS_NAMN}</span>');
+    ska('veckans gång och avstämningens namn: sidan läser dem ur roten', rot11(sidKod) && !rot11(sidKod.replace('skala: VECKANS_GANG })', 'skala: GANG })')) && !rot11(sidKod.replace('<h3>${AVSTAMNINGENS_NAMN}</h3>', '<h3>Avstämning mitt i insatsen</h3>')) && !rot11(`const GANG = ['x'];${sidKod}`));
   }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
