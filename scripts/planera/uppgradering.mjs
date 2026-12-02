@@ -175,7 +175,7 @@ function listan(R, p, idag) {
  * kommit till sedan, stör då inte jämförelsen av fakta.
  */
 const FAKTA = {
-  stodundervisning: { val: true, plan: true, laget: ['veckan', 'nastaPass', 'nastaObockade', 'bockadeFore', 'slut', 'avslutad', 'sistaDag', 'mitt', 'dagar', 'minuter', 'hogstaPassnr'], uppfoljning: ['tillfallen', 'medDatum'], sammanstallning: ['tal', 'skattningar', 'narvaron'], lagring: ['status', 'veckan', 'schema', 'bockade'], listan: ['status', 'vecka'] },
+  stodundervisning: { val: true, plan: true, laget: ['veckan', 'nastaPass', 'nastaObockade', 'bockadeFore', 'slut', 'avslutad', 'sistaDag', 'mitt', 'dagar', 'minuter', 'hogstaPassnr'], uppfoljning: ['tillfallen'], sammanstallning: ['tal', 'skattningar', 'narvaron'], lagring: ['status', 'veckan', 'schema', 'bockade'], listan: ['status', 'vecka'] },
   metoder: { val: true, plan: true, laget: ['fas', 'vecka', 'lage', 'nu', 'steg', 'mitt', 'sistaInfort', 'spann'], sammanstallning: ['tal'], lagring: ['status', 'veckan', 'schema'], listan: ['status', 'vecka'] },
 };
 const fakta = (bild, samling) => {
