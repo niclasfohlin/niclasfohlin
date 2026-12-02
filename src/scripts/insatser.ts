@@ -8,7 +8,7 @@
 // orden, och Stödundervisning visar aldrig Metoders planer eller tvärtom. Appens sida, /app, visar båda listorna med samma kod
 // (K-644, src/components/Insatslista.astro).
 import { esc, liten, PLANERA } from '../lib/standard/index.js';
-import { allaPlanerna, APPENS_PLANER, idagLokalt, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, STATUSNAMN, statusAv, vidNyttDygn, type Samling, type SparadPlan } from './insatser-lagring';
+import { allaPlanerna, APPENS_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, STATUSNAMN, statusAv, vidNyttDygn, type Samling, type SparadPlan } from './insatser-lagring';
 import { iAppen } from './webblasaren';
 import { goatFor } from './byggstenar';
 import { APPEN } from '../lib/appen';
@@ -115,7 +115,7 @@ function ritaListan(lista: HTMLElement, medKnappar = true) {
     const lage = lageAv(p, idag);
     const gjorda = p.folj ? p.bockade ?? 0 : 0;
     const om = [lage.text, gjorda ? `${gjorda} pass bockade` : ''].filter(Boolean).join(' · ');
-    return `<li style="--omr:${FARG[p.omrade ?? ''] ?? 'var(--farg-accent)'}"><a href="${esc(planensAdress(p, lage.vecka))}" data-goatcounter-click="insatser:${var_}" data-goatcounter-title="${esc(var_ === 'app' ? `Appen ${APPEN.namn}: en plan under ${listansOrd.listan}` : listansOrd.lista)}"><span class="pl-metod">${esc(p.titel)} · ${esc(namnen.get(p.id) ?? planensNamn(p))}</span><span class="pl-om">${marke(p)}${esc(om)}</span><span class="pl-pil" aria-hidden="true">${samlingen(p) === 'metoder' ? 'Planen ›' : statusAv(p, idag) === 'avslutad' || nastaPassAv(p, idag) === '9999' ? 'Efter ›' : 'Veckan ›'}</span></a></li>`;
+    return `<li style="--omr:${FARG[p.omrade ?? ''] ?? 'var(--farg-accent)'}"><a href="${esc(planensAdress(p, lage.vecka))}" data-goatcounter-click="insatser:${var_}" data-goatcounter-title="${esc(var_ === 'app' ? `Appen ${APPEN.namn}: en plan under ${listansOrd.listan}` : listansOrd.lista)}"><span class="pl-metod">${esc(p.titel)} · ${esc(namnen.get(p.id) ?? planensNamn(p))}</span><span class="pl-om">${marke(p)}${esc(om)}</span><span class="pl-pil" aria-hidden="true">${samlingen(p) === 'metoder' ? 'Planen ›' : statusAv(p, idag) === 'avslutad' || nastaPassAv(p, idag) === INGET_PASS ? 'Efter ›' : 'Veckan ›'}</span></a></li>`;
   };
   const ordnade = [...planer].sort(iTurOrdning(idag));
   // Två planer med samma namn för samma metod skiljs åt med ett nummer.

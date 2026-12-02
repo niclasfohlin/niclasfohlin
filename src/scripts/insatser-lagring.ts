@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsenAvslutad, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -34,8 +34,8 @@ export interface SparadPlan {
   skapad?: string;
   /** Metodens datum när planen gjordes, så att planen kan säga till när metoden har ändrats efteråt. */
   uppdaterad?: string;
-  /** Passen (dag, vecka, nummer och tiden när läraren har satt en), veckorna (nummer, metodens vecka, upprepad, första och sista dagen), planens sista dag, när uppföljningen efter kommer efter sista passet, och veckan efter stegen, som läget i Lär dig metoden läser (larDigetsLaget). */
-  schema: { pass: ([string, number, number] | [string, number, number, string])[]; veckor: [number, number, number, string, string, number?][]; sista?: string; efter?: string };
+  /** Passen (dag, vecka, nummer, tiden när läraren har satt en eller tomt, och för ett flyttat pass dagen före flytten, som bocken sparas under), veckorna (nummer, metodens vecka, upprepad, första och sista dagen), planens sista dag, när uppföljningen efter kommer efter sista passet, och veckan efter stegen, som läget i Lär dig metoden läser (larDigetsLaget). */
+  schema: { pass: ([string, number, number] | [string, number, number, string] | [string, number, number, string, string])[]; veckor: [number, number, number, string, string, number?][]; sista?: string; efter?: string };
   /** Hur många av planens pass som är bockade, till Dina insatser (Codex 2026-10-24: bockar på dagar som inte längre har pass räknades med). */
   bockade?: number;
 }
@@ -86,7 +86,7 @@ export function rensaPlan(x: unknown): SparadPlan | null {
   if (typeof p.id !== 'string' || !/^[a-z0-9]{4,12}$/.test(p.id) || typeof p.metod !== 'string' || !/^[a-z0-9-]{1,80}$/.test(p.metod)) return null;
   const schema = p.schema && typeof p.schema === 'object' ? p.schema : {};
   const rader = (y: unknown) => (Array.isArray(y) ? y.filter((r) => Array.isArray(r)) : []) as unknown[][];
-  const pass = rader(schema.pass).filter((r) => arDatum(r[0]) && heltal(r[1]) && heltal(r[2]) && (r[3] === undefined || (typeof r[3] === 'string' && /^\d{2}:\d{2}$/.test(r[3])))) as SparadPlan['schema']['pass'];
+  const pass = rader(schema.pass).filter((r) => arDatum(r[0]) && heltal(r[1]) && heltal(r[2]) && (r[3] === undefined || r[3] === '' || (typeof r[3] === 'string' && /^\d{2}:\d{2}$/.test(r[3]))) && (r[4] === undefined || arDatum(r[4]))) as SparadPlan['schema']['pass'];
   const veckor = rader(schema.veckor).filter((r) => heltal(r[0]) && heltal(r[1]) && (r[2] === 0 || r[2] === 1) && arDatum(r[3]) && arDatum(r[4]) && (r[5] === undefined || heltal(r[5]))) as SparadPlan['schema']['veckor'];
   const kopia = tidpunkt(p.kopia), uppdaterad = tidpunkt(p.uppdaterad);
   return {
@@ -416,7 +416,9 @@ export const sparadPlan = (aktiv: { id: string; val: Val; foljd: Foljd; kopia?: 
 });
 /** Kopian av planens datum som sparas med planen, med passets tid när läraren har satt en. */
 export const schemaAv = (plan: Plan, val?: Val): SparadPlan['schema'] => ({
-  pass: plan.pass.map((p) => { const tid = val ? passetsTid(val, p) : undefined; return tid ? [p.datum, p.vecka, p.nr, `${tid[0]}`] : [p.datum, p.vecka, p.nr]; }),
+  // Ett flyttat pass har dagen före flytten sist, eftersom bocken sparas under den (passetsDag), så att listorna vet vilka pass
+  // som är gjorda (K-851, Codex A14 och buggjakten: Din insats sa ett bockat pass som nästa pass).
+  pass: plan.pass.map((p) => { const tid = val ? passetsTid(val, p) : undefined; const t = tid ? `${tid[0]}` : ''; return p.flyttatFran ? [p.datum, p.vecka, p.nr, t, p.flyttatFran] : t ? [p.datum, p.vecka, p.nr, t] : [p.datum, p.vecka, p.nr]; }),
   // Stegets nummer som sjätte värde i en plan med steg, ur samma rot som sidan (larDigetsSteg), så att kortet under Dina planer
   // säger samma steg som sidan också när ett steg är flera veckor (buggjakten 2026-11-09).
   veckor: ((st) => plan.veckor.map((v): SparadPlan['schema']['veckor'][number] => { const d = veckansDagar(plan, v); const n = st.antal ? st.nummer(v) : 0; return n ? [v.nr, planvecka(plan, v), v.igen ? 1 : 0, d.fran, d.till, n] : [v.nr, planvecka(plan, v), v.igen ? 1 : 0, d.fran, d.till]; }))(larDigetsSteg(plan)),
@@ -432,20 +434,31 @@ export function narText(datum: string, idag: string) {
   return dagText(datum);
 }
 
-/** Var planen står i dag, ur kopian: veckan i planen och nästa pass, eller att den inte har börjat eller är slut. */
+/**
+ * Passen i kopian av planens datum, i datumordning, med dagen före en flytt, en rot för listorna (K-851; rotprovet nr 33: passens
+ * datum ordnades på fyra ställen).
+ */
+export const kopiansPass = (p: SparadPlan) => iDatumordning(p.schema.pass.map(([datum, vecka, nr, tid, fran]) => ({ datum, vecka, nr, ...(tid ? { tid } : {}), ...(fran ? { flyttatFran: fran } : {}) })));
+type KopiansPass = ReturnType<typeof kopiansPass>[number];
+/** Nästa pass i kopian som inte är bockat, från och med i dag, med standardens nastaObockade som planens sida (K-851, Codex A14 och B6). */
+const kopiansNasta = (p: SparadPlan, idag: string) => nastaObockade({ pass: kopiansPass(p) } as unknown as Plan, idag, (x) => (p.foljd?.gjorda ?? []).includes(passetsDag(x))).pass as unknown as KopiansPass | null;
+/** Dagen när planen inte har något pass kvar, som listorna ordnar sist. */
+export const INGET_PASS = '9999';
+
+/** Var planen står i dag, ur kopian: veckan i planen och nästa pass som inte är bockat, eller att den inte har börjat eller är slut. */
 export function lageAv(p: SparadPlan, idag: string): { text: string; vecka?: number } {
   if (samlingen(p) === 'metoder') return larDigetsLage(p, idag);
-  const pass = [...p.schema.pass].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  const nasta = pass.find((x) => x[0] >= idag);
+  const pass = kopiansPass(p);
+  const nasta = kopiansNasta(p, idag);
   if (!pass.length) return { text: 'Planen har inga pass' };
   // En avslutad plan öppnas på Efter insatsen, utan vecka i länken. Märket Avslutad står före texten (statusAv).
-  const sista = pass[pass.length - 1][0];
+  const sista = pass[pass.length - 1].datum;
   if (statusAv(p, idag) === 'avslutad') return { text: `Sista passet ${sista < idag ? 'var' : 'är'} ${narText(sista, idag)}` };
   // Efter sista passet pågår insatsen tills läraren avslutar den, eller två veckor har gått (insatsenAvslutad).
   if (!nasta) return { text: `Utvärderingen återstår. Sista passet var ${narText(sista, idag)}` };
-  const v = p.schema.veckor.find((x) => x[0] === nasta[1]);
-  const kl = nasta[3] ? ` kl. ${tidText(nasta[3])}` : '';
-  if (nasta === pass[0] && nasta[0] > idag) return { text: `Första passet ${narText(nasta[0], idag)}${kl}`, vecka: v?.[0] };
+  const v = p.schema.veckor.find((x) => x[0] === nasta.vecka);
+  const kl = nasta.tid ? ` kl. ${tidText(nasta.tid)}` : '';
+  if (nasta.nr === pass[0].nr && nasta.datum > idag) return { text: `Första passet ${narText(nasta.datum, idag)}${kl}`, vecka: v?.[0] };
   // Vilken gång veckan tas räknas av standardens gangen, som i planen, ur kopians veckor.
   const veckan = (x: SparadPlan['schema']['veckor'][number]) => planveckan(x[1], gangen({ veckor: p.schema.veckor.map(([nr, innehall]) => ({ nr, innehall })) }, { nr: x[0], innehall: x[1], igen: x[2] === 1 }));
   // Veckan som gruppen är i, ur samma rot som planen (veckanFor): på helgen före ett lov är det veckan som just har slutat,
@@ -453,8 +466,8 @@ export function lageAv(p: SparadPlan, idag: string): { text: string; vecka?: num
   // inför lanseringen, E5: söndagen före jullovet sa planen vecka 4 igen, och raden vecka 5).
   const nu = veckanFor({ veckor: p.schema.veckor.map(([nr, , , fran]) => ({ nr, mandag: mandagen(fran) })) } as unknown as Plan, idag);
   const iVeckan = nu ? p.schema.veckor.find((x) => x[0] === nu.nr) : undefined;
-  if (iVeckan && v && iVeckan[0] !== v[0]) return { text: `Vecka ${veckan(iVeckan)} i planen. Nästa pass, pass ${nasta[2]}, är ${narText(nasta[0], idag)}${kl}, i vecka ${veckan(v)}`, vecka: iVeckan[0] };
-  return { text: `Vecka ${v ? veckan(v) : '?'} i planen, pass ${nasta[2]} ${narText(nasta[0], idag)}${kl}`, vecka: v?.[0] };
+  if (iVeckan && v && iVeckan[0] !== v[0]) return { text: `Vecka ${veckan(iVeckan)} i planen. Nästa pass, pass ${nasta.nr}, är ${narText(nasta.datum, idag)}${kl}, i vecka ${veckan(v)}`, vecka: iVeckan[0] };
+  return { text: `Vecka ${v ? veckan(v) : '?'} i planen, pass ${nasta.nr} ${narText(nasta.datum, idag)}${kl}`, vecka: v?.[0] };
 }
 
 /**
@@ -481,8 +494,8 @@ function larDigetsLage(p: SparadPlan, idag: string): { text: string; vecka?: num
   return l.fas === 'under' && v ? { text: `Steg ${v[5] ?? v[1]}${v[2] ? ', en vecka till' : ''}`, vecka: v[0] } : { text: 'Efter stegen' };
 }
 
-/** Dagen för planens nästa pass från och med i dag, eller 9999 när planen är slut: planerna ordnas efter den. */
-export const nastaPassAv = (p: SparadPlan, idag: string) => p.schema.pass.map((x) => x[0]).filter((d) => d >= idag).sort()[0] ?? '9999';
+/** Dagen för planens nästa pass som inte är bockat, från och med i dag, eller INGET_PASS när planen är slut: planerna ordnas efter den. */
+export const nastaPassAv = (p: SparadPlan, idag: string) => kopiansNasta(p, idag)?.datum ?? INGET_PASS;
 /**
  * Insatsens läge ur planens pass och utvärderingens beslut, lika i metodbanken, på metodens sida och i planen (Niclas
  * 2026-10-25: "tre knappar: KOMMANDE PÅGÅENDE, AVSLUTAD"): kommande före första passet, avslutad när läraren har avslutat
@@ -494,7 +507,7 @@ export function statusAv(p: SparadPlan, idag: string): Status {
   // En plan i Lär dig metoden har läget ur samma regel som sidan: Kommande i Före, Avslutad när läraren har avslutat den, och
   // annars Pågående, också efter stegen, där läraren skattar vidare (K-631; granskningen rot-3, fynd 3).
   if (samlingen(p) === 'metoder') return larDigetsLaget(larDigetsLagetsVarden(p), idag).lage;
-  const datum = p.schema.pass.map((x) => x[0]).sort();
+  const datum = kopiansPass(p).map((x) => x.datum);
   // En insats som avslutades i förtid är avslutad tills en förlängning är gjord, som på planens sida (insatsenAvslutad; C15).
   if (!datum.length || insatsenAvslutad(datum[datum.length - 1], p.foljd?.utvardering?.beslut, idag, p.foljd?.oppen, p.schema.sista, !!lasVal(p.val)?.val.slut)) return 'avslutad';
   return datum[0] > idag ? 'kommande' : 'pagaende';
@@ -509,7 +522,7 @@ export const iTurOrdning = (idag: string) => (a: SparadPlan, b: SparadPlan) => {
   const sa = statusAv(a, idag), sb = statusAv(b, idag);
   if (sa !== sb) return STATUSORDNING[sa] - STATUSORDNING[sb];
   const datum = (p: SparadPlan) => {
-    const d = p.schema.pass.map((x) => x[0]).sort();
+    const d = kopiansPass(p).map((x) => x.datum);
     return sa === 'avslutad' ? d[d.length - 1] ?? '' : sa === 'kommande' ? d[0] ?? '' : nastaPassAv(p, idag);
   };
   const da = datum(a), db = datum(b);
@@ -556,7 +569,7 @@ export function pagaendeHandelser(planer: SparadPlan[], idag: string): { id: str
   const ut: { id: string; path: string; title: string }[] = [];
   // Bara insatserna i Stödundervisning: en plan i Lär dig metoden är ingen insats (K-628).
   for (const p of iSamlingen([...planer], 'stodundervisning').sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
-    const dagar = p.schema.pass.map((x) => x[0]).sort();
+    const dagar = kopiansPass(p).map((x) => x.datum);
     if (!dagar.length || idag < mandagen(dagar[0]) || idag > skolveckan(mandagen(dagar[dagar.length - 1])).sondag) continue;
     const n = (perMetod.get(p.metod) ?? 0) + 1;
     perMetod.set(p.metod, n);

@@ -2359,6 +2359,42 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('rotprovet, Codex fynd 4 och K-851: en fil ur en nyare version öppnas inte, ensam eller bland flera, och beskedet säger att sidan ska laddas om', en.planer.length === 0 && en.nyare === 1 && flera.ok && flera.text.startsWith('En plan är öppnad ur filerna, med allt som förts in.') && flera.text.includes('En fil kommer ur en nyare version av Planera. Ladda om sidan') && !lager.planernasBesked({ ok: true, sparade: 1, aldre: 0 }, 0).includes('nyare version'), flera.text);
     delete globalThis.localStorage;
   }
+  // K-851 (Planera 1.0): lagringens rot. Varje prov prövas åt andra hållet med felet inlagt där det går.
+  {
+    // Codex A1: en lagring som inte går att läsa skrivs aldrig över som tom; den sparas undan först.
+    minnet();
+    localStorage.setItem('insatser', '{"v":5,"planer":[{"id":"rot001"');
+    const skrev = lager.skrivPlanen(sparadMed(v6, {}));
+    ska('K-851, Codex A1: en oläsbar lagring sparas undan innan en ny plan skrivs', skrev && localStorage.getItem(lager.RESERVENS_NYCKEL) === '{"v":5,"planer":[{"id":"rot001"' && lager.lasPlaner().planer.length === 1);
+    // Codex A3: två flikar som lägger till var sin elev, och var sin bock, får båda.
+    const bas = sparadMed(v6, { elever: [{ id: 'e1', namn: 'Ali' }], gjorda: ['2026-11-02'] });
+    const deras = { ...bas, foljd: { ...bas.foljd, elever: [...bas.foljd.elever, { id: 'e2', namn: 'Bea' }], gjorda: ['2026-11-02', '2026-11-04'] } };
+    const vara = { ...bas, foljd: { ...bas.foljd, elever: [...bas.foljd.elever, { id: 'e3', namn: 'Cem' }], gjorda: ['2026-11-02', '2026-11-06'] } };
+    const ihop = lager.slaSamman(bas, deras, vara);
+    const borta = lager.slaSamman(bas, deras, { ...vara, foljd: { ...vara.foljd, elever: [] } });
+    ska('K-851, Codex A3: två flikar som lägger till var sin elev och var sin bock får båda, och en elev som en flik tog bort är borta', ihop.foljd.elever.map((e) => e.namn).join() === 'Ali,Bea,Cem' && [...ihop.foljd.gjorda].sort().join() === '2026-11-02,2026-11-04,2026-11-06' && borta.foljd.elever.map((e) => e.namn).join() === 'Bea', ihop.foljd);
+    // Codex A3: valen slås samman fält för fält, så att två flikar som ändrar var sitt val får båda.
+    const valIhop = s.lasVal(lager.slaSamman(bas, { ...bas, val: s.kodaVal({ ...v6, langd: 8 }) }, { ...bas, val: s.kodaVal({ ...v6, dagar: [2, 4] }) }).val)?.val;
+    ska('K-851, Codex A3: två flikar som ändrar var sitt val får båda', valIhop?.langd === 8 && valIhop?.dagar.join() === '2,4', valIhop);
+    // Codex A5: Ångra efter Ta bort lägger aldrig en äldre plan över en nyare med samma id.
+    minnet();
+    const gammal = sparadMed(v6, {}, '2026-11-18T10:00:00'), ny = sparadMed(v6, { gjorda: ['2026-11-02'] }, '2026-11-19T10:00:00');
+    lager.skrivPlanen(ny);
+    const ater = lager.laggTillbaka(gammal);
+    minnet();
+    const ater2 = lager.laggTillbaka(gammal);
+    ska('K-851, Codex A5: Ångra lägger tillbaka en borttagen plan, men inte över en nyare med samma id', ater === 'nyare' && ater2 === 'tillbaka' && lager.lasPlaner().planer.length === 1);
+    // Codex A10 och A11: en skadad fil i en zip stoppar inte de andra, och en fil med fel kontrollsumma läses inte.
+    const planText = lager.planfilen(sparadMed(v6, {}), s.PLANERA.version);
+    const zip = new Uint8Array(await lager.zipa([{ namn: 'a.json', text: planText }, { namn: 'b.json', text: planText.replace('rot001', 'rot009') }]).arrayBuffer());
+    const skadad = zip.slice(); skadad[skadad.indexOf(0x72, 60)] ^= 0x01;
+    const hela = await lager.packaUpp(zip), trasig = await lager.packaUpp(skadad);
+    ska('K-851, Codex A10 och A11: en fil med fel kontrollsumma i en zip läses inte, och de andra läses', hela.filter((x) => x.text).length === 2 && trasig.filter((x) => x.text).length === 1 && trasig.length === 2, trasig.map((x) => x.text.length));
+    // Codex A14 och buggjakten: nästa pass i listorna är nästa pass som inte är bockat, som på planens sida.
+    const lage = lager.lageAv(sparadMed(v6, { gjorda: ['2026-11-04'] }), '2026-11-04'), lageUtan = lager.lageAv(sparadMed(v6, {}), '2026-11-04');
+    ska('K-851, Codex A14: listans nästa pass hoppar över ett bockat pass', /pass 3 fredag 6 november/.test(lage.text) && /pass 2 i dag/.test(lageUtan.text), [lage.text, lageUtan.text]);
+    delete globalThis.localStorage;
+  }
   // R5, Codex fynd 5 och 6: rutan med texten till åtgärdsprogrammet görs om med allt som sparas, som knappen, och staplarnas
   // skala är standardens.
   {
