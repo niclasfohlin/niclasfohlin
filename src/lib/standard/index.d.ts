@@ -990,6 +990,8 @@ export declare const lagretsRutiner: (lagret: { ram: string; rutiner?: Record<st
 export declare const lagretsNya: (lagret: { veckor: Record<string, string[]> }, vecka: string | undefined, forra: string | undefined) => string[];
 /** Skalan som HTML, en rot för remsan i del 2 och veckorna i Lär dig metoden. */
 export declare const lagretsSkalaHtml: (skala: { namn: string; ram?: true; minuter: number }[]) => string;
+/** Lektionens längd som läraren kan skriva i ett lager i Lär dig metoden: den kortaste rymmer alla ställen och fem minuter, och den längsta är 120. */
+export declare const lektionensGranser: (lagret: { minuter: number; ram: string; stallen: { namn: string; var: string; min: number; max: number }[]; grepp?: string[] }) => { min: number; max: number };
 /** Ställets plats och minuter: "mitt i, 5–7 min". */
 export declare const stalletsTid: (x: { var: string; min: number; max: number }) => string;
 /** Felen i det en metod hänvisar till: ett id som inte finns, och ett id som är en metod i båda samlingarna. */

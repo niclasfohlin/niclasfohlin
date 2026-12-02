@@ -13,7 +13,7 @@
 // någon länk eller statistik. Det som båda sidorna ritar lika, beskedet, lovknapparna, listorna, raden överst och avslutet,
 // står i src/scripts/byggstenar.ts (K-630).
 import {
-  arForstaLektionen, inlagdaFragan, passetsEtikett, stegetsRutiner, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt,
+  arForstaLektionen, inlagdaFragan, lektionensGranser, passetsEtikett, stegetsRutiner, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt,
   taBortFragan, lovetLast, ANLEDNINGENS_LANGD, veckansRubrik, arDatum, datumspann, forensMening, forstaLektionensMening, julensText, julveckorna, efterStegensTakt, uppfoljningIDatumordning, gickDetSvaret, gickDetsFoljd, GICK_LAST, fragarGickDet, stegetsSistaVecka, lovveckornaAttValja, lovetsEtikett, forensFlytt, linjenRitas, medDecimaler, veckornaMedDatum, infordaDatum, klassenHarNagot, borttagnasBesked, planveckansKort, sistaInfort, klassernasSkalaText, larDigetsLagetFor, larDigetsMittLast, larDigetsSteg, larDigetsStart, klasslistansBesked, sakdelar, veckorI, periodensText, regelnIVeckan, skolveckan, skolveckansText, stegetsRad, SKATTNINGARNAS_GRANS, dagarMellan, dagOchManad, dagText, decimal, esc, filnamnet, forstaLektionen, gangen, larDigetsForval, harInfortEfter, isoVecka, kalendervecka, klassensFraga, KLASSERNAS_SKALA, klasserUrText, larDigetsAvslutText, larDigetsKvar, larDigetsMetodplan,
   larDigetsRegler, larDigSammanstallning, lasVal, liten, lovetsText, malEfterKarnan, mandagen, medVardet, mening, nastaStegetsText, stegensGang, mittIFragan, mittIText, MITT_I_LANGD, passetsLage, passetTraffas, planera, planveckansNamn, plusDagar, PLANERA, rensaFoljd, rentMal, rentText, sakernasText, spannKort,
   rutinensRubrik, stor, talText, uppraknat, veckansPass, veckonyckel, vidareMening, granslinjensText, obesvaradVecka, skalansAndar, svaraGickDet, KLASSENS_NAMN, KLASSLISTANS_LANGD, KLASSNOTENS_LANGD, KOMMENTARENS_LANGD, type Foljd, type LarDigSammanstallning, type Plan, type PlanVecka, type Val,
@@ -279,7 +279,7 @@ function renderaFore(o: Set<string>): string {
   const klasser = `<div class="ld-delblock"><h4 id="ld-klasser-rubrik">Dina klasser och grupper</h4><label class="pl-etikett" for="ld-klasser">En per rad, högst ${talText(KLASSLISTANS_LANGD)}</label><textarea class="pl-falt pl-textfalt" id="ld-klasser" rows="4" autocomplete="off" spellcheck="false">${esc(aktivaKlasser().map((k) => k.namn).join('\n'))}</textarea><p class="pl-hjalp">Skriv klassens eller gruppens namn, som 3B eller Ma2 grupp 1, och inga elevnamn. Varje vecka kan du skriva en rad om varje klass.</p><p class="pl-hjalp pl-varning" id="ld-klasser-not" role="status" hidden></p></div>`;
   // Lektionens längd i ett lager (K-741; de kalla lärarna 2026-11-08: "mina lektioner är 50"): veckorna visar ställena i en
   // lektion på så många minuter, och utan svar i metodens.
-  const langd = data.lagret ? `<div class="ld-delblock"><h4>Dina lektioner</h4><label class="pl-etikett" for="ld-minuter">Lektionens längd i minuter</label><input class="pl-falt ld-minuter" type="number" id="ld-minuter" inputmode="numeric" min="${lektionensMinsta()}" max="120" step="5" value="${lektionensMinuter()}" /><p class="pl-hjalp">${esc(`Skriv dina lektioners längd, om den inte är ${data.lagret.minuter} minuter. Veckorna visar ställena i en lektion på så många minuter.`)}</p></div>` : '';
+  const langd = data.lagret ? `<div class="ld-delblock"><h4>Dina lektioner</h4><label class="pl-etikett" for="ld-minuter">Lektionens längd i minuter</label><input class="pl-falt ld-minuter" type="number" id="ld-minuter" inputmode="numeric" min="${lektionensGransen().min}" max="${lektionensGransen().max}" step="5" value="${lektionensMinuter()}" /><p class="pl-hjalp">${esc(`Skriv dina lektioners längd, om den inte är ${data.lagret.minuter} minuter. Veckorna visar ställena i en lektion på så många minuter.`)}</p></div>` : '';
   const lov = new Set(aktiv.val.lov ?? []);
   const last = !!sistaInfort(aktiv.foljd, plan);
   // Loven under stegen, och efter stegen till planens sista uppföljning i en rad som fälls ut, så att skattningen efter
@@ -501,8 +501,8 @@ const nyaStallen = (v: { nr?: number; steg?: number | null; efter?: boolean }): 
 // Lektionens längd: den läraren har skrivit under Före (val.minuter, K-741; de kalla lärarna 2026-11-08: "mina lektioner är
 // 50"), annars metodens.
 const lektionensMinuter = () => aktiv.val.minuter ?? data.lagret?.minuter ?? 0;
-// Den kortaste lektionen som rymmer alla ställen och fem minuter av lärarens egen.
-const lektionensMinsta = () => Math.max(20, (data.lagret?.stallen ?? []).reduce((s, x) => s + x.max, 0) + 5);
+// Lektionens kortaste och längsta längd i lagret, ur standarden (lektionensGranser; Codex 2026-12-02, B9).
+const lektionensGransen = () => (data.lagret ? lektionensGranser(data.lagret) : { min: 0, max: 0 });
 // Märket Ny, med ett mellanslag som bara skärmläsaren läser, så att raden inte läses som ett ord (konsistensen 2026-11-09).
 const NY_MARKET = '<span class="ld-ny"><span class="visually-hidden"> </span>Ny</span>';
 function lagretsVecka(v: { nr?: number; steg?: number | null; efter?: boolean; innehall?: number }): string {
@@ -806,7 +806,8 @@ $('ld-vyn').addEventListener('change', (e) => {
   // Lektionens längd i ett lager: metodens längd tas bort ur valen, så att länken bara bär en egen.
   if (t.id === 'ld-minuter') {
     const n = Number(t.value);
-    if (!Number.isInteger(n) || n < lektionensMinsta() || n > 120) { t.value = String(lektionensMinuter()); visaBesked(`Lektionens längd är mellan ${lektionensMinsta()} och 120 minuter.`); return; }
+    const g = lektionensGransen();
+    if (!Number.isInteger(n) || n < g.min || n > g.max) { t.value = String(lektionensMinuter()); visaBesked(`Lektionens längd är mellan ${g.min} och ${g.max} minuter.`); return; }
     andra(() => { const { minuter: _forut, ...resten } = aktiv.val; aktiv.val = n === data.lagret?.minuter ? resten : { ...resten, minuter: n }; });
     return;
   }

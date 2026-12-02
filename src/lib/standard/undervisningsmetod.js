@@ -769,6 +769,15 @@ export function lagretsSkala(lagret, valda) {
     max: stallen.reduce((s, x) => s + x.max, 0),
   };
 }
+/**
+ * Lektionens längd som läraren kan skriva under Före i ett lager i Lär dig metoden, i minuter: den kortaste rymmer alla ställen
+ * så långa de kan bli (lagretsSkala, max) och fem minuter av lärarens egen, och aldrig under 20, och den längsta är 120. En rot
+ * för fältet och prövningen av det läraren skriver (Codex 2026-12-02, B9: sidan räknade ställenas minuter en gång till själv;
+ * rotprovet nr 36: 120 stod på två ställen).
+ * @param {{ minuter: number, ram: string, stallen: { namn: string, var: string, min: number, max: number }[], grepp?: string[] }} lagret lagretAv
+ * @returns {{ min: number, max: number }}
+ */
+export const lektionensGranser = (lagret) => ({ min: Math.max(20, lagretsSkala(lagret).max + 5), max: 120 });
 
 /** Minuterna som ett tal eller ett spann: "5" eller "5–⁠7". @param {{ min: number, max: number }} x */
 const minuternasSpann = (x) => (x.min === x.max ? String(x.min) : `${x.min}–⁠${x.max}`);
