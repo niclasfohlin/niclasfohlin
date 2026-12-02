@@ -92,9 +92,11 @@ async function lasNyttet(sajt, hamta) {
 }
 
 /** Säger till Niclas när brevet inte gick ut, så att felet inte syns först när någon saknar brevet. */
-async function sagTill(fel, manad, nyckel) {
-  return brevo('/smtp/email', { sender: AVSANDARE, to: [{ email: SVAR_TILL }], subject: `Månadsbrevet för ${manad.namn} gick inte ut`, textContent: `Månadsbrevet för ${manad.namn} kunde inte skapas.\n\n${fel}\n\nFunktionen manadsbrev försöker igen de två nästa dagarna. Loggen finns hos Netlify, och DRIFT.md under Brevo säger hur brevet skickas för hand.` }, nyckel).then(() => true, () => false);
+async function sagTill(fel, manad, nyckel, igen = '') {
+  return brevo('/smtp/email', { sender: AVSANDARE, to: [{ email: SVAR_TILL }], subject: `Månadsbrevet för ${manad.namn} gick inte ut`, textContent: `Månadsbrevet för ${manad.namn} kunde inte skapas.\n\n${fel}\n\n${igen}Loggen finns hos Netlify, och DRIFT.md under Brevo säger hur brevet skickas för hand.` }, nyckel).then(() => true, () => false);
 }
+// Vad som händer efter ett fel, i beskedet till Niclas. Funktionen körs tre gånger om dagen den 1, 2 och 3 (netlify/functions/manadsbrev.mjs).
+const efterFelet = (nu) => (nu.getUTCDate() < 3 ? 'Funktionen manadsbrev försöker igen i morgon, tre gånger före lunch. ' : 'Det var funktionens sista försök den här månaden. ');
 
 /** Månadens kampanj i Brevo, om den finns: { id, status }. Den sparade kampanjen först, annars de senaste 50, vilket räcker de tre dagar som funktionen körs. */
 async function kampanjen(nyckel, namn, id) {
@@ -109,10 +111,11 @@ const TIDSBUDGET = 20000;
 
 /**
  * Månadens brev från funktionen. Det skickas en gång: finns kampanjen redan i Brevo tas den om hand i stället för att en ny skapas,
- * och ett fel före utskicket försöks igen nästa körning, den 2 och 3. prov: true läser allt och bygger brevet, men skickar inget
+ * och ett fel före utskicket försöks igen nästa körning, samma dag eller den 2 och 3. larma: false skriver felet i lagret men
+ * mejlar inte Niclas, eftersom en körning till kommer samma dag. prov: true läser allt och bygger brevet, men skickar inget
  * och skriver inget. Tiden är räknad så att allt hinner inom Netlifys 30 sekunder: GoatCounter högst 15, och varje anrop har sin gräns.
  */
-export async function skickaManadsbrev({ sajt, lager, brevoNyckel, listId, gcNyckel, nu = new Date(), hamta = fetch, prov = false, paus = 300 }) {
+export async function skickaManadsbrev({ sajt, lager, brevoNyckel, listId, gcNyckel, nu = new Date(), hamta = fetch, prov = false, paus = 300, vantan, vila, larma = true }) {
   const manad = forraManaden(nu);
   const namn = `Månadsbrev ${manad.nyckel}`;
   const borjan = Date.now();
@@ -134,7 +137,8 @@ export async function skickaManadsbrev({ sajt, lager, brevoNyckel, listId, gcNyc
       return { steg: `redan gjort: kampanj ${finns.id} har status ${finns.status}`, manad: manad.nyckel, kampanj: finns.id };
     }
     const { poster, samlingar } = await lasNyttet(sajt, hamta);
-    const period = { start: manad.start, slut: manad.slut, hamta };
+    // GoatCounters frågor ska vara klara inom tidsbudgeten, så att ett nytt försök aldrig tar tiden från beskedet.
+    const period = { start: manad.start, slut: manad.slut, hamta, vantan, vila, senast: borjan + TIDSBUDGET };
     const besok = await sidornasBesok(gcNyckel, poster.map((p) => p.url), { ...period, paus });
     const allaBesok = await periodensBesok(gcNyckel, period);
     const posternas = [...besok.values()].reduce((s, n) => s + n, 0);
@@ -173,7 +177,7 @@ export async function skickaManadsbrev({ sajt, lager, brevoNyckel, listId, gcNyc
     const kampanj = logg[manad.nyckel]?.kampanj;
     logg[manad.nyckel] = { status: 'fel', datum: nu.toISOString(), fel: text, kampanj };
     await Promise.resolve(lager.setJSON('manadsbrev', logg)).catch(() => {});
-    await sagTill(text, manad, brevoNyckel);
+    if (larma) await sagTill(text, manad, brevoNyckel, efterFelet(nu));
     throw fel;
   }
 }

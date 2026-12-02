@@ -36,6 +36,8 @@ export async function topplistansSvar({ nyckel, hamta = fetch, nu = new Date(), 
     const strukturer = strukturernasTopplista(await hamtaHits(nyckel, { hamta, nu, tidsgrans, paus })).slice(0, 20);
     return svar(200, { datum: new Date().toISOString(), strukturer }, true);
   } catch (e) {
+    // Felet står i Netlifys logg med GoatCounters svar, så att ett fel som kommer igen syns (K-847: månadsbrevet fick 404 två morgnar).
+    console.log(JSON.stringify({ funktion: 'strukturer-topp', steg: 'FEL', fel: String(e?.message ?? e).slice(0, 300) }));
     return svar(503, { meddelande: `Topplistan kunde inte hämtas: ${e.message}` });
   }
 }

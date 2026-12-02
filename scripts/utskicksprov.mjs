@@ -189,7 +189,7 @@ globalThis.fetch = async (url, o = {}) => {
   }
   return ok({});
 };
-const kedjan = (lager, nu) => skickaManadsbrev({ sajt: SAJT, lager, brevoNyckel: 'k', listId: '2', gcNyckel: 'g', hamta, paus: 0, nu: new Date(nu) });
+const kedjan = (lager, nu, mer = {}) => skickaManadsbrev({ sajt: SAJT, lager, brevoNyckel: 'k', listId: '2', gcNyckel: 'g', hamta, paus: 0, vantan: 0, vila: 0, nu: new Date(nu), ...mer });
 const sant = (villkor, ...text) => { if (!villkor) { fel++; console.error(...text); } };
 const utskick = () => brevoLaget.anrop.filter(([p]) => p.endsWith('/sendNow')).length;
 const antalKampanjer = () => brevoLaget.anrop.filter(([p]) => p === '/emailCampaigns').length;
@@ -201,10 +201,23 @@ const nollstall = () => { brevoLaget.anrop = []; brevoLaget.kampanjer = []; brev
   const lager = lagerNytt();
   const provet = await skickaManadsbrev({ sajt: SAJT, lager, brevoNyckel: 'k', listId: '2', gcNyckel: 'g', hamta, paus: 0, nu: new Date('2026-11-01T06:00:00Z'), prov: true });
   sant(provet.steg === 'prov: inget skickat' && !brevoLaget.anrop.length && !lager.varden.manadsbrev, 'provkörningen skickade något', provet);
-  // GoatCounter är nere den 1: Niclas får besked, och den 2 går brevet. Den 3 händer inget.
+  // GoatCounter är nere den 1. Dagens första körningar skriver felet utan att mejla, och efter den sista får Niclas besked om att
+  // funktionen försöker igen i morgon (K-847). Den 2 går brevet. Den 3 händer inget.
   gcFel = true;
-  await kedjan(lager, '2026-11-01T06:00:00Z').then(() => sant(false, 'felet försvann'), () => {});
+  await kedjan(lager, '2026-11-01T06:00:00Z', { larma: false }).then(() => sant(false, 'felet försvann'), () => {});
+  sant(JSON.parse(lager.varden.manadsbrev)['2026-10'].status === 'fel' && larm() === 0 && !antalKampanjer(), 'en körning före dagens sista mejlade', larm());
+  await kedjan(lager, '2026-11-01T12:00:00Z').then(() => sant(false, 'felet försvann'), () => {});
+  const besked = brevoLaget.anrop.find(([p]) => p === '/smtp/email')?.[1]?.textContent ?? '';
   sant(JSON.parse(lager.varden.manadsbrev)['2026-10'].status === 'fel' && larm() === 1 && !antalKampanjer(), 'felet sades inte till');
+  sant(/GoatCounter svarade 503 på \/stats\/hits efter 2 försök/.test(besked) && /försöker igen i morgon/.test(besked), 'beskedet säger inte felet och när funktionen försöker igen', besked);
+  {
+    // Den 3 är sista försöket, och beskedet säger det.
+    const sista = lagerNytt();
+    brevoLaget.anrop = [];
+    await kedjan(sista, '2026-11-03T12:00:00Z').then(() => sant(false, 'felet försvann'), () => {});
+    const text = brevoLaget.anrop.find(([p]) => p === '/smtp/email')?.[1]?.textContent ?? '';
+    sant(/sista försök den här månaden/.test(text) && !/i morgon/.test(text), 'beskedet den 3', text);
+  }
   gcFel = false;
   brevoLaget.anrop = [];
   const andra = await kedjan(lager, '2026-11-02T06:00:00Z');
@@ -310,8 +323,34 @@ const nollstall = () => { brevoLaget.anrop = []; brevoLaget.kampanjer = []; brev
   sant(b3.get('/a') === 1 && stoppad === 3, 'ett stoppat anrop görs inte om', stoppad);
   const komma = await sidornasBesok('k', ['/a,b'], { ...period, hamta: hamta2, paus: 0 }).then(() => null, (e) => e.message);
   sant(/kommatecken/.test(komma ?? ''), 'en adress med kommatecken stannar inte', komma);
-  const nere = await sidornasBesok('k', ['/a'], { ...period, hamta: async () => svara({}, 500), paus: 0 }).then(() => null, (e) => e.message);
+  const nere = await sidornasBesok('k', ['/a'], { ...period, hamta: async () => svara({}, 500), paus: 0, vantan: 0, vila: 0 }).then(() => null, (e) => e.message);
   sant(/500/.test(nere ?? ''), 'ett fel från GoatCounter stannar inte', nere);
+  // GoatCounter svarade 404 en morgon och gick igen efter en stund (K-847): 404 görs om en gång, och felet säger GoatCounters svar.
+  let borta = 0;
+  const hamta404 = async () => (++borta < 2 ? svara({}, 404) : svara({ hits: [{ path: '/a', count: 4 }], more: false }));
+  const b4 = await sidornasBesok('k', ['/a'], { ...period, hamta: hamta404, paus: 0, vila: 0 });
+  sant(b4.get('/a') === 4 && borta === 2, 'ett 404 görs inte om', borta);
+  // Det nya försöket kommer efter väntan, som när Niclas trycker på statistiken en gång till efter tio sekunder.
+  let vantat = 0;
+  const sovaFore = Date.now();
+  await periodensBesok('k', { ...period, vila: 40, hamta: async () => (++vantat < 2 ? svara({}, 404) : svara({ total: 1, total_events: 0 })) });
+  sant(vantat === 2 && Date.now() - sovaFore >= 35, 'det nya försöket väntade inte', Date.now() - sovaFore);
+  // Ett nytt försök som inte hinner före senast görs inte, så att beskedet hinner gå inom Netlifys 30 sekunder.
+  let tidigt = 0;
+  const forSent = await periodensBesok('k', { ...period, vila: 0, senast: Date.now() + 1000, hamta: async () => (++tidigt, svara({}, 404)) }).then(() => null, (e) => e.message);
+  sant(tidigt === 1 && forSent === 'GoatCounter svarade 404 på /stats/total', 'ett försök som inte hinner gjordes ändå', tidigt, forSent);
+  const med = (status, text) => async () => ({ ok: false, status, text: async () => text });
+  const saknas = await periodensBesok('k', { ...period, hamta: med(404, '<h1>Error 404</h1><p>not found</p>'), vila: 0 }).then(() => null, (e) => e.message);
+  sant(saknas === 'GoatCounter svarade 404 på /stats/total efter 2 försök: Error 404 not found', 'felet säger inte GoatCounters svar', saknas);
+  let tappat = 0;
+  const hamtaTappat = async () => { if (++tappat < 2) throw new TypeError('fetch failed'); return svara({ total: 10, total_events: 0 }); };
+  const efterTapp = await periodensBesok('k', { ...period, hamta: hamtaTappat, vila: 0 });
+  sant(efterTapp === 10 && tappat === 2, 'ett tappat anrop görs inte om', tappat);
+  const tyst = await periodensBesok('k', { ...period, hamta: async () => { throw new TypeError('fetch failed'); }, vila: 0 }).then(() => null, (e) => e.message);
+  sant(tyst === 'GoatCounter svarade inte på /stats/total efter 2 försök: fetch failed', 'ett tappat anrop säger inte vad som hände', tyst);
+  let nekad = 0;
+  const fel401 = await periodensBesok('k', { ...period, hamta: async () => (nekad++, { ok: false, status: 401, text: async () => 'unknown token' }), vila: 0 }).then(() => null, (e) => e.message);
+  sant(nekad === 1 && fel401 === 'GoatCounter svarade 401 på /stats/total: unknown token', 'en fel nyckel görs om', nekad, fel401);
   const summan = await periodensBesok('k', { ...period, hamta: async () => svara({ total: 42636, total_events: 11309 }) });
   sant(summan === 31327, 'periodens besök', summan);
   let anropen = 0;
