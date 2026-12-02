@@ -431,7 +431,21 @@ if (tsMp) {
   ska('avstämningen i en insats som avslutades före den finns inte', s.mittVeckan(s.planera(tsMp, { ...val, slut: 6, mitt: 3 })) === null && s.mittVeckan(kort) === null && s.mittVeckan(s.planera(tsMp, { ...val, slut: 12, mitt: 3 })) === 3);
   // Avstämningen hör till veckan mitt i: utan den står den inte i sammanställningen och texterna, men beslutet ligger kvar
   // (buggjakten 2026-10-25).
-  ska('en avstämning i en vecka som planen inte längre har står inte i sammanställningen', s.sammanstallning(kort, { avstamning: { beslut: 'justera', not: 'Fler ledtrådar' } }, '2026-11-25').avstamning === null && s.sammanstallning(s.planera(tsMp, { ...val, slut: 12, mitt: 3 }), { avstamning: { beslut: 'justera' } }, '2026-11-25').avstamning?.beslut === 'justera');
+  // M10: regeln om planens sista vecka står i roten mittVeckan, som sidan, diagrammen, pdf:erna och texterna läser. Planens
+  // sista vecka har utvärderingen och ingen avstämning, utom en avstämning som läraren redan har gjort: den står kvar i sin
+  // vecka när insatsen avslutas i den veckan, i sammanställningen och i texten till åtgärdsprogrammet.
+  {
+    const gjord = { beslut: 'justera', not: 'Fler ledtrådar' };
+    const sistVal = { ...val, mitt: 6 }, sist = s.planera(tsMp, sistVal), kortVal = { ...val, slut: 9, mitt: 3 };
+    const sidan10 = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    const text = (pl, v, a) => s.dokumentationstext({ titel: 'X', adress: 'x', uppfoljning: ts.uppfoljning.rader }, pl, v, { minuter: 30, folj: true, avstamning: a });
+    ska('M10: planens sista vecka har ingen avstämning, ur roten, och en avstämning som redan är gjord står kvar när insatsen avslutas i veckan', s.mittVeckan(sist) === 3 && s.mittVeckan(s.planera(tsMp, { ...val, langd: 3, mitt: 3 })) === null && s.mittVeckan(s.planera(tsMp, { ...val, langd: 3, mitt: 2 })) === 2 && s.mittVeckan(sist, gjord) === 6 && s.sammanstallning(sist, {}, '2026-11-25').mitt === 3
+      && s.mittVeckan(kort) === null && s.mittVeckan(kort, {}) === null && s.mittVeckan(kort, gjord) === 3 && s.mittVeckan(kort, { not: 'Bara en mening' }) === 3 && s.mittVeckan(s.planera(tsMp, { ...val, slut: 6, mitt: 3 }), gjord) === null
+      && s.sammanstallning(kort, { avstamning: gjord }, '2026-11-25').avstamning?.not === 'Fler ledtrådar' && s.sammanstallning(kort, { avstamning: gjord }, '2026-11-25').mitt === 3 && s.sammanstallning(kort, {}, '2026-11-25').mitt === null && s.sammanstallning(kort, {}, '2026-11-25').avstamning === null
+      && text(kort, kortVal, gjord).includes('Avstämning mitt i insatsen, vecka 3 (v. 47): Justera insatsen. Fler ledtrådar.') && !text(kort, kortVal, undefined).includes('vstämning mitt i insatsen') && text(sist, sistVal, undefined).includes('med avstämning mitt i insatsen vecka 3 (v. 47)')
+      && !/v\.nr !== plan\.veckor\.length/.test(sidan10) && /const mitt = mittVeckan\(plan, aktiv\.foljd\.avstamning\);/.test(sidan10) && /if \(aktiv\.folj && v\.nr === s\.mitt\) \{/.test(sidan10), [s.mittVeckan(sist), s.mittVeckan(kort, gjord), text(kort, kortVal, gjord), text(sist, sistVal, undefined)]);
+  }
+  ska('en avstämning i en vecka som planen inte längre har står inte i sammanställningen', s.sammanstallning(s.planera(tsMp, { ...val, slut: 6, mitt: 3 }), { avstamning: { beslut: 'justera', not: 'Fler ledtrådar' } }, '2026-11-25').avstamning === null && s.sammanstallning(s.planera(tsMp, { ...val, slut: 12, mitt: 3 }), { avstamning: { beslut: 'justera' } }, '2026-11-25').avstamning?.beslut === 'justera');
   ska('länken bär slutet', s.lasVal(`#${s.kodaVal({ ...val, slut: 9 })}`).val.slut === 9 && s.lasVal('#s=2026-11-02&d=135&l=6&e=2026-10-01').val.slut === undefined && s.lasVal('#s=2026-11-02&d=135&l=6&e=0').val.slut === undefined);
   // En serie med lektionsbank (K-551): veckornas lektioner i länken, förslaget efter veckan, spärren och texten till
   // åtgärdsprogrammet. Prövat åt båda hållen.
@@ -2350,7 +2364,11 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   const kortG = text(await pdf.gruppPdf(kortP, kortS, pinfo, '2026-11-25')), kortE = text(await pdf.elevPdf(kortP, kortS, 'a1', pinfo, '2026-11-25', kortF.franvaro));
   const avslutetPdf = 'Insatsen avslutades i vecka 3 (v. 47), efter 8 av 18 planerade pass. Anledning: Gruppen har nått målet.';
   const kortText = s.sammanstallningstext({ titel: ts.titel, mal: ts.mal.overgripande, uppfoljning: ts.uppfoljning.rader }, kortP, kortS);
-  ska('pdf:erna och texten efter ett avslut: avslutet med anledningen, perioden till sista passet och ingen avstämning', !!kortG?.includes(avslutetPdf) && !!kortE?.includes(avslutetPdf) && kortG.includes(s.datumspann('2026-11-02', '2026-11-18')) && !kortG.includes('Ska Bea få mer tid?') && !kortE.includes('Mitt i insatsen') && kortText.includes(avslutetPdf) && !kortText.includes('Avstämning mitt i insatsen'), [kortG?.slice(0, 500), kortE?.slice(0, 500)]);
+  // Insatsen avslutas i avstämningens vecka. Avstämningen som läraren redan har gjort står kvar i pdf:erna och texten (M10,
+  // utskrifterna 2026-12-02: beslutet och meningen föll bort efter avslutet), och utan en gjord avstämning har veckan ingen.
+  const { avstamning: _gjord, ...utanAvstamning } = kortF;
+  const kortUtan = s.sammanstallningstext({ titel: ts.titel, mal: ts.mal.overgripande, uppfoljning: ts.uppfoljning.rader }, kortP, s.sammanstallning(kortP, utanAvstamning, '2026-11-25'));
+  ska('pdf:erna och texten efter ett avslut: avslutet med anledningen, perioden till sista passet och avstämningen som redan är gjord', !!kortG?.includes(avslutetPdf) && !!kortE?.includes(avslutetPdf) && kortG.includes(s.datumspann('2026-11-02', '2026-11-18')) && !!kortF.avstamning?.not && kortG.includes(kortF.avstamning.not) && kortE.includes('Mitt i insatsen') && kortText.includes(avslutetPdf) && kortText.includes('Avstämning mitt i insatsen, vecka 3 (v. 47)') && kortS.mitt === 3 && !kortUtan.includes('Avstämning mitt i insatsen') && kortUtan.includes(avslutetPdf), [kortG?.slice(0, 500), kortE?.slice(0, 500), kortF.avstamning]);
   // Efter en förlängning står avslutet med anledningen, uppehållet och förlängningen i båda pdf:erna, med samma mening som
   // texten till åtgärdsprogrammet (verifieringen 3 inför lanseringen: pdf:en sa inget om avslut, uppehåll eller förlängning).
   {

@@ -311,7 +311,7 @@ async function stodetsFall(R, u, mp, f, o) {
       return {
         veckan: v ? `${s.planveckansNamn(plan, v).Text}, gången ${s.gangen(plan, v)}, kort ${JSON.stringify(s.planveckansKort(plan, v))}` : null,
         nastaPass: nasta ? passrad(nasta) : null, nastaObockade: ob.pass ? passrad(ob.pass) : null, bockadeFore: ob.bockade.map((p) => p.nr),
-        slut: s.insatsenSlut(plan.sistaPass, idag), avslutad: avslutad(), sistaDag: s.planensSistaDag(plan) ?? null, mitt: s.mittVeckan(plan),
+        slut: s.insatsenSlut(plan.sistaPass, idag), avslutad: avslutad(), sistaDag: s.planensSistaDag(plan) ?? null, mitt: s.mittVeckan(plan, foljd.avstamning),
         avslutet: s.avslutetText(plan, !avslutad()), utvarderingen: s.utvarderingenText(plan, foljd.utvardering, !avslutad(), foljd.tidigareAvslut), uppehallet: s.uppehalletsText(plan, foljd.tidigareAvslut),
         dagar: s.dagarText(val, plan), planensDagar: s.planensDagar(val, plan.pass), minuter: s.minuterText(s.passensMinuter(val, minuter, plan)), hogstaPassnr: s.hogstaPassnr(plan),
         stegUtanfor: s.stegUtanfor(mp, plan), sistaInfort: s.sistaInfort(foljd, plan) ?? null,

@@ -4394,7 +4394,7 @@ export function dokumentationsrader(info, plan, val, o) {
   const tider = plan.uppfoljning.filter((u) => (uppfoljningensDatum(u, o.resultat).length || u.typ === 'lopande') && u.rad !== gruppens?.rad && !u.period).map((u) => uppfoljningensRad(plan, info, u, o.resultat));
   if (tider.length) rader.push({ etikett: 'Uppföljning', text: `${tider.join('. ')}.` });
   if (o.folj) {
-    const m = mittVeckan(plan);
+    const m = mittVeckan(plan, o.avstamning);
     // Med metodens skattning av gruppen följs insatsen med den (K-559).
     const g = gruppens;
     // I en metod med en elev räknar läraren det metoden säger, som svåra stunder och lösningar (K-815).
@@ -4663,21 +4663,30 @@ export const elevernasNamn = (f) => [...(f?.elever ?? []).map((e) => ({ namn: e.
 /**
  * Veckan mitt i insatsen, då läraren stämmer av om eleverna rör sig i rätt riktning (Niclas 2026-10-24: "en mitt i
  * insatsen avstämning och check om man börjar röra sig i rätt riktning för det metoden tränar"): den första veckan i
- * planen med metodens mittersta vecka, eller veckan med det mittersta passet när perioden räknas i pass.
+ * planen med metodens mittersta vecka, eller veckan med det mittersta passet när perioden räknas i pass. Planens sista vecka
+ * har utvärderingen och ingen avstämning, och regeln står här, för sidan, diagrammen, pdf:erna och texterna (Planera 1.0, M10:
+ * sidan hade regeln för sig, så diagrammen, pdf:en och texten till åtgärdsprogrammet visade en avstämning som veckan inte
+ * hade). En avstämning som läraren redan har gjort står kvar i sin vecka också när insatsen sedan avslutas i den veckan: det
+ * som är infört försvinner inte (utskrifterna samma dag: beslutet och meningen föll ur sammanställningen, pdf:en och texterna
+ * efter avslutet och kom tillbaka efter Ångra).
  * @param {Plan} plan
+ * @param {{ beslut?: string, not?: string } | null} [avstamning] avstämningen som läraren har fört in (Foljd.avstamning)
  */
-export function mittVeckan(plan) {
+export function mittVeckan(plan, avstamning) {
   if (!plan.veckor.length) return null;
-  // En plan på färre än fyra veckor har ingen avstämning: efter en vecka finns inget att stämma av (Rimligheten 2026-10-26:
-  // Kompissamtals avstämning kom efter det första samtalet). En avstämning som redan har en vecka står kvar.
-  if (!plan.mitt && plan.veckor.length < 4) return null;
+  const sista = plan.veckor.length;
   // En förlängd insats har kvar sin avstämning i veckan den hade (verifieringen 2026-10-25: förlängningen flyttade
-  // avstämningen till en vecka som redan hade varit). Veckan står i valen sedan förlängningen.
-  // En insats som avslutades före sin avstämning, eller i avstämningens vecka, har ingen: sista veckan har utvärderingen
-  // (buggjakten 2026-10-25: Mitt i stod ensamt i diagrammet).
-  if (plan.slut && plan.mitt && plan.mitt >= plan.veckor.length) return null;
-  if (plan.mitt && plan.veckor.some((v) => v.nr === plan.mitt)) return plan.mitt;
+  // avstämningen till en vecka som redan hade varit). Veckan står i valen sedan förlängningen. En avstämning som redan har en
+  // vecka står kvar, också i en plan på färre än fyra veckor.
+  if (plan.mitt && plan.mitt < sista) return plan.mitt;
+  // I planens sista vecka står bara en avstämning som läraren redan har gjort.
+  if (plan.mitt === sista && (avstamning?.beslut || avstamning?.not)) return plan.mitt;
+  // En insats som avslutades före sin avstämning, eller i avstämningens vecka innan den gjordes, har ingen: sista veckan har
+  // utvärderingen (buggjakten 2026-10-25: Mitt i stod ensamt i diagrammet).
   if (plan.slut && plan.mitt) return null;
+  // En plan på färre än fyra veckor har ingen avstämning: efter en vecka finns inget att stämma av (Rimligheten 2026-10-26:
+  // Kompissamtals avstämning kom efter det första samtalet).
+  if (sista < 4) return null;
   if (plan.enhet === 'pass') return plan.pass[Math.ceil(plan.pass.length / 2) - 1]?.vecka ?? null;
   // Metodens veckor i planen, utan upprepningarna, så att en plan som börjar på ett senare steg har sin egen mitt.
   const unika = [...new Set(plan.veckor.map((v) => v.innehall))];
@@ -4759,14 +4768,14 @@ export function sammanstallning(plan, f, idag, lektioner) {
     // Helgdagarna med namn, så att passens rad säger vilka dagar passen föll på (verifieringen 2026-11-23: "Ett föll på en
     // helgdag och ett faller på en helgdag" om julafton och nyårsafton).
     helgdagsdagar: plan.veckor.flatMap((v) => v.bortfall.filter((b) => b.varfor === 'helgdag').map((b) => ({ namn: b.namn ?? '', kvar: b.datum > idag }))),
-    slut: insatsenSlut(plan.sistaPass, idag), mitt: mittVeckan(plan),
+    slut: insatsenSlut(plan.sistaPass, idag), mitt: mittVeckan(plan, f.avstamning),
     // Läget, som märket överst: avslutet står i dåtid i texterna och pdf:erna bara när insatsen är avslutad (Samma sak överallt
     // inför lanseringen, E2: "avslutades" när läraren hade valt Förläng insatsen och läget var Pågående).
     avslutad: insatsenAvslutad(plan.sistaPass, f.utvardering?.beslut, idag, f.oppen, planensSistaDag(plan), !!plan.slut),
     // Avstämningen hör till veckan mitt i: en insats som avslutades i den veckan eller före har ingen, så den står inte i
     // texterna och pdf:erna, men lärarens beslut ligger kvar och kommer tillbaka med Ångra avslutet (buggjakten
     // 2026-10-25: avstämningen var borta i veckan men stod kvar i texten till åtgärdsprogrammet).
-    avstamning: mittVeckan(plan) ? f.avstamning ?? null : null, utvardering: f.utvardering ?? null,
+    avstamning: mittVeckan(plan, f.avstamning) ? f.avstamning ?? null : null, utvardering: f.utvardering ?? null,
     // Avslutet före ett annat beslut eller en förlängning, med lärarens anledning (uppehalletsText, utvarderingenText).
     tidigareAvslut: f.tidigareAvslut ?? null,
     // Resultaten som har förts in, med uppföljningens nyckel, så att raden Uppföljning säger en mätning vid ett tidigare slut.
