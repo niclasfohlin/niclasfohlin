@@ -2661,6 +2661,11 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const spar14 = (k, l, c) => k.includes('style="--remsa-kolumner: ${remsansKolumner(antalKnappar)}"') && l.includes('style="--remsa-kolumner: ${remsansKolumner(antal)}"') && c.includes('.ld-remsa .pl-remsa-knappar, .pl-remsa .pl-remsa-knappar { display: grid; grid-template-columns: repeat(var(--remsa-kolumner, 6)');
     ska('remsan: Planera insatsen och Lär dig metoden räknar kolumnerna ur roten, och CSS:en gäller båda', spar14(sidKod, ldKod14, css14) && !spar14(sidKod.replace('remsansKolumner(antalKnappar)', 'antalKnappar'), ldKod14, css14) && !spar14(sidKod, ldKod14.replace('remsansKolumner(antal)', 'antal'), css14) && !spar14(sidKod, ldKod14, css14.replace('.ld-remsa .pl-remsa-knappar, .pl-remsa .pl-remsa-knappar {', '.ld-remsa .pl-remsa-knappar {')));
   }
+  // 15. Valet av veckans lektion heter likadant i rutan med passet och under Efter veckan, ur en funktion (K-805: Upprepa, Samma och Nästa).
+  {
+    const spar15 = (k) => k.includes('const knappar = forra ? lektionsval(v.nr, forra, nasta) : ingangar;') && k.includes('const knappar = lektionsval(nasta.nr, l, n, forslag);') && k.includes('`Upprepa ${forra.namn}`, forslag === \'upprepa\', forslag === \'upprepa\')') && !k.includes('`Samma: ');
+    ska('valet av veckans lektion: samma namn på knapparna i rutan och efter veckan, ur en funktion', spar15(sidKod) && !spar15(sidKod.replace('lektionsval(v.nr, forra, nasta)', '[]')) && !spar15(`${sidKod}\`Samma: \${x}\``));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
