@@ -1015,7 +1015,7 @@ export declare const veckansAnkare: (vecka: string | number, variant?: string) =
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess nar. */
 export declare const variantensAnkare: (nar: string) => string;
 /** Metodens varianter i valets ordning, där den första är metoden själv (K-836). */
-export declare const metodensVarianter: (d: any) => { id: string; namn: string; text: string; horTill?: string | { id: string; namn: string }; fran?: string; lektion?: string; tid?: string; period?: string; progression?: any; checklista?: any; rutiner?: any; passen?: any; utvardering?: any; uppfoljning?: any[] }[];
+export declare const metodensVarianter: (d: any) => { id: string; namn: string; text: string; horTill?: string | { id: string; namn: string }; fran?: string; lektion?: string; tid?: string; period?: string; progression?: any; checklista?: any; rutiner?: any; material?: any; hallFast?: any; uppdrag?: any; passen?: any; utvardering?: any; uppfoljning?: any[] }[];
 /** Formen som varianten hör till, med namnet när metoden ger det. */
 export declare const variantensForm: (v: { horTill?: string | { id: string; namn: string } }) => { id: string; namn: string } | undefined;
 /** Metoden i varianten: metodens fält med variantens ovanpå. */

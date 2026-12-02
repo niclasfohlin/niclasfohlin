@@ -304,7 +304,7 @@ function renderaFore(o: Set<string>): string {
   const motet = data.forbered.fragor.length || foreRader.length ? `<section class="pl-block" aria-labelledby="ld-mote-rubrik"><h3 id="ld-mote-rubrik">Arbetslagets första möte</h3>${foreRader.length ? uppfMedVeckan(foreRader, true) : ''}${data.forbered.text ? `<p>${esc(data.forbered.text)}</p>` : ''}${data.forbered.fragor.length ? `<p class="pl-etikett">Frågorna att tänka igenom</p><ol class="ld-fragor">${data.forbered.fragor.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</section>` : '';
   const check = `<section class="pl-block" aria-labelledby="ld-check-rubrik"><h3 id="ld-check-rubrik">Checklistan</h3><ul class="ld-checklista">${data.checklista.punkter.map((p, i) => `<li><label class="pl-kryss"><input type="checkbox" data-bock="${i}"${bockat.has(i) ? ' checked' : ''} /> <span>${medSaker(veckornaMedDatum(p, plan))}</span></label></li>`).join('')}</ul><p class="pl-not" id="ld-check-antal">${esc(checkText())}</p></section>`;
   const f = data.filer;
-  const material = `<section class="pl-block" aria-labelledby="ld-mat-rubrik"><h3 id="ld-mat-rubrik">Materialet</h3>${data.material.length ? `<p>${medSaker(mening(stor(uppraknat(data.material))))}</p>` : ''}<p class="pl-andra-knappar">${knapplank(f.lektionskort.adress, 'Lektionskortet', 'lektionskort')}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${f.tabeller.map((x) => knapplank(x.adress, x.namn, `tabell-${x.namn}`)).join('')}${knapplank(f.materialet.adress, f.materialet.namn, 'materialet')}${data.verktyg.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}</p>${strukturkortenTillHands()}${strategikortenTillHands()}${f.lektionskort.fil && f.planeringsmall.fil ? '' : '<p class="pl-hjalp">Det som ännu inte finns som fil står på metodens sida.</p>'}</section>`;
+  const material = `<section class="pl-block" aria-labelledby="ld-mat-rubrik"><h3 id="ld-mat-rubrik">Materialet</h3>${data.material.length ? `<p>${medSaker(mening(stor(uppraknat(data.material))))}</p>` : ''}<p class="pl-andra-knappar">${lektionsknapp()}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${f.tabeller.map((x) => knapplank(x.adress, x.namn, `tabell-${x.namn}`)).join('')}${knapplank(f.materialet.adress, f.materialet.namn, 'materialet')}${data.verktyg.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}</p>${strukturkortenTillHands()}${strategikortenTillHands()}${f.lektionskort.fil && f.planeringsmall.fil ? '' : '<p class="pl-hjalp">Det som ännu inte finns som fil står på metodens sida.</p>'}</section>`;
   return `<section class="ld-fas" aria-labelledby="ld-vy-rubrik"><h2 id="ld-vy-rubrik" tabindex="-1">Före första lektionen</h2><p class="ld-ingress">Förbered dig, plocka fram materialet och läs in dig. Sedan tar du ett steg i taget.</p>${planen}${lasvag}${innehallet}${veckorna}${motet}${check}${material}<p class="pl-bladdra"><span></span><button type="button" class="pl-textknapp" data-vy="1">Första steget ›</button></p></section>`;
 }
 // Strukturkorten att ha till hands (Niclas 2026-11-01: "KL ska uppmuntra att ladda ner alla dem och ha till hands i KL
@@ -427,6 +427,9 @@ function veckansSaker(v: PlanVecka, texter: string[]) {
   return data.saker.filter((s) => !forut.has(s.namn.toLocaleLowerCase('sv')) && (texter.some((t) => sakdelar(t, [s]).some((x) => x.sak !== undefined)) || s.namn.split(/[,:]\s*/).some((led) => { const w = veckorI(led); return !!w && v.innehall >= w.fran && v.innehall <= w.till; })));
 }
 
+// Lektionskortet, eller variantens egen lektion i tidsschemat när planens veckor är variantens (egenLektion, src/lib/lardig.ts).
+const lektionsknapp = () => (data.egenLektion ? knapplank(data.egenLektion.adress, data.egenLektion.namn, 'variantens-lektion') : knapplank(data.filer.lektionskort.adress, 'Lektionskortet', 'lektionskort'));
+
 // ---------- Steget ----------
 function steget(v: PlanVecka, utanVidare = false): string {
   const rad = stegRad(v);
@@ -453,7 +456,7 @@ function steget(v: PlanVecka, utanVidare = false): string {
   // Ett verktyg som steget eller passet nämner har sin knapp med verktygets korta namn, och står inte en gång till bland sakerna.
   const stegetsTexter = [rad.rubrik, rad.eleverna ?? '', rad.roll ?? '', ...rutiner.flatMap((r) => [r.namn, r.vad, ...r.steg, r.forsta ?? ''])];
   const verktygen = data.verktyg.filter((x) => [...stegetsTexter, ...passen.map((p) => p.text)].some((t) => t.includes(x.namn)));
-  const knappar = `<p class="pl-andra-knappar">${knapplank(f.lektionskort.adress, 'Lektionskortet', 'lektionskort')}${utfallen}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${veckansSaker(v, stegetsTexter).filter((s) => !verktygen.some((x) => x.adress === s.adress)).map((s) => knapplank(s.adress, s.namn, 'sak')).join('')}${verktygen.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}${knapplank(`${data.sida}#${veckansAnkare(v.innehall, data.veckornasVariant)}`, 'Veckan i metoden', 'veckan-i-metoden')}</p>`;
+  const knappar = `<p class="pl-andra-knappar">${lektionsknapp()}${utfallen}${knapplank(f.planeringsmall.adress, 'Planeringsmallen', 'planeringsmall')}${veckansSaker(v, stegetsTexter).filter((s) => !verktygen.some((x) => x.adress === s.adress)).map((s) => knapplank(s.adress, s.namn, 'sak')).join('')}${verktygen.map((x) => knapplank(x.adress, x.knapp, `verktyg-${x.namn}`)).join('')}${knapplank(`${data.sida}#${veckansAnkare(v.innehall, data.veckornasVariant)}`, 'Veckan i metoden', 'veckan-i-metoden')}</p>`;
   // Den första hela lektionen i veckan metoden säger, med metodens mening, när den kommer efter vecka 1 (strukturerna).
   const hela = data.forstaHela && data.forstaHela.vecka === v.innehall && !gangen(plan, v) ? `<div class="pl-nasta"><p class="pl-etikett">${esc(data.forstaHela.namn)}</p><p>${medSaker(data.forstaHela.text)}</p></div>` : '';
   // En vecka till för steget är samma sak som svaret Inte än i veckan, så att två knappar aldrig ger två veckor (granskningen
@@ -747,7 +750,7 @@ $('ld-vyn').addEventListener('click', (e) => {
     const foreFore = plan.fore?.mandag, forstaFore = forstaLektionen(plan);
     andra(() => { const lov = new Set(aktiv.val.lov ?? []); if (lov.has(k)) lov.delete(k); else lov.add(k); aktiv.val = { ...aktiv.val, lov: [...lov].sort() }; }, () => {
       const lagt = (aktiv.val.lov ?? []).includes(k), forsta = forstaLektionen(plan), foreNu = plan.fore?.mandag;
-      const flytt = [foreNu && foreNu !== foreFore ? `Det du gör före start står i ${kalendervecka(isoVecka(foreNu).vecka)}.` : '', forsta && forsta !== forstaFore ? forstaLektionensMening(data.startNamn, forsta, idag) : ''].filter(Boolean);
+      const flytt = [foreNu && foreNu !== foreFore ? `Det du gör före start står i ${skolveckansText(foreNu)}.` : '', forsta && forsta !== forstaFore ? forstaLektionensMening(data.startNamn, forsta, idag) : ''].filter(Boolean);
       return [lagt ? 'Veckan är lov.' : 'Lovet är borttaget.', ...(flytt.length ? flytt : [lagt ? 'Det som kommer efter flyttar fram.' : 'Det som kommer efter flyttar tillbaka.'])].join(' ');
     }, true);
     return;

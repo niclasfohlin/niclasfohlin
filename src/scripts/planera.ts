@@ -565,7 +565,7 @@ $('pl-lovveckor').addEventListener('click', (e) => {
   const har = (aktiv.val.lov ?? []).includes(k);
   // Flyttar trycket Före säger beskedet vart (andra ögat 2026-12-02, nr 3: "Lov i v. 1. Planen: …" sa inte att Före flyttade).
   const foreFore = plan.fore.mandag;
-  andra(() => { aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(Number(k.slice(5)))} längre.` : `Lov i ${kalendervecka(Number(k.slice(5)))}.`}${harFore() && plan.fore.mandag !== foreFore ? ` Det du gör före första passet står i ${kalendervecka(isoVecka(plan.fore.mandag).vecka)}.` : ''} Planen: ${sammanfattning()}.`, true);
+  andra(() => { aktiv.val.lov = har ? aktiv.val.lov!.filter((x) => x !== k) : [...(aktiv.val.lov ?? []), k].sort(); }, () => `${har ? `Inget lov i ${kalendervecka(Number(k.slice(5)))} längre.` : `Lov i ${kalendervecka(Number(k.slice(5)))}.`}${harFore() && plan.fore.mandag !== foreFore ? ` Det du gör före första passet står i ${skolveckansText(plan.fore.mandag)}.` : ''} Planen: ${sammanfattning()}.`, true);
   fokusPaPlats($('pl-lovveckor').querySelector<HTMLButtonElement>(`[data-lovvecka="${k}"]`), plats);
 });
 foljruta.addEventListener('change', () => andra(() => { aktiv.folj = foljruta.checked; if (aktiv.folj) bedOmVaraktig(); }, foljruta.checked ? 'Du följer insatsen. Veckan visar passen att bocka och skattningen mot målet.' : 'Planen visar bara planen. Det du har fört in finns kvar om du slår på uppföljningen igen.'));

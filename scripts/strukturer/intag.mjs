@@ -46,6 +46,13 @@ const GAR_UPP_I = {
   'Påhittad': 'Sant eller falskt', 'Multisvar i par': 'Visa!',
 };
 
+// Kortets fil som yaml, med ett datum som text inom citattecken, som provad.datum: utan dem läser Astros yaml det som ett datum,
+// och schemat stannar (intaget av Ljuda och läsa ord 2026-12-02 skrev datum: 2026-12-02).
+const somYaml = (post) => {
+  const doc = new YAML.Document(post);
+  YAML.visit(doc, { Scalar(_, n) { if (typeof n.value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(n.value)) n.type = 'QUOTE_DOUBLE'; } });
+  return doc.toString({ lineWidth: 0 });
+};
 const arMetodkort = (fil) => 'metod' in (YAML.parse(readFileSync(fil, 'utf8'))?.kalla ?? {});
 
 if (args.includes('--metod')) {
@@ -90,7 +97,7 @@ if (args.includes('--metod')) {
     const brister = strukturensFel(post);
     if (brister.length) { fel.push(`${kort.namn}: ${brister.join(' ')}`); continue; }
     const huvud = `# ${kort.namn}. Ett eget kort i metoden ${metod}: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)\n# och skrivs om av node scripts/strukturer/intag.mjs --metod ${metod}: ändra kortet i metoden. Prövningen är sajtens.\n`;
-    writeFileSync(fil, huvud + YAML.stringify(post, { lineWidth: 0 }));
+    writeFileSync(fil, huvud + somYaml(post));
     writeFileSync(scenUt, scenen);
   }
   console.log([
@@ -152,7 +159,7 @@ for (const r of bank.lasRegister(banktext)) {
   const brister = strukturensFel(post);
   if (brister.length) { fel.push(`${r.namn}: ${brister.join(' ')}`); continue; }
   const huvud = `# ${r.namn}. Namnet, andra namn, syftet och stegen kommer ur grundbokens bank (docs/strukturer.md) och skrivs om av\n# node scripts/strukturer/intag.mjs: ändra dem i banken. Slaget, bilden och förslagen är sajtens.\n`;
-  writeFileSync(fil, huvud + YAML.stringify(post, { lineWidth: 0 }));
+  writeFileSync(fil, huvud + somYaml(post));
 }
 // En metods egna kort (kalla.metod) står inte i banken och tas in med --metod.
 const borta = [...finns].filter((id) => !sedda.has(id) && !arMetodkort(join(MAPP, `${id}.yaml`)));

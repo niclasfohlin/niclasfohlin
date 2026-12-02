@@ -90,6 +90,8 @@ export interface LarDigData {
   varianter?: { id: string; namn: string; text: string; form?: string; lektion?: { namn: string; adress: string }; fran?: string; data: Partial<LarDigData>; bort?: string[] }[];
   /** Variantens id när planens veckor är variantens egna, för veckans ankare på metodens sida (veckansAnkare i standarden). */
   veckornasVariant?: string;
+  /** Variantens egen lektion i tidsschemat, när planens veckor är variantens egna, i stället för metodens lektionskort. */
+  egenLektion?: { namn: string; adress: string };
   /** Stödet för valet av variant (plan.variantval), i formen för stödet i Planera insatsen. */
   variantval?: { text: string; mer: { namn: string; adress: string } };
 }
@@ -127,14 +129,17 @@ export function larDigData(id: string, d: Um): LarDigData {
     ...bas,
     varianter: varianter.map((v, i) => {
       // En variant med egna veckor har dem på metodens sida med variantens id i ankaret (veckansAnkare i standarden).
-      const full: LarDigData = i ? { ...larDigDataFor(id, metodIVarianten(d, v.id)), ...(v.progression ? { veckornasVariant: v.id } : {}) } : bas;
+      // Lektionskortet är metodens lektion, så en variant med egna veckor och en egen lektion, som Äldre med yngre på 35 minuter,
+      // leder till sin lektion i tidsschemat (Samma sak överallt 2026-12-02, P1: kortet visade lektionen på 45 minuter). Dess
+      // första dag heter första lektionen, eftersom klasserna möts först i steg 3 (P2: läraren kunde skriva in mötets dag).
+      const lektion = v.lektion && lektioner.includes(v.lektion.trim()) ? { namn: v.lektion.trim(), adress: `${sida}#${variantensAnkare(v.lektion.trim())}` } : undefined;
+      const full: LarDigData = i ? { ...larDigDataFor(id, metodIVarianten(d, v.id)), ...(v.progression ? { veckornasVariant: v.id, startNamn: planensStart({}), ...(lektion ? { egenLektion: { namn: `Lektionen för ${lektion.namn}`, adress: lektion.adress } } : {}) } : {}) } : bas;
       const fore = bas as unknown as Record<string, unknown>;
       const data = Object.fromEntries(Object.entries(full).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify(fore[k]))) as Partial<LarDigData>;
       // Ett fält som metoden har och varianten inte har tas bort när varianten läggs över metodens data (Codex 2026-12-02, nr 7:
       // skillnaden tog bara med fälten varianten hade, så att metodens knapp Utfallet stod kvar i en variant utan utfall).
       const bort = Object.keys(fore).filter((k) => !(k in full));
       const form = variantensForm(v)?.namn;
-      const lektion = v.lektion && lektioner.includes(v.lektion.trim()) ? { namn: v.lektion.trim(), adress: `${sida}#${variantensAnkare(v.lektion.trim())}` } : undefined;
       return { id: v.id, namn: v.namn, text: v.text, ...(form ? { form } : {}), ...(lektion ? { lektion } : {}), ...(v.fran ? { fran: v.fran } : {}), data, ...(bort.length ? { bort } : {}) };
     }),
     ...(d.plan?.variantval ? { variantval: { text: strang(d.plan.variantval.text), mer: { namn: mer, adress: `${sida}#${slugAv(mer)}` } } } : {}),

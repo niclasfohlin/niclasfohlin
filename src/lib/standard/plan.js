@@ -4028,7 +4028,8 @@ export function foreVeckanUtanLov(plan, val, fran) {
   return m < fran ? m : fran;
 }
 /**
- * Var Före hamnade när ett lov har flyttat det före lovets rad, som "Det du gör före start står i v. 53, eftersom v. 1 är lov.",
+ * Var Före hamnade när ett lov har flyttat det före lovets rad, som "Det du gör före start står i v. 53, 28 dec–1 jan, eftersom
+ * v. 1 är lov." med veckans datum, eftersom veckan inte står i raden (verifieringen 2026-12-02: "v. 53" ensamt sa inte när),
  * under raden i båda lagren, så att läraren ser vad trycket gjorde utan att raden växer bakåt (andra ögat 2026-12-02, nr 3).
  * Tom när Före står i raden. "Det du gör före start" står i texten som lagret säger det. Har veckan varit säger texten det, som
  * Planera insatsen gör (andra ögat samma dag, nr 20: Lär dig metoden visade Före i v. 48 utan ett ord).
@@ -4044,7 +4045,7 @@ export function forensFlytt(plan, val, fran, vad, idag) {
   const lov = new Set(val.lov ?? []);
   const vilka = mandagarna(plusDagar(fore, 7), borjan).filter((m) => lov.has(veckonyckel(m))).map((m) => kalendervecka(isoVecka(m).vecka));
   const varit = idag && skolveckanHarVarit(fore, idag) ? ', som redan har varit, så gör det så snart du kan' : '';
-  return `${vad} står i ${kalendervecka(isoVecka(fore).vecka)}${varit}, eftersom ${uppraknat(vilka)} är lov.`;
+  return `${vad} står i ${skolveckansText(fore)}${varit}, eftersom ${uppraknat(vilka)} är lov.`;
 }
 /** Etiketten på en vecka i lovets rad: Före för veckan där det som görs före start står (plan.fore), och annars ingen. @param {Plan} plan @param {string} mandag */
 export const lovetsEtikett = (plan, mandag) => (plan.fore?.mandag === mandag ? 'Före' : '');

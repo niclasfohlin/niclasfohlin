@@ -1350,14 +1350,14 @@ export function bankensRutor(valen) {
 /**
  * Metodens varianter (sajtens K-836, riggens standard 7, fältet varianter; Niclas 2026-12-01 om Kamratlärande: "Båda varianterna
  * ska finnas med och som val senare för Lär dig metoden"): i valets ordning, där den första är metoden själv. En variant har bara
- * det som skiljer: tid, period, progression, checklista, rutiner, planens pass (passen, som plan.passen) och utvärdering
- * (utvardering, som plan.utvardering), uppföljningens rader
+ * det som skiljer: tid, period, progression, checklista, rutiner, material, hallFast, uppdragets delar (uppdrag, som förberedelsen),
+ * planens pass (passen, som plan.passen) och utvärdering (utvardering, som plan.utvardering), uppföljningens rader
  * med samma id och lektionen ur tidsschemats varianter (lektion), och för en variant som kommer efter metodens veckor när den
  * börjar (fran). horTill säger formen som
  * varianten hör till, som En som kan mer och en som kan mindre, som ett id eller { id, namn }. Läraren väljer variant i Lär dig
  * metoden, och valet sparas som version i planens val, som plan.versionsval i Planera insatsen.
  * @param {any} d
- * @returns {{ id: string, namn: string, text: string, horTill?: string | { id: string, namn: string }, fran?: string, lektion?: string, tid?: string, period?: string, progression?: any, checklista?: any, rutiner?: any, passen?: any, utvardering?: any, uppfoljning?: any[] }[]}
+ * @returns {{ id: string, namn: string, text: string, horTill?: string | { id: string, namn: string }, fran?: string, lektion?: string, tid?: string, period?: string, progression?: any, checklista?: any, rutiner?: any, material?: any, hallFast?: any, uppdrag?: any, passen?: any, utvardering?: any, uppfoljning?: any[] }[]}
  */
 export const metodensVarianter = (d) => somLista(d?.varianter).filter((v) => v && typeof v === 'object' && typeof v.id === 'string');
 /** Formen som varianten hör till: ett id, formens namn, som riggens "En som kan mer och en som kan mindre", eller { id, namn }.
@@ -1386,7 +1386,10 @@ export function metodIVarianten(d, id) {
     ...(v.period ? { period: v.period } : {}),
     ...(v.progression ? { progression: v.progression } : {}),
     ...(v.checklista ? { checklista: v.checklista } : {}),
-    ...(v.rutiner || v.progression ? { rutiner: v.rutiner ?? [] } : {}),
+    ...(v.rutiner || v.progression ? { rutiner: v.rutiner ?? { ...m.rutiner, rader: [] } } : {}),
+    ...(v.material ? { material: v.material } : {}),
+    ...(v.hallFast ? { hallFast: v.hallFast } : {}),
+    ...(v.uppdrag ? { uppdrag: { ...m.uppdrag, ...v.uppdrag } } : {}),
     ...(v.passen || v.progression || v.utvardering ? { plan: { ...m.plan, ...(v.passen || v.progression ? { passen: v.passen ?? [] } : {}), ...(v.utvardering ? { utvardering: v.utvardering } : {}) } } : {}),
     ...(byt.size ? { uppfoljning: { ...m.uppfoljning, rader: somLista(m.uppfoljning?.rader).map((r) => byt.get(r?.id) ?? r) } } : {}),
   });

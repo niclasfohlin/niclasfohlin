@@ -268,18 +268,24 @@ for (const [n, vantat] of [[28, '5|6-13|14'], [22, '4|5-10|11'], [25, '5|6-12|13
     // En variant med egna veckor har bara sina egna rutiner och pass (andra ögat 2026-12-02, nr 1), och en variant utan egna veckor
     // har metodens. Veckans ankare har variantens id först i variantens egna veckor.
     const egnaVeckor = structuredClone(med);
-    egnaVeckor.rutiner = [{ namn: 'En rutin', vecka: 1, vad: 'Gör så här.' }];
+    egnaVeckor.rutiner = { rubrik: 'Rutinerna', rader: [{ namn: 'En rutin', vecka: 1, vad: 'Gör så här.' }] };
     egnaVeckor.plan.passen = [{ nar: 'första lektionen', kort: 'Starten', text: 'Börja så här.' }];
     egnaVeckor.varianter[1].progression = structuredClone(med.progression);
     const iEgna = metodIVarianten(egnaVeckor, 'kort');
-    if (iEgna.rutiner.length || iEgna.plan.passen.length || iEgna.plan.skattningar !== egnaVeckor.plan.skattningar) fel.push('metodIVarianten ger en variant med egna veckor metodens rutiner eller pass, eller tappar planens andra fält');
-    egnaVeckor.varianter[1].rutiner = [{ namn: 'Variantens rutin', vecka: 2, vad: 'Gör så här.' }];
+    if (iEgna.rutiner.rader.length || iEgna.rutiner.rubrik !== 'Rutinerna' || iEgna.plan.passen.length || iEgna.plan.skattningar !== egnaVeckor.plan.skattningar) fel.push('metodIVarianten ger en variant med egna veckor metodens rutiner eller pass, eller tappar planens andra fält');
+    egnaVeckor.varianter[1].rutiner = { rubrik: 'Rutinerna', rader: [{ namn: 'Variantens rutin', vecka: 2, vad: 'Gör så här.' }] };
     egnaVeckor.varianter[1].utvardering = ['Variantens beslut.'];
     if (metodIVarianten(egnaVeckor, 'kort').plan.utvardering[0] !== 'Variantens beslut.') fel.push('metodIVarianten tar inte variantens utvärdering');
     delete egnaVeckor.varianter[1].utvardering;
-    if (metodIVarianten(egnaVeckor, 'kort').rutiner[0]?.namn !== 'Variantens rutin') fel.push('metodIVarianten tar inte variantens egna rutiner');
+    egnaVeckor.uppdrag = { forbered: { text: 'Metodens.', fragor: ['En fråga?'] } };
+    egnaVeckor.varianter[1].uppdrag = { forbered: { text: 'Variantens.', fragor: [] } };
+    egnaVeckor.varianter[1].material = ['Variantens material.'];
+    const iUppdrag = metodIVarianten(egnaVeckor, 'kort');
+    if (iUppdrag.uppdrag.forbered.text !== 'Variantens.' || iUppdrag.material[0] !== 'Variantens material.') fel.push('metodIVarianten tar inte variantens uppdrag och material');
+    delete egnaVeckor.varianter[1].uppdrag; delete egnaVeckor.varianter[1].material;
+    if (metodIVarianten(egnaVeckor, 'kort').rutiner.rader[0]?.namn !== 'Variantens rutin') fel.push('metodIVarianten tar inte variantens egna rutiner');
     delete egnaVeckor.varianter[1].progression; delete egnaVeckor.varianter[1].rutiner;
-    if (metodIVarianten(egnaVeckor, 'kort').rutiner.length !== 1 || metodIVarianten(egnaVeckor, 'kort').plan.passen.length !== 1) fel.push('metodIVarianten tar metodens rutiner och pass från en variant utan egna veckor');
+    if (metodIVarianten(egnaVeckor, 'kort').rutiner.rader.length !== 1 || metodIVarianten(egnaVeckor, 'kort').plan.passen.length !== 1) fel.push('metodIVarianten tar metodens rutiner och pass från en variant utan egna veckor');
     if (veckansAnkare(3) !== 'vecka-3' || veckansAnkare('3', 'aldre-med-yngre') !== 'aldre-med-yngre-vecka-3') fel.push('veckansAnkare ger inte veckans ankare på metodens sida');
     const trasiga = structuredClone(med);
     trasiga.varianter[0].tid = '10 minuter';
