@@ -4154,7 +4154,7 @@ export const radText = (r) => (r.etikett ? `${r.etikett}: ${r.text}` : r.text);
  * @param {{ titel: string, undertitel?: string, atgard?: string, adress: string, mal?: string, steg?: string[], uppfoljning: { nar: string }[], nivaNamn?: string, valet?: { varden: [string, string][] } }} info
  * @param {Plan} plan
  * @param {Val} val
- * @param {{ minuter: number, genomforda?: number, folj?: boolean, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, elever?: { namn: string }[], pagar?: boolean, lektioner?: { namn: string, datum: string[] }[], lektionerSedan?: boolean, extraPass?: { datum: string }, tidigareAvslut?: { pass: number, not?: string }[] | null, resultat?: string[] }} o utvärderingen och eleverna: anledningen när insatsen avslutades tidigare, utan elevernas namn; i en serie de valda lektionerna med passens datum, och om fler väljs sedan; en versions extra pass före pass 1 (extraPassetsDag), som omfattningen räknar med (Codex 2026-10-27)
+ * @param {{ minuter: number, passen?: { planerade: number, gjorda: number, varit: number, gjordaVarit: number, slut: boolean }, folj?: boolean, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, elever?: { namn: string }[], pagar?: boolean, lektioner?: { namn: string, datum: string[] }[], lektionerSedan?: boolean, extraPass?: { datum: string }, tidigareAvslut?: { pass: number, not?: string }[] | null, resultat?: string[] }} o utvärderingen och eleverna: anledningen när insatsen avslutades tidigare, utan elevernas namn; i en serie de valda lektionerna med passens datum, och om fler väljs sedan; en versions extra pass före pass 1 (extraPassetsDag), som omfattningen räknar med (Codex 2026-10-27)
  * @returns {{ etikett?: string, text: string }[]}
  */
 export function dokumentationsrader(info, plan, val, o) {
@@ -4218,7 +4218,8 @@ export function dokumentationsrader(info, plan, val, o) {
     const avstamningen = m ? avstamningensRad(planveckansNamn(plan, plan.veckor[m - 1]).text, o.avstamning) : null;
     if (avstamningen) rader.push({ ...avstamningen, text: utanNamn(avstamningen.text, o.elever ?? []) });
   }
-  if (o.genomforda !== undefined) rader.push({ etikett: 'Bockade som genomförda', text: `${o.genomforda} av ${plan.pass.length + (plan.extraDag ? 1 : 0)} pass.` });
+  // De bockade passen med samma mening som sammanställningen, ur roten bockadePass (svar-rot-fable nr 1, svar-konsistens).
+  if (o.passen) rader.push({ etikett: 'Pass', text: passensLage(o.passen) });
   rader.push({ etikett: 'Metoden', text: info.adress });
   return rader;
 }
@@ -4533,8 +4534,6 @@ export function sammanstallning(plan, f, idag, lektioner) {
     };
   });
   const passGjorda = plan.pass.filter(gjort);
-  const extra = plan.extraDag ? [plan.extraDag] : [];
-  const extraGjort = extra.filter((x) => gjorda.has(x));
   /** De bockade passen från dagen eleven kom till. @param {{ fran?: string }} e */
   const sedan = (e) => (e.fran ? passGjorda.filter((p) => p.datum >= /** @type {string} */ (e.fran)) : passGjorda);
   const elever = vem.map((e) => {
@@ -4564,16 +4563,15 @@ export function sammanstallning(plan, f, idag, lektioner) {
   }
   return {
     veckor, elever, grupp: !lista.length, ...(plan.enElev ? { enElev: /** @type {const} */ (true) } : {}), narvaro, ...(lektionerna.length ? { lektioner: lektionerna } : {}),
-    // Det extra passet före pass 1 räknas med, när planen har det (Codex 2026-10-27).
-    planerade: plan.pass.length + extra.length, gjorda: passGjorda.length + extraGjort.length, varit: plan.pass.filter((p) => p.datum <= idag).length + extra.filter((x) => x <= idag).length,
-    // De bockade bland passen som har varit, så att ett pass som är bockat i förväg inte ger ett minustal (buggjakten).
-    gjordaVarit: passGjorda.filter((p) => p.datum <= idag).length + extraGjort.filter((x) => x <= idag).length,
+    // Passen och de bockade, med det extra passet före pass 1, och om insatsen är slut, ur roten som texten till
+    // åtgärdsprogrammet och listorna läser (bockadePass).
+    ...bockadePass(plan, f.gjorda, idag),
     veckomedel: medel(veckor.filter((v) => v.skattning).map((v) => v.skattning)),
     installda: veckor.reduce((a, v) => a + v.installda, 0), helgdagar: veckor.reduce((a, v) => a + v.helgdagar, 0), helgdagarKvar: veckor.reduce((a, v) => a + v.helgdagarKvar, 0),
     // Helgdagarna med namn, så att passens rad säger vilka dagar passen föll på (verifieringen 2026-11-23: "Ett föll på en
     // helgdag och ett faller på en helgdag" om julafton och nyårsafton).
     helgdagsdagar: plan.veckor.flatMap((v) => v.bortfall.filter((b) => b.varfor === 'helgdag').map((b) => ({ namn: b.namn ?? '', kvar: b.datum > idag }))),
-    slut: insatsenSlut(plan.sistaPass, idag), mitt: mittVeckan(plan),
+    mitt: mittVeckan(plan),
     // Läget, som märket överst: avslutet står i dåtid i texterna och pdf:erna bara när insatsen är avslutad (Samma sak överallt
     // inför lanseringen, E2: "avslutades" när läraren hade valt Förläng insatsen och läget var Pågående).
     avslutad: insatsenAvslutad(plan.sistaPass, f.utvardering?.beslut, idag, f.oppen, planensSistaDag(plan), !!plan.slut),
@@ -4724,8 +4722,25 @@ export const avslutenFore = (x) => /** @type {{ pass: number, not?: string }[]} 
 export const uppehalletsVeckor = (plan) => plan.lovveckor.filter((m) => (plan.uppehall ?? []).includes(veckonyckel(m)));
 export const avstamningensRad = (veckan, a) => (a?.beslut || a?.not ? { etikett: `Avstämning mitt i insatsen${veckan ? `, ${veckan}` : ''}`, text: beslutText(a) } : null);
 /**
- * Passen som läraren har bockat, i en mening, lika på sidan, i pdf:en och i texten som kopieras: de bockade bland passen som
- * har varit, så att ett pass som är bockat i förväg inte räknas (buggjakten 2026-10-24), och efter insatsen alla.
+ * Planens bockade pass, en rot för sammanställningen, texten till åtgärdsprogrammet, planens kopia och Dina insatser (svar-rot-fable
+ * 2026-12-02, nr 1: listan och texten räknade alla bockade, och sammanställningen bara dem som hade varit): passen planen har,
+ * också versionens extra pass före pass 1 (Codex 2026-10-27), de bockade, de som har varit och de bockade bland dem. Ett bockat
+ * pass är genomfört, också ett som bockades i förväg, som för nästa pass (nastaObockade); passensLage säger dem i förväg för sig.
+ * @param {Plan} plan
+ * @param {string[] | undefined} gjorda dagarna som är bockade
+ * @param {string} idag
+ */
+export function bockadePass(plan, gjorda, idag) {
+  const g = new Set(gjorda ?? []);
+  const passen = [...plan.pass.map((p) => ({ dag: passetsDag(p), datum: p.datum })), ...(plan.extraDag ? [{ dag: plan.extraDag, datum: plan.extraDag }] : [])];
+  const bockade = passen.filter((p) => g.has(p.dag)), varit = (/** @type {{ datum: string }} */ p) => p.datum <= idag;
+  return { planerade: passen.length, gjorda: bockade.length, varit: passen.filter(varit).length, gjordaVarit: bockade.filter(varit).length, slut: insatsenSlut(plan.sistaPass, idag) };
+}
+/**
+ * Passen som läraren har bockat, i en mening, lika på sidan, i pdf:en och i texterna som kopieras: de bockade bland passen som
+ * har varit, så att ett pass som är bockat i förväg inte ger ett minustal (buggjakten 2026-10-24), och de i förväg för sig, så
+ * att meningen säger lika många bockade som listan och texten till åtgärdsprogrammet (svar-rot-fable nr 1). Ett enda pass som
+ * har varit sägs i singular (användbarheten 2026-12-02: "1 av de 1 pass som har varit är bockade"). Efter insatsen alla.
  * @param {{ planerade: number, gjorda: number, varit: number, gjordaVarit: number, slut: boolean }} s
  */
 /**
@@ -4750,10 +4765,12 @@ export function passensRad(s) {
   return [passensLage(s), leden.length ? `${stor(uppraknat(leden))}.` : ''].filter(Boolean).join(' ');
 }
 export function passensLage(s) {
-  if (!s.varit) return `Inget pass har varit än. Planen har ${s.planerade} pass.`;
+  const iForvag = s.gjorda - s.gjordaVarit, forvag = iForvag > 0 ? `, och ${talText(iForvag)} pass ${iForvag === 1 ? 'är bockat' : 'är bockade'} i förväg` : '';
+  if (!s.varit) return `Inget pass har varit än${forvag}. Planen har ${s.planerade} pass.`;
   if (!s.gjorda) return `Inga pass är bockade än. Planen har ${s.planerade} pass.`;
   if (s.slut) return `${s.gjorda} av ${s.planerade} pass är bockade som genomförda.`;
-  return `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade. Planen har ${s.planerade} pass.`;
+  const varit = s.varit === 1 ? `Passet som har varit är ${s.gjordaVarit ? 'bockat' : 'inte bockat'}` : `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade`;
+  return `${varit}${forvag}. Planen har ${s.planerade} pass.`;
 }
 /** Elevens närvaro i en mening: "Var med i 5 av 6 bockade pass." @param {{ narvaro: number | null }} e @param {{ gjorda: number }} s */
 export const narvaronText = (e, s) => `Var med i ${e.narvaro} av ${e.passen ?? s.gjorda} bockade pass.`;
@@ -5019,17 +5036,6 @@ const kalDatum = (s) => s.replace(/-/g, '');
  * @param {Val} val
  * @returns {string | undefined}
  */
-/**
- * Hur många av planens pass som är bockade, också versionens extra pass före pass 1 (Codex 2026-10-27: Egen rams bockade
- * extra pass räknades inte). En rot för planeraren, listan över insatserna och texten till åtgärdsprogrammet.
- * @param {Plan} plan
- * @param {string[]} gjorda dagarna som är bockade
- */
-export function antalBockade(plan, gjorda) {
-  const g = new Set(gjorda ?? []);
-  return plan.pass.filter((p) => g.has(passetsDag(p))).length + (plan.extraDag && g.has(plan.extraDag) ? 1 : 0);
-}
-
 export function extraPassetsDag(plan, val) {
   if (!plan.forstaPass) return undefined;
   const lov = new Set(val.lov ?? []);

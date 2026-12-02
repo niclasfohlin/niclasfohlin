@@ -25,7 +25,7 @@ import {
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
 import { ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD } from '../lib/standard/index.js';
-import { antalBockade, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
+import { bockadePass, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
 import { andraPlanerna, laggTillbaka, NYARE_SEDAN, taBortPlanen, filenErsatterNyare, filensFraga, flikensPlan, planensInnehall, vidAndraFlikar, vidNyttDygn, OPPNAD_UR_FILEN, oppnaPaSinSida, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, planenUrFaltet, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, lasPlanfil, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, skrivPlaner, STATUSNAMN, type SparadPlan } from './insatser-lagring';
 import { tidrad } from './tidrad';
@@ -153,7 +153,7 @@ const lank = (vecka?: number | 'fore') => `${location.origin}${location.pathname
 // En ny plan med valen och märket ny, utan id, så att sidan som öppnar den gör en ny plan och aldrig tar en sparad i stället
 // (vagensAdress, harMarketNy).
 const medValen = () => `${kodaVal(aktiv.val)}&ny=1`;
-const bockade = () => antalBockade(plan, aktiv.foljd.gjorda);
+const bockade = () => bockadePass(plan, aktiv.foljd.gjorda, idag).gjorda;
 const sparadAv = (): SparadPlan => sparadPlan(aktiv, data, plan, { omrade: data.omrade, namn: aktiv.namn, folj: aktiv.folj, bockade: bockade() });
 // Har en annan flik sparat planen under tiden, visar fliken planen med båda flikarnas ändringar, och kopian av datumen räknas ur
 // de sammanslagna valen (flikensPlan; rotprovet 2026-10-31, Codex fynd 1).
@@ -173,7 +173,7 @@ function friskaUpp() {
     const val = egen ? aktiv.val : lasVal(p.val)?.val;
     if (!val) return p;
     const pl = egen ? plan : planera(mpFor(val), val);
-    const ny = { ...p, schema: schemaAv(pl, val), bockade: egen ? bockade() : antalBockade(pl, p.foljd?.gjorda) };
+    const ny = { ...p, schema: schemaAv(pl, val), bockade: egen ? bockade() : bockadePass(pl, p.foljd?.gjorda, idag).gjorda };
     return JSON.stringify([p.schema, p.bockade]) === JSON.stringify([ny.schema, ny.bockade]) ? p : ny;
   });
 }
@@ -3043,7 +3043,7 @@ $<HTMLInputElement>('pl-kopia-fil').addEventListener('change', async (e) => {
   if (p.metod === data.id) {
     const pl = planera(mpFor(valen.val), valen.val);
     p.schema = schemaAv(pl, valen.val);
-    p.bockade = antalBockade(pl, p.foljd!.gjorda);
+    p.bockade = bockadePass(pl, p.foljd!.gjorda, idag).gjorda;
   }
   skrivVantande(true);
   const finns = lasPlaner().planer.find((x) => x.id === p.id);
@@ -3176,8 +3176,8 @@ $('pl-spara-nere').addEventListener('click', sparaPlanen);
 // Underlaget en gång, så att texten som kopieras och tabellen Innehållet i insatsen i sammanställningens pdf har samma
 // rader (dokumentationsrader i standarden).
 function atgardsunderlag(): Parameters<typeof dokumentationstext> {
-  const genomforda = aktiv.folj && aktiv.foljd.gjorda.length ? { genomforda: antalBockade(plan, aktiv.foljd.gjorda) } : {};
-  return [{ titel: metodensNamn(), undertitel: data.undertitel, ...(data.atgard ? { atgard: data.atgard } : {}), adress: data.adress, mal: data.mal, steg: (data.progression?.rader ?? []).map(stegetsInnehall), uppfoljning: data.uppfoljning.rader, nivaNamn: nivaNamn(), ...(valetsVarden().length ? { valet: { varden: valetsVarden() } } : {}) }, plan, aktiv.val, { minuter: minuter(), folj: aktiv.folj, avstamning: aktiv.foljd.avstamning, utvardering: aktiv.foljd.utvardering, elever: elevernasNamn(aktiv.foljd), pagar: !!plan.sistaPass && !avslutadNu(), ...genomforda, ...lektionernasText(), ...(extraPassetsDatum() ? { extraPass: { datum: extraPassetsDatum()! } } : {}), tidigareAvslut: aktiv.foljd.tidigareAvslut, resultat: resultatensNycklar(aktiv.foljd) }];
+  const passen = aktiv.folj && aktiv.foljd.gjorda.length ? { passen: bockadePass(plan, aktiv.foljd.gjorda, idag) } : {};
+  return [{ titel: metodensNamn(), undertitel: data.undertitel, ...(data.atgard ? { atgard: data.atgard } : {}), adress: data.adress, mal: data.mal, steg: (data.progression?.rader ?? []).map(stegetsInnehall), uppfoljning: data.uppfoljning.rader, nivaNamn: nivaNamn(), ...(valetsVarden().length ? { valet: { varden: valetsVarden() } } : {}) }, plan, aktiv.val, { minuter: minuter(), folj: aktiv.folj, avstamning: aktiv.foljd.avstamning, utvardering: aktiv.foljd.utvardering, elever: elevernasNamn(aktiv.foljd), pagar: !!plan.sistaPass && !avslutadNu(), ...passen, ...lektionernasText(), ...(extraPassetsDatum() ? { extraPass: { datum: extraPassetsDatum()! } } : {}), tidigareAvslut: aktiv.foljd.tidigareAvslut, resultat: resultatensNycklar(aktiv.foljd) }];
 }
 function atgardstext() { return dokumentationstext(...atgardsunderlag()); }
 // En knapp som har gjort det den ska säger det själv en stund (kvittera i byggstenarna).

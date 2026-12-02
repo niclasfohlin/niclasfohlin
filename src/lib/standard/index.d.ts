@@ -583,7 +583,7 @@ export declare const uppraknat: (ord: string[]) => string;
 /** Passens nummer i en text, "Pass 4–6" eller "Pass 4 och 6" när ett pass är struket däremellan. */
 export declare const passnummerText: (nr: number[]) => string;
 export declare function veckansDagar(plan: { pass: Pass[] }, v: PlanVecka): { fran: string; till: string };
-export declare function dokumentationstext(info: { titel: string; undertitel?: string; atgard?: string; adress: string; mal?: string; steg?: string[]; uppfoljning: { nar: string }[]; nivaNamn?: string; valet?: { varden: [string, string][] } }, plan: Plan, val: Val, o: { minuter: number; genomforda?: number; folj?: boolean; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; elever?: { namn: string }[]; pagar?: boolean; lektioner?: { namn: string; datum: string[] }[]; lektionerSedan?: boolean; extraPass?: { datum: string }; tidigareAvslut?: Avslutet[] | null; resultat?: string[] }): string;
+export declare function dokumentationstext(info: { titel: string; undertitel?: string; atgard?: string; adress: string; mal?: string; steg?: string[]; uppfoljning: { nar: string }[]; nivaNamn?: string; valet?: { varden: [string, string][] } }, plan: Plan, val: Val, o: { minuter: number; passen?: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean }; folj?: boolean; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; elever?: { namn: string }[]; pagar?: boolean; lektioner?: { namn: string; datum: string[] }[]; lektionerSedan?: boolean; extraPass?: { datum: string }; tidigareAvslut?: Avslutet[] | null; resultat?: string[] }): string;
 /** Passens längd i minuter efter dagarnas klockslag, och passets längd för en dag utan klockslag; olika längder var för sig, i storleksordning. */
 export declare function passensMinuter(val: Val, standard: number, plan?: { pass: Pass[] }): number[];
 /** "30", eller "30 eller 40". */
@@ -598,7 +598,6 @@ export declare const RESULTATETS_LANGD: number;
 export declare const utanFogar: (s: string | undefined) => string;
 export declare const versionsform: (s: string | undefined) => string;
 export declare function lektionernaPaVeckorna(fore: Plan, efter: Plan, lektioner: number[], minne?: Record<string, number>): { lektioner: number[]; minne: Record<string, number> };
-export declare function antalBockade(plan: Plan, gjorda: string[] | undefined): number;
 export declare function extraPassetsDag(plan: Plan, val: Val): string | undefined;
 export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: string }[]; fokus: (string | null)[]; passet?: (p: Pass) => string; minuter?: (p: Pass) => number; langd?: (p: Pass) => number; extraPass?: { datum: string; text: string } }, plan: Plan, o: { id: string; lank: (vecka?: number | 'fore') => string; namn?: string; nu: Date; tider?: Val['tider']; passtider?: Val['passtider']; elever?: { namn: string; fran?: string }[] }): string;
 /** Passens tider, rensade: veckodag till början och slut, som "09:20" och "10:00". */
@@ -731,6 +730,8 @@ export declare const avstamningensRad: (veckan: string, a: { beslut?: string; no
 /** Passens rad: läget, de som har varit utan bock, och de inställda och helgdagarna. */
 export declare function passensRad(s: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean; installda: number; helgdagar: number; helgdagarKvar?: number; helgdagsdagar?: { namn: string; kvar: boolean }[] }): string;
 /** Passen som läraren har bockat, i en mening. */
+/** Planens bockade pass: passen planen har, de bockade, de som har varit och de bockade bland dem, och om insatsen är slut. */
+export declare function bockadePass(plan: Plan, gjorda: string[] | undefined, idag: string): { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean };
 export declare function passensLage(s: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean }): string;
 /** Elevens närvaro i en mening. */
 export declare const narvaronText: (e: { narvaro: number | null }, s: { gjorda: number }) => string;
