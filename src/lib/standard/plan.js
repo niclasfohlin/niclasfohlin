@@ -2460,9 +2460,15 @@ export function bytDagar(val, dagar, fran, plan) {
 }
 
 /**
- * Planens första måndag: veckan som startdatumet ligger i, eller nästa vecka när ingen av de valda dagarna är kvar den
- * veckan, som när planen börjar på en lördag (buggjakten 2026-10-24: en start på lördag gav en tom första vecka som tog
- * metodens vecka 1).
+ * Har veckan en passdag från och med startdagen som inte är en röd dag? Roten för planens första vecka, i forstaMandagen och
+ * efter lov i planera. @param {Val} val @param {(datum: string, dag: number) => boolean} arPassdag @param {string} mandag
+ */
+const veckanHarPassdag = (val, arPassdag, mandag) => [1, 2, 3, 4, 5].some((d) => { const datum = plusDagar(mandag, d - 1); return datum >= val.start && arPassdag(datum, d) && !helgdag(datum); });
+/**
+ * Planens första måndag, utan lärarens lov: veckan som startdatumet ligger i, eller den första veckan efter den med ett pass,
+ * när ingen av de valda dagarna är kvar den veckan, som när planen börjar på en lördag (buggjakten 2026-10-24: en start på
+ * lördag gav en tom första vecka som tog metodens vecka 1). Veckorna utan pass kan vara flera i rad, som när planen börjar på
+ * juldagen med pass bara på fredagar (Planera 1.0, M4, Codex A8: nästa vecka, med nyårsdagen, tog metodens vecka 1 utan pass).
  * @param {Val} val
  */
 export function forstaMandagen(val) {
@@ -2473,7 +2479,8 @@ export function forstaMandagen(val) {
   // En röd dag är ingen passdag, så att en start på nyårsdagen eller julafton inte ger en första vecka utan pass (Codex
   // 2026-10-31).
   const arPassdag = passdagar(val);
-  return [1, 2, 3, 4, 5].some((d) => plusDagar(m, d - 1) >= val.start && arPassdag(plusDagar(m, d - 1), d) && !helgdag(plusDagar(m, d - 1))) ? m : plusDagar(m, 7);
+  for (let i = 0, v = m; i < 53; i++, v = plusDagar(v, 7)) if (veckanHarPassdag(val, arPassdag, v)) return v;
+  return plusDagar(m, 7);
 }
 
 /**
@@ -2515,6 +2522,16 @@ export function planera(mp, val) {
   /** @type {string[]} */
   const lovveckor = [];
   let mandag = forstaMandagen(val);
+  // Planens första vecka är den första med ett pass, också efter lärarens lov: en vecka efter lovet där varje pass faller på en
+  // röd dag, som trettondagen efter ett jullov, tar inte metodens vecka 1 (samma rot som forstaMandagen; M4). Loven före den
+  // står kvar som lovveckor.
+  for (let i = 0, m = mandag, forbi = /** @type {string[]} */ ([]); i < 53; i++, m = plusDagar(m, 7)) {
+    if (lov.has(veckonyckel(m))) { forbi.push(m); continue; }
+    if (!veckanHarPassdag(val, arPassdag, m)) continue;
+    lovveckor.push(...forbi);
+    mandag = m;
+    break;
+  }
   const nastaMandag = () => { while (lov.has(veckonyckel(mandag))) { lovveckor.push(mandag); mandag = plusDagar(mandag, 7); } const m = mandag; mandag = plusDagar(mandag, 7); return m; };
   // En insats som avslutas tidigare slutar med passet på platsen val.slut: passen efter dess dag, i veckan och i veckorna
   // efter, finns inte i planen (Niclas 2026-10-25: "Avsluta insatsen denna vecka ... då skrivs alla sammaställningar om med

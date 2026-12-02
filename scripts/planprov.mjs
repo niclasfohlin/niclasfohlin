@@ -133,6 +133,14 @@ if (tsMp) {
   // Start på en lördag: planen börjar veckan efter, med metodens vecka 1 (buggjakten 2026-10-24).
   p = s.planera(tsMp, { ...val, start: '2026-10-24' });
   ska('start på en lördag börjar nästa vecka med metodens vecka 1', p.pass.length === 18 && p.veckor[0].mandag === '2026-10-26' && p.veckor[0].pass.length === 3 && p.veckor[0].steg === 0 && p.uppfoljning[0].tillfallen[0].datum === '2026-10-19', [p.pass.length, p.veckor[0]]);
+  // M4 (Codex A8): två veckor i rad utan pass vid start, juldagen och nyårsdagen med pass bara på fredagar, tar inte metodens
+  // vecka 1. Planens första vecka är den första med ett pass, också efter lärarens lov, som veckan med trettondagen efter jullovet.
+  {
+    const jul = { ...val, start: '2026-12-25', dagar: [5], langd: 2 }, pj = s.planera(tsMp, jul);
+    const efterLov = { ...val, start: '2026-12-21', dagar: [3], langd: 2, lov: ['2026-52', '2026-53'] }, pl = s.planera(tsMp, efterLov);
+    ska('M4: planens första vecka är den första med ett pass, också efter två röda fredagar och efter ett lov', s.forstaMandagen(jul) === '2027-01-04' && pj.veckor.length === 2 && pj.veckor[0].mandag === '2027-01-04' && pj.veckor[0].innehall === 1 && pj.veckor[0].steg === 0 && pj.pass.map((x) => x.datum).join() === '2027-01-08,2027-01-15' && pj.veckor.every((v) => v.pass.length === 1) && pj.fore.mandag === '2026-12-28'
+      && pl.veckor[0].mandag === '2027-01-11' && pl.veckor[0].innehall === 1 && pl.pass.map((x) => x.datum).join() === '2027-01-13,2027-01-20' && pl.lovveckor.join() === '2026-12-21,2026-12-28' && s.forstaMandagen({ ...val, dagar: [] }) === '2026-11-02' && s.forstaMandagen({ ...val, start: '2026-10-24' }) === '2026-10-26', [s.forstaMandagen(jul), pj.veckor.map((v) => [v.mandag, v.innehall, v.pass.length]), pl.veckor.map((v) => [v.mandag, v.innehall, v.pass.length]), pl.lovveckor]);
+  }
   // Start mitt i veckan: veckan har bara passen från start.
   p = s.planera(tsMp, { ...val, start: '2026-11-04' });
   ska('start en onsdag ger 17 pass', p.pass.length === 17 && p.forstaPass === '2026-11-04');
