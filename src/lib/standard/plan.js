@@ -202,13 +202,15 @@ export function tolkaSteg(text) {
 
 /**
  * Veckorna i "vecka 3" och "vecka 1–2" som ett spann, { fran: 1, till: 2 }, eller null. Planens pass och metodens saker
- * läser dem lika (sajtens src/lib/metodsaker.ts).
+ * läser dem lika (sajtens src/lib/metodsaker.ts). Ett hårt mellanslag är ett blanksteg, så att metodens "Vecka 5" med ett hårt
+ * mellanslag heter "Vecka 5 i insatsen" och inte läses som kalendervecka 5 bredvid v. 49 (svar-utskrifter och svar-konsistens
+ * 2026-12-02: "Vecka 5, v. 4" i Relationell vägledning).
  * @param {unknown} text
  */
 export function veckorI(text) {
   if (typeof text !== 'string') return null;
   // Ett mellanrum som metoden har skrivit som hårt, "Vecka 5", är ett mellanrum (K-850: "Vecka 5, v. 3" saknade "i insatsen").
-  const m = utanFogar(text).trim().toLowerCase().match(new RegExp(String.raw`^vecka\s(\d+)(?:${STRECK}(\d+))?$`, 'u'));
+  const m = utanFogar(text).replace(/\s+/gu, ' ').trim().toLowerCase().match(new RegExp(String.raw`^vecka (\d+)(?:${STRECK}(\d+))?$`, 'u'));
   if (!m) return null;
   const fran = Number(m[1]), till = Number(m[2] ?? m[1]);
   return till >= fran ? { fran, till } : null;
@@ -1179,7 +1181,8 @@ export function rakningen(plan, f, s) {
     while (fran > 0 && alla[fran - 1] !== undefined) fran--;
     return regelnGaller(r, /** @type {number[]} */ (alla.slice(fran))) ? [j] : [];
   }));
-  return { namn: s.namn, rad: s.rad, ...(s.fore !== undefined ? { foreRad: s.fore } : {}), serier, regler: s.antalsregler ?? [], galler };
+  // Kalenderveckan för veckan före start, under Före i diagrammen, som veckorna (svar-konsistens 2026-12-02).
+  return { namn: s.namn, rad: s.rad, ...(s.fore !== undefined ? { foreRad: s.fore } : {}), ...(s.fore !== undefined && plan.fore?.mandag ? { foreVecka: kalendervecka(isoVecka(plan.fore.mandag).vecka) } : {}), serier, regler: s.antalsregler ?? [], galler };
 }
 /**
  * Görs uppföljningen under veckan och inte i passet: i en metod där läraren räknar om en elev är passet elevens, och
@@ -1198,32 +1201,47 @@ export const rakningensRegel = (r, regel) => `${r.serier[regel.antal].namn} ${re
  * @param {number} i veckans plats
  */
 export const rakningensLage = (r, i) => r.serier.flatMap((x) => { const nu = x.varden[i]; return nu === undefined ? [] : [`${x.namn}: ${antaletsText(nu)}${x.fore === undefined ? '' : `, mot ${antaletsText(x.fore)} före start`}.`]; }).join(' ');
+// En sak vecka för vecka i ord, lika i jämförelsen och i räkningen: "6 före start" och "3 i vecka 5 (v. 7)" (svar-konsistens
+// och svar-special 2026-12-02: sidan och texten skrev samma tal på två sätt).
+const foreIOrd = (/** @type {{ fore?: number }} */ x) => (x.fore === undefined ? [] : [`${antaletsText(x.fore)} före start`]);
+const veckornaIOrd = (/** @type {{ varden: (number | undefined)[] }} */ x, /** @type {{ text: string }[]} */ namnen) => x.varden.flatMap((v, i) => (v === undefined ? [] : [`${antaletsText(v)} i ${namnen[i].text}`]));
 /**
- * De två sista räknade veckorna mot veckan före start, som metodens utvärdering jämför: "Svåra stunder: 6 före start, 3 i
- * vecka 9 och 2 i vecka 10." Utan veckan före start, eller med en räknad vecka, säger den det som finns.
+ * Den streckade linjen i diagrammet över det läraren räknar, i ord, när veckan före start är räknad, lika på sidan och i
+ * pdf:en (svar-utskrifter 2026-12-02: linjen stod utan förklaring i pdf:en).
+ * @param {{ serier: { fore?: number }[] }} r
+ */
+export const foreLinjensText = (r) => (r.serier.some((x) => x.fore !== undefined) ? 'Den streckade linjen är veckan före start, som veckorna jämförs med.' : '');
+/**
+ * De två sista räknade veckorna mot veckan före start, som metodens utvärdering jämför: "Svåra stunder: 6 före start, och de två
+ * senaste veckorna 3 i vecka 9 och 2 i vecka 10." Är fler veckor räknade säger meningen att det är de två senaste, så att
+ * veckorna däremellan inte läses som tomma (svar-special 2026-12-02, fynd 2). Utan veckan före start, eller med en räknad
+ * vecka, säger den det som finns.
  * @param {Rakningen} r
  * @param {{ kort: string, text: string }[]} namnen veckornas namn
  */
 export const rakningensJamforelse = (r, namnen) => r.serier.flatMap((x) => {
-  const med = x.varden.flatMap((v, i) => (v === undefined ? [] : [`${antaletsText(v)} i ${namnen[i].text}`])).slice(-2);
-  return med.length ? [`${x.namn}: ${x.fore === undefined ? '' : `${antaletsText(x.fore)} före start, `}${med.join(' och ')}.`] : [];
+  const alla = veckornaIOrd(x, namnen), med = alla.slice(-2), fore = foreIOrd(x);
+  if (!med.length) return [];
+  const veckorna = `${alla.length > 2 ? 'de två senaste veckorna ' : ''}${med.join(' och ')}`;
+  return [`${x.namn}: ${fore.length ? `${fore[0]}, ${alla.length > 2 ? 'och ' : ''}` : ''}${veckorna}.`];
 });
 /**
  * Räkningen i ord, lika på sidan, i pdf:en och i texten som kopieras: varje sak med antalet vecka för vecka, "Svåra stunder:
- * före start: 6, vecka 1: 5, vecka 2: 4", och de regler som gällde, med veckan.
+ * 6 före start, 5 i vecka 1 (v. 3), 4 i vecka 2 (v. 4)", och de regler som gällde, med veckan, också som en mening
+ * (svar-rot-fable nr 27: meningen byggdes på tre ställen).
  * @param {Rakningen} r
  * @param {{ kort: string, text: string }[]} namnen veckornas namn
- * @returns {{ serier: string[], regler: string[] }}
+ * @returns {{ serier: string[], regler: string[], reglerna: string }}
  */
 export function rakningensText(r, namnen) {
   const serier = r.serier.flatMap((x) => {
-    const delar = [...(x.fore === undefined ? [] : [`före start: ${antaletsText(x.fore)}`]), ...x.varden.flatMap((v, i) => (v === undefined ? [] : [`${namnen[i].text}: ${antaletsText(v)}`]))];
+    const delar = [...foreIOrd(x), ...veckornaIOrd(x, namnen)];
     return delar.length ? [`${x.namn}: ${delar.join(', ')}`] : [];
   });
   // Regeln med veckan där den började gälla, så att "tre veckor i rad" inte står efter en fjärde och en femte vecka (Samma sak
   // överallt 2026-11-23).
   const regler = r.galler.flatMap((g, i) => (g.length && g[0] !== r.galler[i - 1]?.[0] ? [`${rakningensRegel(r, r.regler[g[0]])} efter ${namnen[i].text}`] : []));
-  return { serier, regler };
+  return { serier, regler, reglerna: regler.length ? `Regler som gällde: ${regler.join('; ')}.` : '' };
 }
 
 /**
@@ -1256,12 +1274,13 @@ export function linjen(plan, f, s) {
  * @param {Sammanstallning} s
  * @param {Sammanstallning['skattningar'][number]} sk
  * @param {{ uppfoljning: { nar: string }[] }} info
- * @returns {{ varden: string, regler: string[] }}
+ * @returns {{ varden: string, regler: string[], reglerna: string }}
  */
 export function skattningensText(s, sk, info) {
   const varden = sk.varden.flatMap((x, i) => (x === undefined ? [] : [`${veckansNamn(s.veckor[i]).text}: ${x}`]));
   const regler = sk.galler.flatMap((_, i) => { const r = regelnIVeckan(sk, i); return r ? [`${info.uppfoljning[r.rad]?.nar ?? ''} efter ${veckansNamn(s.veckor[i]).text}`] : []; });
-  return { varden: varden.length ? `${sk.namn}, ${sk.skala.fran} till ${sk.skala.till}: ${varden.join(', ')}` : '', regler };
+  // Reglerna som gällde också som en mening, lika på sidan, i pdf:en och i texten (svar-rot-fable nr 27).
+  return { varden: varden.length ? `${sk.namn}, ${sk.skala.fran} till ${sk.skala.till}: ${varden.join(', ')}` : '', regler, reglerna: regler.length ? `Det linjen sa: ${regler.join('; ')}.` : '' };
 }
 
 // ---------- Lär dig metoden ----------
@@ -3206,6 +3225,22 @@ export const delensTid = (tid) => utanFogar(tid).replace(/\s*min$/, '');
  */
 export const delensTidI = (tid, delar) => { const t = delensTid(tid); return delarIFoljd(delar) || !/\d$/.test(t) ? t : `${t} min`; };
 /**
+ * Delarnas tider i ett pass, lika i veckans ruta och i kalendern (svar-konsistens 2026-12-02: rutan sa klockslagen och
+ * kalendern minuterna från start): klockslaget när läraren har satt passets tid och delarna följer på varandra från minut 0 och
+ * fyller passet, "9.00", och annars som delensTidI.
+ * @param {{ tid: string }[]} delar
+ * @param {[string, string] | undefined} tid passets tid (passetsTid)
+ * Delarnas slut i minuter, och passets minuter när passet är längre än delarna, som ett pass på 45 minuter med metodens delar på
+ * 30 (K-582), annars 0.
+ * @returns {{ klockslag: boolean, slut: number, langre: number, tidFor: (t: string) => string }}
+ */
+export function delarnasTider(delar, tid) {
+  const slut = Math.max(0, ...delar.map((d) => minuterISpann(d.tid)?.till ?? 0));
+  const passet = tid ? minuterAv(tid[1]) - minuterAv(tid[0]) : 0, foljer = !!tid && slut > 0 && delarIFoljd(delar);
+  const klockslag = foljer && passet === slut, langre = foljer && passet > slut ? passet : 0;
+  return { klockslag, slut, langre, tidFor: (t) => { const f = /^(\d+)/.exec(t); return klockslag && tid && f ? tidText(plusMinuter(tid[0], Number(f[1]))) : delensTidI(t, delar); } };
+}
+/**
  * En variant som metodens sida, Word, lathunden och lektionskortet skriver den: "Vecka 1–3: passet är bara listan, med
  * modellering 0–3 minuter, körläsning 3–6, parläsning 6–14 och avslutning 14–15." En variant för passets längd ändrar bara
  * tiderna, så de står först och variantens text efter: "Ett pass på tio minuter: första läsningen 0–2 minuter, modellering
@@ -3592,6 +3627,14 @@ export function veckanFor(plan, datum) {
   if (v) return v;
   return datum < plan.veckor[0].mandag ? plan.veckor[0] : plan.veckor.find((x) => x.mandag > datum) ?? plan.veckor[plan.veckor.length - 1];
 }
+/**
+ * Veckan läraren är i, som remsan, märket Den här veckan och diagrammet under Räkna veckan märker den: veckanFor, till och med
+ * söndagen, och ingen när planens sista vecka har varit (svar-rot-fable 2026-12-02, nr 4: diagrammet räknade själv veckan efter
+ * fredagen, så att remsan och diagrammet märkte olika veckor på lördagen och söndagen).
+ * @param {Plan} plan
+ * @param {string} idag
+ */
+export const veckanNu = (plan, idag) => { const sista = plan.veckor[plan.veckor.length - 1]; return sista && idag <= skolveckan(sista.mandag).sondag ? veckanFor(plan, idag) : null; };
 /** Nästa pass från och med ett datum, eller inget när planen är slut. @param {Plan} plan @param {string} datum */
 export const nastaPass = (plan, datum) => iDatumordning(plan.pass).find((p) => p.datum >= datum) ?? null;
 /**
@@ -3869,6 +3912,14 @@ export function dagarText(val, plan) {
   const text = dagarnasText(val, plan);
   return egna.length ? `${text}, och ${uppraknat(egna)}` : text;
 }
+/**
+ * Omfattningen i ord, lika i planens sammanfattning, beskedet när planen ändras, texten till åtgärdsprogrammet, sammanställningen
+ * och pdf:erna (svar-rot-fable 2026-12-02, nr 35: passen, minuterna och perioden sattes ihop på flera ställen): passen med
+ * längden, "18 pass om 30 minuter", och perioden, "2 november till 11 december 2026", tom utan pass.
+ * @param {Plan} plan
+ * @param {number[]} minuter passens längd (passensMinuter)
+ */
+export const omfattningen = (plan, minuter) => ({ pass: `${plan.pass.length} pass om ${minuterText(minuter)} minuter`, period: plan.forstaPass && plan.sistaPass ? datumspann(plan.forstaPass, plan.sistaPass) : '' });
 /** Dagarna och deras tider, med ett byte av dagar. @param {Val} val @param {Plan} [plan] */
 function dagarnasText(val, plan) {
   const tider = rentaTider(val.tider);
@@ -4033,7 +4084,11 @@ export function utanNamn(text, elever, kvar = []) {
     const monster = new RegExp(`(^|[^\\p{L}\\p{N}])${skyddaRegex(n)}(s?)(?![\\p{L}\\p{N}])`, 'giu');
     ut = ut.replace(monster, (_, fore, s) => `${fore}${s ? 'en elevs' : 'en elev'}`);
   }
-  return ut.replace(/(^|[.!?:]\s+)en elev/g, (_, fore) => `${fore}En elev`).replace(/\u0000(\d+)\u0000/g, (_, i) => gomda[Number(i)]);
+  // Två eller flera namn i rad blir ett antal, så att "Ali och Bea visade ledtråden" blir "Två elever visade ledtråden" och inte
+  // "En elev och en elev" (svar-utskrifter 2026-12-02).
+  const antal = new Set();
+  ut = ut.replace(/(^|[^\p{L}\p{N}])en elev((?:, en elev)* och en elev)(?![\p{L}\p{N}])/gu, (hel, fore, fler) => { const n = talText(fler.split('en elev').length); antal.add(n); return `${fore}${n} elever`; });
+  return ut.replace(new RegExp(`(^|[.!?:]\\s+)(en elev|(?:${[...antal].join('|') || 'en'}) elever)`, 'gu'), (_, fore, x) => `${fore}${stor(x)}`).replace(/\u0000(\d+)\u0000/g, (_, i) => gomda[Number(i)]);
 }
 
 /** "2 november 2026". @param {string} s */
@@ -4277,9 +4332,30 @@ export const uppfoljningensMarke = (nar) => {
   return stor(namn);
 };
 /** Uppföljningens rader med datum, som sammanställningen, sidan och pdf:en visar dem. @param {Plan} plan @param {{ uppfoljning: { nar: string }[] }} info @param {string[]} [nycklar] resultatens nycklar (resultatensNycklar) */
-export const uppfoljningensRader = (plan, info, nycklar = []) => plan.uppfoljning.filter((u) => uppfoljningensDatum(u, nycklar).length).map((u) => uppfoljningensRad(plan, info, u, nycklar));
+/**
+ * Uppföljningens rader i en text, lika i planens sammanfattning, texten till åtgärdsprogrammet, sammanställningen och pdf:en
+ * (svar-rot-fable 2026-12-02, nr 16, och svar-konsistens samma dag: sammanfattningen och den kopierade sammanställningen tog
+ * raderna med datum och perioderna, texten och pdf:en också det som görs i varje pass): raderna med datum, och det som görs i
+ * varje pass eller vecka. En följd av veckor, som Kort utan beröring vecka 1–4, är ingen mätning och står inte med (planera,
+ * verifieringen av K-559), en rad vars tillfällen ligger efter planens slut inte heller, och villkoren, som läraren bedömer när
+ * det händer, inte heller (buggjakten inför lanseringen, C1). utan är raden med metodens egen skattning när läraren följer
+ * insatsen, som har en egen mening (egnaSkattningen).
+ * @param {Plan} plan
+ * @param {{ uppfoljning: { nar: string }[] }} info
+ * @param {string[]} [nycklar] resultatens nycklar (resultatensNycklar)
+ * @param {number} [utan]
+ */
+export const uppfoljningensRader = (plan, info, nycklar = [], utan) => plan.uppfoljning.filter((u) => (uppfoljningensDatum(u, nycklar).length || u.typ === 'lopande') && !u.period && u.rad !== utan).map((u) => uppfoljningensRad(plan, info, u, nycklar));
+/**
+ * Metodens egen skattning som läraren följer insatsen med, i stället för skattningen mot målet: skattningen av gruppen med en
+ * skala, eller det läraren räknar om eleven (K-559, K-815). Dess rad i uppföljningen står i en egen mening i texterna.
+ * @template {{ vem: string, skala?: unknown, antal?: unknown[] }} T
+ * @param {{ skattningar?: T[] }} plan
+ * @returns {T | undefined}
+ */
+export const egnaSkattningen = (plan) => (plan.skattningar ?? []).find((x) => (x.vem === 'gruppen' && !!x.skala) || (x.vem === 'eleven' && !!x.antal?.length));
 /** Vad skattningen är, i en text: "skattning varje vecka, 1 till 5, av hur väl eleven klarar målet på egen hand". @param {string} vem eleven, eleverna eller gruppen @param {boolean} [varjeVecka] */
-export const skattningenText = (vem, varjeVecka = true, mal = 'målet') => `skattning${varjeVecka ? ' varje vecka' : ''}, 1 till 5, av hur väl ${vem} klarar ${mal} på egen hand`;
+export const skattningenText = (vem, varjeVecka = true, mal = 'målet') => `skattning${varjeVecka ? ' varje vecka' : ''}, 1 till ${SKALAN.length}, av hur väl ${vem} klarar ${mal} på egen hand`;
 
 /**
  * Texten till åtgärdsprogrammet (Niclas 2026-10-24: "kopiera text till ÅP ... mål, varaktighet, tider och dagar och vad
@@ -4295,6 +4371,12 @@ export const skattningenText = (vem, varjeVecka = true, mal = 'målet') => `skat
  * @param {Parameters<typeof dokumentationsrader>[3]} o
  */
 export const dokumentationstext = (info, plan, val, o) => dokumentationsrader(info, plan, val, o).map(radText).join('\n');
+/**
+ * Etiketten för det eleverna arbetar med, i texten till åtgärdsprogrammet, som gäller en elev, och i gruppens sammanställning
+ * (svar-utskrifter 2026-12-02: "Eleven arbetar med" i gruppens pdf).
+ * @param {boolean} [enElev]
+ */
+export const arbetarMed = (enElev = true) => `${enElev ? 'Eleven' : 'Eleverna'} arbetar med`;
 /** En rad med etikett som text, "Omfattning: 18 pass …", eller bara texten. @param {{ etikett?: string, text: string }} r */
 export const radText = (r) => (r.etikett ? `${r.etikett}: ${r.text}` : r.text);
 /**
@@ -4304,7 +4386,7 @@ export const radText = (r) => (r.etikett ? `${r.etikett}: ${r.text}` : r.text);
  * @param {{ titel: string, undertitel?: string, atgard?: string, adress: string, mal?: string, steg?: string[], uppfoljning: { nar: string }[], nivaNamn?: string, valet?: { varden: [string, string][] } }} info
  * @param {Plan} plan
  * @param {Val} val
- * @param {{ minuter: number, genomforda?: number, folj?: boolean, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, elever?: { namn: string }[], pagar?: boolean, lektioner?: { namn: string, datum: string[] }[], lektionerSedan?: boolean, extraPass?: { datum: string }, tidigareAvslut?: { pass: number, not?: string }[] | null, resultat?: string[] }} o utvärderingen och eleverna: anledningen när insatsen avslutades tidigare, utan elevernas namn; i en serie de valda lektionerna med passens datum, och om fler väljs sedan; en versions extra pass före pass 1 (extraPassetsDag), som omfattningen räknar med (Codex 2026-10-27)
+ * @param {{ minuter: number, passen?: { planerade: number, gjorda: number, varit: number, gjordaVarit: number, slut: boolean }, folj?: boolean, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, elever?: { namn: string }[], pagar?: boolean, lektioner?: { namn: string, datum: string[] }[], lektionerSedan?: boolean, extraPass?: { datum: string }, tidigareAvslut?: { pass: number, not?: string }[] | null, resultat?: string[] }} o utvärderingen och eleverna: anledningen när insatsen avslutades tidigare, utan elevernas namn; i en serie de valda lektionerna med passens datum, och om fler väljs sedan; en versions extra pass före pass 1 (extraPassetsDag), som omfattningen räknar med (Codex 2026-10-27)
  * @returns {{ etikett?: string, text: string }[]}
  */
 export function dokumentationsrader(info, plan, val, o) {
@@ -4317,18 +4399,19 @@ export function dokumentationsrader(info, plan, val, o) {
   const mal = val.mal || info.mal;
   if (mal) rader.push({ etikett: 'Mål', text: malText(mal) });
   // Det eleven har valt, som tecknet och den lugna platsen (K-822), med fältens namn och det läraren skrev.
-  if (info.valet?.varden.length) rader.push({ text: utanNamn(valetsText(info.valet.varden), o.elever ?? []) });
+  if (info.valet?.varden.length) rader.push({ text: valetsText(info.valet.varden) });
   const dagar = dagarText(val, plan);
   // Metodens skattning av gruppen står i meningen om att följa insatsen, och inte en gång till bland uppföljningens rader (den
   // kalla testaren av K-559 2026-10-26).
-  const gruppens = o.folj ? (plan.skattningar ?? []).find((x) => (x.vem === 'gruppen' && x.skala) || (x.vem === 'eleven' && x.antal?.length)) : undefined;
+  const gruppens = o.folj ? egnaSkattningen(plan) : undefined;
   const v1 = plan.veckor[0]?.vecka.vecka, v2 = plan.veckor[plan.veckor.length - 1]?.vecka.vecka;
-  if (plan.forstaPass && plan.sistaPass) rader.push({ etikett: 'Omfattning', text: `${plan.pass.length} pass om ${minuterText(passensMinuter(val, o.minuter, plan))} minuter, ${dagar}, ${datumspann(plan.forstaPass, plan.sistaPass)} (${kalenderveckor(v1, v2, ' till ')})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
+  const omf = omfattningen(plan, passensMinuter(val, o.minuter, plan));
+  if (omf.period) rader.push({ etikett: 'Omfattning', text: `${omf.pass}, ${dagar}, ${omf.period} (${kalenderveckor(v1, v2, ' till ')})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
   // Förlängningens uppehåll, med samma mening som sammanställningen (uppehalletsText; lagning-3, L3).
-  if (uppehalletsText(plan, o.tidigareAvslut)) rader.push({ text: utanNamn(uppehalletsText(plan, o.tidigareAvslut), o.elever ?? []) });
+  if (uppehalletsText(plan, o.tidigareAvslut)) rader.push({ text: uppehalletsText(plan, o.tidigareAvslut) });
   // En insats som avslutades tidigare säger det, med lärarens anledning utan elevernas namn (K-542), också när ett annat
   // beslut har kommit efter avslutet (tidigareAvslut).
-  if (avslutetText(plan)) rader.push({ text: utanNamn(utvarderingenText(plan, o.utvardering?.beslut === 'avsluta' ? o.utvardering : undefined, o.pagar, o.tidigareAvslut), o.elever ?? []) });
+  if (avslutetText(plan)) rader.push({ text: utvarderingenText(plan, o.utvardering?.beslut === 'avsluta' ? o.utvardering : undefined, o.pagar, o.tidigareAvslut) });
   // Det eleven arbetar med: metodens steg i planens ordning, med kalenderveckorna. Pass i följd med samma steg står ihop, och
   // ett lov mitt i står inte med i veckorna (kalenderveckornaFor).
   /** @type {{ steg: number | null, datum: string[] }[]} */
@@ -4344,18 +4427,16 @@ export function dokumentationsrader(info, plan, val, o) {
   // klarar, så texten säger inte lektioner som inte är valda.
   if (o.lektioner) {
     const valda = o.lektioner.map((g) => `${g.namn} (${kalenderveckornaFor(g.datum)})`);
-    rader.push({ etikett: 'Eleven arbetar med', text: `${valda.length ? `${valda.join('; ')}. ` : ''}${o.lektionerSedan ? `${valda.length ? 'Lektionerna efter' : 'Lektionerna'} väljs vecka för vecka efter vad gruppen klarar.` : ''}`.trim() });
+    rader.push({ etikett: arbetarMed(), text: `${valda.length ? `${valda.join('; ')}. ` : ''}${o.lektionerSedan ? `${valda.length ? 'Lektionerna efter' : 'Lektionerna'} väljs vecka för vecka efter vad gruppen klarar.` : ''}`.trim() });
   } else if (innehall.length) {
     // Passen efter metodens sista steg, som en förlängnings veckor, har inget eget steg i metoden, och raden säger att insatsen
     // fortsätter med stegen de veckorna (lagning-4, M3: förlängningens veckor räknades inte in).
     const sistaSteget = grupper.map((g) => g.steg !== null).lastIndexOf(true);
     const efter = grupper.slice(sistaSteget + 1).flatMap((g) => g.datum);
-    rader.push({ etikett: 'Eleven arbetar med', text: `${[...innehall, ...(efter.length ? [`fortsättning på stegen (${kalenderveckornaFor(efter)})`] : [])].join('; ')}.` });
+    rader.push({ etikett: arbetarMed(), text: `${[...innehall, ...(efter.length ? [`fortsättning på stegen (${kalenderveckornaFor(efter)})`] : [])].join('; ')}.` });
   }
-  // Uppföljningens rader som planen har kvar: de med datum, och det som görs i varje pass eller vecka. En rad vars tillfällen
-  // ligger efter planens slut står inte med, och villkoren, som läraren bedömer när det händer, inte heller (buggjakten
-  // inför lanseringen, C1: efter ett avslut i vecka 3 stod "Var tredje vecka." och "Vecka 6 i insatsen." utan veckor).
-  const tider = plan.uppfoljning.filter((u) => (uppfoljningensDatum(u, o.resultat).length || u.typ === 'lopande') && u.rad !== gruppens?.rad && !u.period).map((u) => uppfoljningensRad(plan, info, u, o.resultat));
+  // Uppföljningens rader ur roten, som sammanfattningen och sammanställningen (uppfoljningensRader).
+  const tider = uppfoljningensRader(plan, info, o.resultat, gruppens?.rad);
   if (tider.length) rader.push({ etikett: 'Uppföljning', text: `${tider.join('. ')}.` });
   if (o.folj) {
     const m = mittVeckan(plan);
@@ -4366,11 +4447,13 @@ export function dokumentationsrader(info, plan, val, o) {
     rader.push({ text: `${vad}${m ? `, med avstämning mitt i insatsen ${planveckansNamn(plan, plan.veckor[m - 1]).text}` : ''} och utvärdering efter insatsen.` });
     // Avstämningens beslut och mening, som i sammanställningen, utan elevernas namn (avstamningensRad; C16).
     const avstamningen = m ? avstamningensRad(planveckansNamn(plan, plan.veckor[m - 1]).text, o.avstamning) : null;
-    if (avstamningen) rader.push({ ...avstamningen, text: utanNamn(avstamningen.text, o.elever ?? []) });
+    if (avstamningen) rader.push(avstamningen);
   }
-  if (o.genomforda !== undefined) rader.push({ etikett: 'Bockade som genomförda', text: `${o.genomforda} av ${plan.pass.length + (plan.extraDag ? 1 : 0)} pass.` });
-  rader.push({ etikett: 'Metoden', text: info.adress });
-  return rader;
+  // De bockade passen med samma mening som sammanställningen, ur roten bockadePass (svar-rot-fable nr 1, svar-konsistens).
+  if (o.passen) rader.push({ etikett: 'Pass', text: passensLage(o.passen) });
+  // Texten har inga namn: varje rad utom adressen går genom utanNamn, också målet som läraren har skrivit, som i
+  // sammanställningens text (Codex 2026-12-02, svar-b nr 8: målet behöll namnet här men inte där).
+  return [...rader.map((r) => ({ ...r, text: utanNamn(r.text, o.elever ?? []) })), { etikett: 'Metoden', text: info.adress }];
 }
 
 // ---------- Följ insatsen ----------
@@ -4432,8 +4515,27 @@ export const installtBesked = (inst) => (inst.fore ? `Passet är inställt. Insa
  * "Så man vet vad man skattar för"). Stegen har korta namn, så att två lärare skattar lika.
  */
 export const SKALAN = Object.freeze(['Inte än', 'Med mycket stöd', 'Med visst stöd', 'Oftast själv', 'Själv och säkert']);
-/** Veckans gång i ord, när läraren vill säga hur veckan gick: steg 1 till 5, som sidan visar och sparar (K-651: listan fanns bara på sidan). */
-export const VECKANS_GANG = Object.freeze(['Dåligt', 'Ganska dåligt', 'Okej', 'Bra', 'Mycket bra']);
+/**
+ * Veckans gång, hur veckan gick för gruppen eller eleven, som läraren skattar om hen vill: en egen skala och inte målets, så
+ * att en vecka som gick okej aldrig läses som "med visst stöd" (svar-utskrifter 2026-12-02). En rot för knapparna i veckan,
+ * diagrammet, pdf:en, texterna och rensningen (K-651, svar-rot-fable nr 14: listan fanns bara på sidan).
+ */
+export const GANG = Object.freeze(['Dåligt', 'Ganska dåligt', 'Okej', 'Bra', 'Mycket bra']);
+/**
+ * Hur veckorna gick i en mening, lika på sidan, i pdf:en och i texten som kopieras: skalan med sina ändar, de skattade veckorna
+ * med värdet och ordet, och medlet, "Hur veckorna gick, 1 dåligt till 5 mycket bra: vecka 1 (v. 45): 3 okej, vecka 2 (v. 46): 4
+ * bra. Medel 3,5." Kort ger skalan och medlet, under ett diagram som visar veckorna. Ingen text utan skattade veckor.
+ * @param {{ veckor: { nr: number, vecka: number, innehall: number, gang?: number, skattning?: number }[], veckomedel: number | null }} s
+ * @param {boolean} [kort]
+ */
+export function gangensText(s, kort = false) {
+  const veckorna = skattadeVeckor(s);
+  if (!veckorna.length) return '';
+  const steg = (/** @type {number} */ n) => `${n} ${liten(GANG[n - 1] ?? '')}`;
+  const skala = `Hur veckorna gick, ${steg(1)} till ${steg(GANG.length)}`;
+  if (veckorna.length === 1) return `${skala}: ${veckansNamn(veckorna[0]).text}: ${steg(/** @type {number} */ (veckorna[0].skattning))}.`;
+  return kort ? `${skala}: medel ${decimal(s.veckomedel)}.` : `${skala}: ${veckorna.map((v) => `${veckansNamn(v).text}: ${steg(/** @type {number} */ (v.skattning))}`).join(', ')}. Medel ${decimal(s.veckomedel)}.`;
+}
 /** Avstämningen mitt i insatsen som rubrik och etikett, lika på sidan, i pdf:en och i texterna (K-651: tre etiketter för samma sak). */
 export const AVSTAMNINGENS_NAMN = 'Avstämning mitt i insatsen';
 /** Frågan till skattningen, om eleven eller gruppen. @param {boolean} [grupp] */
@@ -4686,17 +4788,15 @@ export function sammanstallning(plan, f, idag, lektioner) {
       // De som faller på en helgdag som inte har varit än, så att raden säger faller och inte föll (verifieringen av K-559
       // 2026-10-26: "Ett föll på en helgdag" i december om trettondagen).
       helgdagarKvar: v.bortfall.filter((b) => b.varfor === 'helgdag' && b.datum > idag).length,
-      ...(f.vecka?.[v.mandag]?.varde >= 1 && f.vecka[v.mandag].varde <= 5 ? { skattning: f.vecka[v.mandag].varde } : {}),
+      ...(f.vecka?.[v.mandag]?.varde >= 1 && f.vecka[v.mandag].varde <= GANG.length ? { skattning: f.vecka[v.mandag].varde } : {}),
       ...(f.vecka?.[v.mandag]?.not ? { not: f.vecka[v.mandag].not } : {}),
     };
   });
   const passGjorda = plan.pass.filter(gjort);
-  const extra = plan.extraDag ? [plan.extraDag] : [];
-  const extraGjort = extra.filter((x) => gjorda.has(x));
   /** De bockade passen från dagen eleven kom till. @param {{ fran?: string }} e */
   const sedan = (e) => (e.fran ? passGjorda.filter((p) => p.datum >= /** @type {string} */ (e.fran)) : passGjorda);
   const elever = vem.map((e) => {
-    const skattningar = plan.veckor.map((v) => ({ nr: v.nr, vecka: v.vecka.vecka, varde: f.skattning?.[v.mandag]?.[e.id], ...(lektioner?.[v.nr - 1] ? { lektion: lektioner[v.nr - 1].namn } : {}) })).filter((x) => x.varde >= 1 && x.varde <= 5);
+    const skattningar = plan.veckor.map((v) => ({ nr: v.nr, vecka: v.vecka.vecka, varde: f.skattning?.[v.mandag]?.[e.id], ...(lektioner?.[v.nr - 1] ? { lektion: lektioner[v.nr - 1].namn } : {}) })).filter((x) => x.varde >= 1 && x.varde <= SKALAN.length);
     const senaste = skattningar[skattningar.length - 1] ?? null;
     return {
       id: e.id, namn: e.namn, skattningar,
@@ -4722,16 +4822,15 @@ export function sammanstallning(plan, f, idag, lektioner) {
   }
   return {
     veckor, elever, grupp: !lista.length, ...(plan.enElev ? { enElev: /** @type {const} */ (true) } : {}), narvaro, ...(lektionerna.length ? { lektioner: lektionerna } : {}),
-    // Det extra passet före pass 1 räknas med, när planen har det (Codex 2026-10-27).
-    planerade: plan.pass.length + extra.length, gjorda: passGjorda.length + extraGjort.length, varit: plan.pass.filter((p) => p.datum <= idag).length + extra.filter((x) => x <= idag).length,
-    // De bockade bland passen som har varit, så att ett pass som är bockat i förväg inte ger ett minustal (buggjakten).
-    gjordaVarit: passGjorda.filter((p) => p.datum <= idag).length + extraGjort.filter((x) => x <= idag).length,
+    // Passen och de bockade, med det extra passet före pass 1, och om insatsen är slut, ur roten som texten till
+    // åtgärdsprogrammet och listorna läser (bockadePass).
+    ...bockadePass(plan, f.gjorda, idag),
     veckomedel: medel(veckor.filter((v) => v.skattning).map((v) => v.skattning)),
     installda: veckor.reduce((a, v) => a + v.installda, 0), helgdagar: veckor.reduce((a, v) => a + v.helgdagar, 0), helgdagarKvar: veckor.reduce((a, v) => a + v.helgdagarKvar, 0),
     // Helgdagarna med namn, så att passens rad säger vilka dagar passen föll på (verifieringen 2026-11-23: "Ett föll på en
     // helgdag och ett faller på en helgdag" om julafton och nyårsafton).
     helgdagsdagar: plan.veckor.flatMap((v) => v.bortfall.filter((b) => b.varfor === 'helgdag').map((b) => ({ namn: b.namn ?? '', kvar: b.datum > idag }))),
-    slut: insatsenSlut(plan.sistaPass, idag), mitt: mittVeckan(plan),
+    mitt: mittVeckan(plan),
     // Läget, som märket överst: avslutet står i dåtid i texterna och pdf:erna bara när insatsen är avslutad (Samma sak överallt
     // inför lanseringen, E2: "avslutades" när läraren hade valt Förläng insatsen och läget var Pågående).
     avslutad: insatsenAvslutad(plan.sistaPass, f.utvardering?.beslut, idag, f.oppen, planensSistaDag(plan), !!plan.slut),
@@ -4759,7 +4858,23 @@ export function sammanstallning(plan, f, idag, lektioner) {
  * @param {{ gjorda: number }} s
  * @param {{ id: string, skattningar: unknown[], resultat: Record<string, string>, narvaro: number | null, passen?: number }} e
  */
-export const elevenHarNagot = (s, e) => e.skattningar.length > 0 || Object.values(e.resultat ?? {}).some(Boolean) || (e.id !== GRUPPEN && e.narvaro !== null && (e.passen ?? s.gjorda) > 0);
+export const elevenHarNagot = (s, e) => e.skattningar.length > 0 || Object.values(e.resultat ?? {}).some(Boolean) || harNarvaro(s, e);
+/**
+ * Eleverna som sammanställningen visar med planens skattning mot målet, lika på sidan, i avstämningen, i utvärderingen och i
+ * gruppens pdf (svar-rot-fable 2026-12-02, nr 15: sidan och pdf:en avgjorde det var för sig): de med något infört och de
+ * utan. Med metodens egen skattning av gruppen, eller det läraren räknar om eleven, står eleverna bara när någon har något
+ * infört, också gruppens skattning mot målet från före elevlistan (den kalla testaren av K-559 2026-10-26: 22 rader "Inte
+ * skattad än").
+ * @template {{ id: string, skattningar: unknown[], resultat: Record<string, string>, narvaro: number | null, passen?: number }} E
+ * @param {{ gjorda: number, elever: E[], skattningar: unknown[], rakningen?: unknown }} s
+ * @returns {{ planens: boolean, visas: E[], utan: E[] }}
+ */
+export function sammanstallningensElever(s) {
+  const visas = s.elever.filter((e) => elevenHarNagot(s, e));
+  // Gruppens rad räknas med sina skattningar mot målet; dess resultat står med metodens egen skattning eller räkning.
+  const planens = !(s.skattningar.length || s.rakningen) || s.elever.some((e) => e.skattningar.length > 0 || (e.id !== GRUPPEN && elevenHarNagot(s, e)));
+  return { planens, visas: planens ? visas : [], utan: planens ? s.elever.filter((e) => !elevenHarNagot(s, e)) : [] };
+}
 /** Riktningen från första till senaste skattningen: upp, samma eller ned, och null med färre än två. @param {{ forsta: { varde: number } | null, senaste: { varde: number } | null, skattningar: unknown[] }} e */
 export const riktning = (e) => (e.skattningar.length < 2 || !e.forsta || e.forsta === e.senaste ? null : e.senaste.varde > e.forsta.varde ? 'upp' : e.senaste.varde < e.forsta.varde ? 'ned' : 'samma');
 const RIKTNING = { upp: 'framåt', samma: 'som förut', ned: 'bakåt' };
@@ -4914,8 +5029,44 @@ export function angraUtvarderingen(f) {
 export const uppehalletsVeckor = (plan) => plan.lovveckor.filter((m) => (plan.uppehall ?? []).includes(veckonyckel(m)));
 export const avstamningensRad = (veckan, a) => (a?.beslut || a?.not ? { etikett: `${AVSTAMNINGENS_NAMN}${veckan ? `, ${veckan}` : ''}`, text: beslutText(a) } : null);
 /**
- * Passen som läraren har bockat, i en mening, lika på sidan, i pdf:en och i texten som kopieras: de bockade bland passen som
- * har varit, så att ett pass som är bockat i förväg inte räknas (buggjakten 2026-10-24), och efter insatsen alla.
+ * Besluten i sammanställningen, i den ordning de kom och med samma etiketter på sidan, i båda pdf:erna och i texterna som
+ * kopieras (svar-rot-fable 2026-12-02, nr 7, och K-651: sidan och pdf:en hade olika ordning och etiketter): avstämningen mitt i
+ * med veckan, förlängningen med avslutet före den och uppehållet, och utvärderingen efter. Med en elev står de andra elevernas
+ * namn som "en elev", också i avstämningens mening, som i utvärderingens (svar-konsistens: elevens pdf saknade avstämningens
+ * mening men hade utvärderingens).
+ * @param {Plan} plan
+ * @param {{ mitt: number | null, veckor: { nr: number, vecka: number, innehall: number, gang?: number }[], avstamning: { beslut?: string, not?: string } | null, utvardering: { beslut?: string, not?: string } | null, avslutad: boolean, tidigareAvslut: { pass: number, not?: string }[] | { pass: number, not?: string } | null, namnen: { namn: string }[] }} s
+ * @param {{ namn: string }} [e]
+ * @returns {{ etikett: string, text: string }[]}
+ */
+export function beslutensRader(plan, s, e) {
+  const rader = [
+    avstamningensRad(s.mitt ? veckansNamn(s.veckor[s.mitt - 1]).text : '', s.avstamning),
+    { etikett: 'Förlängningen', text: uppehalletsText(plan, s.tidigareAvslut) },
+    { etikett: 'Utvärdering efter insatsen', text: utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut) },
+  ].filter((r) => !!r?.text);
+  return /** @type {{ etikett: string, text: string }[]} */ (rader).map((r) => (e ? { ...r, text: utanNamn(r.text, s.namnen.filter((x) => x.namn !== e.namn), [e]) } : r));
+}
+/**
+ * Planens bockade pass, en rot för sammanställningen, texten till åtgärdsprogrammet, planens kopia och Dina insatser (svar-rot-fable
+ * 2026-12-02, nr 1: listan och texten räknade alla bockade, och sammanställningen bara dem som hade varit): passen planen har,
+ * också versionens extra pass före pass 1 (Codex 2026-10-27), de bockade, de som har varit och de bockade bland dem. Ett bockat
+ * pass är genomfört, också ett som bockades i förväg, som för nästa pass (nastaObockade); passensLage säger dem i förväg för sig.
+ * @param {Plan} plan
+ * @param {string[] | undefined} gjorda dagarna som är bockade
+ * @param {string} idag
+ */
+export function bockadePass(plan, gjorda, idag) {
+  const g = new Set(gjorda ?? []);
+  const passen = [...plan.pass.map((p) => ({ dag: passetsDag(p), datum: p.datum })), ...(plan.extraDag ? [{ dag: plan.extraDag, datum: plan.extraDag }] : [])];
+  const bockade = passen.filter((p) => g.has(p.dag)), varit = (/** @type {{ datum: string }} */ p) => p.datum <= idag;
+  return { planerade: passen.length, gjorda: bockade.length, varit: passen.filter(varit).length, gjordaVarit: bockade.filter(varit).length, slut: insatsenSlut(plan.sistaPass, idag) };
+}
+/**
+ * Passen som läraren har bockat, i en mening, lika på sidan, i pdf:en och i texterna som kopieras: de bockade bland passen som
+ * har varit, så att ett pass som är bockat i förväg inte ger ett minustal (buggjakten 2026-10-24), och de i förväg för sig, så
+ * att meningen säger lika många bockade som listan och texten till åtgärdsprogrammet (svar-rot-fable nr 1). Ett enda pass som
+ * har varit sägs i singular (användbarheten 2026-12-02: "1 av de 1 pass som har varit är bockade"). Efter insatsen alla.
  * @param {{ planerade: number, gjorda: number, varit: number, gjordaVarit: number, slut: boolean }} s
  */
 /**
@@ -4940,15 +5091,21 @@ export function passensRad(s) {
   return [passensLage(s), leden.length ? `${stor(uppraknat(leden))}.` : ''].filter(Boolean).join(' ');
 }
 export function passensLage(s) {
-  if (!s.varit) return `Inget pass har varit än. Planen har ${s.planerade} pass.`;
+  const iForvag = s.gjorda - s.gjordaVarit, forvag = iForvag > 0 ? `, och ${talText(iForvag)} pass ${iForvag === 1 ? 'är bockat' : 'är bockade'} i förväg` : '';
+  if (!s.varit) return `Inget pass har varit än${forvag}. Planen har ${s.planerade} pass.`;
   if (!s.gjorda) return `Inga pass är bockade än. Planen har ${s.planerade} pass.`;
   if (s.slut) return `${s.gjorda} av ${s.planerade} pass är bockade som genomförda.`;
-  // Ett pass som har varit, eller alla, säger det utan "1 av de 1" (användbarhetsprovet inför 1.0).
-  const rest = `Planen har ${s.planerade} pass.`;
-  if (s.gjordaVarit === s.varit) return `${s.varit === 1 ? 'Passet som har varit är bockat.' : `Alla ${s.varit} pass som har varit är bockade.`} ${rest}`;
-  if (!s.gjordaVarit) return `${s.varit === 1 ? 'Passet som har varit är inte bockat.' : `Inget av de ${s.varit} pass som har varit är bockat.`} ${rest}`;
-  return `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade. ${rest}`;
+  const varit = s.varit === 1 ? `Passet som har varit är ${s.gjordaVarit ? 'bockat' : 'inte bockat'}` : s.gjordaVarit === s.varit ? `Alla ${s.varit} pass som har varit är bockade` : !s.gjordaVarit ? `Inget av de ${s.varit} pass som har varit är bockat` : `${s.gjordaVarit} av de ${s.varit} pass som har varit är bockade`;
+  return `${varit}${forvag}. Planen har ${s.planerade} pass.`;
 }
+/**
+ * Har eleven närvaro att visa: läraren noterar närvaron, och eleven har kunnat vara med i ett bockat pass, så att en elev som
+ * kom till i dag inte får "med i 0 av 0 pass" och står lika på sidan, i pdf:erna och i texterna (svar-rot-fable 2026-12-02,
+ * nr 3). En rot för dem och elevenHarNagot.
+ * @param {{ gjorda: number }} s
+ * @param {{ id: string, narvaro: number | null, passen?: number }} e
+ */
+export const harNarvaro = (s, e) => e.id !== GRUPPEN && e.narvaro !== null && (e.passen ?? s.gjorda) > 0;
 /** Elevens närvaro i en mening: "Var med i 5 av 6 bockade pass." @param {{ narvaro: number | null }} e @param {{ gjorda: number }} s */
 export const narvaronText = (e, s) => `Var med i ${e.narvaro} av ${e.passen ?? s.gjorda} bockade pass.`;
 /** Närvaron kort, på elevens rad: "med i 3 av 4 pass", från dagen eleven kom till. @param {{ narvaro: number | null, passen?: number }} e @param {{ gjorda: number }} s */
@@ -5078,6 +5235,24 @@ const skattningarna = (s, e) => e.skattningar.map((x) => `${veckansNamn(s.veckor
 
 /** Stapelns vänsterkant i veckans fack. @param {number} x0 diagrammets vänsterkant @param {number} i veckans plats @param {number} steg fackets bredd @param {number} b stapelns bredd */
 export const stapelnsKant = (x0, i, steg, b) => x0 + i * steg + (steg - b) / 2;
+/** Det högsta antalet i en sak som läraren räknar om eleven, minst 2, som sakens ruta räknar sin höjd ur, lika på sidan och i pdf:en (svar-rot-fable nr 28). @param {{ fore?: number, varden: (number | undefined)[] }} x */
+export const seriensHogsta = (x) => Math.max(2, x.fore ?? 0, ...x.varden.map((v) => v ?? 0));
+/** Det högsta antalet i hela räkningen, minst 3, som diagrammets skala räknas ur. @param {{ serier: { fore?: number, varden: (number | undefined)[] }[] }} r */
+export const rakningensHogsta = (r) => Math.max(3, ...r.serier.map(seriensHogsta));
+/** Vart en sak ska, i ord, vid sakens namn i diagrammet: "ska bli färre" eller "ska bli fler". @param {'ned' | 'upp'} mot */
+export const riktningensOrd = (mot) => `ska bli ${mot === 'ned' ? 'färre' : 'fler'}`;
+/**
+ * Värdena vecka för vecka i ord, "vecka 1 (v. 45): 3, vecka 2 (v. 46): 4", eller en text för inga, som diagrammen läser upp för
+ * en skärmläsare på sidan (svar-rot-fable nr 26: meningen stod i varje diagram för sig).
+ * @param {(number | undefined | null)[]} varden
+ * @param {{ text: string }[]} namnen veckornas namn
+ * @param {string} [inga]
+ */
+export const vardenaIOrd = (varden, namnen, inga = 'inte skattad än') => varden.flatMap((x, i) => (x === undefined || x === null ? [] : [`${namnen[i].text}: ${x}`])).join(', ') || inga;
+/** Skalan mot målet i ord, eller metodens skala: "1 inte än, 2 med mycket stöd …" och "1–2 fungerar inte, …" (svar-rot-fable nr 25). @param {Skala} [skala] */
+export const skalanIOrd = (skala) => (skala ? skala.steg.map((x) => `${stegetsSpann(x)} ${liten(x.namn)}`) : SKALAN.map((x, i) => `${i + 1} ${liten(x)}`)).join(', ');
+/** Ett steg på skalan mot målet eller på metodens skala, med namnet när steget har ett: "3, med visst stöd". @param {number} n @param {Skala} [skala] */
+export const stegetIOrd = (n, skala) => { const namn = skala ? stegetsNamn(skala, n) : SKALAN[n - 1]; return namn ? `${n}, ${liten(namn)}` : String(n); };
 /** Veckans pass som prickar under stapeln: mitten för varje pass, och hur det gick. @template T @param {number} bx stapelns vänsterkant @param {number} b stapelns bredd @param {T[]} pass veckans pass @returns {{ x: number, slag: T }[]} */
 export const prickarna = (bx, b, pass) => pass.map((slag, j) => ({ x: bx + b / 2 + (j - (pass.length - 1) / 2) * 7, slag }));
 
@@ -5090,7 +5265,8 @@ export const prickarna = (bx, b, pass) => pass.map((slag, j) => ({ x: bx + b / 2
  */
 export function sammanstallningstext(info, plan, s) {
   const rader = [];
-  if (plan.forstaPass && plan.sistaPass) rader.push(`Sammanställning: ${info.titel}, ${datumspann(plan.forstaPass, plan.sistaPass)}.`);
+  const period = omfattningen(plan, []).period;
+  if (period) rader.push(`Sammanställning: ${info.titel}, ${period}.`);
   if (info.mal) rader.push(`Mål: ${malText(info.mal)}`);
   // Det eleven har valt (K-822; Codex 2026-11-23: kopian saknade det som sidan och pdf:en har).
   if (info.valet?.varden.length) rader.push(valetsText(info.valet.varden));
@@ -5130,32 +5306,29 @@ export function sammanstallningstext(info, plan, s) {
   for (const sk of s.skattningar ?? []) {
     const t = skattningensText(s, sk, info);
     if (t.varden) rader.push(`${t.varden}.`);
-    if (t.regler.length) rader.push(`Det linjen sa: ${t.regler.join('; ')}.`);
+    if (t.reglerna) rader.push(t.reglerna);
   }
   // Det läraren har räknat om eleven, med veckan före start och reglerna som gällde (K-815).
   if (s.rakningen) {
     const t = rakningensText(s.rakningen, s.veckor.map(veckansNamn));
     for (const x of t.serier) rader.push(`${x}.`);
     for (const x of elevensResultat(plan, s.elever[0]?.resultat ?? {})) rader.push(mening(resultatText(plan, info, x)));
-    if (t.regler.length) rader.push(`Regler som gällde: ${t.regler.join('; ')}.`);
+    if (t.reglerna) rader.push(t.reglerna);
   }
-  if (s.narvaro && s.gjorda && elever.some((e) => (e.passen ?? s.gjorda) > 0)) {
-    // Eleverna som har kunnat vara med i något pass, så att en elev som kom till efter de bockade passen inte räknas som en som
-    // var med i alla (Codex 2026-10-26).
-    const medPass = elever.filter((e) => (e.passen ?? s.gjorda) > 0);
+  // Eleverna som har kunnat vara med i något pass, så att en elev som kom till efter de bockade passen inte räknas som en som
+  // var med i alla (Codex 2026-10-26), ur roten harNarvaro.
+  const medPass = s.narvaro ? elever.filter((e) => harNarvaro(s, e)) : [];
+  if (medPass.length) {
     const borta = medPass.filter((e) => e.narvaro < (e.passen ?? s.gjorda));
     rader.push(borta.length ? `Närvaro i de bockade passen: ${medPass.length - borta.length} av ${medPass.length} elever var med i alla; ${borta.length === 1 ? 'en elev' : `${borta.length} elever`} missade ${uppraknat(borta.map((e) => String((e.passen ?? s.gjorda) - e.narvaro)))} pass.` : `Närvaro i de bockade passen: alla elever var med i alla.`);
   }
   const veckorna = skattadeVeckor(s);
-  if (veckorna.length) rader.push(`Hur veckorna gick, 1 till 5: ${veckorna.map((v) => `${veckansNamn(v).text}: ${v.skattning}`).join(', ')}. Medel ${decimal(s.veckomedel)}.`);
+  if (veckorna.length) rader.push(gangensText(s));
   const noter = s.veckor.filter((v) => v.not);
   if (noter.length) rader.push(`Anteckningar: ${noter.map((v) => mening(`${veckansNamn(v).text}: ${v.not}`)).join(' ')}`);
-  if (uppehalletsText(plan, s.tidigareAvslut)) rader.push(uppehalletsText(plan, s.tidigareAvslut));
-  const avstamningen = avstamningensRad(s.mitt ? veckansNamn(s.veckor[s.mitt - 1]).text : '', s.avstamning);
-  if (avstamningen) rader.push(radText(avstamningen));
-  const utvarderingen = utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut);
-  if (utvarderingen) rader.push(`Utvärdering efter insatsen: ${utvarderingen}`);
-  const tider = uppfoljningensRader(plan, info, s.resultat);
+  // Besluten i ordning, med etiketterna ur roten (beslutensRader).
+  for (const r of beslutensRader(plan, s)) rader.push(radText(r));
+  const tider = uppfoljningensRader(plan, info, s.resultat, egnaSkattningen(plan)?.rad);
   if (tider.length) rader.push(`Uppföljning: ${tider.join('. ')}.`);
   return utanNamn(rader.join('\n'), s.namnen);
 }
@@ -5174,14 +5347,13 @@ export function elevtext(info, plan, s, id) {
   const delar = [];
   if (info.mal) delar.push(`Mål: ${malText(info.mal)}`);
   if (lektionernasMal(s, e)) delar.push(lektionernasMal(s, e));
-  if (e.narvaro !== null && s.gjorda) delar.push(narvaronText(e, s));
+  if (harNarvaro(s, e)) delar.push(narvaronText(e, s));
   if (e.skattningar.length) delar.push(`${stor(skattningenText('eleven', false))}: ${skattningarna(s, e)}.`);
   for (const t of elevensResultat(plan, e.resultat)) delar.push(mening(resultatText(plan, info, t)));
   // Utvärderingen, med avslutet och anledningen när insatsen avslutades tidigare, står också i elevens rad (K-542; Niclas
   // 2026-10-25: "kommer med på totala sammaställningen och för varje elev").
-  if (uppehalletsText(plan, s.tidigareAvslut)) delar.push(uppehalletsText(plan, s.tidigareAvslut));
-  const utvarderingen = utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut);
-  if (utvarderingen) delar.push(`Utvärdering efter insatsen: ${utvarderingen}`);
+  // Besluten, med avstämningen som i elevens pdf (beslutensRader).
+  for (const r of beslutensRader(plan, s, e)) delar.push(radText(r));
   return utanNamn(delar.join(' '), s.namnen);
 }
 
@@ -5213,17 +5385,6 @@ const kalDatum = (s) => s.replace(/-/g, '');
  * @param {Val} val
  * @returns {string | undefined}
  */
-/**
- * Hur många av planens pass som är bockade, också versionens extra pass före pass 1 (Codex 2026-10-27: Egen rams bockade
- * extra pass räknades inte). En rot för planeraren, listan över insatserna och texten till åtgärdsprogrammet.
- * @param {Plan} plan
- * @param {string[]} gjorda dagarna som är bockade
- */
-export function antalBockade(plan, gjorda) {
-  const g = new Set(gjorda ?? []);
-  return plan.pass.filter((p) => g.has(passetsDag(p))).length + (plan.extraDag && g.has(plan.extraDag) ? 1 : 0);
-}
-
 export function extraPassetsDag(plan, val) {
   if (!plan.forstaPass) return undefined;
   const lov = new Set(val.lov ?? []);
@@ -5313,7 +5474,7 @@ export function kalenderfil(info, plan, o) {
  * @typedef {{ typ: 'nedat' | 'uppat', veckor: number } | { typ: 'under', grans: number, veckor: number } | { typ: 'underIRad', grans: number, veckor: number } | { typ: 'minst', grans: number, veckor: number }} Regel
  * @typedef {{ fran: number, till: number, tabell: string, steg: { fran: number, till: number, namn: string }[] }} Skala
  * @typedef {{ namn: string, vem: 'gruppen' | 'eleverna' | 'eleven' | 'lararen', rad: number, skala?: Skala, regler: (Regel & { rad: number })[], text?: string, antal?: { namn: string, mot: 'ned' | 'upp', text?: string }[], antalsregler?: (Regel & { antal: number, text: string })[], fore?: number }} Skattning
- * @typedef {{ namn: string, rad: number, foreRad?: number, serier: { namn: string, mot: 'ned' | 'upp', text?: string, fore?: number, varden: (number | undefined)[] }[], regler: (Regel & { antal: number, text: string })[], galler: number[][] }} Rakningen
+ * @typedef {{ namn: string, rad: number, foreRad?: number, foreVecka?: string, serier: { namn: string, mot: 'ned' | 'upp', text?: string, fore?: number, varden: (number | undefined)[] }[], regler: (Regel & { antal: number, text: string })[], galler: number[][] }} Rakningen
  * @typedef {{ start: string, enhet: 'veckor' | 'pass', borja: number, forstaPass?: string, sistaPass?: string, sistaNr?: number, efter: string, pass: Pass[], veckor: PlanVecka[], lovveckor: string[], uppfoljning: { rad: number, typ: Tid['typ'], tillfallen: { datum: string, vecka: number | null }[], period?: true }[], fore: { mandag: string, overLov: boolean }, efterSteg?: number, mitt?: number, slut?: number, planerade?: number, struket?: { pass: Pass[], veckor: PlanVecka[] }, uppehall?: string[], skattningar?: Skattning[] }} Plan
  * @typedef {{ gjorda?: string[], elever?: { id: string, namn: string, utkast?: true }[], narvaro?: boolean, franvaro?: Record<string, string[]>, vecka?: Record<string, { varde?: number, not?: string }>, skattning?: Record<string, Record<string, number>>, resultat?: Record<string, Record<string, string>>, avstamning?: { beslut?: string, not?: string }, utvardering?: { beslut?: string, not?: string }, oppen?: string, borttagna?: string[], listan?: string, lamnade?: { id: string, namn: string, utkast?: true, fran?: string }[], matt?: Record<string, Record<string, number>>, lankar?: Record<string, { formular?: string, sammanstallning?: string }>, tidigareAvslut?: { pass: number, not?: string }[], foreAvslutet?: { beslut?: string, anledning?: true, not?: string }, valet?: { varden: Record<string, string>, fran?: string }, ovat?: string[] }} Foljd
  */

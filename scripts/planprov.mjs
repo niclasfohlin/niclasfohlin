@@ -110,6 +110,9 @@ if (tsMp) {
   ska('nästa pass onsdag 18 november är pass 8', s.nastaPass(p, '2026-11-18').nr === 8);
   ska('nästa pass som inte är bockat, med de bockade före det', s.nastaObockade(p, '2026-11-18', (x) => x.nr === 8 || x.nr === 9).pass.nr === 10 && s.nastaObockade(p, '2026-11-18', (x) => x.nr === 8 || x.nr === 9).bockade.map((x) => x.nr).join() === '8,9' && s.nastaObockade(p, '2026-11-18', () => false).pass.nr === 8 && s.nastaObockade(p, '2026-11-18', () => false).bockade.length === 0 && s.nastaObockade(p, '2026-11-18', () => true).pass === null);
   ska('veckanFor före start är vecka 1 och efter slut sista', s.veckanFor(p, '2026-10-01').nr === 1 && s.veckanFor(p, '2027-01-10').nr === 6);
+  // svar-rot-fable 2026-12-02, nr 4: veckan läraren är i, som remsan och räknediagrammet märker, är veckan till och med söndagen,
+  // och ingen efter planens sista vecka.
+  ska('veckanNu: lördagen och söndagen hör till veckan, och efter planen finns ingen', s.veckanNu(p, '2026-11-21').nr === 3 && s.veckanNu(p, '2026-11-22').nr === 3 && s.veckanNu(p, '2026-11-23').nr === 4 && s.veckanNu(p, '2026-10-01').nr === 1 && s.veckanNu(p, s.skolveckan(p.veckor[5].mandag).sondag).nr === 6 && s.veckanNu(p, s.plusDagar(p.veckor[5].mandag, 7)) === null && s.veckanNu({ veckor: [] }, '2026-11-21') === null, s.veckanNu(p, '2026-11-21')?.nr);
   // Upprepa vecka 3: den tas en gång till, och resten flyttas fram.
   p = s.planera(tsMp, { ...val, upprepa: [3] });
   ska('upprepad vecka ger 21 pass och sju veckor', p.pass.length === 21 && p.veckor.length === 7);
@@ -164,19 +167,47 @@ if (tsMp) {
   ska('namnen som texterna tvättar bort: eleverna och de som har stått i listan', JSON.stringify(medBorttagna.borttagna) === '["Bea","Sebastian Ek"]' && s.elevernasNamn(medBorttagna).map((x) => x.namn).join() === 'Ali,Bea,Sebastian Ek' && s.elevernasNamn(undefined).length === 0 && !('borttagna' in s.rensaFoljd({})), medBorttagna);
   ska('namnen ur en text skyddar de elever som står kvar', s.utanNamn('Ali S klarade uppgiften. Ali var borta, och Alis par läste.', [{ namn: 'Ali' }], [{ namn: 'Ali S' }]) === 'Ali S klarade uppgiften. En elev var borta, och en elevs par läste.', s.utanNamn('Ali S klarade uppgiften. Ali var borta, och Alis par läste.', [{ namn: 'Ali' }], [{ namn: 'Ali S' }]));
   ska('namnen ur en text', s.utanNamn('Bea behöver mer stöd. Alis par läste med bea, inte Alibaba.', [{ namn: 'Bea' }, { namn: 'Ali Test' }]) === 'En elev behöver mer stöd. En elevs par läste med en elev, inte Alibaba.', s.utanNamn('Bea behöver mer stöd. Alis par läste med bea, inte Alibaba.', [{ namn: 'Bea' }, { namn: 'Ali Test' }]));
+  // svar-utskrifter 2026-12-02: två eller flera namn i rad blir ett antal, och inte "En elev och en elev".
+  {
+    const tre = [{ namn: 'Ali' }, { namn: 'Bea' }, { namn: 'Cem' }], t = s.utanNamn('Ali och Bea hjälpte Cem in i leken. Bea, Cem och Ali läste. Alis och Beas par läste.', tre);
+    ska('namnen i rad blir ett antal i texten utan namn', t === 'Två elever hjälpte en elev in i leken. Tre elever läste. En elevs och en elevs par läste.' && s.utanNamn('alla elever läser.', tre) === 'alla elever läser.', t);
+  }
   // Texten till åtgärdsprogrammet.
   const plan = s.planera(tsMp, val);
   const steg = ts.progression.rader.map((r) => r.rubrik ?? s.postensRad(r.fokus, 80));
   const info = { titel: ts.titel, undertitel: ts.undertitel, adress: 'niclasfohlin.se/stodundervisning/textsamtal-i-grupp', mal: ts.mal.overgripande, steg, uppfoljning: ts.uppfoljning.rader, nivaNamn: 'Mellan' };
-  const dok = s.dokumentationstext(info, plan, val, { minuter: 30, genomforda: 7 });
+  // Sju pass har varit och är bockade, och det åttonde är bockat i förväg (svar-rot-fable nr 1).
+  const bockat = plan.pass.slice(0, 8).map(s.passetsDag), bockatIdag = plan.pass[6].datum;
+  const dok = s.dokumentationstext(info, plan, val, { minuter: 30, passen: s.bockadePass(plan, bockat, bockatIdag) });
   ska('åtgärdsprogrammet: åtgärden utan årskurserna och målet', dok.startsWith('Åtgärd: Textsamtal i grupp, lärarledd insats i liten grupp där eleverna samtalar om korta texter och lär sig läsa mellan raderna.\nMål: Kunna läsa mellan raderna, säga vad man tror och visa ledtråden i texten.'), dok);
   ska('åtgärdsprogrammet: omfattningen', dok.includes('Omfattning: 18 pass om 30 minuter, måndag, onsdag och fredag, 2 november till 11 december 2026 (v. 45 till v. 50), på nivån Mellan.'), dok);
+  // svar-rot-fable 2026-12-02, nr 35: omfattningen ur en rot, som sammanfattningen, beskedet, texten och sammanställningen läser.
+  {
+    const omf = s.omfattningen(plan, [30]);
+    ska('omfattningen ur en rot: passen med längden och perioden', omf.pass === '18 pass om 30 minuter' && omf.period === '2 november till 11 december 2026' && dok.includes(`Omfattning: ${omf.pass}, `) && dok.includes(`, ${omf.period} (`) && s.sammanstallningstext({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader }, plan, s.sammanstallning(plan, {}, '2026-11-18')).startsWith(`Sammanställning: ${ts.titel}, ${omf.period}.`) && s.omfattningen({ pass: [] }, [30]).period === '', omf);
+  }
   ska('åtgärdsprogrammet: vad eleven arbetar med vecka för vecka', dok.includes('Eleven arbetar med: Det står, Jag vet och Alltså tror jag (v. 45); Stanna och Se det framför dig (v. 46); Slå ihop flera ledtrådar (v. 47); Stämmer det? och Det som menas (v. 48); Stämmer det? och Tänk om (v. 49); Slaget Ordet, eleverna leder samtalet (v. 50).'), dok);
   // Ett lov mitt i ett steg står inte med i stegets veckor (buggjakten 2026-10-25: "v. 45–47" om v. 45 och v. 47).
   const val8 = { ...val, langd: 8, lov: ['2026-51'] };
   const medLov = s.dokumentationstext(info, s.planera(tsMp, val8), val8, { minuter: 30 });
   ska('åtgärdsprogrammet: ett lov mitt i ett steg står inte med i stegets veckor', medLov.includes('Slaget Ordet, eleverna leder samtalet (v. 50 och v. 52–53)'), medLov);
-  ska('åtgärdsprogrammet: uppföljningen och de bockade passen', dok.includes('Före insatsen, v. 44') && dok.includes('Efter insatsen, v. 51') && dok.includes('Bockade som genomförda: 7 av 18 pass.') && !dok.includes('Skattning'), dok);
+  ska('åtgärdsprogrammet: uppföljningen och de bockade passen', dok.includes('Före insatsen, v. 44') && dok.includes('Efter insatsen, v. 51') && dok.includes('Pass: Alla 7 pass som har varit är bockade, och ett pass är bockat i förväg. Planen har 18 pass.') && !dok.includes('Skattning'), dok);
+  // En rot för de bockade passen: texten till åtgärdsprogrammet säger samma mening som sammanställningen, och listan samma antal.
+  ska('de bockade passen ur en rot: texten till åtgärdsprogrammet, sammanställningen och Dina insatser', dok.split('\n').includes(`Pass: ${s.passensLage(s.sammanstallning(plan, { gjorda: bockat }, bockatIdag))}`) && s.bockadePass(plan, bockat, bockatIdag).gjorda === 8 && s.sammanstallning(plan, { gjorda: bockat }, bockatIdag).gjorda === 8, s.passensLage(s.sammanstallning(plan, { gjorda: bockat }, bockatIdag)));
+  // Codex 2026-12-02, svar-b nr 8: målet som läraren skriver med ett namn står utan namnet i båda texterna som kopieras, och
+  // adressen står som den är.
+  {
+    const medMal = { ...val, mal: 'Bea ska kunna sammanfatta texten' };
+    const rader = s.dokumentationsrader(info, s.planera(tsMp, medMal), medMal, { minuter: 30, elever: [{ namn: 'Bea' }, { namn: 'Se' }] });
+    const malet = rader.find((r) => r.etikett === 'Mål')?.text, adressen = rader.find((r) => r.etikett === 'Metoden')?.text;
+    const iTexten = s.sammanstallningstext({ titel: ts.titel, mal: medMal.mal, uppfoljning: ts.uppfoljning.rader }, plan, s.sammanstallning(plan, { elever: [{ id: 'b1', namn: 'Bea' }] }, '2026-11-18')).split('\n').find((r) => r.startsWith('Mål:'));
+    ska('målet utan namn i texten till åtgärdsprogrammet och i sammanställningen, och adressen som den är', malet === 'En elev ska kunna sammanfatta texten.' && iTexten === `Mål: ${malet}` && adressen === info.adress, [malet, iTexten, adressen]);
+  }
+  {
+    const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8'), bas = readFileSync(join(rot, 'scripts/planera/baslinje.mjs'), 'utf8');
+    const underlag = sidan.split('function atgardsunderlag()')[1]?.split('\nfunction ')[0] ?? '';
+    ska('sidan och baslinjen räknar de bockade passen till texten och kopian med bockadePass', underlag.includes('passen: bockadePass(plan, aktiv.foljd.gjorda, idag)') && !/antalBockade|genomforda/.test(sidan + bas) && bas.includes('passen: s.bockadePass(plan, foljd.gjorda, idag)'), underlag.slice(0, 300));
+  }
   ska('åtgärdsprogrammet har inga tankstreck som skiljetecken', !/ [–-] /.test(dok), dok);
   const dokFolj = s.dokumentationstext(info, plan, { ...val, mal: 'läsa faktatexter och visa ledtråden', tider: { 1: ['09:20', '10:00'], 3: ['09:20', '10:00'], 5: ['09:20', '10:00'] } }, { minuter: 30, folj: true });
   ska('åtgärdsprogrammet: eget mål, tiderna och skattningen', dokFolj.includes('Mål: Läsa faktatexter och visa ledtråden.') && dokFolj.includes('måndag, onsdag och fredag kl. 9.20–10.00, 2 november') && dokFolj.includes('Skattning varje vecka, 1 till 5, av hur väl eleven klarar målet på egen hand, med avstämning mitt i insatsen vecka 3 (v. 47) och utvärdering efter insatsen.'), dokFolj);
@@ -467,7 +498,7 @@ if (tsMp) {
     const fSamman = s.sammanstallning(fPlan, fFoljd, '2027-02-02');
     ska('avslutet och anledningen står kvar efter Förläng insatsen och efter förlängningen', s.utvarderingenText(s.planera(mpPl, avslutVal), { beslut: 'forlang', not: '' }, false, tidigare) === 'Insatsen avslutades i vecka 7 (v. 2), efter 11 av 14 planerade pass. Anledning: Skolans andra arbete tar över. Beslut: Förläng insatsen.'
       && s.uppehalletsText(fPlan, tidigare) === forlangdMening && s.dokumentationstext(plInfo, fPlan, fVal, { minuter: 30, tidigareAvslut: tidigare }).split('\n').includes(forlangdMening)
-      && s.sammanstallningstext(plInfo, fPlan, fSamman).split('\n').includes(forlangdMening) && s.elevtext(plInfo, fPlan, fSamman, 'a').includes(forlangdMening)
+      && s.sammanstallningstext(plInfo, fPlan, fSamman).split('\n').includes(`Förlängningen: ${forlangdMening}`) && s.elevtext(plInfo, fPlan, fSamman, 'a').includes(forlangdMening)
       && s.uppehalletsText(fPlan) === 'Insatsen hade uppehåll v. 3–4 och förlängdes med pass från tisdag 2 februari.' && s.uppehalletsVeckor(fPlan).join() === '2027-01-18,2027-01-25' && fVal.uppehall.includes('2027-01-13')
       && fFoljd.tidigareAvslut?.length === 1 && fFoljd.tidigareAvslut[0].not === 'Skolans andra arbete tar över' && s.rensaFoljd({ tidigareAvslut: { pass: 'x' } }).tidigareAvslut === undefined, [s.uppehalletsText(fPlan, tidigare), s.sammanstallningstext(plInfo, fPlan, fSamman)]);
     // Lagning-4, M2 och M3: efter en förlängning säger raden Uppföljning också mätningen vid det första slutet, med samma vecka
@@ -595,7 +626,7 @@ if (tsMp) {
   const medNamn = s.sammanstallningstext(info, p, s.sammanstallning(p, { ...f, vecka: { '2026-11-02': { varde: 3, not: 'Alis och Beas par byggde vidare' } }, avstamning: { beslut: 'fortsatt', not: 'Bea behöver mer stöd vid stoppet' } }, '2026-11-18'));
   ska('namnen i lärarens meningar blir en elev', !/Ali|Bea/.test(medNamn) && medNamn.includes('vecka 1 (v. 45): En elevs och en elevs par byggde vidare') && medNamn.includes('Fortsätt som planerat. En elev behöver mer stöd vid stoppet.'), medNamn);
   const rad = s.elevtext(info, p, smN, 'a1');
-  ska('elevens rad', rad === 'Mål: Kunna läsa mellan raderna, säga vad man tror och visa ledtråden i texten. Var med i 3 av 3 bockade pass. Skattning, 1 till 5, av hur väl eleven klarar målet på egen hand: vecka 1 (v. 45): 2, vecka 2 (v. 46): 3. Före insatsen, v. 45: 4 av 8.', rad);
+  ska('elevens rad', rad === 'Mål: Kunna läsa mellan raderna, säga vad man tror och visa ledtråden i texten. Var med i 3 av 3 bockade pass. Skattning, 1 till 5, av hur väl eleven klarar målet på egen hand: vecka 1 (v. 45): 2, vecka 2 (v. 46): 3. Före insatsen, v. 45: 4 av 8. Avstämning mitt i insatsen, vecka 3 (v. 47): Fortsätt som planerat.', rad);
   const grupp = s.sammanstallning(p, { skattning: { '2026-11-02': { grupp: 2 }, '2026-11-09': { grupp: 4 } } }, '2026-11-18');
   ska('gruppen utan elevlista', grupp.grupp && grupp.elever.length === 1 && s.riktning(grupp.elever[0]) === 'upp' && s.sammanstallningstext(info, p, grupp).includes('hur väl gruppen klarar målet på egen hand: vecka 1 (v. 45): 2, vecka 2 (v. 46): 4.'));
   const sen = s.sammanstallning(p, { elever: [{ id: 'a1', namn: 'Ali' }], skattning: { '2026-11-02': { grupp: 2 }, '2026-11-09': { a1: 3 } } }, '2026-11-18');
@@ -743,12 +774,12 @@ if (tsMp) {
     ska('räkningen om en elev: noll är ett tal, veckan före start är först i följden, och en vecka utan tal bryter den', rk.serier[0].fore === 4 && rk.serier[1].varden[0] === 0 && rk.serier[1].varden[1] === undefined && !('x' in (f.matt?.['Svåra stunder'] ?? {})) && !rk.galler[1].length && rk.galler[2].includes(uppat3) && !rk.galler[4].length && s.regelnGaller({ typ: 'uppat', veckor: 3 }, [4, 5, 6, 7]) && !s.regelnGaller({ typ: 'uppat', veckor: 3 }, [4, 5, 5, 7]) && s.regelnIOrd({ typ: 'uppat', veckor: 3 }) === 'uppåt tre veckor i rad', rk);
     const rinfo = { titel: rv.titel, adress: 'niclasfohlin.se/stodundervisning/relationell-vagledning', mal: rv.mal.overgripande, uppfoljning: rv.uppfoljning.rader };
     const text = s.sammanstallningstext(rinfo, rpl, sam), ap = s.dokumentationstext(rinfo, rpl, rval, { minuter: 30, folj: true });
-    ska('räkningen om en elev: texterna, jämförelsen och eleven i stället för gruppen', s.rakningensLage(rk, 1) === 'Svåra stunder: 6, mot 4 före start.' && s.rakningensText(rk, namnen).serier[0].startsWith('Svåra stunder: före start: 4, vecka 1 (v. 45): 5') && s.rakningensJamforelse(rk, namnen)[0] === 'Svåra stunder: 4 före start, 7 i vecka 3 (v. 47) och 8 i vecka 5 (v. 49).' && text.includes('Svåra stunder: före start: 4') && text.includes('Regler som gällde: Svåra stunder uppåt tre veckor i rad efter vecka 3') && sam.elever[0].namn === 'Eleven' && ap.includes('Varje fredag räknas svåra stunder och lösningar') && !ap.includes('av hur väl'), [s.rakningensLage(rk, 1), s.rakningensJamforelse(rk, namnen), text, ap]);
+    ska('räkningen om en elev: texterna, jämförelsen och eleven i stället för gruppen', s.rakningensLage(rk, 1) === 'Svåra stunder: 6, mot 4 före start.' && s.rakningensText(rk, namnen).serier[0].startsWith('Svåra stunder: 4 före start, 5 i vecka 1 (v. 45)') && s.rakningensJamforelse(rk, namnen)[0] === 'Svåra stunder: 4 före start, och de två senaste veckorna 7 i vecka 3 (v. 47) och 8 i vecka 5 (v. 49).' && text.includes('Svåra stunder: 4 före start, 5 i vecka 1 (v. 45)') && text.includes('Regler som gällde: Svåra stunder uppåt tre veckor i rad efter vecka 3') && sam.elever[0].namn === 'Eleven' && ap.includes('Varje fredag räknas svåra stunder och lösningar') && !ap.includes('av hur väl'), [s.rakningensLage(rk, 1), s.rakningensJamforelse(rk, namnen), text, ap]);
     ska('räkningen om en elev: regeln i ord, nyckeln för veckan före start och gränserna', s.rakningensRegel(rk, rk.regler[uppat3]) === 'Svåra stunder uppåt tre veckor i rad' && s.RAKNAS_FORE === 'fore' && s.RAKNINGENS_GRANSER.hogst === 15 && s.RAKNINGENS_GRANSER.antal === 2 && rk.serier.length <= s.RAKNINGENS_GRANSER.antal);
     ska('räkningen om en elev: planen börjar en vecka senare, så att hela veckan före start är kvar att räkna', s.forval(rmp, '2026-11-25').start === '2026-12-07' && s.forval(s.metodplan(metod('kompissamtal')).plan, '2026-11-25').start === '2026-11-30', s.forval(rmp, '2026-11-25').start);
     ska('räkningen om en elev: åtgärden i texten till åtgärdsprogrammet är metodens mening om de vuxna', s.dokumentationstext({ ...rinfo, atgard: rv.plan.atgard }, rpl, rval, { minuter: 30 }).startsWith(`Åtgärd: ${rv.titel}. I tio veckor gör alla vuxna runt eleven likadant`) && ap.startsWith('Åtgärd: Relationell vägledning') && s.planensCitatFel({ ...rv, plan: { ...rv.plan, atgard: 'Alla vuxna gör lika.' } }).some((x) => x.startsWith('Planens åtgärd')), s.planensCitatFel(rv));
     const rmax = s.rakningen(rpl, s.rensaFoljd({ matt: { 'Svåra stunder': { fore: 15, [M[0]]: 15 } } }), r);
-    ska('räkningen om en elev: 15 är 15 eller fler, och heter 15+ överallt', s.antaletsText(15) === '15+' && s.antaletsText(14) === '14' && s.rakningensLage(rmax, 0) === 'Svåra stunder: 15+, mot 15+ före start.' && s.rakningensJamforelse(rmax, namnen)[0].startsWith('Svåra stunder: 15+ före start, 15+ i vecka 1') && s.rakningensText(rmax, namnen).serier[0].includes('före start: 15+, vecka 1 (v. 45): 15+'), [s.rakningensLage(rmax, 0), s.rakningensJamforelse(rmax, namnen)]);
+    ska('räkningen om en elev: 15 är 15 eller fler, och heter 15+ överallt', s.antaletsText(15) === '15+' && s.antaletsText(14) === '14' && s.rakningensLage(rmax, 0) === 'Svåra stunder: 15+, mot 15+ före start.' && s.rakningensJamforelse(rmax, namnen)[0].startsWith('Svåra stunder: 15+ före start, 15+ i vecka 1') && s.rakningensText(rmax, namnen).serier[0].includes('15+ före start, 15+ i vecka 1 (v. 45)'), [s.rakningensLage(rmax, 0), s.rakningensJamforelse(rmax, namnen)]);
     // Det eleven väljer och övningen (K-822): veckorna från valet, före start eller senare, veckan efter ett lov, det valda i
     // följden och i texten till åtgärdsprogrammet, och fältens meningar ur metoden.
     const ov = rv.plan.ovning;
@@ -802,6 +833,30 @@ if (tsMp) {
     const text = s.sammanstallningstext(ginfo, gpl, sam);
     const ap = s.dokumentationstext(ginfo, gpl, gval, { minuter: 30, folj: true });
     const ord = s.skattningensText(sam, sam.skattningar[0], ginfo);
+    // svar-rot-fable 2026-12-02, nr 16, och svar-konsistens samma dag: uppföljningens rader är desamma i planens sammanfattning,
+    // texten till åtgärdsprogrammet, sammanställningen och pdf:en, med det som görs i varje pass och utan perioderna.
+    {
+      const fy = metod('fyra-raknesatten'), fyMp = s.metodplan(fy).plan, fyVal = { ...s.forval(fyMp, '2026-10-26'), start: '2026-11-02' }, fyPl = s.planera(fyMp, fyVal);
+      const fyInfo = { titel: fy.titel, adress: 'x', mal: fy.mal.overgripande, uppfoljning: fy.uppfoljning.rader };
+      const lika = (pl, inf, val, sam) => {
+        const sidan = s.uppfoljningensRader(pl, inf, [], s.egnaSkattningen(pl)?.rad).join('. ');
+        const ap = s.dokumentationsrader(inf, pl, val, { minuter: 30, folj: true }).find((r) => r.etikett === 'Uppföljning')?.text;
+        const text = s.sammanstallningstext(inf, pl, sam).split('\n').find((r) => r.startsWith('Uppföljning: '));
+        return { sidan, ap, text, lika: !!sidan && ap === `${sidan}.` && text === `Uppföljning: ${sidan}.` };
+      };
+      const g = lika(gpl, ginfo, gval, sam), fyr = lika(fyPl, fyInfo, fyVal, s.sammanstallning(fyPl, s.rensaFoljd({}), '2026-11-20'));
+      ska('uppföljningens rader ur en rot: sammanfattningen, texten till åtgärdsprogrammet och sammanställningen säger samma rader', g.lika && fyr.lika && !g.sidan.includes('Kort utan beröring') && !g.sidan.includes('Lärarens skattning') && fyr.sidan.includes('Efter varje pass'), [g, fyr]);
+    }
+    // svar-rot-fable 2026-12-02, nr 15: med metodens skattning av gruppen står eleverna när någon har något, också gruppens
+    // skattning mot målet från före elevlistan, lika på sidan och i pdf:en (sammanstallningensElever), och inte med bara listan.
+    {
+      const fore = s.sammanstallning(gpl, s.rensaFoljd({ ...gfoljd, elever: [{ id: 'a1', namn: 'Ali' }], skattning: { [mandag(0)]: { [s.GRUPPEN]: 3 } } }), '2026-11-20');
+      const bara = s.sammanstallning(gpl, s.rensaFoljd({ ...gfoljd, elever: [{ id: 'a1', namn: 'Ali' }] }), '2026-11-20');
+      const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+      ska('eleverna i sammanställningen ur en rot: gruppens skattning från före listan visas, bara listan inte', s.sammanstallningensElever(fore).planens && s.sammanstallningensElever(fore).visas.map((e) => e.id).join() === s.GRUPPEN && s.sammanstallningensElever(fore).utan.map((e) => e.id).join() === 'a1' && !s.sammanstallningensElever(bara).planens && !s.sammanstallningensElever(bara).visas.length && s.sammanstallningensElever(s.sammanstallning(gpl, s.rensaFoljd({}), '2026-11-20')).planens === false && (sidan.match(/!eleverVisas\(s\) \? '' :/g) ?? []).length === 2 && sidan.includes('if (eleverVisas(s)) delar.push(') && !sidan.includes('elevernaHarNagot')
+        // Frågan i pdf:en är sidans, med eleven i en plan för en elev.
+        && (sidan.match(/skattningsfragan\(!harElever\(\) && !enElev\)/g) ?? []).length === 2, [s.sammanstallningensElever(fore).planens, s.sammanstallningensElever(bara).planens]);
+    }
     const lucka = s.rensaFoljd({ matt: { 'Lärarens skattning': { [mandag(0)]: 7, [mandag(1)]: 7, [mandag(3)]: 7, [mandag(4)]: 7 } } });
     const minstRegel = g.regler.findIndex((r) => r.typ === 'minst');
     ska('metodens skattningar: en vecka utan kryss bryter följden, länken prövas lika och det eleverna fyller i har en tid med datum', !s.linjen(gpl, lucka, g).galler[4].includes(minstRegel) && s.rensadLank("https://example.org/O'Brien") === "https://example.org/O'Brien" && s.rensadLank('javascript:alert(1)') === undefined && s.rensadLank('https://a b') === undefined && felen([{ ...vargrupp, rad: lararens.rad }]).some((x) => x.includes('behöver en tid med datum')), s.linjen(gpl, lucka, g).galler);
@@ -839,6 +894,11 @@ if (tsMp) {
     const efterAlla = s.sammanstallning(npl, s.rensaFoljd({ gjorda: bockade, narvaro: true, elever: [{ id: 'a1', namn: 'Ali' }, { id: 'f1', namn: 'Filip', fran: npl.pass[7].datum }], franvaro: { [bockade[1]]: ['a1'] }, listan: '2026-10-28' }), '2026-12-01');
     const efterText = s.sammanstallningstext({ titel: ga.titel, uppfoljning: ga.uppfoljning.rader }, npl, efterAlla);
     ska('gruppens närvarorad och prickarnas förklaring med en elev som kom till senare', efterText.includes('0 av 1 elever var med i alla') && s.prickarnasText({ fran: '2026-11-16' }).endsWith('streck inte bockat eller före eleven kom till.') && s.prickarnasText({}).endsWith('streck inte bockat.') && s.rensaFoljd({ listan: '2026-10-28' }).listan === '2026-10-28' && s.rensaFoljd({ listan: 'x' }).listan === undefined, efterText);
+    // svar-rot-fable 2026-12-02, nr 3: en elev som kom till i dag, efter de bockade passen, har ingen närvaro att visa, så varken
+    // "med i 0 av 0 pass" på sidan och i pdf:en eller "Var med i 0 av 0" i texterna, och eleven har inget infört.
+    const idagNy = s.sammanstallning(npl, s.rensaFoljd({ gjorda: bockade, narvaro: true, elever: [{ id: 'a1', namn: 'Ali' }, { id: 'n1', namn: 'Nora', fran: '2026-12-01' }], franvaro: { [bockade[1]]: ['a1'] } }), '2026-12-01');
+    const nora = idagNy.elever[1], noraText = s.sammanstallningstext({ titel: ga.titel, uppfoljning: ga.uppfoljning.rader }, npl, idagNy);
+    ska('en elev som kom till i dag har ingen närvaro att visa, i någon av sammanställningens texter', nora.passen === 0 && !s.harNarvaro(idagNy, nora) && s.harNarvaro(idagNy, idagNy.elever[0]) && !s.elevenHarNagot(idagNy, nora) && !s.elevtext({ uppfoljning: ga.uppfoljning.rader }, npl, idagNy, 'n1').includes('Var med i') && noraText.includes('Närvaro i de bockade passen: 0 av 1 elever var med i alla') && !/0 av 0/.test(noraText), [nora, noraText]);
   }
   // Lär dig metoden (K-628; Niclas 2026-10-30: "En rot på allt, men som en egen harness för metoder"): piloten Explicit
   // undervisning går att planera med samlingens ord för lektionen, lärarens två skattningar läses som gruppens med linjen och
@@ -1168,6 +1228,9 @@ if (tsMp) {
       ska('skattning.ts: talen och diagrammet över det läraren räknar om en elev: noll har en stapel, Före utan tal är streckad, och riktningen står i ord', antal(/class="pl-rakn-stapel/g) === 4 && antal(/class="pl-rakn-fore/g) === 1 && antal(/class="pl-rakn-tom/g) === 3 && antal(/class="pl-mittfalt"/g) === 2 && graf.includes('ska bli färre') && graf.includes('ska bli fler') && graf.includes('aria-label="Svåra stunder, ska bli färre: före start 6, vecka 1 5, vecka 2 0, vecka 4 4. Lösningar, ska bli fler: vecka 1 1"') && (skatt.antalsknappar('Svåra stunder', 'fore', 2, false).match(/data-tal=/g) ?? []).length === 7 && skatt.antalsknappar('Svåra stunder', 'fore', 2, false).includes('data-fler="Svåra stunder"') && (skatt.antalsknappar('Svåra stunder', '2026-11-09', 9, false).match(/data-tal=/g) ?? []).length === 16 && !skatt.antalsknappar('Svåra stunder', '2026-11-09', 9, false).includes('data-farre') && skatt.antalsknappar('Svåra stunder', 'fore', 2, true).indexOf('data-farre="Svåra stunder"') > skatt.antalsknappar('Svåra stunder', 'fore', 2, true).indexOf('data-tal="6"') && skatt.antalsknappar('Svåra stunder', 'fore', 2, true).indexOf('data-farre') < skatt.antalsknappar('Svåra stunder', 'fore', 2, true).indexOf('data-tal="7"') && skatt.antalsknappar('Svåra stunder', '2026-11-09', 0, false).includes('data-tal="0" aria-pressed="true"') && skatt.FORE_START === s.RAKNAS_FORE, graf.slice(0, 400));
     }
     ska('skattning.ts: knapparna, skalans ändar och linjen, som båda lagren ritar', (skatt.skalansKnappar(g10, '2026-11-09', 4).match(/class="pl-skalsteg"/g) ?? []).length === 10 && skatt.skalansKnappar(g10, '2026-11-09', 4).includes('aria-pressed="true" aria-label="4"') && skatt.skalansKnappar({ namn: 'Hur gick det i 7B den här veckan?', skala: s.KLASSERNAS_SKALA, regler: [] }, '2026-11-09', undefined, { klass: 'kb' }).includes('data-klass="kb"') && skatt.skalansKnappar({ namn: 'K', skala: s.KLASSERNAS_SKALA, regler: [] }, '2026-11-09', 5).includes('aria-label="5, gick mycket bra"') && skatt.skalansAndarRad(s.KLASSERNAS_SKALA, s.KLASSERNAS_SKALA) === '<p class="ld-skalans-andar" aria-hidden="true"><span>1 Gick inte</span><span>5 Gick mycket bra</span></p>' && skatt.linjegraf(g10, [4, 6, undefined], [{ kort: '1', kalender: 'v. 46', text: 'vecka 1 (v. 46)' }, { kort: '2', kalender: 'v. 47', text: 'vecka 2 (v. 47)' }, { kort: '3', kalender: 'v. 48', text: 'vecka 3 (v. 48)' }]).includes('aria-label="Hur säker är jag på metoden?, 1 till 10: vecka 1 (v. 46): 4, vecka 2 (v. 47): 6"'));
+    // svar-rot-fable 2026-12-02, nr 25: skattningens knappar mot målet ur samma rot som metodens skalor, med stegens namn.
+    const motMalet = skatt.skalknappar([1, 2, 3, 4, 5], 3, 'Ali: Hur väl klarar eleven målet på egen hand?', (n) => `data-skatta="2026-11-09|a1" data-steg="${n}"`, (n) => s.stegetIOrd(n));
+    ska('skattning.ts: skattningens knappar mot målet och metodens skalor ur en rot', (motMalet.match(/class="pl-skalsteg"/g) ?? []).length === 5 && motMalet.includes('data-steg="3" aria-pressed="true" aria-label="3, med visst stöd"') && !motMalet.includes('pl-skala-lang') && /const skala = \(attr: string, valt: number \| undefined, namn: string\) => skalknappar\(/.test(readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8')), motMalet);
     // Codex 2026-10-31, fynd 2, 4, 6 och 8: flikarna, en äldre fil, klasslistan när sidan lämnas och sammanställningen efter Före,
     // med samma rötter i båda lagren. Spärrarna läser koden och är prövade åt andra hållet.
     const nyare = { ...pagaende, andrad: '2026-11-20T10:00:00', foljd: { kommentar: { '2026-11-16': 'Ny' } } }, aldreFil = { ...pagaende, andrad: '2026-11-19T10:00:00' };
@@ -1502,6 +1565,13 @@ const planbara = alla.filter((m) => m.d.uppfoljning?.rader?.length && m.d.uppfol
   const iFoljd = [{ tid: '0–⁠4 min' }, { tid: '4–⁠8 min' }];
   const tiderna = kort.map((r) => s.delensTidI(r.tid, kort)).join(', ');
   ska('en dels tid i planen: en plats i passet utan minuter och en längd med minuterna', tiderna === '2 min, 3–8 min, 5 min' && s.delensTidI('0–⁠4 min', iFoljd) === '0–4' && s.delensTidI('Före passet', kort) === 'Före passet', tiderna);
+  // svar-konsistens 2026-12-02: delarnas tider är klockslag i veckans ruta och i kalendern när passet har en tid som delarna fyller,
+  // ur en rot (delarnasTider), och annars som delensTidI.
+  {
+    const medTid = s.delarnasTider(iFoljd, ['09:00', '09:08']), utanTid = s.delarnasTider(iFoljd, undefined), langre = s.delarnasTider(iFoljd, ['09:00', '09:30']);
+    const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    ska('delarnas tider: klockslag när passets tid fylls av delarna, lika i rutan och i kalendern', medTid.klockslag && medTid.tidFor('4–⁠8 min') === '9.04' && !utanTid.klockslag && utanTid.tidFor('4–⁠8 min') === '4–8' && !langre.klockslag && s.delarnasTider(kort, ['09:00', '09:10']).tidFor(kort[1].tid) === '3–8 min' && sidan.includes('delarnasTider(delar, tid)') && sidan.includes('delarnasTider(b.delar, passetsTid(aktiv.val, p)).tidFor(d.tid)'), [medTid.tidFor('4–⁠8 min')]);
+  }
 }
 for (const m of planbara) {
   const { fel: f, plan: mp } = s.metodplan(m.d);
@@ -1688,7 +1758,7 @@ ska('en metod utan tid stoppas med besked', s.metodplan(utanTid).fel.some((x) =>
   const brXPlan = s.planera(s.metodplan(brExtra).plan, brVal);
   const brXRad = brXPlan.uppfoljning.find((u) => u.rad === brExtra.uppfoljning.rader.length - 1);
   const brXSam = s.sammanstallning(brXPlan, { gjorda: ['2026-10-27', brXPlan.pass[0].datum], skattning: {}, vecka: {}, franvaro: {}, elever: [] }, '2026-12-31');
-  ska('det extra passet: mätningen har passets dag, och bocken räknas', s.tolkaTid('i det extra passet')?.typ === 'extra' && brXPlan.extraDag === '2026-10-27' && brXRad?.tillfallen[0]?.datum === '2026-10-27' && brXRad?.tillfallen[0]?.vecka === 0 && s.antalBockade(brXPlan, ['2026-10-27', brXPlan.pass[0].datum]) === 2 && brXSam.gjorda === 2 && brXSam.planerade === brXPlan.pass.length + 1, [brXPlan.extraDag, brXRad?.tillfallen, brXSam.gjorda, brXSam.planerade]);
+  ska('det extra passet: mätningen har passets dag, och bocken räknas', s.tolkaTid('i det extra passet')?.typ === 'extra' && brXPlan.extraDag === '2026-10-27' && brXRad?.tillfallen[0]?.datum === '2026-10-27' && brXRad?.tillfallen[0]?.vecka === 0 && s.bockadePass(brXPlan, ['2026-10-27', brXPlan.pass[0].datum], '2026-12-31').gjorda === 2 && brXSam.gjorda === 2 && brXSam.planerade === brXPlan.pass.length + 1, [brXPlan.extraDag, brXRad?.tillfallen, brXSam.gjorda, brXSam.planerade]);
   // Lektionerna följer sina måndagar när veckorna flyttas (Codex 2026-10-27).
   const ljPlanFore = s.planera(s.metodplan(br).plan, { ...tom, start: '2026-10-05', dagar: [1, 3], langd: 6 });
   const ljPlanEfter = s.planera(s.metodplan(br).plan, { ...tom, start: '2026-10-12', dagar: [1, 3], langd: 6 });
@@ -1782,6 +1852,8 @@ const DRIFT = [
   // Inför lanseringen: förlängningen med dagen (E1) och en skolvecka som har varit (C5).
   [/forlangdaVal\(\w+, [\w.]+, \w+\)/, 'en förlängning tas med dagen läraren förlänger, forlangdaVal(mp, val, n, idag), så att den aldrig läggs på veckor som har varit'],
   [/fore\.mandag (?:<|>=) mandagen\(idag\)|idag > skolveckan\([^)]*\)\.till/, 'en skolvecka som har varit prövas med skolveckanHarVarit()'],
+  // Veckan läraren är i (svar-rot-fable 2026-12-02, nr 4), också skriven åt andra hållet.
+  [/skolveckan\([^)]*\)\.till >= idag/, 'veckan läraren är i tas med veckanFor() eller veckanNu(), och en skolvecka som har varit med skolveckanHarVarit()'],
   // Avslutet i nutid eller dåtid efter läget, som märket (E2), inte efter om sista passet har varit: på sidan avslutadNu(),
   // och i sammanställningen och pdf:erna s.avslutad, som är samma rot (insatsenAvslutad).
   [/(?:avslutetText|utvarderingenText)\([^;]*?!(?:s\.)?slut(?:Nu\(\))?\)|\? avslutetText\(plan\) :|pagar: [^,]*!slutNu\(\)/, 'avslutet står i nutid eller dåtid efter läget, avslutadNu() eller sammanställningens avslutad, så att texten säger samma sak som märket'],
@@ -1789,9 +1861,22 @@ const DRIFT = [
   [/Planen tar sedan ett steg/, 'stegens takt skrivs med stegensTakt(), ur progressionens veckor'],
   // Planens namn med dagarna, ur samma avsnitt som texten till åtgärdsprogrammet (C3).
   [/\.map\(\(?\w*\)? ?=?>? ?veckodagKort(?:\(\w+\))?\)\.join\(/, 'dagarna i planens namn tas med planensDagar(), som säger dagarna före och efter ett byte'],
+  // Lagningen av sammanställningen inför Planera 1.0 (svar-rot-fable 2026-12-02): närvaron står där roten säger det (nr 3), en
+  // vecka med sitt namn i planen och inte med sitt löpnummer (nr 19), skalorna ur SKALAN och GANG och aldrig som tal i en text
+  // (nr 14 och 25), diagrammens text, reglernas mening och räknediagrammets mått ur standarden (nr 26 till 28).
+  [/^(?!.*harNarvaro\().*narvaron(?:Text|Kort)\(\w/, 'elevens närvaro visas när harNarvaro() säger det, så att en elev som kom till i dag inte får "med i 0 av 0 pass"'],
+  [/String\(v\.nr\)/, 'en vecka skrivs med veckansNamn() eller planveckan(), inte med sitt löpnummer'],
+  [/\b(?:av|till) 5\b/, 'skalan för målet tas med SKALAN och skattningenText(), och veckans gång med GANG och gangensText()'],
+  [/SKALAN(?:\[[^\]]+\]|\.map\([^)]*\))[^;]*\.toLocaleLowerCase\('sv'\)|\.namn\.toLocaleLowerCase\('sv'\)\}`\)\.join/, 'skalan i ord tas med skalanIOrd(), och ett steg med stegetIOrd()'],
+  [/etiketter\[i\]\.text\}: \$\{/, 'värdena vecka för vecka i ord tas med vardenaIOrd()'],
+  [/(?:Det linjen sa|Regler som gällde): \$\{\w+\.regler\.join/, 'reglerna som gällde står i skattningensText() och rakningensText(), som reglerna'],
+  [/ska bli \$\{/, 'vart en sak ska tas med riktningensOrd()'],
+  [/\+ i \* steg \+ \(steg - b\) \/ 2/, 'stapelns kant tas med stapelnsKant()'],
+  // Omfattningen, passen med längden och perioden, ur en rot (svar-rot-fable nr 35).
+  [/\$\{[^}]*\} pass om \$\{|datumspann\(\w+\.forstaPass/, 'passen med längden och perioden tas med omfattningen()'],
 ];
 // Raderna som är rötterna själva, i standardens plan.js; text.js är roten för texten och talen.
-const ROTRAD = /^(?:export )?const (?:MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit) = /;
+const ROTRAD = /^(?:export )?const (?:omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
 // Rötterna som är funktioner på flera rader, i standardens plan.js, från export function till klammern i första kolumnen.
 const ROTFUNKTION = /^export function (?:passetsBeskrivning|planensDagar|stegensTakt)\(/;
 const drift = (fil, text) => {
@@ -1812,7 +1897,19 @@ const drift = (fil, text) => {
   return fynd;
 };
 ska('spärren mot drift hittar en vecka, ett datum, en veckodag, ett klockslag, stor bokstav och HTML-skyddet som skrivs ut för sig', drift('x.ts', 'const a = `v. ${n}`;').length === 1 && drift('x.ts', 'const b = `Vecka ${v.innehall}`;').length === 1 && drift('x.ts', "const m = ['januari', 'februari'];").length === 1 && drift('x.ts', 'const c = kalendervecka(n);').length === 0
-  && drift('x.ts', "const d = ['Mån', 'Tis'];").length === 1 && drift('x.ts', "const t = String(m).padStart(2, '0');").length === 1 && drift('x.ts', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 1 && drift('x.ts', 'const e = s.replace(/[&<>"]/g, f);').length === 1 && drift('x.ts', "const k = r.split(':')[0];").length === 1 && drift('x.ts', 'const o = [...p].sort((a, b) => (a.datum < b.datum ? -1 : 1));').length === 1 && drift('src/lib/standard/text.js', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 0);
+  && drift('x.ts', "const d = ['Mån', 'Tis'];").length === 1 && drift('x.ts', "const t = String(m).padStart(2, '0');").length === 1 && drift('x.ts', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 1 && drift('x.ts', 'const e = s.replace(/[&<>"]/g, f);').length === 1 && drift('x.ts', "const k = r.split(':')[0];").length === 1 && drift('x.ts', 'const o = [...p].sort((a, b) => (a.datum < b.datum ? -1 : 1));').length === 1 && drift('src/lib/standard/text.js', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 0
+  && drift('x.ts', 'const n = elev && e.narvaro !== null ? narvaronKort(e, s) : "";').length === 1 && drift('x.ts', 'const n = harNarvaro(s, e) ? narvaronKort(e, s) : "";').length === 0
+  && drift('x.ts', 'const t = tomma.map((v) => String(v.nr));').length === 1 && drift('x.ts', 'const t = tomma.map((v) => veckansNamn(v).text);').length === 0
+  && drift('x.ts', "const a = `${x}, ${SKALAN[x - 1].toLocaleLowerCase('sv')}`;").length === 1 && drift('x.ts', 'const t = `${o.namn}: ${etiketter[i].text}: ${x}`;').length === 1 && drift('x.ts', "p.text(`Det linjen sa: ${t.regler.join('; ')}.`);").length === 1 && drift('x.ts', "const t = `ska bli ${ned ? 'färre' : 'fler'}`;").length === 1 && drift('x.ts', 'const bx = x0 + i * steg + (steg - b) / 2;').length === 1 && drift('src/lib/standard/plan.js', 'export const stapelnsKant = (x0, i, steg, b) => x0 + i * steg + (steg - b) / 2;').length === 0
+  && drift('x.ts', 'const t = `${n} pass om ${m} minuter`;').length === 1 && drift('x.ts', 'const p = datumspann(plan.forstaPass, plan.sistaPass);').length === 1);
+// svar-rot-fable 2026-12-02, nr 25 till 28, och Codex svar-a nr 15: skalan, stegen, värdena och räknediagrammets mått i ord och tal
+// ur standarden, som sidan, pdf:en och texterna läser.
+{
+  const r = { serier: [{ fore: 6, varden: [4, undefined, 9] }, { varden: [1, 1, undefined] }] };
+  const skala = { fran: 1, till: 10, tabell: 'x', steg: [{ fran: 1, till: 2, namn: 'Fungerar inte' }, { fran: 3, till: 10, namn: 'Fungerar' }] };
+  const namnen = [{ text: 'vecka 1 (v. 45)' }, { text: 'vecka 2 (v. 46)' }, { text: 'vecka 3 (v. 47)' }];
+  ska('skalan, stegen, värdena och räknediagrammets mått ur standarden', s.skalanIOrd() === '1 inte än, 2 med mycket stöd, 3 med visst stöd, 4 oftast själv, 5 själv och säkert' && s.skalanIOrd(skala) === '1–2 fungerar inte, 3–10 fungerar' && s.stegetIOrd(3) === '3, med visst stöd' && s.stegetIOrd(2, skala) === '2, fungerar inte' && s.vardenaIOrd([3, undefined, 4], namnen) === 'vecka 1 (v. 45): 3, vecka 3 (v. 47): 4' && s.vardenaIOrd([undefined], namnen) === 'inte skattad än' && s.rakningensHogsta(r) === 9 && s.seriensHogsta(r.serier[1]) === 2 && s.rakningensHogsta({ serier: [{ varden: [1] }] }) === 3 && s.riktningensOrd('ned') === 'ska bli färre' && s.riktningensOrd('upp') === 'ska bli fler' && s.stapelnsKant(10, 2, 30, 20) === 75, [s.skalanIOrd(skala), s.stegetIOrd(2, skala)]);
+}
 const driftfynd = MODULENS_FILER.flatMap((f) => drift(f, readFileSync(join(rot, f), 'utf8')));
 // Knappen som öppnar planer, med filfältet och filernas slag under, står i en komponent som planens sidor, bankerna och appens
 // sida läser (OppnaPlaner.astro; Niclas 2026-10-31: "Tänk på en rot. Därför så viktigt för att inte få drift på modulen").
@@ -1935,6 +2032,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   ska('talen: i ord och ur ord, också sammansatta', s.talText(3) === 'tre' && s.talText(1, true) === 'en' && s.talText(13) === '13' && s.allaAntal(2) === 'båda' && s.allaAntal(4) === 'alla fyra' && s.talAv('fyra') === 4 && s.talAv('en') === 1 && s.talAv('tjugofem') === 25 && s.talAv('tjugo') === 20 && s.talAv('12') === 12 && Number.isNaN(s.talAv('många')) && s.ORDNINGSTAL[3] === 'tredje');
   ska('talen: i ett reguljärt uttryck', new RegExp(`^(${s.talIRegex(1, 7)})$`).test('sju') && !new RegExp(`^(${s.talIRegex(1, 7)})$`).test('åtta') && new RegExp(`^(${s.talIRegex(2, 99)})$`).test('trettiotvå') && new RegExp(`^(${s.talIRegex(1, 7)})$`).test('en'));
   ska('veckorna i en rubrik', JSON.stringify(s.veckorI('Vecka 1–2')) === '{"fran":1,"till":2}' && s.veckorI('vecka 3').till === 3 && s.veckorI('vecka 4–2') === null && s.veckorI('Veckorna') === null);
+  // svar-utskrifter och svar-konsistens 2026-12-02: ett hårt mellanslag i metodens "Vecka 5" är ett blanksteg, så att
+  // uppföljningen heter Vecka 5 i insatsen och inte läses som kalendervecka 5 bredvid v. 49.
+  {
+    const rv = metod('relationell-vagledning'), rp = s.planera(s.metodplan(rv).plan, { ...s.forval(s.metodplan(rv).plan, '2026-10-26'), start: '2026-11-02' });
+    const rad = rv.uppfoljning.rader.findIndex((r) => /^Vecka\s5$/u.test(r.nar));
+    ska('ett hårt mellanslag i en vecka är ett blanksteg', s.veckorI('Vecka 5')?.fran === 5 && rad >= 0 && s.uppfoljningensNamn(rp, { uppfoljning: rv.uppfoljning.rader }, rad).replace(/\s/gu, ' ') === 'Vecka 5 i insatsen', s.uppfoljningensNamn(rp, { uppfoljning: rv.uppfoljning.rader }, rad));
+  }
   ska('datumen', s.datumText('2026-11-02') === '2 november 2026' && s.dagOchManad('2026-11-02') === '2 november' && s.dagText('2026-11-02') === 'måndag 2 november' && s.dagKort('2026-11-04') === 'Ons 4/11' && s.datumspann('2026-11-02', '2026-12-11') === '2 november till 11 december 2026' && s.datumspann('2026-11-30', '2027-01-15') === '30 november 2026 till 15 januari 2027' && s.spannKort('2026-11-30', '2026-12-04') === '30 nov–4 dec');
   ska('veckodagarna', s.VECKODAGAR[0] === 'måndag' && s.veckodagKort(1) === 'mån' && s.stor(s.veckodagKort(5)) === 'Fre');
   ska('klockslagen', s.minuterAv('09:20') === 560 && s.klockslag(560) === '09:20' && s.plusMinuter('09:20', 40) === '10:00' && s.plusMinuter('23:40', 40) === '23:59' && JSON.stringify(s.minuterISpann('0–4 min')) === '{"fran":0,"till":4}' && s.minuterISpann('Före passet') === null);
@@ -1944,14 +2048,16 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   ska('veckans pass och dagar, med ett flyttat pass', s.veckansPass(p, v1).map((x) => x.nr).join() === v1.pass.join() && s.veckansDagar(p, v1).fran === '2026-11-30' && s.veckansDagar(p, v1).till === '2026-12-03' && s.gangen(p, p.veckor[3]) === 1 && s.metodveckan(3) === 'vecka 3 i metoden', [s.veckansDagar(p, v1), p.veckor.map((v) => v.innehall)]);
   const info = { titel: ts.titel, mal: ts.mal.overgripande, uppfoljning: ts.uppfoljning.rader };
   const rader = s.uppfoljningensRader(p, info);
-  ska('uppföljningens rader: Efter insatsen och kalenderveckorna, en gång per vecka', rader.length === p.uppfoljning.filter((u) => u.tillfallen.length).length && rader.some((r) => /^Efter insatsen, v\. \d+$/.test(r)) && rader.every((r) => !/(v\. \d+).*\1/.test(r)) && s.uppfoljningensRad(p, info, p.uppfoljning[0]) === rader[0], rader);
+  ska('uppföljningens rader: Efter insatsen och kalenderveckorna, en gång per vecka', rader.length === p.uppfoljning.filter((u) => (u.tillfallen.length || u.typ === 'lopande') && !u.period).length &&rader.some((r) => /^Efter insatsen, v\. \d+$/.test(r)) && rader.every((r) => !/(v\. \d+).*\1/.test(r)) && s.uppfoljningensRad(p, info, p.uppfoljning[0]) === rader[0], rader);
   const f = s.rensaFoljd({ gjorda: ['2026-11-30', '2026-12-02'], elever: [{ id: 'a1', namn: 'Ali' }], skattning: { '2026-11-30': { a1: 2 }, '2026-12-07': { a1: 3 } }, vecka: { '2026-11-30': { varde: 4 } }, resultat: { '0-2026-11-23': { a1: '4 av 8.' } }, avstamning: { beslut: 'fortsatt', not: 'Mer tid.' } });
   const sm = s.sammanstallning(p, f, '2026-12-09');
   const e = sm.elever[0];
   ska('skattningen: värdena vecka för vecka, veckorna med skattning och riktningen', JSON.stringify(s.elevensVarden(sm, e).slice(0, 3)) === '[2,3,null]'.replace('null', 'undefined') || (s.elevensVarden(sm, e)[0] === 2 && s.elevensVarden(sm, e)[1] === 3 && s.elevensVarden(sm, e)[2] === undefined), s.elevensVarden(sm, e));
   ska('skattningen i avstämningens vecka, och ingen när eleven inte skattades då', s.skattningenMittI({ mitt: 2 }, { skattningar: [{ nr: 1, varde: 2 }, { nr: 2, varde: 3 }] })?.varde === 3 && s.skattningenMittI({ mitt: 3 }, { skattningar: [{ nr: 1, varde: 2 }, { nr: 2, varde: 3 }] }) === undefined && s.skattningenMittI({ mitt: null }, { skattningar: [{ nr: 1, varde: 2 }] }) === undefined);
   ska('skattningen: texterna', s.skattadeVeckor(sm).length === 1 && s.riktningText(e) === '2 till 3, framåt' && s.skattningenText('eleven', false) === 'skattning, 1 till 5, av hur väl eleven klarar målet på egen hand' && s.riktningText({ skattningar: [], forsta: null, senaste: null }) === 'Inte skattad än');
-  ska('passen och besluten i en mening', s.passensLage(sm) === `${sm.gjordaVarit} av de ${sm.varit} pass som har varit är bockade. Planen har ${sm.planerade} pass.` && s.passensLage({ ...sm, varit: 0 }).startsWith('Inget pass har varit än') && s.passensLage({ ...sm, gjorda: 0 }).startsWith('Inga pass är bockade än') && s.passensLage({ ...sm, slut: true }) === `${sm.gjorda} av ${sm.planerade} pass är bockade som genomförda.` && s.narvaronText({ narvaro: 2 }, { gjorda: 3 }) === 'Var med i 2 av 3 bockade pass.' && s.beslutText(f.avstamning) === 'Fortsätt som planerat. Mer tid.' && s.beslutText({ not: 'Bara en mening' }) === 'Bara en mening.' && s.BESLUTEN.utvardering.join() === 'avsluta,forlang,byt', s.passensLage(sm));
+  ska('passen och besluten i en mening', s.passensLage(sm) === `${sm.gjordaVarit} av de ${sm.varit} pass som har varit är bockade. Planen har ${sm.planerade} pass.` && s.passensLage({ ...sm, varit: 0 }).startsWith('Inget pass har varit än') && s.passensLage({ ...sm, gjorda: 0 }).startsWith('Inga pass är bockade än') && s.passensLage({ ...sm, slut: true }) === `${sm.gjorda} av ${sm.planerade} pass är bockade som genomförda.` && s.narvaronText({ narvaro: 2 }, { gjorda: 3 }) === 'Var med i 2 av 3 bockade pass.'
+    // Ett enda pass som har varit i singular, och passen som är bockade i förväg för sig (användbarheten och svar-rot-fable nr 1, 2026-12-02).
+    && s.passensLage({ planerade: 18, gjorda: 1, varit: 1, gjordaVarit: 1, slut: false }) === 'Passet som har varit är bockat. Planen har 18 pass.' && s.passensLage({ planerade: 18, gjorda: 2, varit: 1, gjordaVarit: 0, slut: false }) === 'Passet som har varit är inte bockat, och två pass är bockade i förväg. Planen har 18 pass.' && s.passensLage({ planerade: 18, gjorda: 1, varit: 0, gjordaVarit: 0, slut: false }) === 'Inget pass har varit än, och ett pass är bockat i förväg. Planen har 18 pass.' && s.beslutText(f.avstamning) === 'Fortsätt som planerat. Mer tid.' && s.beslutText({ not: 'Bara en mening' }) === 'Bara en mening.' && s.BESLUTEN.utvardering.join() === 'avsluta,forlang,byt', s.passensLage(sm));
   const efter = p.uppfoljning.find((u) => u.typ === 'efter');
   ska('resultatet i en text, med radens namn som i uppföljningens rad', s.resultatText(p, info, { rad: 0, datum: '2026-11-23', varde: '4 av 8.' }) === `${s.uppfoljningensNamn(p, info, 0)}, v. 48: 4 av 8` && (!efter || s.resultatText(p, info, { rad: efter.rad, datum: '2027-01-18', varde: '6 av 8' }) === 'Efter insatsen, v. 3: 6 av 8'), efter && s.resultatText(p, info, { rad: efter.rad, datum: '2027-01-18', varde: '6 av 8' }));
   ska('passens rad lika överallt: läget och de som inte blev av, och de utan bock sägs inte två gånger', s.passensRad({ ...sm, installda: 1, helgdagar: 2, helgdagarKvar: 0 }).startsWith(s.passensLage(sm)) && s.passensRad({ ...sm, installda: 1, helgdagar: 2, helgdagarKvar: 0 }).endsWith(' Ett pass ställdes in och två föll på helgdagar.') && s.passensRad({ planerade: 18, gjorda: 3, varit: 5, gjordaVarit: 3, slut: false, installda: 0, helgdagar: 0 }) === '3 av de 5 pass som har varit är bockade. Planen har 18 pass.', s.passensRad({ ...sm, installda: 1, helgdagar: 2, helgdagarKvar: 0 }));
@@ -2297,6 +2403,15 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   };
   const grupp = text(await pdf.gruppPdf(p, sm, pinfo, idag)), elev = text(await pdf.elevPdf(p, sm, 'a1', pinfo, idag, f.franvaro));
   ska('pdf:erna går att läsa (pdftotext behövs)', grupp !== null && elev !== null);
+  // Codex 2026-12-02, svar-b nr 4 och 5: ett långt namn utan mellanslag delas inom sin kolumn, och radbrytningen i lärarens text
+  // står kvar, så att "7" och "8" på var sin rad aldrig blir "78". Roten är brytt i dokument, som Lär dig metodens pdf också läser.
+  {
+    const d = await pdf.dokument('prov');
+    const langt = d.rader('Alexandros-Konstantinopoulos', 9, 96, true), utanStreck = d.rader('Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yy', 9, 60);
+    const radbrytt = { ...sm, veckor: sm.veckor.map((v, i) => (i ? v : { ...v, not: 'Rad ett 7\n8 rad två' })), elever: sm.elever.map((e, i) => (i ? e : { ...e, namn: 'Alexandros-Konstantinopoulos' })) };
+    const brytt = text(await pdf.gruppPdf(p, radbrytt, pinfo, idag));
+    ska('pdf:en: ett långt namn delas inom kolumnen och radbrytningen i lärarens text står kvar', langt.length === 2 && langt[0] === 'Alexandros-' && [...langt, ...utanStreck].every((r, i) => d.bredden(r, 9, i < 2) <= (i < 2 ? 96 : 60)) && utanStreck.length > 2 && d.rader('1\n2', 10, 400).join('|') === '1|2' && !!brytt?.includes('Rad ett 7 8 rad två') && !brytt.includes('Alexandros-Konstantinopoulos'), [langt, utanStreck, brytt?.match(/Rad ett.{0,12}/)?.[0]]);
+  }
   // Verifieringen 4 inför lanseringen, fynd 3: resultaten i gruppens och elevens pdf säger vad talen står för, ur metodens delar.
   {
     const lj = metod('ljudlek-i-grupp'), ljMp = s.metodplan(lj).plan, lp = s.planera(ljMp, { ...s.forval(ljMp, '2026-10-26'), start: '2026-11-02', langd: 6 });
@@ -2316,6 +2431,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const rtext = async (f) => text(await pdf.gruppPdf(rp, s.sammanstallning(rp, s.rensaFoljd(f), '2026-12-09'), rinfo, '2026-12-09'));
     const bara = await rtext({ resultat: { [`0-${fd}`]: { [s.GRUPPEN]: '45 min; 3' } } }), med = await rtext({ resultat: { [`0-${fd}`]: { [s.GRUPPEN]: '45 min; 3' } }, matt: { 'Svåra stunder': { fore: 15, [rp.veckor[0].mandag]: 5 }, 'Lösningar': { fore: 1 } } });
     ska('räkningen om en elev: pdf:en har resultaten också utan räknade veckor, och aldrig gruppen eller skalan 1 till 5', !!bara && !!med && [bara, med].every((t) => t.includes('längsta tiden tillbaka: 45 min, elevens siffra från 0 till 10: 3') && !/[Gg]ruppen|[Ee]leverna|1 till 5|på egen hand/.test(t)) && med.includes('15+') && med.includes('Svåra stunder, ska bli färre') && !bara.includes('ska bli färre'), [bara?.slice(0, 700), med?.slice(0, 900)]);
+    ska('räkningen om en elev: pdf:en säger vad den streckade linjen är', !!med?.includes(s.foreLinjensText({ serier: [{ fore: 15 }] })) && !bara?.includes('streckade'), med?.slice(0, 900));
     const medValet = text(await pdf.gruppPdf(rp, s.sammanstallning(rp, s.rensaFoljd({}), '2026-12-09'), { ...rinfo, valet: [['Tecknet', 'Handen på huvudet'], ['Den lugna platsen', 'Soffan i kapprummet']] }, '2026-12-09'));
     ska('det eleven väljer: pdf:en med sammanställningen har det valda under målet', !!medValet && /Tecknet: Handen på huvudet\.\s*Den lugna platsen: Soffan i kapprummet\./.test(medValet) && medValet.indexOf('Tecknet: Handen') > medValet.indexOf('Målet') && !(bara ?? '').includes('Tecknet:'), medValet?.slice(0, 600));
   }
@@ -2326,6 +2442,40 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const gf = s.rensaFoljd({ matt: { 'Lärarens skattning': { [gp.veckor[0].mandag]: 7, [gp.veckor[1].mandag]: 6, [gp.veckor[2].mandag]: 5 } } });
     const gtext = text(await pdf.gruppPdf(gp, s.sammanstallning(gp, gf, '2026-12-09'), { metod: ga.titel, grupp: '4B', mal: s.malText(ga.mal.overgripande), fragan: s.skattningsfragan(true), uppfoljning: ga.uppfoljning.rader }, '2026-12-09'));
     ska('gruppens pdf har metodens skattning av gruppen med skalan, linjen och regeln', !!gtext && gtext.includes('Lärarens skattning') && gtext.includes('1–2 fungerar inte') && gtext.includes('Det linjen sa: Linjen i Lärarens skattning nedåt två veckor i rad efter vecka 3'), gtext?.slice(0, 500));
+    // svar-utskrifter 2026-12-02: den streckade linjen förklaras i pdf:en, med samma mening som Lär dig metoden (granslinjensText),
+    // och veckan före start i räknediagrammet, och Före har sin kalendervecka.
+    ska('pdf:en säger vad den streckade linjen är', !!gtext && !!s.granslinjensText(gmp.skattningar.find((x) => x.skala).regler) && gtext.includes(s.granslinjensText(gmp.skattningar.find((x) => x.skala).regler)), s.granslinjensText(gmp.skattningar.find((x) => x.skala).regler));
+  }
+  // svar-konsistens och svar-utskrifter 2026-12-02: veckan före start har sin kalendervecka i räknediagrammet på sidan och i pdf:en,
+  // diagrammen står i tabellens kolumner, och gruppens pdf säger "Eleverna arbetar med".
+  {
+    const rv = metod('relationell-vagledning'), rmp = s.metodplan(rv).plan, rp = s.planera(rmp, { ...s.forval(rmp, '2026-10-26'), start: '2026-11-02' });
+    const rk = s.rakningen(rp, s.rensaFoljd({ matt: { 'Svåra stunder': { fore: 6, [rp.veckor[0].mandag]: 4 } } }), rmp.skattningar.find((x) => x.vem === 'eleven'));
+    const skatt2 = await import('../src/scripts/skattning.ts');
+    const pdfKoden2 = readFileSync(join(rot, 'src/scripts/planpdf.ts'), 'utf8');
+    const grupp2 = text(await pdf.gruppPdf(p, sm, { ...pinfo }, idag)), elev2 = text(await pdf.elevPdf(p, sm, 'a1', pinfo, idag, f.franvaro));
+    ska('Före med kalenderveckan, diagrammen i tabellens kolumner och vem som arbetar med innehållet', rk.foreVecka === s.kalendervecka(s.isoVecka(rp.fore.mandag).vecka) && skatt2.raknadGraf(rk, rp.veckor.map((v) => s.planveckansNamn(rp, v))).includes(`>${rk.foreVecka}</text>`) && /p\.linje\([^;]*kolumner \}\)/.test(pdfKoden2) && /p\.antalsstaplar\([^;]*kolumner \}\)/.test(pdfKoden2) && !!grupp2?.includes('Eleverna arbetar med') && !grupp2.includes('Eleven arbetar med') && !!elev2?.includes('Eleven arbetar med') && s.arbetarMed() === 'Eleven arbetar med', [rk.foreVecka, grupp2?.match(/Elev\w* arbetar med/)?.[0]]);
+  }
+  // svar-konsistens 2026-12-02: Före i planens lista säger "till" första passets dag när veckan har varit, och inte "Före före 15 dec".
+  ska('Före i planens lista utan "Före före"', /<span class="pl-v">Före<\/span><span class="pl-d">\$\{esc\(skolveckanHarVarit\(plan\.fore\.mandag, idag\) && plan\.forstaPass \? `till \$\{spannKort/.test(readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8')));
+  // svar-utskrifter 2026-12-02: en tabell som ryms på en sida står hel där, med sin rubrik, och tabellen med eleverna står på samma
+  // sida som skalan under den.
+  {
+    const sidor = (bytes) => {
+      const fil = join(tmpdir(), `planprov-${process.pid}-${Math.random().toString(36).slice(2)}.pdf`);
+      writeFileSync(fil, bytes);
+      try { return [1, 2].map((n) => execFileSync('pdftotext', ['-enc', 'UTF-8', '-f', String(n), '-l', String(n), fil, '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\s+/g, ' ')); } catch { return null; } finally { rmSync(fil, { force: true }); }
+    };
+    const d = await pdf.dokument('prov');
+    for (let i = 0; i < 43; i++) d.text(`Fyllnad ${i}`);
+    d.rubrikOchTabell('Besluten', [{ etikett: 'Raden A', text: 'Ett' }, { etikett: 'Raden B', text: 'Två' }, { etikett: 'Raden C', text: 'Tre' }]);
+    const t = sidor(await d.avsluta('fot'));
+    const m = await pdf.dokument('prov');
+    for (let i = 0; i < 40; i++) m.text(`Fyllnad ${i}`);
+    m.matris(sm.veckor.map(s.veckansNamn), ['Ali', 'Bea', 'Cem', 'Dana', 'Emil', 'Fia'].map((namn) => ({ namn, varden: [3] })), { efter: 30 });
+    m.text('Skalan under tabellen');
+    const tm = sidor(await m.avsluta('fot'));
+    ska('pdf:en: en tabell som ryms på en sida står hel med sin rubrik, och skalan står med tabellen', !!t && !t[0].includes('Besluten') && ['Besluten', 'Raden A', 'Raden C'].every((x) => t[1].includes(x)) && !!tm && !tm[0].includes('Ali') && ['Ali', 'Fia', 'Skalan under tabellen'].every((x) => tm[1].includes(x)), [t?.[1]?.slice(0, 120), tm?.[1]?.slice(0, 160)]);
   }
   if (grupp !== null && elev !== null) {
     ska('gruppens pdf: perioden, passens rad, riktningen och närvaron som på sidan', grupp.includes(s.datumspann(p.forstaPass, p.sistaPass)) && grupp.includes(s.passensRad(sm)) && grupp.includes(`${s.riktningText(sm.elever[0])}.`) && grupp.includes(s.narvaronKort(sm.elever[0], sm).replace(/^med i /, '')), grupp.slice(0, 600));
@@ -2334,7 +2484,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('elevens pdf: undertiteln och inte gruppens namn, som kan bära andra elevers namn', elev.includes(ts.undertitel.slice(0, 40)) && !elev.includes('Grupp 4B') && elev.includes('Omfattning'), elev.slice(0, 600));
     ska('gruppens pdf: uppföljningens rader, Efter insatsen, besluten och anteckningen som i texten', grupp.includes(String(prader.find((r) => r.etikett === 'Uppföljning')?.text)) && (!efter || grupp.includes('Efter insatsen, v.')) && grupp.includes('Fortsätt som planerat. Ska Bea få mer tid?') && grupp.includes('Går det bättre nästa vecka?') && !grupp.includes('?.'), grupp.slice(0, 600));
     ska('gruppens pdf: veckornas namn i diagrammet och i texten', grupp.includes(s.kalendervecka(p.veckor[0].vecka.vecka)) && grupp.includes(s.planveckansNamn(p, p.veckor[0]).Text), grupp.slice(0, 600));
-    ska('elevens pdf: perioden, närvaron, resultatet och gruppens beslut', elev.includes(s.datumspann(p.forstaPass, p.sistaPass)) && elev.includes(s.narvaronText(sm.elever[0], sm)) && (!efter || elev.includes('Efter insatsen, v.')) && elev.includes('Mitt i insatsen') && elev.includes('Fortsätt som planerat.') && !elev.includes('Ska Bea') && elev.includes('Efter insatsen') && elev.includes('Avsluta insatsen.'), elev.slice(0, 600));
+    ska('elevens pdf: perioden, närvaron, resultatet och gruppens beslut', elev.includes(s.datumspann(p.forstaPass, p.sistaPass)) && elev.includes(s.narvaronText(sm.elever[0], sm)) && (!efter || elev.includes('Efter insatsen, v.')) && elev.includes('Avstämning mitt i insatsen, vecka 3 (v. 47)') && elev.includes('Fortsätt som planerat. Ska en elev få mer tid?') && !elev.includes('Ska Bea') && elev.includes('Utvärdering efter insatsen') && elev.includes('Avsluta insatsen.'), elev.slice(-700));
+    // Besluten i samma ordning och med samma etiketter på sidan, i båda pdf:erna och i texterna (svar-rot-fable nr 7, K-651).
+    const besluten = s.beslutensRader(p, sm);
+    // Veckans gång med sin egen skala, i ord, och i gruppens pdf som tal utan målets ton (svar-utskrifter och svar-rot-fable nr 14).
+    const tvaVeckor = { ...sm, veckor: sm.veckor.map((v, i) => (i === 1 ? { ...v, skattning: 4 } : v)), veckomedel: 3.5 };
+    ska('hur veckan gick: en egen skala i ord, lika på sidan, i pdf:en och i texten', s.GANG.length === 5 && s.gangensText(sm) === 'Hur veckorna gick, 1 dåligt till 5 mycket bra: vecka 1 (v. 45): 3 okej.' && s.gangensText(tvaVeckor) === 'Hur veckorna gick, 1 dåligt till 5 mycket bra: vecka 1 (v. 45): 3 okej, vecka 2 (v. 46): 4 bra. Medel 3,5.' && s.gangensText(tvaVeckor, true) === 'Hur veckorna gick, 1 dåligt till 5 mycket bra: medel 3,5.' && grupp.includes('Hur veckan gick') && grupp.includes(s.gangensText(sm, true)) && !grupp.includes('Veckans skattning av') && s.sammanstallningstext({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader }, p, sm).split('\n').includes(s.gangensText(sm)) && s.gangensText({ veckor: [], veckomedel: null }) === '' && drift('x.ts', 'const m = `medel ${x} av 5.`;').length === 1, [s.gangensText(tvaVeckor), grupp.match(/Hur veckorna gick[^.]*\./)?.[0]]);
+    ska('besluten ur en rot: samma etiketter och ordning i gruppens pdf, elevens pdf och texten som kopieras', besluten.map((r) => r.etikett).join('|') === 'Avstämning mitt i insatsen, vecka 3 (v. 47)|Utvärdering efter insatsen' && grupp.includes('Besluten') && !grupp.includes('Avstämning och utvärdering') && grupp.indexOf('Avstämning mitt i insatsen, vecka 3') < grupp.indexOf('Utvärdering efter insatsen') && besluten.every((r) => s.sammanstallningstext({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader }, p, sm).split('\n').includes(s.utanNamn(s.radText(r), sm.namnen))) && s.beslutensRader(p, sm, sm.elever[0]).every((r, i) => r.etikett === besluten[i].etikett), besluten);
   }
   // Ett avslut tidigare, i avstämningens vecka, står i båda pdf:erna och i texten som kopieras med anledningen, perioden slutar
   // med sista passet, och avstämningen står inte där (K-542; Niclas 2026-10-25: "Se till att json filen och ical mm och alla
@@ -2345,7 +2501,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   const kortG = text(await pdf.gruppPdf(kortP, kortS, pinfo, '2026-11-25')), kortE = text(await pdf.elevPdf(kortP, kortS, 'a1', pinfo, '2026-11-25', kortF.franvaro));
   const avslutetPdf = 'Insatsen avslutades i vecka 3 (v. 47), efter 8 av 18 planerade pass. Anledning: Gruppen har nått målet.';
   const kortText = s.sammanstallningstext({ titel: ts.titel, mal: ts.mal.overgripande, uppfoljning: ts.uppfoljning.rader }, kortP, kortS);
-  ska('pdf:erna och texten efter ett avslut: avslutet med anledningen, perioden till sista passet och ingen avstämning', !!kortG?.includes(avslutetPdf) && !!kortE?.includes(avslutetPdf) && kortG.includes(s.datumspann('2026-11-02', '2026-11-18')) && !kortG.includes('Ska Bea få mer tid?') && !kortE.includes('Mitt i insatsen') && kortText.includes(avslutetPdf) && !kortText.includes('Avstämning mitt i insatsen'), [kortG?.slice(0, 500), kortE?.slice(0, 500)]);
+  ska('pdf:erna och texten efter ett avslut: avslutet med anledningen, perioden till sista passet och ingen avstämning', !!kortG?.includes(avslutetPdf) && !!kortE?.includes(avslutetPdf) && kortG.includes(s.datumspann('2026-11-02', '2026-11-18')) && !kortG.includes('Ska Bea få mer tid?') && !kortE.includes('Avstämning mitt i') && !kortG.includes('Avstämning mitt i') && kortText.includes(avslutetPdf) && !kortText.includes('Avstämning mitt i insatsen'), [kortG?.slice(0, 500), kortE?.slice(0, 500)]);
   // Efter en förlängning står avslutet med anledningen, uppehållet och förlängningen i båda pdf:erna, med samma mening som
   // texten till åtgärdsprogrammet (verifieringen 3 inför lanseringen: pdf:en sa inget om avslut, uppehåll eller förlängning).
   {
@@ -2361,7 +2517,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('pdf:erna efter en förlängning: avslutet med anledningen, uppehållet och förlängningen', !!fG?.includes(forlangdPdf) && !!fE?.includes(forlangdPdf), [fG?.slice(-700), fE?.slice(-500)]);
     // Rotprovet 2026-10-31, R2: samma mening i varje lager som läser sammanställningen, också elevens rad som kopieras.
     const finfo2 = { titel: pl.titel, mal: pl.mal?.overgripande, uppfoljning: pl.uppfoljning.rader };
-    ska('rotprovet, R2: elevens rad och sammanställningens text efter en förlängning har samma mening som pdf:erna', s.elevtext(finfo2, fPlan, fS, 'a1').includes(forlangdPdf) && s.sammanstallningstext(finfo2, fPlan, fS).split('\n').includes(forlangdPdf), s.elevtext(finfo2, fPlan, fS, 'a1'));
+    ska('rotprovet, R2: elevens rad och sammanställningens text efter en förlängning har samma mening som pdf:erna', s.elevtext(finfo2, fPlan, fS, 'a1').includes(forlangdPdf) && s.sammanstallningstext(finfo2, fPlan, fS).split('\n').includes(`Förlängningen: ${forlangdPdf}`), s.elevtext(finfo2, fPlan, fS, 'a1'));
     // B1: med två avslut och två förlängningar säger båda pdf:erna båda avsluten i ordning, med samma mening som texterna.
     const andra = s.planera(mpPl, fVal).pass.find((x) => x.datum === '2027-02-03');
     const f2Val = s.forlangdaVal(mpPl, { ...fVal, slut: andra.nr }, 2, '2027-02-23'), f2Plan = s.planera(mpPl, f2Val);
@@ -2530,8 +2686,11 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const apSparr = (k) => /function sparaTyst\(\) \{\s*if \(!spara\(\)\) sparfel\(\);\s*renderaSamman\(\);\s*renderaAptext\(\);/.test(k) && /function renderaAptext\(\) \{ \$<HTMLTextAreaElement>\('pl-aptext'\)\.value = plan\.pass\.length \? vanligText\(atgardstext\(\)\) : ''; \}/.test(k) && (k.match(/\('pl-aptext'\)\.value =/g) ?? []).length === 1;
     ska('rotprovet, Codex fynd 5: rutan med texten till åtgärdsprogrammet görs om när en mening sparas', apSparr(sidKod) && !apSparr(sidKod.replace(/renderaSamman\(\);\s*renderaAptext\(\);/, 'renderaSamman();')));
     const skalSparr = (a, b) => ![a, b].some((k) => /\[1, 2, 3, 4, 5\]|[nxv] \/ 5\) \* h|v <= 5; v\+\+|1 till 5: \$\{SKALAN/.test(k));
-    const gangSparr = (k) => /const skalan = o\.skala \?\? SKALAN, hogst = skalan\.length;/.test(k) && /namn: 'Hur veckorna gick, 1 till 5', skala: VECKANS_GANG \}/.test(k);
-    ska('rotprovet, Codex fynd 6: staplarna på sidan och i pdf:en har standardens skala, och veckans gång sin egen', skalSparr(sidKod, pdfKod) && gangSparr(sidKod) && !skalSparr(`${sidKod}[1, 2, 3, 4, 5]`, pdfKod) && !skalSparr(sidKod, `${pdfKod}(x / 5) * h`) && !gangSparr(sidKod.replace(", skala: VECKANS_GANG })", ' })')));
+    // Veckans gång har sin skala i standarden, GANG, som sidan, pdf:en och texterna läser (K-651, svar-rot-fable nr 14).
+    const gangSparr = (k) => /const skalan = o\.skala \?\? SKALAN, hogst = skalan\.length;/.test(k) && /namn: 'Hur veckorna gick', skala: GANG \}/.test(k) && !/const GANG = /.test(k)
+      // I gruppens pdf står veckans gång som tal utan målets ton (svar-utskrifter 2026-12-02).
+      && /namn: 'Hur veckan gick', varden: s\.veckor\.map\(\(v\) => \(v\.skattning \? String\(v\.skattning\)/.test(pdfKod);
+    ska('rotprovet, Codex fynd 6: staplarna på sidan och i pdf:en har standardens skala, och veckans gång sin egen', skalSparr(sidKod, pdfKod) && gangSparr(sidKod) && !skalSparr(`${sidKod}[1, 2, 3, 4, 5]`, pdfKod) && !skalSparr(sidKod, `${pdfKod}(x / 5) * h`) && !gangSparr(sidKod.replace(", skala: GANG })", ' })')));
   }
   // R4: en fil med en plan för en annan sida öppnas på sin sida med samma besked och varningar från båda lagren, och sidan frågar
   // först när filen skulle ersätta en nyare plan (Lär dig metoden sparade den med sparaPlanerna, som lät den nyare stå kvar, och
@@ -2577,7 +2736,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const f2 = s.rensaFoljd({ elever: [{ id: 'a', namn: 'Ali' }], tidigareAvslut: lista });
     const sm = s.sammanstallning(p2, f2, '2027-02-24');
     const info = { titel: pl.titel, adress: 'x', uppfoljning: pl.uppfoljning.rader };
-    ska('rotprovet, B1: planen minns varje avslut, och texten till åtgärdsprogrammet, sammanställningen och elevens rad säger dem i ordning', s.uppehalletsText(p2, lista) === `${forsta} ${andra}` && s.dokumentationstext(info, p2, v2, { minuter: 30, tidigareAvslut: f2.tidigareAvslut }).split('\n').includes(`${forsta} ${andra}`) && s.sammanstallningstext(info, p2, sm).split('\n').includes(`${forsta} ${andra}`) && s.elevtext(info, p2, sm, 'a').includes(`${forsta} ${andra}`) && JSON.stringify(f2.tidigareAvslut) === JSON.stringify(lista) && s.rensaFoljd({ tidigareAvslut: lista[0] }).tidigareAvslut?.length === 1 && s.avslutenFore(lista[0]).length === 1 && s.rensaFoljd({ tidigareAvslut: Array.from({ length: s.AVSLUTENS_LANGD + 3 }, (_, i) => ({ pass: i + 1 })) }).tidigareAvslut.length === s.AVSLUTENS_LANGD, s.uppehalletsText(p2, lista));
+    ska('rotprovet, B1: planen minns varje avslut, och texten till åtgärdsprogrammet, sammanställningen och elevens rad säger dem i ordning', s.uppehalletsText(p2, lista) === `${forsta} ${andra}` && s.dokumentationstext(info, p2, v2, { minuter: 30, tidigareAvslut: f2.tidigareAvslut }).split('\n').includes(`${forsta} ${andra}`) && s.sammanstallningstext(info, p2, sm).split('\n').includes(`Förlängningen: ${forsta} ${andra}`) && s.elevtext(info, p2, sm, 'a').includes(`${forsta} ${andra}`) && JSON.stringify(f2.tidigareAvslut) === JSON.stringify(lista) && s.rensaFoljd({ tidigareAvslut: lista[0] }).tidigareAvslut?.length === 1 && s.avslutenFore(lista[0]).length === 1 && s.rensaFoljd({ tidigareAvslut: Array.from({ length: s.AVSLUTENS_LANGD + 3 }, (_, i) => ({ pass: i + 1 })) }).tidigareAvslut.length === s.AVSLUTENS_LANGD, s.uppehalletsText(p2, lista));
     ska('rotprovet, B1: med det andra avslutet och ett nytt beslut står det första avslutet före, och det andra med sin anledning', s.uppehalletsText(p2a, lista) === forsta && s.utvarderingenText(p2a, { beslut: 'forlang', not: '' }, false, lista) === 'Insatsen avslutades i vecka 8 (v. 5), efter 13 av 15 planerade pass. Anledning: Gruppen har nått målet. Beslut: Förläng insatsen.', [s.uppehalletsText(p2a, lista), s.utvarderingenText(p2a, { beslut: 'forlang', not: '' }, false, lista)]);
     const listSparr = (k) => /aktiv\.foljd\.tidigareAvslut = \[\.\.\.avsluten\.filter\(\(t\) => t\.pass !== plan\.slut\), \{ pass: plan\.slut!/.test(k) && /forlangd \? \(plan\.slut \? `\$\{forlangd\} \$\{text\}` : `\$\{text\} \$\{forlangd\}`\) : text/.test(k);
     ska('rotprovet, B1: sidan lägger varje avslut till listan, och raden överst säger de tidigare före det som gäller nu', listSparr(sidKod) && !listSparr(sidKod.replace('aktiv.foljd.tidigareAvslut = [...avsluten.filter((t) => t.pass !== plan.slut), { pass: plan.slut!', 'aktiv.foljd.tidigareAvslut = [{ pass: plan.slut!')));
@@ -2724,8 +2883,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   {
     const sm = { planerade: 18, gjorda: 1, varit: 1, gjordaVarit: 1, slut: false };
     const lage = (o) => s.passensLage({ ...sm, ...o });
-    ska('passen som har varit: ett pass', lage({}) === 'Passet som har varit är bockat. Planen har 18 pass.' && lage({ gjorda: 2, gjordaVarit: 0 }) === 'Passet som har varit är inte bockat. Planen har 18 pass.', [lage({}), lage({ gjorda: 2, gjordaVarit: 0 })]);
-    ska('passen som har varit: alla, inget och en del av flera', lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }) === 'Alla 5 pass som har varit är bockade. Planen har 18 pass.' && lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }) === 'Inget av de 4 pass som har varit är bockat. Planen har 18 pass.' && lage({ gjorda: 3, varit: 5, gjordaVarit: 2 }) === '2 av de 5 pass som har varit är bockade. Planen har 18 pass.', [lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }), lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }), lage({ gjorda: 3, varit: 5, gjordaVarit: 2 })]);
+    ska('passen som har varit: ett pass', lage({}) === 'Passet som har varit är bockat. Planen har 18 pass.' && lage({ gjorda: 2, gjordaVarit: 0 }) === 'Passet som har varit är inte bockat, och två pass är bockade i förväg. Planen har 18 pass.', [lage({}), lage({ gjorda: 2, gjordaVarit: 0 })]);
+    ska('passen som har varit: alla, inget och en del av flera', lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }) === 'Alla 5 pass som har varit är bockade. Planen har 18 pass.' && lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }) === 'Inget av de 4 pass som har varit är bockat, och ett pass är bockat i förväg. Planen har 18 pass.' && lage({ gjorda: 3, varit: 5, gjordaVarit: 2 }) === '2 av de 5 pass som har varit är bockade, och ett pass är bockat i förväg. Planen har 18 pass.', [lage({ gjorda: 5, varit: 5, gjordaVarit: 5 }), lage({ gjorda: 1, varit: 4, gjordaVarit: 0 }), lage({ gjorda: 3, varit: 5, gjordaVarit: 2 })]);
   }
   // 9. Beskedet när elever kommer tillbaka i listan säger att det som förts in finns kvar bara när något har förts in (K-656: "med det som
   // förts in" stod också när eleven inget hade fått in).
@@ -2746,16 +2905,16 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('K-805: listan Byt lektion stängs när lektionen är vald', spar(sidKod, ["knapp.closest('details')?.removeAttribute('open');"]));
     ska('Planens förslag i lektionsknappen står med ord och inte bara som en blå knapp', spar(sidKod, ["forslag = false) =>", "Planens förslag</span>' : ''}</button>", "forslag === 'upprepa', forslag === 'upprepa')"]));
     ska('Det du gör i veckans fokus står inte en gång till när rutan med passet säger det överst', spar(sidKod, ["const rutansTopp = ruta.split('<div class=\"pl-delar\">')[0];", 'rutansTopp.includes(lankad(mening(roll)))', '${rutanSagerRollen(r.roll) ? \'\' :']));
-    ska('K-582: ett pass som är längre än delarna säger det, och delarna räknas från passets början', spar(sidKod, ['const langdNot = !klockslag && !!tid && slut > 0 && delarIFoljd(delar)', 'Delarna räknas från passets början och tar ${slut} minuter, och passet är']));
+    ska('K-582: ett pass som är längre än delarna säger det, och delarna räknas från passets början', spar(sidKod, ['const langdNot = !medKlockslag && passetLangre ?', 'Delarna räknas från passets början och tar ${slut} minuter, och passet är ${passetLangre} minuter']) && s.delarnasTider([{ tid: '0–10 min' }, { tid: '10–30 min' }], ['09:00', '09:45']).langre === 45 && s.delarnasTider([{ tid: '0–10 min' }, { tid: '10–30 min' }], ['09:00', '09:30']).langre === 0);
     ska('Stegets namn står inom citattecken i meningen om det planen inte når', spar(sidKod, ['uppraknat(ejNadda.map((x) => `”${x}”`))']));
     ska('Räkningen: platsen där Färre ska stå är en knapp med text, och den tomma platsen är inte en knapp i knappens färg', spar(css10, ['.pl-raknetal button.pl-fler {']) && !css10.includes('.pl-raknetal .pl-fler {'));
   }
   // 11. Veckans gång i ord och avstämningens namn har rötter i standarden, och sidan läser dem (K-651: listan med veckans gång fanns bara
   // på sidan, och avstämningen hade tre etiketter).
   {
-    ska('veckans gång i ord: fem steg, som skalan', s.VECKANS_GANG.length === s.SKALAN.length && s.VECKANS_GANG.join() === 'Dåligt,Ganska dåligt,Okej,Bra,Mycket bra' && s.avstamningensRad('vecka 3', { beslut: 'fortsatt' })?.etikett === `${s.AVSTAMNINGENS_NAMN}, vecka 3` && s.AVSTAMNINGENS_NAMN === 'Avstämning mitt i insatsen');
-    const rot11 = (k) => !k.includes("const GANG = ") && k.includes('${VECKANS_GANG.map((x, i) =>') && k.includes('skala: VECKANS_GANG })') && k.includes('<h3>${AVSTAMNINGENS_NAMN}</h3>') && k.includes('<span class="pl-etikett">${AVSTAMNINGENS_NAMN}</span>');
-    ska('veckans gång och avstämningens namn: sidan läser dem ur roten', rot11(sidKod) && !rot11(sidKod.replace('skala: VECKANS_GANG })', 'skala: GANG })')) && !rot11(sidKod.replace('<h3>${AVSTAMNINGENS_NAMN}</h3>', '<h3>Avstämning mitt i insatsen</h3>')) && !rot11(`const GANG = ['x'];${sidKod}`));
+    ska('veckans gång i ord: fem steg, som skalan', s.GANG.length === s.SKALAN.length && s.GANG.join() === 'Dåligt,Ganska dåligt,Okej,Bra,Mycket bra' && s.avstamningensRad('vecka 3', { beslut: 'fortsatt' })?.etikett === `${s.AVSTAMNINGENS_NAMN}, vecka 3` && s.AVSTAMNINGENS_NAMN === 'Avstämning mitt i insatsen');
+    const rot11 = (k) => !k.includes("const GANG = ") && k.includes('${GANG.map((x, i) =>') && k.includes('skala: GANG })') && k.includes('<h3>${AVSTAMNINGENS_NAMN}</h3>') && k.includes('beslutensRader(plan, s)');
+    ska('veckans gång och avstämningens namn: sidan läser dem ur roten', rot11(sidKod) && !rot11(sidKod.replace('skala: GANG })', 'skala: XGANG })')) && !rot11(sidKod.replace('<h3>${AVSTAMNINGENS_NAMN}</h3>', '<h3>Avstämning mitt i insatsen</h3>')) && !rot11(`const GANG = ['x'];${sidKod}`));
   }
   // 12. Din insats på metodens sida har en rad per plan när metoden har flera (K-536: raden sa "2 grupper" men visade bara planen som
   // pågår), ur samma rötter som listan i metodbanken.

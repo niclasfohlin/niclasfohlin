@@ -293,7 +293,7 @@ async function stodetsFall(R, u, mp, f, o) {
     return { lektioner: grupper.filter((g) => g.datum.length), lektionerSedan: plan.veckor.some((v) => !lektionen(veckansLektion(v))) };
   };
   const atgardsunderlag = () => [{ titel: metodensNamn, undertitel: u.undertitel, ...(u.atgard ? { atgard: u.atgard } : {}), adress: u.adress, mal: u.mal, steg: (u.progression?.rader ?? []).map(s.stegetsInnehall), uppfoljning: u.uppfoljning.rader, nivaNamn, ...(valetsVarden.length ? { valet: { varden: valetsVarden } } : {}) }, plan, val,
-    { minuter, folj, avstamning: foljd.avstamning, utvardering: foljd.utvardering, elever: s.elevernasNamn(foljd), pagar: !!plan.sistaPass && !avslutad(), ...(folj && foljd.gjorda.length ? { genomforda: s.antalBockade(plan, foljd.gjorda) } : {}), ...lektionernasText(), ...(plan.extraDag ? { extraPass: { datum: plan.extraDag } } : {}), tidigareAvslut: foljd.tidigareAvslut, resultat: s.resultatensNycklar(foljd) }];
+    { minuter, folj, avstamning: foljd.avstamning, utvardering: foljd.utvardering, elever: s.elevernasNamn(foljd), pagar: !!plan.sistaPass && !avslutad(), ...(folj && foljd.gjorda.length ? { passen: s.bockadePass(plan, foljd.gjorda, idag) } : {}), ...lektionernasText(), ...(plan.extraDag ? { extraPass: { datum: plan.extraDag } } : {}), tidigareAvslut: foljd.tidigareAvslut, resultat: s.resultatensNycklar(foljd) }];
   // Passet som rutan och kalendern visar det (rollerFor, passetFor och passetIKalendern i planera.ts), utan veckans fält och bankens post.
   const passetsMinuter = (p) => { const t = s.passetsTid(val, p); return t ? s.minuterAv(t[1]) - s.minuterAv(t[0]) : minuter; };
   const passetFor = (p) => s.passetsBeskrivning(s.passetsVisadeRoller(plan, p, mp.passen, u.passet?.varianter).map((r) => u.passen[r]), u.passet, s.passetsLage(plan, p, passetsMinuter(p)));
@@ -302,13 +302,13 @@ async function stodetsFall(R, u, mp, f, o) {
     const b = passetFor(p);
     const raderna = (t) => t.map((r) => s.mening(s.radText(r))).join(' ');
     const iDelarna = [...(b.foreForst ? [`${s.FORE_PASSET}: ${raderna(b.foreForst)}`] : []), ...b.delar.filter((x) => x.forst?.length || x.sist?.length).map((x) => `${x.fas}: ${raderna([...(x.forst ?? []), ...(x.sist ?? [])])}`)];
-    return [[b.namn, ...b.texter.map((t) => (t.etikett ? `${t.etikett}: ${t.text}` : t.text))].filter(Boolean).map((t) => s.mening(t)).join(' '), b.delar.length ? `Passet: ${b.delar.map((x) => `${x.fas} ${s.delensTidI(x.tid, b.delar)}`).join(', ')}.` : '', ...iDelarna, efterPasset(b).length ? `Efter passet: ${efterPasset(b).map((t) => s.mening(t)).join(' ')}` : ''].filter(Boolean).join('\n');
+    return [[b.namn, ...b.texter.map((t) => (t.etikett ? `${t.etikett}: ${t.text}` : t.text))].filter(Boolean).map((t) => s.mening(t)).join(' '), b.delar.length ? `Passet: ${b.delar.map((x) => `${x.fas} ${s.delarnasTider(b.delar, s.passetsTid(val, p)).tidFor(x.tid)}`).join(', ')}.` : '', ...iDelarna, efterPasset(b).length ? `Efter passet: ${efterPasset(b).map((t) => s.mening(t)).join(' ')}` : ''].filter(Boolean).join('\n');
   };
   const passetBehover = (p) => { const b = passetFor(p); const tabellen = b.egenOrdning || s.delarIFoljd(b.delar) ? Math.max(0, ...b.delar.map((x) => s.minuterISpann(x.tid)?.till ?? 0)) : 0; return Math.max(tabellen, ...plan.uppfoljning.filter((x) => x.tillfallen.some((t) => t.datum === p.datum)).map((x) => mp.skattningar.find((y) => y.vem === 'eleverna' && y.rad === x.rad)?.minuter ?? 0)); };
-  const sparad = () => lagring.sparadPlan({ id: 'bas001', val, foljd }, { id: u.id, titel: u.titel, uppdaterad: u.uppdaterad }, plan, { omrade: u.omrade, namn, folj, bockade: s.antalBockade(plan, foljd.gjorda) });
+  const sparad = () => lagring.sparadPlan({ id: 'bas001', val, foljd }, { id: u.id, titel: u.titel, uppdaterad: u.uppdaterad }, plan, { omrade: u.omrade, namn, folj, bockade: s.bockadePass(plan, foljd.gjorda, idag).gjorda });
   const sm = forsok(() => s.sammanstallning(plan, foljd, idag, veckornasLektioner));
   const etiketter = () => sm.veckor.map(s.veckansNamn);
-  const pdfInfo = () => ({ ...(valetsVarden.length ? { valet: valetsVarden } : {}), ...(ovningsRaden ? { ovning: ovningsRaden } : {}), metod: metodensNamn, grupp: namn || undefined, niva: nivaNamn, mal: s.malText(aktivtMal), fragan: s.skattningsfragan(!harElever), uppfoljning: u.uppfoljning.rader, ingress: u.ingress, undertitel: u.undertitel, insatsen: s.dokumentationsrader(...atgardsunderlag()) });
+  const pdfInfo = () => ({ ...(valetsVarden.length ? { valet: valetsVarden } : {}), ...(ovningsRaden ? { ovning: ovningsRaden } : {}), metod: metodensNamn, grupp: namn || undefined, niva: nivaNamn, mal: s.malText(aktivtMal), fragan: s.skattningsfragan(!harElever && !s.arEnElev({ grupp: u.grupp })), uppfoljning: u.uppfoljning.rader, ingress: u.ingress, undertitel: u.undertitel, insatsen: s.dokumentationsrader(...atgardsunderlag()) });
   const ut = delar({
     val: () => { const kod = s.kodaVal(val); const tillbaka = s.lasVal(`#${kod}`); return { lank: kod, sammaTillbaka: !!tillbaka && s.kodaVal(tillbaka.val) === kod, folj, namn }; },
     plan: () => planbild(plan),

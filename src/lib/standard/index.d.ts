@@ -306,7 +306,7 @@ export declare const SKATTNINGARNAS_VEM: readonly ['gruppen', 'eleverna', 'eleve
 /** Det läraren räknar om en elev varje vecka (vem: eleven, K-815): namnet, om antalet ska ned eller upp, och metodens ord om vad som räknas. */
 export type RaknadSak = { namn: string; mot: 'ned' | 'upp'; text?: string };
 /** Räkningen om eleven: varje sak med veckan före start och vecka för vecka, reglerna och vilka som gäller efter varje vecka. */
-export type Rakningen = { namn: string; rad: number; foreRad?: number; serier: (RaknadSak & { fore?: number; varden: (number | undefined)[] })[]; regler: (Regel & { antal: number; text: string })[]; galler: number[][] };
+export type Rakningen = { namn: string; rad: number; foreRad?: number; foreVecka?: string; serier: (RaknadSak & { fore?: number; varden: (number | undefined)[] })[]; regler: (Regel & { antal: number; text: string })[]; galler: number[][] };
 export declare const RAKNAS_FORE: 'fore';
 export declare const VALETS_NAMN: number;
 export declare const VALETS_LANGD: number;
@@ -320,8 +320,10 @@ export declare const rakningensRegel: (r: Rakningen, regel: Rakningen['regler'][
 export declare const antaletsText: (n: number) => string;
 export declare const uppfoljningenIVeckan: (p: { skattningar?: { vem: string }[] }) => boolean;
 export declare const rakningensLage: (r: Rakningen, i: number) => string;
+/** Den streckade linjen i räknediagrammet i ord, när veckan före start är räknad. */
+export declare const foreLinjensText: (r: { serier: { fore?: number }[] }) => string;
 export declare const rakningensJamforelse: (r: Rakningen, namnen: { kort: string; text: string }[]) => string[];
-export declare function rakningensText(r: Rakningen, namnen: { kort: string; text: string }[]): { serier: string[]; regler: string[] };
+export declare function rakningensText(r: Rakningen, namnen: { kort: string; text: string }[]): { serier: string[]; regler: string[]; reglerna: string };
 export declare function tolkaRegel(text: unknown): Regel | null;
 export declare function regelnGaller(r: Regel, varden: number[]): boolean;
 export declare function skalansSteg(d: MetodensTexter, skala: { fran: number; till: number; tabell: string }): Skala | null;
@@ -490,7 +492,7 @@ export declare const fragarGickDetNu: (plan: Plan, v: { nr?: number; steg?: numb
 export declare const stegetsSistaVecka: (plan: Plan, v: { nr?: number; steg?: number | null }) => PlanVecka | null;
 export declare function obesvaradVecka(plan: Plan, f: Foljd, idag: string, skapad?: string): PlanVecka | null;
 /** Metodens skattning av gruppen i ord, lika på sidan, i pdf:en och i texten som kopieras (K-559). */
-export declare function skattningensText(s: Sammanstallning, sk: Sammanstallning['skattningar'][number], info: { uppfoljning: { nar: string }[] }): { varden: string; regler: string[] };
+export declare function skattningensText(s: Sammanstallning, sk: Sammanstallning['skattningar'][number], info: { uppfoljning: { nar: string }[] }): { varden: string; regler: string[]; reglerna: string };
 export declare function planera(mp: Metodplan, val: Val): Plan;
 /** Valen efter en förlängning med n veckor, genom planens egna veckor när insatsen avslutades tidigare, och med dagen läraren förlänger efter den dagen, aldrig på veckor som har varit. */
 export declare function forlangdaVal(mp: Metodplan, val: Val, n: number, idag?: string): Val;
@@ -555,6 +557,8 @@ export declare function tabellensDelar(t: { kolumner: string[]; rader?: unknown[
 /** En dels tid utan "min": "0–3". */
 export declare const delensTid: (tid: string) => string;
 /** En dels tid i planen: en plats i passet, "0–4", när delarna följer på varandra, och annars längden, "3–8 min". */
+/** Delarnas tider i ett pass: klockslaget när passet har en tid och delarna fyller det från minut 0, och annars som delensTidI. */
+export declare function delarnasTider(delar: { tid: string }[], tid: [string, string] | undefined): { klockslag: boolean; slut: number; langre: number; tidFor: (t: string) => string };
 export declare const delensTidI: (tid: string, delar: { tid: string }[]) => string;
 /** Passets form vissa veckor, i vissa pass eller i ett kortare pass, en variant i metodens tidsschema. */
 export type Variant = { nar: string; text?: string; delar: { fas: string; tid: string }[] };
@@ -579,6 +583,8 @@ export declare const stegetsNamnIPlanen: (r: { led?: string }, kort: string) => 
 /** Stegets innehåll utan ledet, för raden Eleven arbetar med i texten till åtgärdsprogrammet. */
 export declare const stegetsInnehall: (r: { led?: string; kort: string }) => string;
 export declare function veckanFor(plan: Plan, datum: string): PlanVecka | null;
+/** Veckan läraren är i, till och med söndagen, och ingen när planens sista vecka har varit. */
+export declare const veckanNu: (plan: Plan, idag: string) => PlanVecka | null;
 export declare function nastaPass(plan: Plan, datum: string): Pass | null;
 /** Nästa pass som inte är bockat, från och med datumet, och de bockade före det. */
 export declare function nastaObockade(plan: Plan, datum: string, gjort: (p: Pass) => boolean): { pass: Pass | null; bockade: Pass[] };
@@ -601,11 +607,13 @@ export declare const uppraknat: (ord: string[]) => string;
 /** Passens nummer i en text, "Pass 4–6" eller "Pass 4 och 6" när ett pass är struket däremellan. */
 export declare const passnummerText: (nr: number[]) => string;
 export declare function veckansDagar(plan: { pass: Pass[] }, v: PlanVecka): { fran: string; till: string };
-export declare function dokumentationstext(info: { titel: string; undertitel?: string; atgard?: string; adress: string; mal?: string; steg?: string[]; uppfoljning: { nar: string }[]; nivaNamn?: string; valet?: { varden: [string, string][] } }, plan: Plan, val: Val, o: { minuter: number; genomforda?: number; folj?: boolean; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; elever?: { namn: string }[]; pagar?: boolean; lektioner?: { namn: string; datum: string[] }[]; lektionerSedan?: boolean; extraPass?: { datum: string }; tidigareAvslut?: Avslutet[] | null; resultat?: string[] }): string;
+export declare function dokumentationstext(info: { titel: string; undertitel?: string; atgard?: string; adress: string; mal?: string; steg?: string[]; uppfoljning: { nar: string }[]; nivaNamn?: string; valet?: { varden: [string, string][] } }, plan: Plan, val: Val, o: { minuter: number; passen?: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean }; folj?: boolean; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; elever?: { namn: string }[]; pagar?: boolean; lektioner?: { namn: string; datum: string[] }[]; lektionerSedan?: boolean; extraPass?: { datum: string }; tidigareAvslut?: Avslutet[] | null; resultat?: string[] }): string;
 /** Passens längd i minuter efter dagarnas klockslag, och passets längd för en dag utan klockslag; olika längder var för sig, i storleksordning. */
 export declare function passensMinuter(val: Val, standard: number, plan?: { pass: Pass[] }): number[];
 /** "30", eller "30 eller 40". */
 export declare const minuterText: (minuter: number[]) => string;
+/** Omfattningen i ord: passen med längden och perioden, tom utan pass. */
+export declare const omfattningen: (plan: Plan, minuter: number[]) => { pass: string; period: string };
 /** Ett mål som läraren har skrivit, rensat: en rad, högst 200 tecken. */
 export declare const rentMal: (s: unknown) => string;
 /** Målet efter ett tryck på en av kärnans rader i Lär dig metoden, och målet som trycket tog bort, som sidan säger med Ångra. */
@@ -618,13 +626,14 @@ export declare const RESULTATETS_LANGD: number;
 export declare const utanFogar: (s: string | undefined) => string;
 export declare const versionsform: (s: string | undefined) => string;
 export declare function lektionernaPaVeckorna(fore: Plan, efter: Plan, lektioner: number[], minne?: Record<string, number>): { lektioner: number[]; minne: Record<string, number> };
-export declare function antalBockade(plan: Plan, gjorda: string[] | undefined): number;
 export declare function extraPassetsDag(plan: Plan, val: Val): string | undefined;
 export declare function kalenderfil(info: { titel: string; uppfoljning: { nar: string }[]; fokus: (string | null)[]; passet?: (p: Pass) => string; minuter?: (p: Pass) => number; langd?: (p: Pass) => number; extraPass?: { datum: string; text: string } }, plan: Plan, o: { id: string; lank: (vecka?: number | 'fore') => string; namn?: string; nu: Date; tider?: Val['tider']; passtider?: Val['passtider']; elever?: { namn: string; fran?: string }[] }): string;
 /** Passens tider, rensade: veckodag till början och slut, som "09:20" och "10:00". */
 export declare function rentaTider(tider: unknown): Record<string, [string, string]>;
 export declare function rentaPasstider(passtider: unknown): Record<string, [string, string] | [string, string, number]>;
 export declare const passetsEgenTid: (val: Val, p: Pass) => [string, string] | undefined;
+/** Etiketten för det eleverna arbetar med: "Eleven arbetar med", och i gruppens sammanställning "Eleverna arbetar med". */
+export declare const arbetarMed: (enElev?: boolean) => string;
 export declare const dokumentationsrader: (...a: Parameters<typeof dokumentationstext>) => { etikett?: string; text: string }[];
 export declare const radText: (r: { etikett?: string; text: string }) => string;
 /** Passets tid efter veckodagen det låg på innan det flyttades. */
@@ -678,8 +687,10 @@ export declare const avslutenFore: (x: unknown) => Avslutet[];
 /** Hur många avslut planen minns. */
 export declare const AVSLUTENS_LANGD: number;
 export declare const SKALAN: readonly string[];
-/** Veckans gång i ord, steg 1 till 5. */
-export declare const VECKANS_GANG: readonly string[];
+/** Veckans gång, Dåligt till Mycket bra, med en egen skala och inte målets. */
+export declare const GANG: readonly string[];
+/** Hur veckorna gick i en mening: skalan, de skattade veckorna och medlet, eller kort skalan och medlet. */
+export declare function gangensText(s: { veckor: { nr: number; vecka: number; innehall: number; gang?: number; skattning?: number }[]; veckomedel: number | null }, kort?: boolean): string;
 /** Avstämningen mitt i insatsen som rubrik och etikett. */
 export declare const AVSTAMNINGENS_NAMN: string;
 export declare const skattningsfragan: (grupp?: boolean) => string;
@@ -702,6 +713,8 @@ export declare const narvaronKort: (e: SammanstallningElev, s: { gjorda: number 
 export declare const prickarnasText: (e: { fran?: string }) => string;
 export declare const passensNarvaro: (s: Sammanstallning, e: { id: string; fran?: string }, franvaro: Record<string, string[]>) => ('med' | 'borta' | 'inte')[][];
 export declare const elevenHarNagot: (s: { gjorda: number }, e: SammanstallningElev) => boolean;
+/** Eleverna som sammanställningen visar med planens skattning mot målet: om de visas, de med något infört och de utan. */
+export declare function sammanstallningensElever(s: Sammanstallning): { planens: boolean; visas: SammanstallningElev[]; utan: SammanstallningElev[] };
 export declare const riktning: (e: SammanstallningElev) => 'upp' | 'samma' | 'ned' | null;
 /** Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". */
 export declare const riktningText: (e: SammanstallningElev) => string;
@@ -729,7 +742,9 @@ export declare const bockaPunkt: (bockat: number[] | undefined, i: number, vald:
 export declare const passetBehoverText: (behover: number, langd: number, nr?: number[]) => string;
 export declare const uppfoljningensMarke: (nar: string) => string;
 /** Uppföljningens rader med datum. */
-export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string }[] }, nycklar?: string[]) => string[];
+export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string }[] }, nycklar?: string[], utan?: number) => string[];
+/** Metodens egen skattning som läraren följer insatsen med: skattningen av gruppen med en skala, eller det läraren räknar om eleven. */
+export declare const egnaSkattningen: <T extends { vem: string; skala?: unknown; antal?: unknown[] }>(plan: { skattningar?: T[] }) => T | undefined;
 /** Veckorna där läraren har skattat hur veckan gick. */
 export declare const skattadeVeckor: <T extends { skattning?: number }>(s: { veckor: T[] }) => T[];
 /** Vad skattningen är, i en text. */
@@ -766,11 +781,17 @@ export declare const elevenHarInfort: (f: Foljd, id: string) => boolean;
 export declare const nyaElevensDag: (f: Foljd, fore: number, idag: string) => string | undefined;
 /** Avstämningen mitt i insatsen som en rad, lika i sammanställningen och i texten till åtgärdsprogrammet. */
 export declare const avstamningensRad: (veckan: string, a: { beslut?: string; not?: string } | null | undefined) => { etikett: string; text: string } | null;
+/** Besluten i sammanställningen i ordning, avstämningen, förlängningen och utvärderingen, med etiketterna; med en elev står de andra elevernas namn som "en elev". */
+export declare function beslutensRader(plan: Plan, s: Sammanstallning, e?: { namn: string }): { etikett: string; text: string }[];
 /** Passens rad: läget, de som har varit utan bock, och de inställda och helgdagarna. */
 export declare function passensRad(s: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean; installda: number; helgdagar: number; helgdagarKvar?: number; helgdagsdagar?: { namn: string; kvar: boolean }[] }): string;
 /** Passen som läraren har bockat, i en mening. */
+/** Planens bockade pass: passen planen har, de bockade, de som har varit och de bockade bland dem, och om insatsen är slut. */
+export declare function bockadePass(plan: Plan, gjorda: string[] | undefined, idag: string): { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean };
 export declare function passensLage(s: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean }): string;
 /** Elevens närvaro i en mening. */
+/** Har eleven närvaro att visa: närvaron noteras och eleven har kunnat vara med i ett bockat pass. */
+export declare const harNarvaro: (s: { gjorda: number }, e: { id: string; narvaro: number | null; passen?: number }) => boolean;
 export declare const narvaronText: (e: { narvaro: number | null }, s: { gjorda: number }) => string;
 /** Delarna i en mätnings resultat, med semikolon mellan i metodens fält. */
 export declare const resultatetsDelar: (resultat: string | undefined) => string[];
@@ -787,6 +808,18 @@ export declare const resultatText: (plan: Plan, info: { uppfoljning: { nar: stri
 export declare const elevensVarden: (s: { veckor: { nr: number }[] }, e: { skattningar: { nr: number; varde: number }[] }) => (number | undefined)[];
 /** Stapelns vänsterkant i veckans fack. */
 export declare const stapelnsKant: (x0: number, i: number, steg: number, b: number) => number;
+/** Det högsta antalet i en sak som läraren räknar, minst 2. */
+export declare const seriensHogsta: (x: { fore?: number; varden: (number | undefined)[] }) => number;
+/** Det högsta antalet i hela räkningen, minst 3, som diagrammets skala räknas ur. */
+export declare const rakningensHogsta: (r: { serier: { fore?: number; varden: (number | undefined)[] }[] }) => number;
+/** "ska bli färre" eller "ska bli fler". */
+export declare const riktningensOrd: (mot: 'ned' | 'upp') => string;
+/** Värdena vecka för vecka i ord, eller en text för inga. */
+export declare const vardenaIOrd: (varden: (number | undefined | null)[], namnen: { text: string }[], inga?: string) => string;
+/** Skalan mot målet i ord, eller metodens skala. */
+export declare const skalanIOrd: (skala?: Skala) => string;
+/** Ett steg på skalan mot målet eller metodens skala, med namnet: "3, med visst stöd". */
+export declare const stegetIOrd: (n: number, skala?: Skala) => string;
 /** Veckans pass som prickar under stapeln: mitten för varje pass, och hur det gick. */
 export declare const prickarna: <T>(bx: number, b: number, pass: T[]) => { x: number; slag: T }[];
 
