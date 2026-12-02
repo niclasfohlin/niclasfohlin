@@ -4196,7 +4196,7 @@ export function dokumentationsrader(info, plan, val, o) {
   const mal = val.mal || info.mal;
   if (mal) rader.push({ etikett: 'Mål', text: malText(mal) });
   // Det eleven har valt, som tecknet och den lugna platsen (K-822), med fältens namn och det läraren skrev.
-  if (info.valet?.varden.length) rader.push({ text: utanNamn(valetsText(info.valet.varden), o.elever ?? []) });
+  if (info.valet?.varden.length) rader.push({ text: valetsText(info.valet.varden) });
   const dagar = dagarText(val, plan);
   // Metodens skattning av gruppen står i meningen om att följa insatsen, och inte en gång till bland uppföljningens rader (den
   // kalla testaren av K-559 2026-10-26).
@@ -4204,10 +4204,10 @@ export function dokumentationsrader(info, plan, val, o) {
   const v1 = plan.veckor[0]?.vecka.vecka, v2 = plan.veckor[plan.veckor.length - 1]?.vecka.vecka;
   if (plan.forstaPass && plan.sistaPass) rader.push({ etikett: 'Omfattning', text: `${plan.pass.length} pass om ${minuterText(passensMinuter(val, o.minuter, plan))} minuter, ${dagar}, ${datumspann(plan.forstaPass, plan.sistaPass)} (${kalenderveckor(v1, v2, ' till ')})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
   // Förlängningens uppehåll, med samma mening som sammanställningen (uppehalletsText; lagning-3, L3).
-  if (uppehalletsText(plan, o.tidigareAvslut)) rader.push({ text: utanNamn(uppehalletsText(plan, o.tidigareAvslut), o.elever ?? []) });
+  if (uppehalletsText(plan, o.tidigareAvslut)) rader.push({ text: uppehalletsText(plan, o.tidigareAvslut) });
   // En insats som avslutades tidigare säger det, med lärarens anledning utan elevernas namn (K-542), också när ett annat
   // beslut har kommit efter avslutet (tidigareAvslut).
-  if (avslutetText(plan)) rader.push({ text: utanNamn(utvarderingenText(plan, o.utvardering?.beslut === 'avsluta' ? o.utvardering : undefined, o.pagar, o.tidigareAvslut), o.elever ?? []) });
+  if (avslutetText(plan)) rader.push({ text: utvarderingenText(plan, o.utvardering?.beslut === 'avsluta' ? o.utvardering : undefined, o.pagar, o.tidigareAvslut) });
   // Det eleven arbetar med: metodens steg i planens ordning, med kalenderveckorna. Pass i följd med samma steg står ihop, och
   // ett lov mitt i står inte med i veckorna (kalenderveckornaFor).
   /** @type {{ steg: number | null, datum: string[] }[]} */
@@ -4243,12 +4243,13 @@ export function dokumentationsrader(info, plan, val, o) {
     rader.push({ text: `${vad}${m ? `, med avstämning mitt i insatsen ${planveckansNamn(plan, plan.veckor[m - 1]).text}` : ''} och utvärdering efter insatsen.` });
     // Avstämningens beslut och mening, som i sammanställningen, utan elevernas namn (avstamningensRad; C16).
     const avstamningen = m ? avstamningensRad(planveckansNamn(plan, plan.veckor[m - 1]).text, o.avstamning) : null;
-    if (avstamningen) rader.push({ ...avstamningen, text: utanNamn(avstamningen.text, o.elever ?? []) });
+    if (avstamningen) rader.push(avstamningen);
   }
   // De bockade passen med samma mening som sammanställningen, ur roten bockadePass (svar-rot-fable nr 1, svar-konsistens).
   if (o.passen) rader.push({ etikett: 'Pass', text: passensLage(o.passen) });
-  rader.push({ etikett: 'Metoden', text: info.adress });
-  return rader;
+  // Texten har inga namn: varje rad utom adressen går genom utanNamn, också målet som läraren har skrivit, som i
+  // sammanställningens text (Codex 2026-12-02, svar-b nr 8: målet behöll namnet här men inte där).
+  return [...rader.map((r) => ({ ...r, text: utanNamn(r.text, o.elever ?? []) })), { etikett: 'Metoden', text: info.adress }];
 }
 
 // ---------- Följ insatsen ----------

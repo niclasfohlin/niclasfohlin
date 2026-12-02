@@ -184,6 +184,15 @@ if (tsMp) {
   ska('åtgärdsprogrammet: uppföljningen och de bockade passen', dok.includes('Före insatsen, v. 44') && dok.includes('Efter insatsen, v. 51') && dok.includes('Pass: 7 av de 7 pass som har varit är bockade, och ett pass är bockat i förväg. Planen har 18 pass.') && !dok.includes('Skattning'), dok);
   // En rot för de bockade passen: texten till åtgärdsprogrammet säger samma mening som sammanställningen, och listan samma antal.
   ska('de bockade passen ur en rot: texten till åtgärdsprogrammet, sammanställningen och Dina insatser', dok.split('\n').includes(`Pass: ${s.passensLage(s.sammanstallning(plan, { gjorda: bockat }, bockatIdag))}`) && s.bockadePass(plan, bockat, bockatIdag).gjorda === 8 && s.sammanstallning(plan, { gjorda: bockat }, bockatIdag).gjorda === 8, s.passensLage(s.sammanstallning(plan, { gjorda: bockat }, bockatIdag)));
+  // Codex 2026-12-02, svar-b nr 8: målet som läraren skriver med ett namn står utan namnet i båda texterna som kopieras, och
+  // adressen står som den är.
+  {
+    const medMal = { ...val, mal: 'Bea ska kunna sammanfatta texten' };
+    const rader = s.dokumentationsrader(info, s.planera(tsMp, medMal), medMal, { minuter: 30, elever: [{ namn: 'Bea' }, { namn: 'Se' }] });
+    const malet = rader.find((r) => r.etikett === 'Mål')?.text, adressen = rader.find((r) => r.etikett === 'Metoden')?.text;
+    const iTexten = s.sammanstallningstext({ titel: ts.titel, mal: medMal.mal, uppfoljning: ts.uppfoljning.rader }, plan, s.sammanstallning(plan, { elever: [{ id: 'b1', namn: 'Bea' }] }, '2026-11-18')).split('\n').find((r) => r.startsWith('Mål:'));
+    ska('målet utan namn i texten till åtgärdsprogrammet och i sammanställningen, och adressen som den är', malet === 'En elev ska kunna sammanfatta texten.' && iTexten === `Mål: ${malet}` && adressen === info.adress, [malet, iTexten, adressen]);
+  }
   {
     const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8'), bas = readFileSync(join(rot, 'scripts/planera/baslinje.mjs'), 'utf8');
     const underlag = sidan.split('function atgardsunderlag()')[1]?.split('\nfunction ')[0] ?? '';
