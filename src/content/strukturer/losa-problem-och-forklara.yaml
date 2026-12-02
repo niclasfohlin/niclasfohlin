@@ -1,0 +1,42 @@
+# Lösa ett problem så att båda kan förklara. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Lösa ett problem så att båda kan förklara
+andra:
+  - Tänka högt i par
+syfte: Problemlösaren tänker högt, lyssnaren har svaret på ett kort och frågar, och paret är klart när båda kan förklara
+steg:
+  - Paret har *ett problem*. Den som hjälper först är lyssnare och har svaret på ett kort.
+  - Problemlösaren läser och tänker högt. Lyssnaren löser inte själv och säger ”Fortsätt prata” när det blir tyst.
+  - När problemlösaren har ett svar vänder lyssnaren kortet.
+  - Är svaren olika, frågar lyssnaren i vilket steg det blev annorlunda, och problemlösaren letar själv.
+  - När båda kan förklara lösningen byter paret roller. Sist löser var och en ett liknande problem själv.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: b7204149
+bild:
+  scen: losa-problem-och-forklara
+  alt: Två elever sitter vid ett bord, problemlösaren i grön tröja och lyssnaren i orange. Problemlösaren håller upp problemet och tänker högt. Lyssnaren löser inte själv, har svaret på ett kort och frågar varför.
+forslag:
+  - omrade: matematik
+    arskurs: F–3
+    amne: matematik
+    text: På en parkering står fyra bilar och två cyklar, och klassen i åk 2 räknar ut hur många hjul det är. Problemlösaren ritar och tänker högt, och lyssnaren säger ”Fortsätt prata” när det blir tyst. Lyssnaren har svaret 20 på sitt kort och vänder det när problemlösaren har ett svar.
+  - omrade: matematik
+    arskurs: 4–6
+    amne: matematik
+    text: Klassen i åk 6 räknar ut vad var och en betalar när tre kompisar köper två pizzor för 90 kronor styck och delar lika. Lyssnaren frågar varför när problemlösaren väljer räknesätt. På kortet står 60 kronor, och skiljer sig svaret, frågar lyssnaren i vilket steg det blev annorlunda. Sist löser var och en ett liknande problem själv.
+  - omrade: matematik
+    arskurs: 7–9
+    amne: matematik
+    text: Klassen i åk 8 räknar ut vad en tröja för 400 kronor kostar när priset först sänks med 25 % och sedan höjs med 25 %. Problemlösaren tänker högt, och lyssnaren har 375 kronor på sitt kort. Tror problemlösaren att priset blir 400 kronor igen, frågar lyssnaren vad 25 % av det nya priset är.
+  - omrade: matematik
+    arskurs: 7–9
+    amne: fysik
+    text: Klassen i åk 9 räknar ut medelhastigheten för en cyklist som cyklar 12 kilometer på 40 minuter. Problemlösaren tänker högt om enheterna, och lyssnaren frågar hur minuterna blir timmar. Paret är klart när båda kan förklara att svaret är 18 kilometer i timmen.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

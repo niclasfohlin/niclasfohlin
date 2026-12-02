@@ -1,0 +1,14 @@
+# Fråga och förklara varför: frågaren håller upp boken och frågar, förklararen svarar med egna ord, och frågaren pekar på
+# stycket i boken där något saknas.
+id: fraga-och-forklara-varfor
+skala: 80
+djup: false
+delar:
+  - figur: { namn: fragaren, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: rosa, ansikte: prata, tittar: forklararen, lutar: forklararen, nar: { V: [424, 404], H: [482, 400] } }
+  - figur: { namn: forklararen, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: bla, ansikte: tanka, tittar: bokmal, lutar: bokmal }
+  - punkt: { namn: bokmal, x: 460, y: 370 }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { hand: [fragaren, V], dx: 6, dy: -22, b: 56, h: 76, vinkel: -5, rader: 5 }
+  - papper: { hand: [fragaren, H], dx: 2, dy: -24, b: 56, h: 76, vinkel: 5, rader: 5 }
+  - bubbla: { till: fragaren, dx: -66, dy: 40, symboler: [fraga], visar: "Frågaren ställer en varför-fråga om avsnittet och har boken framför sig" }
+  - bubbla: { till: forklararen, dx: 70, dy: 40, symboler: [kvadrat, triangel], visar: "Förklararen förklarar med egna ord, och frågaren jämför med boken" }

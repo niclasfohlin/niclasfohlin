@@ -1,0 +1,14 @@
+# Skriva med en skrivhjälpare: hjälparen håller upp utkastet och läser det högt, och skribenten lyssnar med pennan i
+# handen och bestämmer vad som ändras.
+id: skriva-med-en-skrivhjalpare
+skala: 80
+djup: false
+delar:
+  - figur: { namn: hjalparen, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: orange, ansikte: prata, tittar: utkastmal, lutar: skribenten, nar: { H: [462, 394] } }
+  - figur: { namn: skribenten, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: bla, ansikte: tanka, tittar: utkastmal, lutar: utkastmal, nar: { V: [548, 410] } }
+  - punkt: { namn: utkastmal, x: 474, y: 364 }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { namn: utkastet, hand: [hjalparen, H], dx: 12, dy: -25, b: 74, h: 96, vinkel: 5, rader: 6 }
+  - penna: { hand: [skribenten, V], dx: 4, dy: -4, vinkel: 120, l: 42 }
+  - bubbla: { till: hjalparen, dx: -66, dy: 40, symboler: [bok], visar: "Hjälparen läser utkastet högt för skribenten" }
+  - bubbla: { till: skribenten, dx: 70, dy: 40, tanke: true, symboler: [penna, bock], visar: "Skribenten lyssnar och bestämmer själv vad som ändras" }

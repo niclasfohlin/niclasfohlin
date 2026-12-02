@@ -220,6 +220,26 @@
           "beslut": "Inget: båda står överst, och Lektionskortet har sin knapp i nedladdningsrutan. Omtaget 2026-11-25 (K-831) gjorde stunden till 10–30 minuter, med avsnittet Så väljer du stundens längd direkt efter tidsschemat och stödet för valet under Passets längd i Planera insatsen; var stunden syns i telefonen är oförändrat"
         }
       ]
+    },
+    "src/content/undervisningsmetoder/kamratlarande.yaml": {
+      "provad": "2026-12-02",
+      "saker": [
+        {
+          "sak": "Hjälpkortet med hjälpens trappa, på varje pars bord från första lektionen",
+          "forst": "Ett ord i Fakta på skärm 5 och i inledningens andra stycke på skärm 7, men bladet och knappen som skriver ut det på skärm 62 av 68",
+          "beslut": "Små kort efter inledningens andra stycke, som nämner hjälpkortet, på skärm 7 (src/data/bladkort.json), som riggen föreslog"
+        },
+        {
+          "sak": "Strukturkorten, de sexton korten i metoden, och strukturkortet Läsa tillsammans till första lektionen",
+          "forst": "Knappen Strukturer överst leder till hela verktyget, och metodens kort står på skärm 57",
+          "beslut": "Strukturkorten i samma ruta med metodens mening om hur läraren väljer kort, och korten sådda vid ämnesexemplen från skärm 28 (src/data/strukturer-i-metoder.json, K-840)"
+        },
+        {
+          "sak": "Parlistan, som läraren skriver ut varje gång paren sätts",
+          "forst": "Ett ord i Fakta på skärm 5, och tabellen med knappen på skärm 47",
+          "beslut": "Ett litet kort i samma ruta, som leder till tabellen och knappen"
+        }
+      ]
     }
   }
 }

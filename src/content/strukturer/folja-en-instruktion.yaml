@@ -1,0 +1,41 @@
+# Följa en instruktion. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Följa en instruktion
+andra: []
+syfte: Coachen läser ett steg högt, göraren säger vad steget betyder och gör det, och coachen jämför med instruktionen
+steg:
+  - Läraren läser början av *instruktionen* högt och tänker högt om ett svårt ord.
+  - Den som hjälper först är coach och läser ett steg högt. Göraren säger med egna ord vad hen ska göra.
+  - Säger göraren fel, pekar coachen på ordet som blev fel och väntar, och göraren säger steget igen.
+  - Göraren gör steget, och coachen jämför med instruktionen. Paret går vidare när båda är överens.
+  - När paret har gjort hela instruktionen byter de roller och gör den igen. Paret är klart när båda kan följa den utan hjälp.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: 6dd904e8
+bild:
+  scen: folja-en-instruktion
+  alt: Två elever sitter vid ett bord, coachen i ljusblå tröja och göraren i gul. Coachen håller upp instruktionen och läser ett steg. Göraren säger vad steget betyder och gör det med bitarna, och båda är överens om steget.
+forslag:
+  - omrade: lasning
+    arskurs: 4–6
+    amne: slöjd
+    text: Klassen i åk 5 ska trä symaskinen. Du läser de första stegen högt och tänker högt om spolen och trådspännaren. Coachen läser ett steg, och göraren säger vad hen ska göra innan hen gör det. Paret är klart när båda har trätt maskinen själva.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: NO
+    text: Klassen i åk 7 ska filtrera sandigt vatten efter en laborationsinstruktion. Coachen läser ett steg, och göraren säger med egna ord vad hen ska göra och varför. Coachen jämför med bilden i instruktionen. När vattnet har runnit genom filtret byter paret roller och gör om laborationen med lerigt vatten.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: hem- och konsumentkunskap
+    text: Klassen i åk 8 bakar bröd efter ett recept. Coachen läser ett steg högt, och göraren säger vad hen ska göra, som att vätskan ska vara fingervarm. Är paret inte överens om vad ett ord betyder, pratar de om det. Nästa gång byter paret roller.
+  - omrade: lasning
+    arskurs: 4–6
+    amne: teknik
+    text: Klassen i åk 4 bygger en elektrisk krets med ett batteri, två sladdar och en lampa. Coachen läser ett steg i instruktionen, och göraren säger vad hen ska koppla innan hen kopplar. Coachen jämför med bilden. När lampan lyser byter paret och bygger kretsen en gång till.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

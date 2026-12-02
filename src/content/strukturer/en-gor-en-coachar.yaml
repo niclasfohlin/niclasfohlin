@@ -1,0 +1,43 @@
+# En gör, en coachar. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: En gör, en coachar
+andra:
+  - Ömsesidig stil
+syfte: Utövaren gör momentet, och observatören tittar efter det som står på kriteriekortet och säger vad hen ser
+steg:
+  - Läraren visar momentet och ger paret *kriteriekortet* med tre saker att titta efter.
+  - Den som hjälper först är observatör. Utövaren gör momentet, och observatören tittar efter en sak i taget.
+  - Observatören säger först något som stämmer och sedan en sak att ändra, med kortets ord. Utövaren försöker igen.
+  - Läraren talar bara med observatören och frågar vad hen ser.
+  - Efter tio försök byter paret roller.
+  - Sist säger paret vad som hjälpte, och var och en visar momentet för läraren.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: f47e8807
+bild:
+  scen: en-gor-en-coachar
+  alt: Två elever och en lärare står bredvid varandra. Utövaren, i orange tröja, kastar en boll. Observatören, i grön tröja, håller upp ett kort med en bock och har en bock i pratbubblan. Läraren, i lila tröja, står vid observatören och frågar, med ett frågetecken i pratbubblan.
+forslag:
+  - omrade: amnen
+    arskurs: 7–9
+    amne: idrott och hälsa
+    text: "Klassen i åk 8 övar skott i basket. Kriteriekortet har tre saker: fötterna i axelbredd, armbågen under bollen och armen som följer med efter skottet. Observatören tittar efter en sak i taget och säger först det som stämmer. Efter tio skott byter paret."
+  - omrade: amnen
+    arskurs: 4–6
+    amne: musik
+    text: Klassen i åk 6 övar ackordet e-moll på gitarr. Kriteriekortet visar fingrarnas plats och säger att tummen ska vara bakom halsen och att alla sex strängarna ska höras. Observatören lyssnar efter strängarna, säger först det som stämmer och sedan vilken sträng som inte hörs. Efter fem försök byter paret roller.
+  - omrade: amnen
+    arskurs: F–3
+    amne: idrott och hälsa
+    text: Klassen i åk 2 övar att kasta en boll överhand. Kriteriekortet visar steget fram med motsatt fot, armen bakåt och blicken mot målet. Observatören säger vad som stämmer och sedan en sak att ändra. Efter tio kast byter paret.
+  - omrade: amnen
+    arskurs: 4–6
+    amne: slöjd
+    text: "Klassen i åk 5 övar att såga rakt med en fogsvans. Kriteriekortet har tre saker: pekfingret längs handtaget, långa drag och blicken på strecket. Observatören säger först det som stämmer med kortet och sedan en sak att ändra. Efter ett sågsnitt byter paret roller."
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

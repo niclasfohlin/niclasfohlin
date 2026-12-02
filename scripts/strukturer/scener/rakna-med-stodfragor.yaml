@@ -1,0 +1,14 @@
+# Räkna med stödfrågor: coachen håller upp facit och ställer en stödfråga, och spelaren svarar och skriver steget på
+# sitt blad.
+id: rakna-med-stodfragor
+skala: 80
+djup: false
+delar:
+  - figur: { namn: coachen, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: lila, ansikte: prata, tittar: spelaren, lutar: spelaren, nar: { V: [424, 394] } }
+  - figur: { namn: spelaren, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: gul, ansikte: skriva, tittar: bladet, lutar: bladet, nar: { V: [538, 418] }, armarEfter: bladet }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { hand: [coachen, V], dx: 8, dy: -28, b: 66, h: 84, vinkel: -5, rader: 4, symbol: bock, symbolStorlek: 0.2, symbolPlats: [0.28, -0.32] }
+  - papper: { namn: bladet, x: 534, y: 426, b: 96, h: 56, vinkel: 4, rader: 3, symbol: fraga }
+  - penna: { x: 542, y: 422, vinkel: 150, l: 40 }
+  - bubbla: { till: coachen, dx: -66, dy: 40, symboler: [fraga], visar: "Coachen ställer en stödfråga och har facit framför sig" }
+  - bubbla: { till: spelaren, dx: 70, dy: 40, tanke: true, symboler: [triangel], visar: "Spelaren svarar och skriver steget" }

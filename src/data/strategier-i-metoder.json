@@ -304,5 +304,49 @@
         "om": "När uppdraget förklarar ämnet för mottagaren"
       }
     ]
+  },
+  "kamratlarande": {
+    "text": "Fyra strategier för lärande finns redan i kamratlärandet. Förklara stegen finns i rundorna, där den som övar säger hur hen tänker och varför, ”Jag tänker … därför att …”, och sedan löser var och en en ny uppgift i Själv. Lär ut till någon finns i varianten en egen del var, där var och en har lärt sig sin del lektionen före och lär ut den till kamraten, som frågar. Plocka fram finns i kortet Förhöra varandra inför provet, där kamraten svarar ur minnet och sedan ser svaret på baksidan. Fråga varför finns i kortet Fråga och förklara varför, där frågaren frågar varför och förklararen svarar med egna ord.",
+    "strategier": [
+      "forklara-stegen",
+      "lar-ut-till-nagon",
+      "plocka-fram",
+      "fraga-varfor"
+    ],
+    "skal": "Den som övar tänker högt och säger varför i varje runda, varianten en egen del var låter båda lära ut sin del, och två av metodens strukturkort är att plocka fram ur minnet och att fråga varför. Riggen prövade strategierna mot metodens text 2026-12-02 (out/kamratlarande/TILL-SAJTEN.md, punkt 9) och strök Pröva dig själv, Avlasta minnet och Jämför två.",
+    "platser": [
+      {
+        "efter": "steg 2",
+        "delar": [
+          "forklara-stegen"
+        ],
+        "slag": "form",
+        "om": "Den som övar säger varför"
+      },
+      {
+        "efter": "steg 2",
+        "delar": [
+          "lar-ut-till-nagon"
+        ],
+        "slag": "form",
+        "om": "En egen del var: båda lär ut"
+      },
+      {
+        "efter": "steg 2",
+        "delar": [
+          "plocka-fram"
+        ],
+        "slag": "forslag",
+        "om": "Kortet Förhöra varandra inför provet"
+      },
+      {
+        "efter": "steg 2",
+        "delar": [
+          "fraga-varfor"
+        ],
+        "slag": "forslag",
+        "om": "Kortet Fråga och förklara varför"
+      }
+    ]
   }
 }

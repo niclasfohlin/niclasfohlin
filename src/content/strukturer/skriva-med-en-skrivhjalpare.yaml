@@ -1,0 +1,43 @@
+# Skriva med en skrivhjälpare. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Skriva med en skrivhjälpare
+andra:
+  - Paired writing
+syfte: Skribenten skriver, och hjälparen frågar, läser utkastet högt och föreslår, men skribenten bestämmer
+steg:
+  - Paret har *skrivuppgiften och textens mål*. Den som hjälper först är hjälpare.
+  - Hjälparen frågar vem, vad, var, när, varför och hur, och skribenten skriver stödord.
+  - Skribenten skriver utkastet. Fastnar hen en stund, ställer hjälparen en fråga.
+  - Hjälparen läser utkastet högt, och skribenten lyssnar efter det som inte låter rätt.
+  - Paret går igenom innehållet, ordvalet och stavningen, och skribenten bestämmer och skriver rent.
+  - Båda skriver under texten. Nästa gång byter paret roller.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: e9c56b02
+bild:
+  scen: skriva-med-en-skrivhjalpare
+  alt: Två elever sitter vid ett bord, hjälparen i orange tröja och skribenten i blå. Hjälparen håller upp utkastet och läser det högt, och skribenten lyssnar med pennan i handen och bestämmer vad som ändras.
+forslag:
+  - omrade: skrivning
+    arskurs: 4–6
+    amne: svenska
+    text: Klassen i åk 4 skriver en berättelse om ett äventyr. Hjälparen frågar vem, var, när och vad som går fel, och skribenten skriver stödord. När skribenten har fastnat en stund frågar hjälparen hur berättelsen kan börja, och föreslår en början först om skribenten inte kommer vidare. Hjälparen läser utkastet högt, och skribenten bestämmer vad hen ändrar.
+  - omrade: skrivning
+    arskurs: 7–9
+    amne: engelska
+    text: Klassen i åk 7 skriver ett mejl på engelska till en vänskola. Hjälparen frågar vad skribenten vill berätta och läser sedan utkastet högt. Paret går igenom innehållet först och verbformerna sist. Skribenten bestämmer och skriver rent.
+  - omrade: skrivning
+    arskurs: 4–6
+    amne: NO
+    text: Klassen i åk 6 skriver en rapport om en undersökning av vad som löser sig i vatten. Hjälparen frågar skribenten vad de gjorde i undersökningen, vad som hände och varför. Skribenten skriver, och hjälparen läser rapporten högt och frågar om något saknas. Nästa rapport skriver den andra.
+  - omrade: skrivning
+    arskurs: 7–9
+    amne: svenska
+    text: Klassen i åk 9 skriver en insändare. Hjälparen frågar efter åsikten, argumenten och ett motargument, och läser sedan utkastet högt. Paret går igenom texten tre gånger, först för innehållet, sedan för ordvalet och sist för stavningen. Båda skriver sitt namn under texten.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

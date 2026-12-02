@@ -1,0 +1,14 @@
+# Gå igenom läxan i par: förklararen pekar i sitt häfte och säger hur hen tänkte, och kontrollanten håller upp facit
+# och jämför.
+id: ga-igenom-laxan-i-par
+skala: 80
+djup: false
+delar:
+  - figur: { namn: forklararen, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: gul, ansikte: prata, tittar: kontrollanten, lutar: haftet, pekar: [440, 418], armarEfter: haftet }
+  - figur: { namn: kontrollanten, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: lila, ansikte: glad, tittar: haftet, lutar: haftet, nar: { V: [532, 386] } }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { namn: haftet, x: 436, y: 426, b: 90, h: 54, vinkel: -4, rader: 3 }
+  - papper: { x: 600, y: 430, b: 84, h: 50, vinkel: 5, rader: 3 }
+  - kort: { hand: [kontrollanten, V], dx: -6, dy: -18, b: 50, h: 62, vinkel: 6, farg: '#ffffff', symbol: bock }
+  - bubbla: { till: forklararen, dx: -66, dy: 40, symboler: [triangel], visar: "Förklararen säger hur hen löste uppgiften" }
+  - bubbla: { till: kontrollanten, dx: 70, dy: 40, tanke: true, symboler: [triangel, bock], visar: "Kontrollanten jämför med sin egen lösning och med facit" }

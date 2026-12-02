@@ -1,0 +1,42 @@
+# Skriva ord och meningar tillsammans. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Skriva ord och meningar tillsammans
+andra:
+  - Parskrivning
+syfte: Ljudaren säger ordet ljud för ljud, skrivaren skriver, och vid fel hjälper ljudaren med bokstavskartan
+steg:
+  - Paret har *papper, penna och bokstavskartan*. Den som hjälper först är ljudare.
+  - Paret hittar på en kort mening med ljudenliga ord.
+  - Ljudaren säger ett ord ljud för ljud, och skrivaren skriver en bokstav för varje ljud.
+  - Vid fel väntar ljudaren och säger ljudet igen. Behövs det, pekar hen i kartan. Efter varje ord byter de roller.
+  - Sist läser paret meningen med fingret under orden och berömmer varandra.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: 459b917c
+bild:
+  scen: skriva-ord-tillsammans
+  alt: Två elever sitter vid ett bord, ljudaren i lila tröja och skrivaren i gul. Ljudaren håller upp bokstavskartan och pekar på bokstaven för ljudet, och skrivaren skriver bokstaven på papperet.
+forslag:
+  - omrade: skrivning
+    arskurs: F–3
+    amne: svenska
+    text: Klassen i åk 1 har varit i skogen och skriver en mening om utflykten. Ljudaren säger räv ljud för ljud, r-ä-v, och skrivaren skriver en bokstav för varje ljud. När skrivaren inte hittar en bokstav väntar ljudaren, säger ljudet igen och pekar sist i bokstavskartan. Sist läser paret meningen med fingret under orden.
+  - omrade: skrivning
+    arskurs: F–3
+    amne: svenska
+    text: Åk 3 besöker förskoleklassen, och varje barn har ritat en sagofigur. Trean är ljudare och säger orden i barnets mening ljud för ljud, och barnet är skrivare och har kartan framför sig. Sist läser de meningen tillsammans och sätter upp den bredvid teckningen. Vid nästa besök skriver de en mening om vad som händer figuren.
+  - omrade: matematik
+    arskurs: F–3
+    amne: matematik
+    text: Klassen i åk 2 skriver en räknehändelse till 8 − 3. Paret hittar på en händelse, som ”Vi har 8 bär. Vi äter 3.” Ljudaren säger orden ljud för ljud, och skrivaren skriver. Sist läser paret händelsen och räknar ut svaret tillsammans.
+  - omrade: skrivning
+    arskurs: F–3
+    amne: svenska som andraspråk
+    text: Elever som är nya i svenska skriver meningar om sin skoldag, som ”Vi har rast”. Den som säger orden säkrast börjar som ljudare. Vid ett svårt ord säger ljudaren det långsamt, och skrivaren lyssnar efter första ljudet. Paret läser meningen högt och berömmer varandra.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

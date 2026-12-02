@@ -1,0 +1,43 @@
+# Läsa med en yngre kamrat. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Läsa med en yngre kamrat
+andra:
+  - Paired reading
+  - Läsmentor
+syfte: En äldre och en yngre läser i kör, och när den yngre vill läsa själv tystnar den äldre och hjälper vid fel
+steg:
+  - Den yngre väljer *en bok*, gärna lite för svår att läsa själv. Paret läser i kör i den yngres takt.
+  - Den yngre knackar i bordet som tecken på att hen vill läsa själv, och den äldre tystnar.
+  - Vid fel väntar den äldre och pekar på ordet, och säger det om det behövs. Den yngre säger efter, och paret läser i kör igen.
+  - Efter några sidor pratar paret om bilderna och det som har hänt.
+  - Sist läser den yngre en sida själv. Den äldre berömmer och skriver i *läsloggen* vad den yngre klarade.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: dcca77e6
+bild:
+  scen: lasa-med-en-yngre
+  alt: En äldre elev i ljusblå tröja och en yngre i orange sitter vid ett bord med en öppen bok mellan sig. Små streck vid bordskanten visar att den yngre har knackat. Den yngre läser, med en bok i pratbubblan, och den äldre är tyst och lyssnar, med en hand i tankebubblan.
+forslag:
+  - omrade: lasning
+    arskurs: F–3
+    amne: svenska
+    text: Åk 4 läser med åk 2 två gånger i veckan under sex veckor. Tvåan väljer en bok ur lådan med böcker som är lite svåra, och paret läser i kör tills tvåan knackar i bordet. Vid fel väntar fyran och pekar på ordet, och säger det först när tvåan inte hittar det. Sedan läser paret i kör igen. Sist läser tvåan en sida utan hjälp, och fyran säger vad tvåan gjorde bra och skriver i läsloggen vad tvåan klarade.
+  - omrade: lasning
+    arskurs: 4–6
+    amne: svenska
+    text: Åk 6 läser med åk 4 två gånger i veckan under sex veckor. Före första mötet har sexorna övat i sin klass att vänta vid fel och att tystna när den yngre knackar, och fyrorna har övat att knacka med sin lärare. Fyran väljer bok, och paret läser i kör tills fyran knackar. Varje träff slutar med att paret pratar om det som hände i boken.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: engelska
+    text: Åk 9 läser med åk 7 i engelska två gånger i veckan. Sjuan väljer en bok på engelska, gärna lite svårare än det hen läser själv, och paret läser i kör tills sjuan knackar. Vid fel väntar nian och pekar på ordet, säger det först när sjuan inte hittar det och låter sjuan säga efter. Nian skriver i läsloggen vilka ord sjuan övade på.
+  - omrade: socialt
+    arskurs: 4–6
+    amne: mentorstid
+    text: Åk 6 och åk 4 träffas första gången innan de läser tillsammans. Sexorna har förberett tre frågor till sin yngre kamrat, och paren pratar i fem minuter. Sedan visar sexan lådan med böcker, och fyran väljer den bok de börjar med nästa gång. Sist övar paret att fyran knackar i bordet och att sexan då tystnar.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

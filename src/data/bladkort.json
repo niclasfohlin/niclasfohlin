@@ -44,5 +44,9 @@
   "vardeskapande-larande": {
     "stycket": "Fem former av värde",
     "saker": ["Affischen Fem former av värde", "Affischen De värdeskapande frågorna", "Reflektionskortet"]
+  },
+  "kamratlarande": {
+    "stycket": "hjälpkortet",
+    "saker": ["Hjälpkortet", { "namn": "Strukturkorten", "mening": "Fråga dig först" }, "Parlistan"]
   }
 }

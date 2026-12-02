@@ -1,0 +1,16 @@
+# Förhöra varandra inför provet: förhöraren håller upp kortet med frågan och har svaret på baksidan, klockan går, och
+# kamraten svarar.
+id: forhora-varandra-infor-provet
+skala: 80
+djup: false
+delar:
+  - klocka: { x: 482, y: 214, r: 44, tid: 0.4 }
+  - figur: { namn: forhoraren, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: bla, ansikte: glad, tittar: kamraten, lutar: kamraten, nar: { H: [470, 372] } }
+  - kort: { hand: [forhoraren, H], dx: 14, dy: -18, b: 52, h: 64, vinkel: 6, farg: '#f3dc8e', symbol: fraga }
+  - figur: { namn: kamraten, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: rosa, ansikte: prata, tittar: forhoraren, lutar: forhoraren, nar: { V: [546, 420] }, armarEfter: svaren }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { namn: svaren, x: 548, y: 428, b: 88, h: 52, vinkel: 4, rader: 3 }
+  - kort: { x: 384, y: 430, b: 44, h: 32, vinkel: -4, farg: '#f3dc8e' }
+  - kort: { x: 386, y: 425, b: 44, h: 32, vinkel: 2, farg: '#f3dc8e' }
+  - bubbla: { till: kamraten, dx: 70, dy: 40, symboler: [triangel], visar: "Kamraten svarar på frågan på kortet" }
+  - bubbla: { till: forhoraren, dx: -66, dy: 40, tanke: true, symboler: [triangel, bock], visar: "Förhöraren har svaret på baksidan och ser om det stämmer" }

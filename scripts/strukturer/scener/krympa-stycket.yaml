@@ -1,0 +1,14 @@
+# Krympa stycket: läsaren har läst stycket och säger det viktigaste med få ord, och coachen håller upp ett litet kort
+# och kontrollerar mot texten.
+id: krympa-stycket
+skala: 80
+djup: false
+delar:
+  - figur: { namn: lasaren, x: 380, y: 446, stallning: sitta, utanBen: true, trojan: rod, ansikte: prata, tittar: coachen, lutar: coachen, nar: { H: [446, 406] } }
+  - figur: { namn: coachen, x: 590, y: 450, stallning: sitta, utanBen: true, trojan: turkos, ansikte: glad, tittar: textmal, lutar: textmal, nar: { V: [530, 386] } }
+  - punkt: { namn: textmal, x: 456, y: 376 }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { namn: texten, hand: [lasaren, H], dx: 10, dy: -24, b: 70, h: 96, vinkel: -4, rader: 7 }
+  - kort: { hand: [coachen, V], dx: -6, dy: -15, b: 50, h: 30, vinkel: 6, farg: '#f3dc8e' }
+  - bubbla: { till: lasaren, dx: -66, dy: 40, symboler: [kvadrat], visar: "Läsaren säger det viktigaste i stycket med högst tio ord" }
+  - bubbla: { till: coachen, dx: 70, dy: 40, tanke: true, symboler: [kvadrat, bock], visar: "Coachen jämför med texten och ser att det viktigaste är med" }

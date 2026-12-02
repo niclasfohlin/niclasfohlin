@@ -1,0 +1,43 @@
+# Fråga och förklara varför. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Fråga och förklara varför
+andra:
+  - Frågor i par
+syfte: Frågaren ställer en fråga om avsnittet, förklararen svarar med egna ord, och frågaren jämför med boken
+steg:
+  - Paret har *ett avsnitt i boken* och frågestarter, som ”Förklara varför …” och ”Vad händer om …?”
+  - Den som hjälper först är frågare och ställer en fråga med en frågestart.
+  - Förklararen svarar med egna ord, och frågaren jämför svaret med boken.
+  - Saknas något, pekar frågaren i boken och väntar. Förklararen läser och förklarar igen.
+  - Vid nästa fråga byter paret roller.
+  - Sist skriver var och en själv en förklaring till en ny fråga.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: a9b1d5e9
+bild:
+  scen: fraga-och-forklara-varfor
+  alt: Två elever sitter vid ett bord, frågaren i rosa tröja och förklararen i blå. Frågaren håller upp boken och frågar, och förklararen svarar med egna ord. Frågaren pekar på stycket i boken där något saknas.
+forslag:
+  - omrade: lasning
+    arskurs: 4–6
+    amne: SO
+    text: Klassen i åk 5 har läst om livet i en by under medeltiden. Frågaren frågar varför de flesta människor bodde på landet, och förklararen svarar. Frågaren jämför med boken och pekar på stycket när något saknas. Sist skriver var och en en förklaring till varför byn behövde en smedja.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: NO
+    text: Klassen i åk 8 har läst om fotosyntesen. Frågaren frågar vad som händer om växten inte får något ljus, och förklararen svarar med egna ord. Frågaren pekar på stycket om ljuset när något saknas, och förklararen läser och förklarar igen. Vid nästa fråga byter paret roller.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: samhällskunskap
+    text: Klassen i åk 9 har läst om riksdagen och regeringen. Frågaren frågar hur riksdagen hänger ihop med regeringen, och förklararen svarar. Frågaren jämför med boken, pekar på stycket där svaret står och väntar medan förklararen läser det igen. Sist skriver var och en en förklaring till varför regeringen behöver riksdagens stöd.
+  - omrade: lasning
+    arskurs: 4–6
+    amne: teknik
+    text: Klassen i åk 6 har läst om hur broar bär. Frågaren frågar varför trianglar gör en bro stark, och förklararen svarar. Frågaren jämför med bilderna i boken. Sedan byter paret roller, och frågaren börjar nästa fråga med ”Vad händer om …?”
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

@@ -35,5 +35,9 @@
  "vardeskapande-larande": {
   "skal": "Tabellens första steg är valet av ämnesinnehåll, före mottagaren: 'Välj det klassen ska lära sig ur kursplanen, och fråga för vem den kunskapen kan vara värdefull i dag.'",
   "platser": [{ "efter": "tabell: Så bygger du ett värdeskapande uppdrag", "delar": ["innehall"] }]
+ },
+ "kamratlarande": {
+  "skal": "I Genomgången går läraren igenom dagens innehåll, och läraren väljer själv innehållet: 'Gå igenom dagens innehåll och tänk högt, så att eleverna hör vad som ligger bakom svaret.' (steg 1), och grundregeln 'Du väljer själv ämnet, innehållet, strukturkortet …'. Riggens prövning 2026-12-02 (out/kamratlarande/TILL-SAJTEN.md, avsnitt 3): checklistans innehåll klassen kan gäller träningen i första lektionen och inte valet av innehåll för sitt värde.",
+  "platser": [{ "efter": "steg 1", "delar": ["innehall"], "om": "Genomgången" }]
  }
 }

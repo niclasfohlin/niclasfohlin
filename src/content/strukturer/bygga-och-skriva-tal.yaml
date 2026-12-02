@@ -1,0 +1,42 @@
+# Bygga och skriva tal. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Bygga och skriva tal
+andra:
+  - Turas om i matematik
+syfte: Byggaren visar uppgiften med konkret material och förklarar, och kontrollanten skriver uträkningen och jämför med facit
+steg:
+  - Paret har *konkret material, en miniwhiteboard och uppgiftsbladet* med facit på baksidan.
+  - Den som hjälper först är kontrollant och läser uppgiften. Byggaren bygger och tänker högt, och kontrollanten frågar men bygger inte.
+  - Kontrollanten skriver uträkningen, och paret jämför med facit.
+  - Stämmer det inte, pekar kontrollanten på steget och väntar, och byggaren bygger om.
+  - Vid nästa uppgift byter paret roller. Sist räknar var och en en uppgift själv.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: 0b3e14c8
+bild:
+  scen: bygga-och-skriva-tal
+  alt: Två elever sitter vid ett bord, byggaren i röd tröja och kontrollanten i ljusblå. Byggaren lägger talet med tiotalsstavar och entalskuber och förklarar hur hen tänker. Kontrollanten håller upp en miniwhiteboard med uträkningen och jämför med facit.
+forslag:
+  - omrade: matematik
+    arskurs: F–3
+    amne: matematik
+    text: Klassen i åk 2 adderar tvåsiffriga tal, som 34 + 25. Byggaren lägger tre tiotalsstavar och fyra entalskuber och sedan två tiotalsstavar och fem entalskuber, och säger hur hen tänker. Kontrollanten skriver 30 + 20 = 50, 4 + 5 = 9 och sist 50 + 9 = 59. Paret jämför med facit och byter.
+  - omrade: matematik
+    arskurs: F–3
+    amne: matematik
+    text: Klassen i åk 3 övar multiplikation, som 4 · 6. Byggaren lägger fyra rader med sex brickor och säger att det är fyra rader med sex i varje. Kontrollanten skriver 4 · 6 = 24 och jämför med facit. Vid nästa uppgift byter de.
+  - omrade: matematik
+    arskurs: 4–6
+    amne: matematik
+    text: Klassen i åk 5 adderar bråk med bråkstavar, som en halv plus en fjärdedel. Byggaren lägger en halv och en fjärdedel bredvid staven för en hel och visar att en halv är två fjärdedelar. Kontrollanten skriver 1/2 + 1/4 = 2/4 + 1/4 = 3/4. Paret jämför med facit och byter roller.
+  - omrade: matematik
+    arskurs: 7–9
+    amne: matematik
+    text: Klassen i åk 7 löser ekvationer med muggar och kulor, som x + 3 = 7. Byggaren lägger en mugg och tre kulor på ena sidan av likhetstecknet och sju kulor på andra sidan, och tar bort tre kulor från båda sidorna. Kontrollanten skriver varje steg som en ekvation. Paret jämför med facit och byter.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

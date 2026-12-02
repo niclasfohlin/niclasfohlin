@@ -1,0 +1,15 @@
+# Läsa med en yngre kamrat: en äldre och en yngre läser i samma bok, och den yngre knackar i bordet när hen vill läsa
+# själv, medan den äldre tystnar och lyssnar.
+id: lasa-med-en-yngre
+skala: 80
+djup: false
+delar:
+  - figur: { namn: aldre, x: 384, y: 446, stallning: sitta, utanBen: true, storlek: 1.12, trojan: ljusbla, ansikte: glad, tittar: boken, lutar: yngre, nar: { H: [470, 400] } }
+  - figur: { namn: yngre, x: 590, y: 456, stallning: sitta, utanBen: true, storlek: 0.84, trojan: orange, ansikte: prata, tittar: boken, lutar: boken, nar: { V: [520, 404], H: [640, 452] } }
+  - bord: { x: 290, y: 482, b: 390, d: 100, h: 55, snett: 20 }
+  - papper: { hand: [aldre, H], dx: 6, dy: -21, b: 54, h: 74, vinkel: -5, rader: 4 }
+  - papper: { hand: [yngre, V], dx: 2, dy: -21, b: 54, h: 74, vinkel: 5, rader: 4 }
+  - punkt: { namn: boken, x: 496, y: 378 }
+  - rorelse: { x: 648, y: 430, riktning: 90, langd: 16, antal: 3 }
+  - bubbla: { till: yngre, dx: 72, dy: 36, symboler: [bok], visar: "Den yngre knackar i bordet och läser själv" }
+  - bubbla: { till: aldre, dx: -70, dy: 40, tanke: true, symboler: [hand], visar: "Den äldre tystnar och lyssnar, och hjälper först vid fel" }

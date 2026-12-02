@@ -1,47 +1,52 @@
 {
   "explicit-undervisning": {
-    "kalla": "47ea026f3234d6dd",
+    "kalla": "288922dc8450084b",
     "pdf": "835248483592b170",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "kooperativt-larande": {
-    "kalla": "c43343242ee2c43d",
+    "kalla": "015607b47cb2e868",
     "pdf": "1b9568aed9ebefdf",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "formativ-bedomning": {
-    "kalla": "7135f90d5930b273",
+    "kalla": "915d88fa1737ddf7",
     "pdf": "3a4a2f10bb6330eb",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "testbaserat-larande": {
-    "kalla": "8f5982b7212184cd",
+    "kalla": "3430d39a627cd097",
     "pdf": "2c835b14a079965d",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "larande-pa-kognitionsvetenskaplig-grund": {
-    "kalla": "c098ae272cf4c0a0",
+    "kalla": "f6c6dd6e0cba5bee",
     "pdf": "05be816bd99ccf64",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "reciprok-undervisning": {
-    "kalla": "d36ca964eb82874e",
+    "kalla": "3c51ba002d7e5e10",
     "pdf": "3092941f10e03da3",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "skriva-for-att-lara": {
-    "kalla": "ddd36ad8a104b34d",
+    "kalla": "8b551850ba671cdd",
     "pdf": "e6a58fee89cf5ade",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "tankande-klassrum": {
-    "kalla": "a2d3a3b46a8be8d1",
+    "kalla": "20dc393a4bfe48cf",
     "pdf": "52e70cf2cb18ce01",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
   },
   "vardeskapande-larande": {
-    "kalla": "6bdae3dec8f2d290",
+    "kalla": "5c4ac437e4a38cb3",
     "pdf": "d31f9a828d7793c8",
-    "datum": "2026-11-23"
+    "datum": "2026-12-02"
+  },
+  "kamratlarande": {
+    "kalla": "49cf42067d0f3645",
+    "pdf": "fb3559ee1f9eba0a",
+    "datum": "2026-12-02"
   }
 }

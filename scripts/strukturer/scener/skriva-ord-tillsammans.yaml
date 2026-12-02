@@ -1,0 +1,14 @@
+# Skriva ord och meningar tillsammans: ljudaren håller upp bokstavskartan och pekar på bokstaven för ljudet, och
+# skrivaren skriver bokstaven på papperet.
+id: skriva-ord-tillsammans
+skala: 82
+djup: false
+delar:
+  - figur: { namn: ljudaren, x: 380, y: 452, stallning: sitta, utanBen: true, storlek: 0.9, trojan: lila, ansikte: prata, tittar: skrivaren, lutar: skrivaren, nar: { V: [424, 394], H: [470, 384] } }
+  - figur: { namn: skrivaren, x: 592, y: 456, stallning: sitta, utanBen: true, storlek: 0.88, trojan: gul, ansikte: skriva, tittar: papperet, lutar: papperet, nar: { V: [548, 420] }, armarEfter: papperet }
+  - bord: { x: 292, y: 484, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { namn: kartan, hand: [ljudaren, V], dx: 22, dy: -32, b: 100, h: 82, vinkel: -3, rutnat: [6, 4] }
+  - papper: { namn: papperet, x: 552, y: 428, b: 90, h: 50, vinkel: 4, rader: 2 }
+  - penna: { x: 556, y: 424, vinkel: 150, l: 40 }
+  - bubbla: { till: ljudaren, dx: -64, dy: 40, symboler: [cirkel], visar: "Ljudaren säger ljudet och pekar på bokstaven i kartan" }
+  - bubbla: { till: skrivaren, dx: 66, dy: 40, symboler: [cirkel, penna], visar: "Skrivaren tar upp ljudet och skriver bokstaven" }

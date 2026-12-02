@@ -1,0 +1,44 @@
+# Läsa tillsammans. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Läsa tillsammans
+andra:
+  - Parläsning
+  - Partner reading
+syfte: Läsaren läser högt, lyssnaren har texten framför sig och hjälper vid fel, och sedan läser lyssnaren samma stycke
+steg:
+  - Paret har *samma text* med streck efter varje stycke. Den som läser säkrare börjar som läsare.
+  - Läsaren läser ett stycke högt, och lyssnaren följer med fingret.
+  - Vid fel väntar lyssnaren och pekar på ordet. Räcker det inte, säger hen ordet, och läsaren läser om meningen.
+  - Lyssnaren frågar vad som hände och varför. Läsaren svarar ”Jag tänker … därför att …”.
+  - Svarar läsaren fel, pekar lyssnaren i texten och väntar. Sedan byter de, och den som lyssnade läser samma stycke.
+  - Sist berömmer de varandra och tackar.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: c6ff272c
+bild:
+  scen: lasa-tillsammans
+  alt: Två elever sitter vid ett bord, läsaren i gul tröja och lyssnaren i lila. Läsaren håller upp texten och läser högt. Lyssnaren lutar sig in, pekar på ordet där det blev fel och väntar, så att läsaren hinner rätta sig själv. Läsaren läser om ordet.
+forslag:
+  - omrade: lasning
+    arskurs: F–3
+    amne: svenska
+    text: Klassen i åk 2 läser kapitel två i en kapitelbok som alla har börjat på. Du sätter ett streck efter varje stycke, och den som läser säkrare börjar. Lyssnaren väntar och pekar vid fel och säger ordet först när läsaren inte rättar sig själv. Efter varje stycke berättar läsaren vad som hände. Sedan byter paret, och den som lyssnade läser samma stycke och berättar också vad som hände.
+  - omrade: lasning
+    arskurs: 4–6
+    amne: SO
+    text: Klassen i åk 5 läser ett uppslag om vikingatidens handel i SO-boken. Du förklarar orden handelsväg, silvermynt och våg innan paren börjar. Båda i paret läser varje stycke, en i taget, och den som lyssnar frågar sedan vad stycket handlade om. Sist svarar paret tillsammans på frågan varför Birka blev en viktig handelsplats.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: engelska
+    text: Klassen i åk 8 läser en kort novell på engelska. Lyssnaren har novellens ordlista bredvid sig. Vid fel väntar lyssnaren, pekar på ordet och säger det först när läsaren inte kommer på det. Efter varje stycke berättar läsaren på engelska vad som hände, och paret byter. Sist skriver var och en tre meningar om novellen.
+  - omrade: lasning
+    arskurs: 4–6
+    amne: NO
+    text: Klassen i åk 6 läser en text om blodomloppet. Innan paren börjar förklarar du orden artär, ven och kapillär. Läsaren läser ett stycke, lyssnaren hjälper vid fel och frågar vad stycket handlade om, och sedan byter de. Sist ritar paret blodets väg tillsammans.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

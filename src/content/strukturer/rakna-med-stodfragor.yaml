@@ -1,0 +1,42 @@
+# Räkna med stödfrågor. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Räkna med stödfrågor
+andra:
+  - Coach och spelare
+syfte: Coachen ställer stödfrågorna och jämför med facit, och sedan ställer spelaren frågorna till sig själv
+steg:
+  - Paret har *uppgiftsbladet* med ett stopptecken och *stödfrågorna*. Den som hjälper först är coach och har *facit*.
+  - Coachen ställer en fråga i taget. Spelaren svarar och skriver, och coachen jämför med facit.
+  - Vid fel pekar coachen på steget och väntar, ger en ledtråd och visar sedan hur, om det behövs. Spelaren gör om.
+  - På nästa uppgift ställer spelaren frågorna högt själv, och coachen bara lyssnar.
+  - Vid stopptecknet byter paret roller. Sist räknar var och en några uppgifter själv.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: 7fa3b646
+bild:
+  scen: rakna-med-stodfragor
+  alt: Två elever sitter vid ett bord, coachen i lila tröja och spelaren i gul. Coachen håller upp facit och ställer en stödfråga, och spelaren svarar och skriver steget på sitt blad.
+forslag:
+  - omrade: matematik
+    arskurs: F–3
+    amne: matematik
+    text: Klassen i åk 3 övar subtraktion med växling, som 52 − 27. Stödfrågorna är ”Räcker entalen?”, ”Hur växlar du?” och ”Hur många ental blir det?” Coachen ställer frågorna och jämför varje steg med facit. På nästa uppgift ställer spelaren frågorna högt till sig själv.
+  - omrade: matematik
+    arskurs: 4–6
+    amne: matematik
+    text: Klassen i åk 5 adderar bråk med samma nämnare, som 2/7 + 3/7. Stödfrågorna är ”Är nämnarna lika?” och ”Vad blir täljarna tillsammans?” Coachen jämför med facit. Vid fel väntar coachen och pekar på nämnaren, och visar hur steget ska vara först när det inte räcker. Vid stopptecknet byter paret.
+  - omrade: matematik
+    arskurs: 7–9
+    amne: matematik
+    text: Klassen i åk 8 räknar procent, som 15 % av 240 kronor. Stödfrågorna är ”Vad är 1 %?”, ”Hur många procent ska du ta?” och ”Vad blir svaret?” Coachen jämför med facit, där det står 2,40 kronor, 15 · 2,40 kronor och 36 kronor. Sist räknar var och en tre uppgifter själv.
+  - omrade: matematik
+    arskurs: 4–6
+    amne: matematik
+    text: Klassen i åk 6 räknar ut arean av trianglar. Stödfrågorna är ”Vilken är basen?”, ”Vilken är höjden?” och ”Vad blir basen gånger höjden delat med två?” Coachen pekar på steget som inte stämmer och väntar. Vid stopptecknet byter paret roller.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

@@ -108,5 +108,77 @@
         "om": "Pitchen i valet, där grupperna pitchar för varandra"
       }
     ]
+  },
+  "kamratlarande": {
+    "skal": "Niclas 2026-12-02: \"Tonvikt är ju att samla de specifika för Kamratlärande på väl valda ställen. Ex 6 där som passar, 4 för som passar, 2 här. Och att de alla har sådana där småkort\", \"Alla 16 kort ska finnas på minst ett ställe i metodens text\" och \"Sedan kan du sådda väl valda parstrukturer också för de passar.\" Metodens sexton kort står vid ämnesexemplen, i det ämne de är gjorda för: läsning vid huvudexemplet i svenska, skrivning vid exemplet i åk 1, matematik vid bråken, SO och NO vid historien och slöjden vid instruktionen. Tre parstrukturer ur kooperativt lärande, där den ena gör eller tänker högt och den andra stöttar och rollerna byts, står som förslag vid kärnans Två roller och hjälpens trappa, som säger att jämbördiga par turas om.",
+    "platser": [
+      {
+        "efter": "exempel: lasning",
+        "delar": [
+          "lasa-tillsammans",
+          "fraga-och-forklara-varfor",
+          "krympa-stycket",
+          "forhora-varandra-infor-provet",
+          "lasa-med-en-yngre"
+        ],
+        "slag": "form",
+        "om": "Läsning"
+      },
+      {
+        "efter": "exempel: skrivning",
+        "delar": [
+          "skriva-ord-tillsammans",
+          "ljuda-och-lasa-ord",
+          "skriva-med-en-skrivhjalpare",
+          "ge-respons-pa-en-text"
+        ],
+        "slag": "form",
+        "om": "Skrivning"
+      },
+      {
+        "efter": "exempel: matematik",
+        "delar": [
+          "rakna-med-stodfragor",
+          "bygga-och-skriva-tal",
+          "losa-problem-och-forklara",
+          "ga-igenom-laxan-i-par"
+        ],
+        "slag": "form",
+        "om": "Matematik"
+      },
+      {
+        "efter": "exempel: so-no",
+        "delar": [
+          "forhora-varandra-infor-provet",
+          "gora-provfragor-at-varandra",
+          "krympa-stycket",
+          "fraga-och-forklara-varfor"
+        ],
+        "slag": "form",
+        "om": "SO och NO"
+      },
+      {
+        "efter": "exempel: praktisk-estetiska",
+        "delar": [
+          "folja-en-instruktion",
+          "en-gor-en-coachar"
+        ],
+        "slag": "form",
+        "om": "Praktiska ämnen"
+      },
+      {
+        "efter": "karna: Två roller och hjälpens trappa",
+        "delar": [
+          "turas-om",
+          "ova-och-kontrollera-i-par",
+          "kloka-pennan"
+        ],
+        "slag": "forslag",
+        "om": "Jämbördiga par som turas om"
+      }
+    ],
+    "inte": {
+      "Turas om": "verbet först i en cell i tabellen Ett par över tid, \"Turas om, tänker högt och följer trappan när de hjälper\", och inte strukturen Turas om, som står som förslag vid kärnan"
+    }
   }
 }

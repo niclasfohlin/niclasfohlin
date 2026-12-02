@@ -1,0 +1,43 @@
+# Förhöra varandra inför provet. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Förhöra varandra inför provet
+andra:
+  - Förhöra i par
+  - Classwide peer tutoring
+syfte: Förhöraren frågar med svaret framför sig, och vid fel säger eller skriver kamraten det rätta tre gånger
+steg:
+  - Paret har *listan eller korten* med svaren. Den som hjälper först förhör. Efter halva tiden byter de och börjar om.
+  - Förhöraren läser en fråga, och kamraten svarar. Vid rätt svar säger förhöraren ”Rätt” och tar nästa.
+  - Vid fel ger förhöraren en ledtråd och väntar. Räcker den inte, säger hen det rätta.
+  - Kamraten säger eller skriver det rätta tre gånger. Förhöraren tar frågan igen i slutet.
+  - Sist svarar var och en skriftligt på tre frågor, och om några dagar har klassen förhör.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: ac9e57e7
+bild:
+  scen: forhora-varandra-infor-provet
+  alt: Två elever sitter vid ett bord, förhöraren i blå tröja och kamraten i rosa. Förhöraren håller upp ett kort med frågan och har svaret på baksidan. En klocka går, och kamraten svarar.
+forslag:
+  - omrade: matematik
+    arskurs: F–3
+    amne: matematik
+    text: Klassen i åk 3 övar sjuans tabell inför förhöret på fredag. Förhöraren läser 7 · 8 från kortet, och kamraten svarar. Vid fel ger förhöraren en ledtråd, 7 · 7 = 49, och väntar. Sedan säger kamraten 7 · 8 = 56 tre gånger. När halva tiden har gått byter de.
+  - omrade: skrivning
+    arskurs: 7–9
+    amne: engelska
+    text: Klassen i åk 7 övar veckans tolv glosor i engelska. Förhöraren säger ordet på svenska, och kamraten skriver det på engelska. Vid fel ger förhöraren första bokstaven och väntar. Räcker det inte, stavar hen ordet, och kamraten skriver det rätt tre gånger. På fredagen skriver var och en glosorna själv.
+  - omrade: lasning
+    arskurs: 4–6
+    amne: SO
+    text: Klassen i åk 6 har läst om judendomen och övar sex begrepp inför provet, som Tora, synagoga och sabbat. Förhöraren håller upp kortet med förklaringen mot kamraten, och kamraten säger begreppet. Vid fel ger förhöraren en ledtråd och väntar, och räcker den inte, säger hen svaret. Förhöraren lägger kortet sist i högen, så att det kommer tillbaka.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: NO
+    text: Klassen i åk 8 övar begreppen atom, molekyl och grundämne inför provet i kemi. Förhöraren läser ett begrepp, och kamraten förklarar det med egna ord. Förhöraren jämför med kortets baksida. Saknas något frågar förhöraren efter det och väntar, och kamraten förklarar igen. När halva tiden har gått byter paret roller.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

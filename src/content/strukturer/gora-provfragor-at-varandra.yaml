@@ -1,0 +1,43 @@
+# Göra provfrågor åt varandra. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Göra provfrågor åt varandra
+andra:
+  - Reciprocal peer tutoring
+syfte: Var och en gör frågor med svar åt kamraten, och den som gjorde frågan hjälper vid fel
+steg:
+  - Läraren ger paret *ett avsnitt i boken* och visar hur en bra fråga med svar ser ut.
+  - Var och en skriver tre frågor på ett kort och svaren på baksidan.
+  - Läraren läser frågorna och svaren snabbt och stryker frågor som inte går att svara på ur avsnittet.
+  - Paret byter kort, och var och en svarar skriftligt på kamratens frågor.
+  - Den som gjorde frågan jämför kamratens svar med baksidan, pekar i boken och väntar, och kamraten svarar igen.
+  - Paret väljer den svåraste frågan och lämnar den till läraren.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: df86a0c9
+bild:
+  scen: gora-provfragor-at-varandra
+  alt: Två elever sitter vid ett bord, en i turkos tröja och en i röd. De byter kort med frågor som de har gjort åt varandra, och korten är i luften mitt i bytet.
+forslag:
+  - omrade: matematik
+    arskurs: 4–6
+    amne: matematik
+    text: Klassen i åk 5 övar division. Var och en skriver tre textuppgifter med svaret på baksidan, som att 6 barn delar lika på 48 kulor. Kamraten löser dem, och den som skrev uppgiften pekar på steget som inte stämmer och väntar. Paret lämnar sin svåraste uppgift till dig.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: SO
+    text: Klassen i åk 8 har läst om industrialiseringen i Sverige. Var och en skriver tre frågor med svar, och en av dem är en varför-fråga. Paren byter frågor och svarar skriftligt, och den som skrev frågan jämför med sitt svar. Den som skrev frågan pekar på det som saknas tills kamraten kan säga det själv.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: NO
+    text: Klassen i åk 9 läser om ärftlighet. Var och en gör tre frågor om gener, kromosomer och arv med svaret på baksidan. Du läser frågorna snabbt och stryker de frågor som inte går att svara på ur boken. Paren byter frågor, svarar och går igenom felen med varandra.
+  - omrade: skrivning
+    arskurs: 4–6
+    amne: svenska
+    text: Klassen i åk 6 övar ordklasser. Var och en skriver tre meningar med ett understruket ord och frågar vilken ordklass ordet hör till, med svaret på baksidan. Kamraten svarar, och den som skrev frågan ger ett eget exempel när svaret är fel. Paret ger dig den mening som var svårast.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

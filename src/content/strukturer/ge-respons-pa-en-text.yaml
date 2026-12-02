@@ -1,0 +1,43 @@
+# Ge respons på en text. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Ge respons på en text
+andra:
+  - Kamratrespons
+syfte: Skribenten säger vad hen vill ha hjälp med, den som ger respons utgår från målet, och skribenten bestämmer
+steg:
+  - Läraren visar *textens mål* och gör ett responssamtal med en elev.
+  - Den som hjälper först ger respons. Skribenten läser sin text högt och säger vad hen vill ha hjälp med.
+  - Den som ger respons säger ”Jag ser att du …” om något som når målet, sedan ”Jag undrar …” och ”Ett förslag är …”.
+  - Skribenten bestämmer vad hen ändrar och säger det högt.
+  - Paret byter och gör samma sak med den andras text.
+  - Sist ändrar var och en i sin text och lämnar den till läraren.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: f742ca9a
+bild:
+  scen: ge-respons-pa-en-text
+  alt: Två elever sitter vid ett bord, skribenten i rosa tröja och den som ger respons i grön. Skribenten håller upp sin text. Den som ger respons håller upp ett kort med textens mål och säger något som stämmer med målet och sedan något hen undrar.
+forslag:
+  - omrade: skrivning
+    arskurs: 4–6
+    amne: svenska
+    text: Klassen i åk 5 har skrivit berättelser, och målet är att läsaren ska se platsen framför sig. Skribenten läser högt och frågar om platsen syns. Den som ger respons börjar med ”Jag ser att du …” om ett ställe där platsen syns, och ger sedan ett förslag. Skribenten bestämmer och ändrar en mening.
+  - omrade: skrivning
+    arskurs: 7–9
+    amne: NO
+    text: Klassen i åk 8 skriver laborationsrapporter, och målet är att någon annan ska kunna göra om försöket. Den som ger respons följer metoddelen steg för steg och säger var hen inte vet vad hen ska göra. Skribenten skriver till det som saknas. Sedan byter paret rapporter.
+  - omrade: skrivning
+    arskurs: 7–9
+    amne: engelska
+    text: Klassen i åk 9 svarar på engelska på ett brev med tre frågor, och målet är att mottagaren får svar på alla tre. Den som ger respons säger vilka frågor texten svarar på och frågar efter svaret som saknas. Skribenten bestämmer vad hen lägger till. Sist läser var och en sin text en gång till.
+  - omrade: skrivning
+    arskurs: 4–6
+    amne: SO
+    text: Klassen i åk 6 skriver en text om varför vi har regler i samhället, och målet är två skäl med ett exempel till varje. Den som ger respons säger vilka skäl hen hittar och frågar efter ett exempel där det saknas. Skribenten bestämmer vad hen skriver till. Paret byter och gör samma sak med den andra texten.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

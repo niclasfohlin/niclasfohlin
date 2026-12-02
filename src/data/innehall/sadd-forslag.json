@@ -47,6 +47,12 @@
    "metod": "vardeskapande-larande",
    "plats": "tabell: Så bygger du ett värdeskapande uppdrag",
    "mening": "Börja i ämnet: de fem frågorna i Innehåll hjälper dig att välja det som är värt att lära, innan ni väljer mottagare."
+  },
+  {
+   "metod": "kamratlarande",
+   "plats": "steg 1",
+   "del": "Genomgång",
+   "mening": "Det paren ska kunna förklara ska vara värt att förstå: pröva dagens innehåll med de fem frågorna i Innehåll innan genomgången."
   }
  ]
 }

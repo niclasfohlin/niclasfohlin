@@ -1,0 +1,15 @@
+# Ljuda och läsa ord: coachen håller upp ett ordkort mot läsaren och har bilden på baksidan, läsaren ljudar ordet, och
+# korten som är lästa ligger i en hög.
+id: ljuda-och-lasa-ord
+skala: 82
+djup: false
+delar:
+  - figur: { namn: coachen, x: 384, y: 452, stallning: sitta, utanBen: true, storlek: 0.9, trojan: gron, ansikte: glad, tittar: lasaren, lutar: lasaren, nar: { H: [488, 384] } }
+  - figur: { namn: lasaren, x: 588, y: 456, stallning: sitta, utanBen: true, storlek: 0.88, trojan: rosa, ansikte: prata, tittar: ordmal, lutar: ordmal }
+  - punkt: { namn: ordmal, x: 500, y: 356 }
+  - bord: { x: 292, y: 484, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { hand: [coachen, H], dx: 12, dy: -26, b: 74, h: 50, vinkel: 6, rader: 1 }
+  - kort: { x: 400, y: 432, b: 40, h: 30, vinkel: -4, farg: '#ffffff', symbol: cirkel }
+  - kort: { x: 404, y: 427, b: 40, h: 30, vinkel: 3, farg: '#ffffff', symbol: stjarna }
+  - bubbla: { till: lasaren, dx: 66, dy: 40, symboler: [bok], visar: "Läsaren ljudar ordet på kortet och säger hela ordet" }
+  - bubbla: { till: coachen, dx: -64, dy: 40, tanke: true, symboler: [cirkel, bock], visar: "Coachen har bilden på baksidan och ser om ordet stämmer" }

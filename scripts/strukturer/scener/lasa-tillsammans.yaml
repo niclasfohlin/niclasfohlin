@@ -1,0 +1,14 @@
+# Läsa tillsammans: läsaren håller upp texten och läser högt, och lyssnaren lutar sig in, pekar på ordet där det
+# blev fel och väntar, så att läsaren hinner rätta sig själv.
+id: lasa-tillsammans
+skala: 80
+djup: false
+delar:
+  - figur: { namn: lasaren, x: 392, y: 446, stallning: sitta, utanBen: true, trojan: gul, ansikte: prata, tittar: boken, lutar: boken, nar: { V: [430, 406], H: [486, 404] } }
+  - figur: { namn: lyssnaren, x: 600, y: 450, stallning: sitta, utanBen: true, trojan: lila, ansikte: glad, tittar: boken, lutar: boken, pekar: [500, 370] }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { hand: [lasaren, V], dx: 4, dy: -21, b: 56, h: 78, vinkel: -5, rader: 5 }
+  - papper: { hand: [lasaren, H], dx: 4, dy: -22, b: 56, h: 78, vinkel: 5, rader: 5 }
+  - punkt: { namn: boken, x: 466, y: 374 }
+  - bubbla: { till: lyssnaren, dx: 70, dy: 40, tanke: true, symboler: [hand], visar: "Lyssnaren pekar på ordet och väntar, så att läsaren hinner rätta sig själv" }
+  - bubbla: { till: lasaren, dx: -66, dy: 40, symboler: [bok, bock], visar: "Läsaren läser om ordet och rättar sig själv" }

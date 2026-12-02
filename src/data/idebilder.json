@@ -1,5 +1,25 @@
 {
   "_om": "Bilderna som visar idén i Metoder (riggens standard, avsnitt 4, Bilder som visar idén; K-763): högst tre per metod (riggens standard säger två, och Niclas gav Värdeskapande lärande en tredje 2026-11-15), var och en direkt under sin tabell på metodens sida (UmFriaTabeller.astro), utan egen rubrik, med text som bildtext och alt som textalternativ. Skrivs av scripts/metoderfiler.mjs ur riggens out/<id>/pabordet.json, och bilden är public/metoder/<id>-bild-<nr>.svg.",
+  "kamratlarande": [
+    {
+      "nr": 2,
+      "rubrik": "Så sätter du paren",
+      "text": "Talen är rangordningen efter vad eleverna kan i det klassen övar: 1 kan mest och 28 har svårast. Får 28 en kamrat från mitten, kan den som hjälper avgöra vad som är rätt, och båda lär sig. Parlistan visas inte för klassen.",
+      "alt": "Tre par med tal i cirklar, ett par på varje rad. Överst 1 och 28, ihop med ett rött streckat streck och texten För ojämnt. Sedan 27 och 28, med ett rött streckat streck och texten Båda har svårt. Sist 14 och 28, med ett grönt streck och texten Lagom. Nederst står: Blanda paren, men låt dem bli lite jämnare.",
+      "efter": "tabell: Parlistan",
+      "bredd": 1200,
+      "hojd": 660
+    },
+    {
+      "nr": 3,
+      "rubrik": "Ett par över tid",
+      "text": "Ett par går igenom sex steg. Du sätter paret, och paret lär känna varandra, använder och utvecklar kunskaperna, reflekterar och förbättrar samarbetet, avslutar och tackar. Sedan börjar nya par.",
+      "alt": "Sex rutor i två rader med nummer och pilar emellan, som en cirkel. Överst, från vänster: 1 Skapa paret, vecka 1, 2 Lär känna varandra, första lektionen, och 3 Använd och utveckla kunskaperna, vecka 1–⁠4. En pil går ned till raden under, som går från höger: 4 Reflektera och förbättra samarbetet, varje lektion, 5 Avsluta och tacka, sista lektionen, och 6 Nya par, vecka 5. En streckad pil går upp från steg 6 till steg 1. Nederst står: Sedan börjar nya par från steg 1.",
+      "efter": "tabell: Ett par över tid",
+      "bredd": 1200,
+      "hojd": 752
+    }
+  ],
   "tankande-klassrum": [
     {
       "nr": 35,

@@ -5,7 +5,7 @@ ingress: "Klassen läser högt i par tre till fem dagar i veckan. Eleverna lär 
 omrade: Läsning
 arskurs: ["F-3", "4-6"]
 arskursText: åk 2–5
-taggar: [lasflyt, lasforstaelse, lasframjande, kooperativt-larande, intensivtraning]
+taggar: [lasflyt, lasforstaelse, lasframjande, kamratlarande, intensivtraning]
 format: [helklass, par, liten grupp]
 tid: 20 minuter per pass, tre till fem pass i veckan
 period: Åtta veckor
@@ -17,7 +17,7 @@ material:
   - bilderböcker till de yngre
 uppdaterad: 2026-10-28
 publicerad: 2026-10-20
-relaterade: [upprepad-lasning, til-i-grupp, textsamtal-i-grupp]
+relaterade: [upprepad-lasning, til-i-grupp, textsamtal-i-grupp, kamratlarande]
 utkast: false
 centrala:
   - id: utveckla-hoglasning

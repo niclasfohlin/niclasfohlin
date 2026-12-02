@@ -1,0 +1,14 @@
+# Ge respons på en text: skribenten håller upp sin text, och den som ger respons håller upp kortet med textens mål och
+# säger något som stämmer med målet och sedan något hen undrar.
+id: ge-respons-pa-en-text
+skala: 80
+djup: false
+delar:
+  - figur: { namn: skribenten, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: rosa, ansikte: glad, tittar: lasaren, lutar: lasaren, nar: { H: [450, 398] } }
+  - figur: { namn: lasaren, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: gron, ansikte: prata, tittar: textmal, lutar: textmal, nar: { V: [536, 394] } }
+  - punkt: { namn: textmal, x: 462, y: 368 }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - papper: { namn: texten, hand: [skribenten, H], dx: 12, dy: -25, b: 72, h: 94, vinkel: -5, rader: 6 }
+  - kort: { hand: [lasaren, V], dx: -4, dy: -17, b: 44, h: 52, vinkel: 6, farg: '#f3dc8e', symbol: stjarna }
+  - bubbla: { till: lasaren, dx: 70, dy: 40, symboler: [stjarna, fraga], visar: "Den som ger respons säger något som stämmer med målet och sedan något hen undrar" }
+  - bubbla: { till: skribenten, dx: -66, dy: 40, tanke: true, symboler: [bock], visar: "Skribenten bestämmer själv vad hen ändrar" }

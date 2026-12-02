@@ -456,6 +456,7 @@
             }
           ],
           "inte": {
+            "Parläsning": "metodens parläsning med ordlistorna, sådd som Turas om, och inte Kamratlärandes kort Läsa tillsammans, som är en text stycke för stycke",
             "Ställ en fråga": "din uppmaning i vecka 7, ”Ställ en fråga per mening”, där eleverna inte skriver någon fråga och inte samlar svar",
             "Jag gör, vi gör, du gör": "en hänvisning till forskningen i grunden (Fisher och Frey, 2008)"
           }
@@ -543,7 +544,10 @@
               "slag": "form",
               "om": "Parläsningen"
             }
-          ]
+          ],
+          "inte": {
+            "Parläsning": "metodens parläsning, sådd som Turas om vid Sätt att läsa igen; om Kamratlärandes kort Läsa tillsammans ska sås här avgörs i K-841"
+          }
         },
         "ljudlek-i-grupp": {
           "skal": "Alla svarar samtidigt på ditt tecken i ljudstarten, paren turas om i steg 3 och byter roller efter varje ord, och i avslutet säger var och en ett ord i tur och ordning.",

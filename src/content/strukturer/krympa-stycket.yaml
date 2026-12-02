@@ -1,0 +1,42 @@
+# Krympa stycket. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Krympa stycket
+andra:
+  - Paragraph shrinking
+syfte: Läsaren säger det viktigaste i stycket med högst tio ord, och coachen kontrollerar mot texten
+steg:
+  - Paret har *en faktatext* med streck efter varje stycke. Den som läser säkrare läser först, och den andra är coach.
+  - Läsaren läser ett stycke högt. Coachen frågar vem eller vad det handlar om, och vad som är det viktigaste.
+  - Läsaren säger det viktigaste med högst tio ord, och coachen räknar orden.
+  - Saknas något viktigt, pekar coachen på stycket och säger ”Titta igen”. Vid nästa stycke byter paret roller.
+  - Sist skriver var och en en mening om hela texten och lämnar den till läraren.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: 1d4536de
+bild:
+  scen: krympa-stycket
+  alt: Två elever sitter vid ett bord, läsaren i röd tröja och coachen i turkos. Läsaren har läst stycket och säger det viktigaste med få ord. Coachen håller upp ett litet kort och kontrollerar mot texten.
+forslag:
+  - omrade: lasning
+    arskurs: 4–6
+    amne: NO
+    text: Klassen i åk 4 läser en faktatext i fem stycken om vattnets kretslopp. Coachen frågar efter varje stycke vad det handlar om och vad som är det viktigaste. Läsaren säger det med högst tio ord, och coachen räknar orden på fingrarna. Sist skriver var och en en mening om hela kretsloppet.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: SO
+    text: Klassen i åk 8 läser ett avsnitt om FN:s säkerhetsråd. Paren krymper varje stycke till högst tio ord, och coachen pekar på stycket när det viktigaste saknas. Läsaren skriver ner sin mening efter varje stycke, och när avsnittets fem stycken är slut har paret fem korta meningar. Var och en använder dem för att skriva en sammanfattning själv.
+  - omrade: lasning
+    arskurs: 4–6
+    amne: svenska
+    text: Klassen i åk 5 läser faktatexter om vargen inför att var och en skriver en egen faktatext. Paren krymper styckena om vargens föda, revir och flock. Coachen kontrollerar mot texten och säger vad som stämmer. Paret skriver ner meningarna, och de blir stödet när var och en skriver sin faktatext.
+  - omrade: lasning
+    arskurs: 7–9
+    amne: NO
+    text: Klassen i åk 7 läser om cellens delar i NO-boken. Läsaren säger det viktigaste om cellmembranet med högst tio ord, och coachen jämför med texten. Paret byter vid varje stycke. Sist ritar var och en en cell och skriver en mening vid varje del.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

@@ -1,0 +1,42 @@
+# Ljuda och läsa ord. Ett eget kort i metoden kamratlarande: allt i filen kommer ur metodens strukturkort hos riggen (kalla.fil)
+# och skrivs om av node scripts/strukturer/intag.mjs --metod kamratlarande: ändra kortet i metoden. Prövningen är sajtens.
+namn: Ljuda och läsa ord
+andra: []
+syfte: Läsaren ljudar och läser ordet på kortet, och coachen ser bilden på kortets baksida och hjälper med ljudet vid fel
+steg:
+  - Paret har *ordkort* med ljud som klassen har övat och en bild på baksidan. Den som hjälper först är coach.
+  - Coachen visar ett ord, och läsaren ljudar och säger hela ordet.
+  - Vid fel väntar coachen, pekar på bokstaven och frågar vilket ljud den har.
+  - Kan läsaren inte ljudet, säger coachen det, och läsaren ljudar ordet igen från början.
+  - När ordet är rätt vänder coachen kortet, och båda tittar på bilden. Efter fem kort byter paret roller.
+  - Sist läser var och en tre kort utan hjälp.
+slag: kamratlarande
+kalla:
+  metod: kamratlarande
+  fil: methods/kamratlarande/strukturkort.yaml
+  commit: 50e7f9d4
+  summa: b50a9014
+bild:
+  scen: ljuda-och-lasa-ord
+  alt: Två elever sitter vid ett bord, coachen i grön tröja och läsaren i rosa. Coachen håller upp ett ordkort mot läsaren och har bilden på baksidan. Läsaren ljudar ordet, och korten som är lästa ligger i en hög.
+forslag:
+  - omrade: lasning
+    arskurs: F–3
+    amne: svenska
+    text: Förskoleklassen har övat ljuden s, o, l, r, m, u och i. Korten har orden sol, lus, mus, is och mos, med en bild på baksidan. Coachen visar ett ord, och läsaren ljudar och säger hela ordet. Vid fel väntar coachen och pekar sedan på bokstaven.
+  - omrade: lasning
+    arskurs: F–3
+    amne: svenska
+    text: Klassen i åk 1 övar ord med två konsonanter i början, som stol, glas, bro och snö. Coachen visar kortet, och läsaren ljudar ihop de två första ljuden, som st i stol. När ordet är rätt vänder coachen kortet, och båda tittar på bilden. Efter fem kort byter paret.
+  - omrade: lasning
+    arskurs: F–3
+    amne: svenska som andraspråk
+    text: Elever i svenska som andraspråk i åk 2 läser kort med ord som hus, mus, sol och mat och en bild på baksidan. Också den som är helt ny i svenska kan vara coach när hen har övat orden, eftersom bilden visar svaret. Vid fel väntar coachen och pekar på bokstaven, och läsaren ljudar igen. Sist läser var och en tre kort utan hjälp, och läraren lyssnar på några.
+  - omrade: lasning
+    arskurs: F–3
+    amne: svenska
+    text: Klassen i åk 1 läser korta meningar på kort, som ”Vi ser solen”, med en bild på baksidan. Coachen pekar på ett ord i taget, och läsaren läser meningen. Vid fel väntar coachen och pekar på bokstaven. Sist läser paret meningen i kör.
+provad:
+  datum: "2026-12-02"
+  svar: underlag/prov/kamratlarande/provning/avgorande.md
+utkast: false

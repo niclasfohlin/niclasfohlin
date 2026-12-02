@@ -1,0 +1,13 @@
+# Göra provfrågor åt varandra: paret byter kort med frågorna de har gjort åt varandra, och korten är i luften mitt i
+# bytet.
+id: gora-provfragor-at-varandra
+skala: 80
+djup: false
+delar:
+  - figur: { namn: vanster, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: turkos, ansikte: glad, tittar: hoger, lutar: hoger, nar: { H: [476, 384] } }
+  - figur: { namn: hoger, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: rod, ansikte: glad, tittar: vanster, lutar: vanster, nar: { V: [506, 364] } }
+  - kort: { hand: [vanster, H], dx: 10, dy: -17, b: 46, h: 58, vinkel: 10, farg: '#f3dc8e', symbol: fraga }
+  - kort: { hand: [hoger, V], dx: -8, dy: -17, b: 46, h: 58, vinkel: -10, farg: '#9edcaa', symbol: fraga }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - bubbla: { till: vanster, dx: -66, dy: 40, symboler: [fraga, bock], visar: "Var och en har gjort frågor med svaret på baksidan åt kamraten" }
+  - bubbla: { till: hoger, dx: 70, dy: 40, tanke: true, symboler: [fraga], visar: "Kamraten svarar på frågorna, och den som gjorde dem förklarar felen" }

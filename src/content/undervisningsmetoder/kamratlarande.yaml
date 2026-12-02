@@ -1,0 +1,1021 @@
+# Kamratlärande, en undervisningsmetod i slaget strukturer. Skriven 2026-12-01 i steg 6 ur analysen
+# (methods/kamratlarande/analys.md), innehållsbankerna och referenslistan, efter mallen
+# methods/_mall-undervisningsmetod.yaml och standarden version 6. Strukturkorten står i strukturkort.yaml och lämnas
+# till sajtens verktyg Strukturer under kategorin Kamratlärande.
+
+titel: Kamratlärande
+undertitel: Så blir eleverna en resurs för varandra, F–⁠9
+alternativaNamn: ["Peer learning", "Peer tutoring", "Kamrathandledning"]
+ingress: "Eleverna arbetar i par med något du har undervisat, och målet är att båda ska förstå. De turas om kring uppgifterna, tänker högt inför varandra och blir växelvis ett stöd för varandra. Ibland kan den ena mer om något och guidar den andra. Du visar hur man gör och lär klassen att hjälpa en kamrat som har fastnat."
+arskurs: ["F-3", "4-6", "7-9"]
+arskursText: F–9
+taggar: ["kamratlarande", "socialt-samspel"]
+slag: strukturer
+syfte: [ova, samarbeta]
+tid: 45 minuter per lektion, minst två lektioner i veckan
+hurOftaSkal: "Topping rekommenderar minst tre gånger i veckan, som i ett stort försök med effekt (Topping, 2014; Lewin m.fl., 2024)."
+period: Fem veckor att komma igång
+material:
+  - hjälpkortet
+  - strukturkorten
+  - facit eller kort med svaret
+  - parlistan
+  - lektionskortet
+  - namnpinnar
+uppdaterad: 2026-12-02
+publicerad: 2026-12-02
+relaterade: ["kooperativt-larande", "reciprok-undervisning", "explicit-undervisning", "hoglasning-i-par"]
+utkast: false
+film:
+  sekunder: 27.24
+  beskrivning: "Läraren frågar klassen. Läraren frågar: ”Vad gör den som hjälper först när det blir fel?” Klassen säger: ”Väntar.” Läraren lyssnar hos ett par. Den som övar läser fel. Den som övar säger: ”Brandbilen …” Den som hjälper väntar. Den som hjälper tänker: ”1 2 3”. Hen pekar, och kamraten läser om. Den som hjälper säger: ”Titta här.” Den som övar säger: ”Brandkårskaptenen hörde larmet.” Läraren talar med den som hjälper. Läraren säger: ”Du väntade, och då hittade kamraten ordet själv.”"
+  rubrik: "Så lyssnar läraren på hjälpen"
+  ingress: "Filmen visar en lektion i svenska i åk 3, där paren läser kapitel två tillsammans. Läraren frågar vad den som hjälper gör först när det blir fel, och lyssnar sedan på ett par. Den som övar läser fel, och den som hjälper väntar, pekar på ordet och låter kamraten läsa om själv. Sist skriver läraren i parlistan det hen hörde och säger till den som hjälper: ”Du väntade, och då hittade kamraten ordet själv.”"
+  stillbilder:
+    - text: "Klassen svarar, och hjälpkortet står stort på tavlan."
+    - text: "Den som övar läser fel, och den som hjälper väntar."
+    - text: "Den som hjälper pekar, och kamraten läser om."
+    - text: "I parlistan: V väntade, L pekade, G gjorde om."
+filmer:
+  - nr: 2
+    titel: "Själv och Vad hjälpte?"
+    sekunder: 29.59
+    beskrivning: "Alla par slutar, klara eller inte. Läraren säger: ”Nu gör var och en uppgiften själv.” Var och en skriver, utan kamraten. Läraren räknar dem som har fel. Sju av 28 har fel. De flesta kan. Läraren säger: ”Nästa gång läser ni samma slags stycken.” Läraren säger: ”Nästa gång börjar jag hos er.” Sist kommer Vad hjälpte? Läraren frågar: ”Vad gjorde kamraten strax innan du klarade det själv?” Den som övade säger till kamraten: ”Du väntade och pekade.” Kamraten säger: ”Tack. Du läste om det själv.”"
+    rubrik: "Själv och Vad hjälpte?"
+    ingress: "I lektionen från huvudfilmen läser var och en nästa stycke tyst och skriver en mening om vad som hände. Sju av 28 har fel, så de flesta kan, och paren läser samma slags stycken nästa gång. Sist säger paren vad som hjälpte."
+    efter: "steg 3"
+    stillbilder:
+      - text: "Var och en läser nästa stycke och skriver en mening."
+      - text: "Läraren räknar: 7 av 28 har fel."
+      - text: "De flesta kan, och läraren börjar hos par med fel."
+      - text: "Den som övade säger vad kamraten gjorde som hjälpte."
+  - nr: 3
+    titel: "Jämbördiga par: tänk högt och turas om"
+    sekunder: 29.15
+    beskrivning: "Byggaren säger: ”Jag tänker tre tior och fyra ental, därför att det står 34.” Byggaren lägger 25. Kamraten frågar: ”Vad tänker du nu?” Byggaren säger: ”Jag tänker 59, därför att 30 + 20 är 50 och 4 + 5 är 9.” Kamraten skriver 30 + 20 = 50, 4 + 5 = 9 och 50 + 9 = 59. Läraren frågar: ”Kan båda förklara?” Kamraten kan också förklara. Kamraten säger: ”Ja. Tiorna först.” Vid nästa uppgift byter de, och kamraten bygger. Kamraten säger: ”Nu bygger jag.”"
+    rubrik: "Jämbördiga par: tänk högt och turas om"
+    ingress: "Ett par i åk 3 lägger 34 + 25 med klossar. Byggaren tänker högt, kamraten frågar och skriver uträkningen, och läraren frågar om båda kan förklara. Vid nästa uppgift byter de."
+    efter: "steg 2"
+    stillbilder:
+      - text: "Byggaren tänker högt: ”Jag tänker … därför att …”"
+      - text: "Kamraten frågar: ”Vad tänker du nu?”"
+      - text: "Läraren frågar om båda kan förklara."
+      - text: "Paret byter: kamraten bygger nästa uppgift."
+
+profil:
+  evidens:
+    larande:
+      tillforlitlighet: mattlig
+      effekt: mattlig
+      kort: Eleverna lär sig mer när de hjälper varandra i par med roller.
+      motivering: "Måttlig tillförlitlighet, måttlig effekt. I en sammanställning av 32 studier lärde sig elever i par med roller mer, men stora försök i England gav mindre eller ingen effekt (Zeneli m.fl., 2016; Lewin m.fl., 2024; Lloyd m.fl., 2015a)."
+      kallor: [zeneli-m-fl-2016, lewin-m-fl-2024, lloyd-m-fl-2015a]
+    lasning:
+      tillforlitlighet: mattlig
+      effekt: liten
+      motivering: "Måttlig tillförlitlighet, liten effekt. Stödet gäller mest program för elever i svårigheter i F–⁠6. Ett av två stora försök med PALS-UK i hela klasser i England gav en säker effekt (Dietrichson m.fl., 2021; Lewin m.fl., 2024; Culora m.fl., 2024)."
+      kallor: [dietrichson-m-fl-2021, lewin-m-fl-2024, culora-m-fl-2024]
+    skrivning:
+      tillforlitlighet: lag
+      effekt: stor
+      motivering: "Låg tillförlitlighet, stor effekt. Två små studier i åk 4–⁠6 gav bättre texter när eleverna bearbetade dem i par, men bara i den med elever i svårigheter var skillnaden säker (Graham, Bollinger m.fl., 2012)."
+      kallor: [graham-bollinger-m-fl-2012]
+    matematik:
+      tillforlitlighet: mattlig
+      effekt: mattlig
+      motivering: "Måttlig tillförlitlighet, måttlig effekt. Stödet gäller elever i svårigheter i F–⁠6 och bygger på sex studier, och det stora försöket i hela klasser i England gav ingen säker skillnad (Dietrichson m.fl., 2021; Lloyd m.fl., 2015b)."
+      kallor: [dietrichson-m-fl-2021, lloyd-m-fl-2015b]
+    amnen:
+      tillforlitlighet: lag
+      effekt: liten
+      motivering: "Låg tillförlitlighet, liten effekt. I NO gav ett lottat försök i åk 8 med par och anpassat material bättre resultat på ett delstatsprov (Mastropieri m.fl., 2006). I SO och teknik har underlaget ingen studie med jämförelsegrupp."
+      kallor: [mastropieri-m-fl-2006]
+    socialt:
+      tillforlitlighet: lag
+      effekt: ingen
+      motivering: "Låg tillförlitlighet, effekten är okänd. En översikt av elever i par och grupper fann små till måttliga sociala effekter, och två små studier av par visade ingen säker skillnad (Ginsburg-Block m.fl., 2006; WSIPP, 2020)."
+      kallor: [ginsburg-block-m-fl-2006, wsipp-2020]
+  svarighet: { lara: 3, karnan: 3, stod: 3, tid: 3, motivering: "Klassen lär sig roller, hjälpens trappa och rutiner, och kärnan glider lätt mot vanligt pararbete. En kollega som lyssnar på hjälpen behövs de första veckorna. I ett stort försök som gav effekt fick lärarna en dags fortbildning (Lewin m.fl., 2024)." }
+  kostnad: { kop: 2, timmar: 15, motivering: "Skolan köper inget utöver kopior och kort. Lärarens tid första läsåret går till läsningen, två möten i arbetslaget, samtal efter besök i klassen och planeringen de första veckorna." }
+  urval:
+    datum: 2026-12-01
+    regel: "Insatser räknas när elever i vanliga skolor i F–⁠9 arbetar i par och den ena hjälper den andra att lära sig ett bestämt skolinnehåll, med roller och ett sätt att hjälpa som läraren har lärt ut. Rollerna kan växla eller vara fasta, och eleverna kan vara jämnåriga eller olika gamla. Dit hör PALS, ClassWide Peer Tutoring, Reciprocal Peer Tutoring, Paired Reading, Reading in Pairs och handledning över åldrar. Räknas inte: kooperativt lärande med gruppmål i grupper om fyra, samtal utan roller, vuxna som handleder, handledning genom datorprogram och studier i högskolan."
+    text: "Vi sökte hos svenska myndigheter, i rapporter från EEF och What Works Clearinghouse, i Best Evidence Encyclopedia och i sammanställningar i OpenAlex och ERIC. Vi följde referenserna bakåt och framåt i en metaanalys från 2025 och letade efter stora försök och nordiska studier. Sedan läste vi studierna mot metodens regel: elever som hjälper varandra i par med roller som läraren har lärt ut. Kooperativt lärande med gruppmål, vuxna som handleder och datorprogram valde vi bort, och de stora försöken i England vägde vi mot sammanställningarna."
+    slutsatser:
+      oversikt: "Elever som hjälper varandra i par med roller lär sig mer, både den som hjälper och den som får hjälp. Ju strängare urval och ju större studier, desto mindre blir talen."
+      experiment: "Av två stora försök med tre gånger i veckan gav det senare en måttlig och säker effekt i läsning, och det tidigare, som stördes av covid, ingen säker skillnad. De två stora försöken där äldre hjälpte yngre en gång i veckan gav ingen säker effekt."
+      annan: "Ett fast sätt att rätta vid fel finns i alla prövade versioner, med väntan eller en ledtråd före det rätta."
+    uteslutna:
+      - { namn: "Hattie (2009)", skal: "Översikt av metaanalyser, bara använd för att hitta dem" }
+      - { namn: "EEF (2025)", skal: "Väger ihop studier av alla slag, och vi återger inte dess tal i månader" }
+      - { namn: "Rohrbeck m.fl. (2003)", skal: "Det går inte att se hur många studier som hade roller som läraren lär ut" }
+      - { namn: "Burton m.fl. (2022)", skal: "Mäter flera utfall men har inget eget tal för lärandet" }
+      - { namn: "Tymms m.fl. (2011)", skal: "Jämförelsen mot vanlig undervisning var inte lottad" }
+
+# 1 Metoden
+inledning:
+  - "I kamratlärande arbetar eleverna i par med något du har undervisat, och målet är att båda ska förstå. Båda arbetar, och de turas om kring uppgifterna. Den ena kan bygga med material medan den andra skriver i matteboken, eller läsa högt medan den andra följer med i texten. De tänker högt inför varandra: ”Jag tänker … därför att … Vad tänker du?” Två fastnar sällan på samma sak samtidigt, så de blir växelvis ett stöd för varandra. Ibland kan den ena mer om något och guidar den andra, som när en äldre elev läser med en yngre, eller när var och en har lärt sig en egen del och lär kamraten den. I båda fallen lär du eleverna hur man hjälper."
+  - "Lektionen växlar mellan alla, par och enskilt. Du börjar med att gå igenom det nya och tänka högt, så att eleverna hör hur du tänker och vad som ligger bakom ett svar. Sedan arbetar paren i rundorna, och de är klara när båda kan förklara. När kamraten fastnar följer den som hjälper hjälpens trappa, som står på hjälpkortet: hen väntar en stund, frågar eller pekar och låter kamraten försöka igen. Om det inte räcker, visar hen hur, och kamraten gör om själv och får beröm. Efter pararbetet gör var och en en uppgift själv. Sist frågar du klassen vad som hjälpte, och lottar några som får berätta hur de tänkte i paret. Då hör du om paren har försökt förstå tillsammans eller bara gjort uppgifterna."
+  - "Tänk dig en lektion i svenska i åk 3, där klassen läser en kapitelbok. Du läser första stycket högt och säger hur du tänker om det som händer. Med en elev visar du hur man hjälper en kamrat som läser fel. Först säger du ordet direkt, och klassen ser att eleven inte hann tänka. Sedan väntar du och pekar på ordet, så att eleven hittar det själv. Paren läser varje stycke högt efter varandra. På bordet har de hjälpkortet och strukturkortet Läsa tillsammans, som säger rollerna och stegen. Efter varje stycke frågar kamraten vad som hände, och läsaren berättar med egna ord. Du går runt och lyssnar på ett par i taget. Sist läser var och en ett nytt stycke själv, och när klassen samlas berättar några vad de kom fram till."
+  - "I par tappas ingen bort, och alla har någon att ställa sina frågor till. Att ha en kamrat bredvid sig är en fantastisk källa till kunskap, och den som hjälper lär sig också när hen förklarar hur hen tänker."
+  - "Under de första fem veckorna har klassen kamratlärande minst två lektioner i veckan. De två första veckorna övar klassen att tänka högt och hjälpa varandra på sådant som eleverna redan kan. Metoden har sexton strukturkort, som Förhöra varandra inför provet och Bygga och skriva tal, och från vecka 5 använder du och klassen dem i fler ämnen. Efter fem veckor kan paren tänka högt och hjälpa varandra i flera ämnen, också med en ny kamrat, och du vet vad var och en klarar själv. Du väljer mellan två varianter: jämbördiga par som stöttar varandra, eller en som kan mer och en som kan mindre, där den som kan mer guidar. Äldre med yngre, när två klasser möts, tar åtta veckor i stället för fem."
+karna:
+  rubrik: "Kärnan: fast och fritt"
+  text: Effekten hänger på hur paren hjälper varandra. Därför visar du hur man tänker högt och hjälper, sätter paren och lyssnar på dem. Sist visar var och en vad hen kan själv.
+  grundregel: De fyra är kärnan, och dem håller du fast vid. Du väljer själv ämnet, innehållet, strukturkortet och om paren är jämbördiga eller om den som kan mer guidar.
+  varv: Du visar hur man tänker och hjälper, paren arbetar tillsammans, och sist gör var och en själv.
+  komponenter:
+    - namn: Två roller och hjälpens trappa
+      moment: [Rundorna]
+      vad: Den ena gör och tänker högt, och den andra frågar och följer hjälpens trappa vid fel. Jämbördiga par turas om.
+      syns: Den som övar säger hur hen tänker eller berättar med egna ord, och kamraten frågar. Vid fel väntar den som hjälper, och kamraten gör om.
+      varfor: "Utan roller arbetar paret bredvid varandra, eller så säger den ena svaret. I de prövade versionerna får kamraten tid att rätta sig själv (Topping, 2014) eller en ledtråd först (Duran m.fl., 2019). Att båda tänker högt är metodens val och bygger på att den som förklarar lär sig (Chang m.fl., 2025)."
+      belagg: i-alla
+      kallor: [topping-2014, duran-m-fl-2019, chang-m-fl-2025]
+      kvar: Båda tänker högt. Den som hjälper har något att jämföra med och väntar, så att kamraten gör om. Jämbördiga par turas om.
+      fritt: "Rollernas namn, hur länge den som hjälper väntar, om hen frågar eller pekar och vad hen säger, var paret byter och vad hen jämför med."
+      kryss: Jag hörde båda tänka högt, och den som hjälpte väntade.
+    - namn: Du lär ut hjälpen och lyssnar på den
+      moment: [Genomgång, Rundorna, Vad hjälpte?]
+      vad: Du visar hur man tänker högt och hjälper, och sedan lyssnar du på paren, ett par i taget.
+      syns: Paren tänker högt och väntar redan första veckan, och läraren står kvar hos ett par några minuter och talar med den som hjälper.
+      varfor: "Utan träning säger den som hjälper bara svaret. I de prövade versionerna tränades eleverna i rollerna först, i PALS-UK de fyra första veckorna (Lewin m.fl., 2024). I ett stort försök där skolorna tränade eleverna olika, eller inte alls, blev effekten noll (Lloyd m.fl., 2015a)."
+      belagg: i-alla
+      kallor: [lewin-m-fl-2024, lloyd-m-fl-2015a]
+      kvar: Klassen övar att hjälpa innan paren arbetar själva, och varje lektion lyssnar du på den som hjälper.
+      fritt: I hur många genomgångar du visar trappan, om du visar med en elev eller två, och hur du skriver det du hör.
+      kryss: Jag lyssnade på den som hjälpte och sa ett steg jag hörde.
+    - namn: Paren som du sätter
+      moment: [Före lektionen, Rundorna]
+      vad: Du sätter paren så att den som hjälper klarar innehållet och två med samma svårighet sitter isär.
+      syns: Den som hjälper läser texten säkert eller har facit, och två som har svårt med samma sak sitter inte ihop.
+      varfor: "Den som hjälper måste kunna avgöra vad som är rätt. Komponenten bygger på att den som hjälper klarar att läsa texten själv (Topping, 2014). När två som läste osäkert sattes ihop och den yngre ofta läste bättre än den äldre, såg lärarna ingen vinst för någon av dem (Lloyd m.fl., 2015a)."
+      belagg: i-alla
+      kallor: [topping-2014, lloyd-m-fl-2015a]
+      kvar: Den som hjälper klarar innehållet eller har facit, och två som har svårt med samma sak sitter inte ihop.
+      fritt: Hur du blandar och rangordnar paren, om tryggheten väger in i det första paret, hur länge paren håller och om paren är jämbördiga eller om den som kan mer guidar.
+      kryss: Jag satte paren efter vad eleverna kan.
+    - namn: Båda lär sig, och var och en visar
+      moment: [Genomgång, Själv, Vad hjälpte?]
+      vad: Paret sätter sitt mål för vad båda ska kunna, och sist visar var och en vad hen kan själv.
+      syns: Paret är klart när båda kan förklara, och i Själv gör varje elev en egen uppgift.
+      varfor: "I en översikt som Almqvist m.fl. (2015) återger var effekten större i studier där eleverna satte egna mål än där läraren satte dem. Både de som hjälpte och de som fick hjälp av äldre elever lärde sig, 0,39 och 0,37 (Chang m.fl., 2025). Den egna uppgiften visar vad var och en kan utan kamraten."
+      belagg: provad
+      kallor: [almqvist-m-fl-2015, chang-m-fl-2025]
+      kvar: Paret säger sitt mål och är klart när båda kan förklara, och varje gång visar var och en vad hen kan utan kamraten.
+      fritt: "Vad båda ska kunna förklara och hur var och en visar vad hen kan: en uppgift, ett förhör eller att förklara för en ny kamrat utan hjälp."
+      kryss: Paren sa sitt mål, två förklarade, och alla gjorde Själv.
+roll:
+  rubrik: "Lärarens roll: du visar vägen och lyssnar"
+  text: Du visar hur man tänker högt och hur man hjälper, lyssnar på ett par i taget och säger vad du hörde.
+  fragor:
+    - Kan båda i paret förklara hur de tänkte?
+    - Vad säger den som hjälper när det blir fel?
+    - Vilket steg i trappan berättar jag om för klassen?
+  fragornaText: "Till den som hjälper kan du säga: ”Du väntade, och då hittade kamraten svaret själv.” Till klassen säger du vilket steg i trappan du hörde."
+
+# 2 Lektionen
+tidsschema:
+  rubrik: En lektion på 45 minuter
+  rader:
+    - { tid: Före lektionen, fas: Före lektionen, vad: "Välj strukturkortet efter det den som hjälper kan ha framför sig, och gör i ordning facit eller kort med svaret, namnpinnar att lotta med och parlistan." }
+    - { tid: 0–⁠10 min, fas: Genomgång, form: Läraren visar, vad: "Du tänker högt när du går igenom dagens innehåll, och visar med en elev hur paret turas om och hjälper." }
+    - { tid: 10–⁠30 min, fas: Rundorna, form: I par, vad: "Paren tänker högt och turas om där strukturkortet säger, och de är klara när båda kan förklara. Du lyssnar på den som hjälper, ett par i taget." }
+    - { tid: 30–⁠38 min, fas: Själv, form: Enskilt, vad: "Var och en gör en uppgift utan kamraten, och du ser hur många som kan." }
+    - { tid: 38–⁠45 min, fas: Vad hjälpte?, form: Gemensamt, vad: "Du lottar några som berättar hur de tänkte i paret, och var och en säger vad kamraten gjorde som hjälpte." }
+    - { tid: Efter lektionen, fas: Efter lektionen, vad: "Sortera uppgifterna från Själv i tre högar: Kan, Nästan och Inte än, där Nästan har ett litet fel. Högarna och parlistan visar vad paren övar nästa gång och var du börjar." }
+  varianter:
+    - nar: första lektionen
+      text: Genomgången är längre, eftersom du visar rollerna och hela trappan.
+      delar:
+        - { fas: Genomgång, tid: 0–⁠15 min, fraser: ["Vad blev fel nu?"] }
+        - { fas: Rundorna, tid: 15–⁠35 min }
+        - { fas: Själv, tid: 35–⁠41 min }
+        - { fas: Vad hjälpte?, tid: 41–⁠45 min }
+    - nar: nytt innehåll
+      text: Är innehållet nytt, leder du mer själv, och lektionen går två varv mellan alla, par och enskilt. Du visar en bit i taget och ser i Själv hur eleverna förstår den innan du visar nästa. De korta rundorna har inget stopp.
+      delar:
+        - { fas: Genomgång, tid: 0–⁠8 min }
+        - { fas: Rundorna, tid: 8–⁠18 min }
+        - { fas: Själv, tid: 18–⁠22 min }
+        - { fas: Genomgång, tid: 22–⁠27 min }
+        - { fas: Rundorna, tid: 27–⁠37 min }
+        - { fas: Själv, tid: 37–⁠41 min }
+        - { fas: Vad hjälpte?, tid: 41–⁠45 min }
+    - nar: en egen del var
+      text: Du lär varje halva av klassen en egen del, och sedan lär två från olika halvor varandra. Delarna lär du ut i lektionen före, en halva i taget medan den andra arbetar själv. Ena halvan kan lära sig skriftlig huvudräkning med klossar och den andra algoritmer. I den här lektionen sitter två från olika halvor ihop, löser uppgifter där de blandar båda delarna och lär varandra, som i Par-pussel i kooperativt lärande. Var och en visar först sin del på ett exempel från lektionen före och tänker högt, och kamraten gör nästa uppgift med den delen. Den som kan delen guidar med hjälpens trappa och jämför med exemplet. I Själv använder var och en båda delarna.
+      delar:
+        - { fas: Genomgång, tid: 0–⁠5 min }
+        - { fas: Rundorna, tid: 5–⁠35 min }
+        - { fas: Själv, tid: 35–⁠41 min }
+        - { fas: Vad hjälpte?, tid: 41–⁠45 min }
+    - nar: äldre med yngre
+      text: Två klasser med omkring två års skillnad möts, och lärarna delar paren på två klassrum. Den yngre gör mer och mer själv i stället för att byta roll, och varje lärare lyssnar i sitt rum. I Själv läser den yngre en sida utan hjälp, och den äldre visar sin läsning en annan lektion, i sin klass. Flytten mellan rummen tar resten av lektionen.
+      delar:
+        - { fas: Genomgång, tid: 0–⁠5 min }
+        - { fas: Rundorna, tid: 5–⁠25 min }
+        - { fas: Själv, tid: 25–⁠30 min }
+        - { fas: Vad hjälpte?, tid: 30–⁠35 min }
+  efter: Minuterna är hållpunkter, och paren sätter sig ihop på rundornas tid. Strukturkortet säger när paret byter, och klockan säger när rundorna slutar.
+steg:
+  rader:
+    - namn: Genomgång
+      fraga: Vet paren hur de turas om och hjälper i dag?
+      alla: "Klassen svarar i kör på frågan ”Vad gör den som hjälper först när det blir fel?”"
+      titta: Om eleverna kan säga vad den som hjälper gör först vid ett fel.
+      beslut: Kan många inte svara, visar du väntan igen med ett nytt exempel. Är några tysta, går du till dem först i rundorna.
+      gor:
+        - "Gå igenom dagens innehåll och tänk högt, så att eleverna hör vad som ligger bakom svaret."
+        - "Visa ett steg i trappan med en elev. Säg först svaret direkt, och fråga ”Vad blev fel nu?” Från vecka 4 räcker en påminnelse."
+        - Visa sedan rätt sätt, där du väntar, pekar och låter eleven göra om.
+        - "Säg vem som börjar, och låt varje par säga sitt mål: vad båda ska kunna förklara."
+      fraser: ["Vad gör den som hjälper först när det blir fel?", "Jag tänker … därför att …"]
+    - namn: Rundorna
+      fraga: Väntar den som hjälper, och gör kamraten om själv?
+      alla: "Båda i varje par talar: den ena tänker högt, och den andra frågar."
+      titta: Om den som hjälper väntar och pekar, eller säger svaret direkt.
+      beslut: Säger flera svaret direkt, låter du ett par som väntade visa väntan när alla stannar mitt i rundorna.
+      gor:
+        - Lyssna två minuter hos ett par i taget och skriv en bokstav i parlistan, som V för väntade. Du hinner ungefär hälften av paren.
+        - "Tala med den som hjälper: ”Vad säger hjälpkortet att du gör först?”"
+        - Mitt i rundorna stannar alla på din signal, som en ringklocka eller en hand i luften.
+        - "Berätta om ett steg du hörde: ”En av er väntade och pekade, och då hittade kamraten svaret själv. Fortsätt.”"
+        - När rundornas tid är ute slutar alla par, klara eller inte.
+      fraser: ["Vad säger hjälpkortet att du gör först?", "Kan båda förklara?"]
+    - namn: Själv
+      fraga: Kan var och en göra det utan kamraten?
+      alla: Varje elev gör en uppgift utan kamraten och lämnar in den eller håller upp den.
+      titta: Hur många som klarar uppgiften, och vilket fel som går igen.
+      beslut: "Ett av tre utfall: nästan alla kan, de flesta kan eller hälften eller färre kan."
+      gor:
+        - "Ge en uppgift som paret inte har gjort tillsammans: nästa stycke, en ny uppgift eller frågorna ur parets förhör i en ny ordning."
+        - Läs svaren medan eleverna arbetar, och räkna hur många som har fel.
+      fraser: ["Nu gör var och en uppgiften själv."]
+      redo:
+        nastanAlla: Högst 5 av 28 med fel. Nästa gång övar paren nästa innehåll, och du börjar rundorna hos ett par med fel.
+        deFlesta: 6–13 av 28 med fel. Paren övar samma slags uppgifter nästa gång, och du börjar rundorna hos ett eller två par med fel.
+        halften: 14 eller fler av 28 med fel. Du undervisar innehållet igen innan paren övar, eftersom paren övar det du har undervisat.
+        tiden: Blir tiden knapp, kortar du rundorna och behåller Själv. Räcker den ändå inte till Själv, gör var och en uppgiften i början av nästa lektion.
+    - namn: Vad hjälpte?
+      fraga: Kan paren förklara hur de tänkte, och vad som hjälpte?
+      alla: Den lottade berättar hur paret tänkte, och varje elev säger till kamraten vad som hjälpte.
+      titta: Om den lottade kan förklara hur paret tänkte, och om paren nämner ett steg.
+      beslut: Kan den lottade inte förklara, får paret en minut till, och du frågar igen. Säger paren bara ”bra jobbat”, ger du ett exempel ur det du hörde.
+      gor:
+        - Lotta fram två eller tre med namnpinnarna. De berättar hur de tänkte och om paret nådde sitt mål.
+        - Var och en säger till kamraten vad som hjälpte, och paret tackar varandra.
+        - Säg ett steg du hörde och ett fel i innehållet som flera par hade.
+      fraser: ["Hur tänkte ni i paret?", "Vad gjorde kamraten strax innan du klarade det själv?"]
+lektionskort:
+  - { efter: klassen, text: "Lektionen står på lektionskortet, ett A4 att ha i handen under lektionen." }
+fastnar:
+  rubrik: Så hjälper paret varandra
+  text: "Paret tänker högt inför varandra. Den som övar säger ”Jag tänker … därför att …”, och den som hjälper frågar ”Vad tänker du?” Fastnar den som övar, pekar hen där hen fastnade och säger hur hen har tänkt så långt. När det blir fel, rättar de två felet själva med hjälpens trappa på hjälpkortet. På strukturkorten heter rollerna olika, som läsaren och lyssnaren, men trappan är densamma. I F–⁠3 säger den som hjälper samma korta repliker varje gång, och från åk 4 förklarar hen med egna ord och tal. Kommer den som hjälper inte vidare, frågar du hen vad trappan säger att hen gör nu. Har båda fastnat på samma sak, ber paret dig om hjälp."
+  trappa:
+    - "Vänta: räkna tyst till tre, så att kamraten hinner rätta sig själv."
+    - "Peka på felet, ge en ledtråd eller fråga: ”Titta här.” ”Vad tänker du?”"
+    - Räcker inte ledtråden, säg eller visa det rätta.
+    - Låt kamraten göra om själv, som att läsa om meningen eller räkna om steget.
+    - "Beröm det kamraten gjorde: ”Du läste om det själv.”"
+  motto: Det rätta kommer efter ledtråden, och kamraten gör alltid om själv.
+amnesexempel:
+  - amne: lasning
+    amnesnamn: Svenska
+    arskurs: åk 3
+    innehall: Lässtrategier för att förstå och tolka texter
+    huvud: true
+    arbetsomradet:
+      - "Lektion 1–⁠2: kapitel ett, orden före och bytet"
+      - "Lektion 3–⁠4: kapitel två, vad som hände, Förhöra varandra inför provet på orden"
+      - "Lektion 5–⁠6: kapitel tre, att säga varför personerna gör som de gör"
+      - "Lektion 7–⁠8: kapitel fyra och fem, och en egen sammanfattning"
+    overst:
+      egen: "Ordet läsaren stakar sig på, som brandkårskapten. Hjälpens fel: lyssnaren säger ordet direkt."
+      visar: Var och en läser nästa stycke tyst och skriver en mening om vad som hände.
+    plan:
+      klass: 3B
+      datum: mån 1/2
+      lektion: 3 av 8
+      mal: berätta vad som hände i ett stycke med egna ord
+      belagg: nästa stycke, läst tyst, och en mening om vad som hände
+      blad: kapitelboken, hjälpkortet och nästa stycke kopierat
+      forberett: orden före, med de två som är nya i svenska
+      fore:
+        kortet: Läsa tillsammans
+        facit: texten, med ett streck efter varje stycke
+        bytet: efter stycket, som kamraten sedan läser
+        steget: "vänta och peka, och läsaren läser om"
+        felet: lyssnaren säger ordet direkt
+      delar:
+        - { fas: Genomgång, text: "Orden före. Tänk högt om vad som hände i stycke ett. Påminn om väntan, och paren säger sitt mål" }
+        - { fas: Rundorna, text: "Kapitel två, fyra stycken. Efter varje stycke frågar lyssnaren vad som hände och varför" }
+        - { fas: Själv, text: "Nästa stycke tyst, och en mening om vad som hände" }
+        - { fas: Vad hjälpte?, text: "Väntan, om flera par väntar, och felet att skriva något som inte står i texten" }
+      beslut:
+        elever: 28
+        nastanAlla: de som skrev något som inte hände
+        deFlesta:
+          - samma slags stycken
+          - par 4 och 9
+        halften: hur man säger vad som hände i ett stycke
+      efter:
+        kontrollen: 7 med fel
+        hogar: Kan 21 · Nästan 4 · Inte än 3
+        sag: ”Titta här”, och fem av sju par väntade
+        kryss: [1, 2, 3, 4]
+        nasta: nya stycken i kapitel två
+        forst: par 4 och 9, där flest hade fel, sedan 6 och 11
+      lagg:
+        - "Lägg märke till: i Själv läser var och en ett stycke som paret inte har läst."
+    remsa:
+      - Läsaren sa hur hen tänkte om stycket, och lyssnaren hade texten, väntade och pekade vid fel.
+      - Du tänkte högt om stycket, påminde om väntan och skrev en bokstav per par du hörde.
+      - Du satte paren efter vad eleverna kan, och den som läste säkrare började.
+      - Paren sa sitt mål, var och en läste nästa stycke själv och skrev en mening, och du lottade två.
+    scen:
+      - "Tänk dig lektion 3 av 8 i svenska i åk 3. Det är vecka 4, och de två veckorna med träning är klara. Klassen läser kapitel två i kapitelboken och lär sig säga vad som hände i ett stycke. Du läser första stycket högt och tänker högt: ”Jag tänker att det som hände är att kaptenen hörde larmet, därför att resten av stycket handlar om det.” Sedan påminner du om väntan."
+      - I rundorna stakar sig en läsare på brandkårskapten. Lyssnaren väntar och pekar, och läsaren ljudar sig fram och läser om meningen. Efter stycket frågar lyssnaren vad som hände och varför, och läsaren svarar med ”Jag tänker … därför att …” Lyssnaren pekar på raden där svaret står.
+      - I Själv läser var och en nästa stycke tyst och skriver en mening om vad som hände. Sju av 28 har skrivit något som inte hände. De flesta kan, så paren läser samma slags stycken nästa gång, och du börjar hos de två par där flest hade fel.
+    notera: Notera vad som hände. Väntan syntes i parlistan, och felet i Själv var att skriva något som inte stod i texten. Hade högst fem haft fel, hade paren gått vidare till nästa kapitel och du börjat hos dem. Hade hälften haft fel, hade du läst ett stycke med klassen och visat hur man säger vad som hände.
+  - amne: skrivning
+    amnesnamn: Svenska
+    arskurs: åk 1
+    innehall: Att skriva ord och meningar med koppling mellan ljud och bokstav
+    overst:
+      egen: "Ljudaren säger r-⁠ä-⁠v, och skrivaren skriver en bokstav per ljud. Hjälpens fel: ljudaren skriver själv."
+      visar: Var och en skriver en egen mening om utflykten och lämnar in den.
+    scen:
+      - Tänk dig en lektion i svenska i åk 1, dagen efter utflykten till skogen. Paren har kortet Skriva ord och meningar tillsammans och en bokstavskarta mellan sig. Ljudaren säger räv ljud för ljud, och när skrivaren inte hittar ä, väntar ljudaren och pekar sedan i kartan.
+      - Paren byter efter varje ord och läser sist meningen med fingret under orden. I Själv skriver var och en en mening om utflykten. Fyra av 26 har ord där ett ljud saknas. Nästan alla kan, och nästa gång börjar du hos de fyra.
+    notera: Notera vad som hände. Kartan och väntan gjorde att skrivaren hittade bokstaven själv. Hade sju haft fel, hade paren skrivit samma slags meningar igen nästa gång.
+  - amne: matematik
+    amnesnamn: Matematik
+    arskurs: åk 5
+    innehall: Tal i bråkform
+    overst:
+      egen: "2/7 + 3/7 = 5/7. Felet: att addera nämnarna, så att det blir 5/14."
+      visar: Var och en räknar tre uppgifter själv och lämnar in dem.
+    scen:
+      - "Tänk dig en lektion i matematik i åk 5. Du har visat addition av bråk med samma nämnare, och paren arbetar med kortet Räkna med stödfrågor. Spelaren räknar, och coachen frågar: ”Är nämnarna lika? Vad blir täljarna tillsammans?” och jämför med facit."
+      - "En spelare skriver 5/14. Coachen väntar och pekar sedan på nämnaren, och spelaren ser att det fortfarande är sjundedelar och skriver 5/7. På nästa uppgift tänker spelaren högt: ”Nämnarna är lika, därför lägger jag bara ihop täljarna.” I Själv räknar var och en tre uppgifter, och 15 av 28 har fel på minst en. Hälften eller färre kan, så du visar en gång till med bråkstavar innan paren övar igen."
+    notera: Notera vad som hände. Felet syntes hos ett par i rundorna, men först i Själv såg du hur många som hade det. Hade högst fem haft fel, hade du visat addition med olika nämnare i nästa genomgång.
+  - amne: so-no
+    amnesnamn: Historia
+    arskurs: åk 8
+    innehall: "Industrialiseringen i Sverige: begreppen"
+    overst:
+      egen: "Begreppen urbanisering, emigration och folkrörelse. Felet: att blanda ihop emigration och urbanisering."
+      visar: Var och en skriver tre begrepp på en lapp.
+    scen:
+      - Tänk dig en lektion i historia i åk 8, två veckor före provet om industrialiseringen. Paren har kortet Förhöra varandra inför provet och tolv begreppskort, med förklaringen på framsidan och begreppet på baksidan. Du ställer klockan på åtta minuter.
+      - "Förhöraren håller upp ett kort med förklaringen att människor flyttar från landet till städerna. Kamraten läser den och svarar emigration. Förhöraren ger en ledtråd, ”inom landet”, och väntar. Kamraten säger emigration igen. Då säger förhöraren urbanisering, och kamraten säger det tre gånger. När klockan ringer byter de."
+      - I Själv läser du tre förklaringar, och var och en skriver begreppen på en lapp. Fyra av 28 har något fel. Nästan alla kan, och nästa lektion förhör de fyra varandra en gång till med dig.
+    notera: Notera vad som hände. Med ledtråden och det rätta tre gånger kunde kamraten begreppet före provet. Hade tio haft fel, hade paren förhört samma kort igen.
+  - amne: praktisk-estetiska
+    amnesnamn: Slöjd
+    arskurs: åk 5
+    innehall: Att tolka och följa en instruktion, att trä en symaskin
+    overst:
+      egen: "Coachen läser ett steg, och göraren säger vad det betyder innan hen gör det. Felet: att göra utan att läsa."
+      visar: Var och en trär maskinen och syr en provsöm.
+    scen:
+      - "Tänk dig en lektion i slöjd i åk 5. Du läser de första stegen i instruktionen högt och tänker högt om spolen och trådspännaren. Paren säger sitt mål: båda ska kunna trä maskinen själva."
+      - Coachen läser ett steg, och göraren säger vad hen ska göra. Säger göraren fel, väntar coachen och pekar sedan på ordet i steget. När instruktionen är klar byter de. I Själv trär var och en maskinen och syr en provsöm, och 3 av 24 behöver hjälp. Nästan alla kan, och de tre börjar nästa lektion vid din maskin.
+    notera: Notera vad som hände. Göraren sa steget med egna ord först, så felen syntes innan någon rörde maskinen. Hade hälften behövt hjälp, hade du visat stegen en gång till.
+stod:
+  rubrik: Elever som behöver mer stöd
+  rader:
+    - { nar: Den som är ny i svenska, metoden: "Hjälpkortet har korta och fasta repliker. Där facit är ett tal, en bild eller ett kort med svaret, kan eleven hjälpa från första veckan. I läsning följer hen texten med fingret och läser sedan samma stycke.", du: "Sätt eleven med en kamrat som läser säkert, gärna en som talar samma språk, och gå igenom orden före rundorna." }
+    - { nar: Den som behöver stöd i innehållet, metoden: "Du sätter paren så att skillnaden är lagom, och den som behöver stöd kan också hjälpa en yngre, eller hjälpa i innehåll hen kan.", du: "Ge paret en text eller uppgift som den som hjälper klarar säkert, och lyssna oftare på det paret." }
+    - { nar: När många behöver hjälp samtidigt, metoden: "Eleverna tar hjälp av kamraten och hjälpkortet innan de frågar dig, och resten av klassen arbetar.", du: "Har flera par samma svårighet, ta en kort genomgång med hela klassen. Annars lägger du din tid hos dem som behöver det mest." }
+    - { nar: Eleverna i F–⁠3, metoden: "Hjälpkortets repliker är korta och lika varje gång, och paren har ordkort med bild och Bokstavskartan ur Ljudlek i grupp.", du: "Var själv den som hjälper när du visar trappan inför klassen de första veckorna." }
+    - { nar: När metoden inte räcker, metoden: "I Själv syns vem som inte kan det paren övade.", du: "Har samma elev fel i Själv vecka efter vecka, tar du det med specialläraren. Mer tid i paren hjälper sällan. Eleven behöver din undervisning eller stödundervisning." }
+
+# 3 Kom igång
+progression:
+  rubrik: De första veckorna
+  text: Alla delar av kärnan finns från första lektionen, och varje vecka övar du och klassen lite extra på en sak. Syns det inte vid veckans slut, övar ni samma sak en vecka till. De två första veckorna är träningen. I vecka 3 och 4 övar ni hela lektionen, och i vecka 4 ett nytt strukturkort. I vecka 5 använder ni strukturkorten i fler ämnen.
+  rader:
+    - { vecka: "1", led: Träningen, rubrik: Rollerna och platserna, eleverna: "Att sätta sig med kamraten, säga vem som börjar och turas om att tänka högt.", roll: "Att tänka högt inför klassen, och att visa ett steg i trappan med en elev, först fel och sedan rätt.", vidare: "nästan alla par kommer igång och tänker högt", fraga: "Kommer nästan alla par igång och tänker högt?" }
+    - { vecka: "2", led: Träningen, rubrik: Hjälpens trappa, eleverna: "Att vänta och peka när kamraten gör fel, och låta hen göra om.", roll: "Att lyssna omkring två minuter per par och skriva en bokstav i parlistan.", vidare: "nästan alla som hjälper väntar vid fel", fraga: "Väntar nästan alla som hjälper när kamraten gör fel?" }
+    - { vecka: "3", led: Hela lektionen, rubrik: Stoppet och svårare innehåll, eleverna: "Att stanna vid signalen, och att vänta och peka också när innehållet blir svårare.", roll: "Att visa ett steg i trappan på dagens innehåll, säga ett steg du hörde i stoppet och fatta beslutet i Själv.", vidare: "nästan alla som hjälper väntar också när innehållet blir svårare", fraga: "Väntar nästan alla som hjälper också när innehållet blir svårare?" }
+    - { vecka: "4", led: Hela lektionen, rubrik: Vad hjälpte? och ett nytt kort, eleverna: "Att berätta hur paret tänkte när du lottar, och att hjälpa med ett nytt slags facit.", roll: "Att välja ett kort med annat facit, i ditt ämne eller ett annat, och visa det med en elev på känt innehåll.", vidare: "nästan alla som du lottar kan förklara hur paret tänkte", fraga: "Kan nästan alla som du lottar förklara hur paret tänkte?" }
+    - { vecka: "5", led: I ämnena, rubrik: Nya par och strukturkorten, eleverna: "Att börja med en ny kamrat och ett kort klassen känner, och sedan använda samma trappa i ett annat ämne.", roll: "Att följa parlistan, så att du hör alla par varje vecka, och låta paren sätta sig ihop och byta roll själva.", vidare: "nästan alla som hjälper väntar också i de nya paren", fraga: "Väntar nästan alla som hjälper också i de nya paren?" }
+# Varianterna i valets ordning (standarden, version 7): Lär dig metoden väljer mellan dem, och den första är metoden själv.
+# En variant har bara det som skiljer, och resten ärvs ur metoden. horTill är namnet på metodens variant i tabellen Två
+# varianter, när två poster är former av den, så att sajten kan visa namnet över dem (sajtens beställning 2026-12-02).
+varianter:
+  - id: jambordiga-par
+    namn: Jämbördiga par
+    text: "I din klass blandar du paren, men inte för ojämnt, och de turas om, så att båda hjälper och båda arbetar."
+  - id: en-egen-del-var
+    namn: En egen del var
+    text: "Du lär varje halva av klassen en egen del, och sedan lär två från olika halvor varandra."
+    horTill: En som kan mer och en som kan mindre
+    fran: efter de första veckorna
+    lektion: en egen del var
+  - id: aldre-med-yngre
+    namn: Äldre med yngre
+    text: "Två klasser med omkring två års skillnad möts, och lärarna delar paren på två klassrum."
+    horTill: En som kan mer och en som kan mindre
+    tid: 35 minuter per lektion, minst två lektioner i veckan
+    period: Åtta veckor att komma igång
+    lektion: äldre med yngre
+    progression:
+      rubrik: "Äldre med yngre: veckorna"
+      text: "Lärarna i de två klasserna planerar de åtta veckorna tillsammans. De rangordnar båda klasserna och parar dem i samma ordning, så att den äldre i varje par läser böckerna säkrare än den yngre. Lärarna delar paren på två klassrum och har samma parlista. Besöken är i vecka 4 och 7, och arbetslagets andra möte i vecka 8. Sex veckor senare räknar du samma saker igen och jämför med vecka 8."
+      rader:
+        - { vecka: "1", led: Träningen, rubrik: Väntan och knackningen, eleverna: "Att läsa i kör i sin egen klass. De äldre övar att vänta och peka vid fel, och de yngre att knacka i bordet när de vill läsa själva.", roll: "Att visa trappan med en elev, först fel och sedan rätt, eller knackningen om du har de yngre.", vidare: "nästan alla äldre väntar och pekar vid fel", fraga: "Väntar och pekar nästan alla äldre vid fel?" }
+        - { vecka: "2", led: Träningen, rubrik: Böckerna och parlistan, eleverna: "Att läsa böckerna som lärarna har valt åt de yngre, tills de äldre läser dem säkert. De yngre övar att peka där de fastnar.", roll: "Att se över parlistan med kollegan, när ni har hört de äldre läsa, och planera när paren träffas första gången.", vidare: "nästan alla äldre läser de yngres böcker säkert", fraga: "Läser nästan alla äldre de yngres böcker säkert?" }
+        - { vecka: "3", led: Första mötet, rubrik: Paren träffas, eleverna: "Att hälsa, ställa tre frågor till varandra och låta den yngre välja bok. Sedan läser paret i kör i den yngres takt.", roll: "Att visa paren var de sitter och lyssna på ett par i taget i ditt rum.", vidare: "nästan alla par läser i kör i den yngres takt", fraga: "Läser nästan alla par i kör i den yngres takt?" }
+        - { vecka: "4", led: Läsningen, rubrik: Den yngre läser själv, eleverna: "Att den yngre knackar och läser själv, medan den äldre tystnar och följer med. Efter Själv skriver den äldre i parets läslogg vad den yngre klarade.", roll: "Att lyssna två minuter per par och skriva en bokstav i parlistan.", vidare: "nästan alla äldre tystnar när den yngre knackar", fraga: "Tystnar nästan alla äldre när den yngre knackar?" }
+        - { vecka: "5", led: Läsningen, rubrik: Hjälpens trappa, eleverna: "Att vänta och peka vid fel och säga ordet när den yngre inte hittar det. Den yngre säger efter, och paret läser i kör igen.", roll: "Att tala med den äldre om det du hörde, som när hen väntade och den yngre hittade ordet själv.", vidare: "nästan alla äldre väntar innan de säger ordet", fraga: "Väntar nästan alla äldre innan de säger ordet?" }
+        - { vecka: "6", led: Läsningen, rubrik: Samtalet om boken, eleverna: "Att stanna efter några sidor och prata om bilderna och det som har hänt.", roll: "Att visa en fråga som den äldre kan ställa om boken, och lyssna på parens samtal.", vidare: "nästan alla par pratar om boken under läsningen", fraga: "Pratar nästan alla par om boken under läsningen?" }
+        - { vecka: "7", led: Läsningen, rubrik: Berömmet, eleverna: "Att berömma det den yngre gjorde, som ”Du gjorde om det själv!”, och skriva i läsloggen vad hen klarade utan hjälp.", roll: "Att läsa läsloggarna och se vilka yngre som läser mer själv än i vecka 4.", vidare: "nästan alla äldre berömmer något den yngre gjorde", fraga: "Berömmer nästan alla äldre något den yngre gjorde?" }
+        - { vecka: "8", led: Avslutningen, rubrik: Paren avslutar, eleverna: "Att säga vad de har lärt sig av kamraten och tacka varandra.", roll: "Att jämföra parlistan och läsloggarna med vecka 4, på arbetslagets andra möte.", vidare: "nästan alla yngre läser mer själv än i vecka 4", fraga: "Läser nästan alla yngre mer själv än i vecka 4?" }
+    checklista:
+      rubrik: Före första lektionen
+      punkter:
+        - "Bestäm med kollegan i den andra klassen när klasserna möts, minst två gånger i veckan, och i vilka rum."
+        - "Välj tillsammans böcker till en låda, lite för svåra för de yngre att läsa själva och lätta för de äldre."
+        - "Gör parlistan tillsammans: rangordna båda klasserna och para dem i samma ordning, så att den äldre läser säkrare."
+        - "Skriv ut hjälpkortet och kortet Läsa med en yngre kamrat till varje par, och ge paret ett häfte som läslogg."
+        - "Boka två lektionsbesök, ett med specialläraren."
+        - "Bestäm samma signal för stoppet och samma ord för rollerna med kollegan."
+        - "Bestäm med kollegan vad ni säger till klasserna om varför både den äldre och den yngre lär sig."
+    uppfoljning:
+      - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte gör du och kollegan i den andra klassen parlistan, väljer böckerna till lådan, bestämmer rum och tider och bokar besöken." }
+      - { id: observationerna, nar: Vecka 4 och 7, tid: vecka 4 och 7, vad: "Specialläraren lyssnar på hur de äldre hjälper vid fel i vecka 4. En kollega eller rektor kommer i vecka 7." }
+      - { id: arbetslaget-efter, nar: Vecka 8, tid: vecka 8, vad: "Du och kollegan ses igen med parlistan och läsloggarna, reflekterar och bestämmer hur ni fortsätter." }
+      - { id: sexveckor, nar: Sex skolveckor efter de första veckorna, tid: efter 6 veckor, vad: "Räkna samma saker som varje vecka och jämför med vecka 8. Hur många yngre läser sidan i Själv utan hjälp, och väntar de äldre vid fel?" }
+      - { id: nastatermin, nar: Nästa termin, tid: nästa termin, vad: "Räkna igen och jämför med vecka 8. Se också om de äldre fortsätter som läsmentorer." }
+uppfoljning:
+  text: Uppgifterna i Själv, parlistan och dina kryss visar om metoden fungerar.
+  rader:
+    - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Uppgifterna från Själv och bokstäverna i parlistan visar vad var och en kan och vilket par du går till först nästa gång." }
+    - { id: klassen, nar: Klassens arbete varje vecka, tid: varje vecka, vad: "Räkna hur många som klarar Själv, och hur många par som har V och G i parlistan." }
+    - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Räkna hur ofta varje del av kärnan fanns i veckans lektioner. Kryss 2, att du lyssnar på hjälpen, faller lättast bort, och det märker du själv sist." }
+    - { id: observationerna, nar: Vecka 3 och 5, tid: vecka 3 och 5, vad: "Specialläraren lyssnar på hjälpen i vecka 3 och läser uppgifterna i Själv hos dem som ofta har fel. En kollega eller rektor kommer i vecka 5." }
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte bestämmer ni samma hjälpkort, samma ord för rollerna och samma signal, planerar första lektionen och bokar besöken." }
+    - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "Ni ses igen med parlistorna, reflekterar och bestämmer hur ni fortsätter." }
+    - { id: stodet, nar: Efter perioden, tid: efter, vad: "Du lägger strukturkorten i ämnenas lektioner, och en kollega lyssnar på hjälpen varje månad. Elever som ofta har fel i Själv får stödundervisning, och du tar deras uppgifter till specialläraren." }
+    - { id: sexveckor, nar: Sex skolveckor efter de första veckorna, tid: efter 6 veckor, vad: "Räkna samma saker som varje vecka och jämför med vecka 5. Hur många klarar Själv, väntar den som hjälper, och kan de lottade förklara?" }
+    - { id: nastatermin, nar: Nästa termin, tid: nästa termin, vad: "Räkna igen och jämför med vecka 5. Se också om klassen använder korten i fler ämnen." }
+    - { id: osaker, nar: Om du är osäker på metoden, tid: villkor, vad: "Står skattningen ”Hur säker är jag på metoden?” under 5 i två veckor i rad, gör om veckan och be en kollega lyssna på hjälpen." }
+    - { id: klassenstar, nar: Om det inte fungerar, tid: villkor, vad: "Står skattningen ”Hur väl fungerar den i praktiken?” under 5 i två veckor i rad, eller har hälften fel i Själv, undervisa innehållet igen och be specialläraren se en lektion." }
+checklista:
+  rubrik: Före första lektionen
+  punkter:
+    - Välj ett strukturkort efter det den som hjälper har framför sig, helst Läsa tillsammans, och ett innehåll klassen kan.
+    - Skriv ut lektionskortet och parlistan från metodens sida, och hjälpkortet och strukturkortet till varje par.
+    - "Gör parlistan: rangordna klassen grovt och blanda paren, men para inte den som kan mest med den som har svårast."
+    - Bestäm vilka lektioner i veckan kamratlärandet ligger i, minst två och gärna tre, och när perioden slutar.
+    - Boka två lektionsbesök, ett med specialläraren.
+    - Bestäm samma hjälpkort, samma ord för rollerna och samma signal med arbetslaget, eller en kollega om du börjar ensam.
+    - Bestäm vad du säger till klassen om varför båda i paret lär sig, och skriv de tre reglerna på tavlan.
+klassen:
+  rubrik: Så ordnar du klassen
+  text: Paren sitter bredvid varandra med hjälpkortet på bordet och materialet mellan sig. Rangordna klassen grovt efter vad eleverna kan i det klassen övar, och blanda paren, som bilden Så sätter du paren visar. Para inte den som kan mest med den som har svårast, och inte två som har svårt med samma sak, som 27 och 28 i en klass med 28. Nummer 28 kan bli par med någon från mitten. Väg in språket, tryggheten och vilka som fungerar ihop. Vid udda antal blir ett par en trio, där var och en hjälper i tur och ordning. Välj en text som den som läser minst säkert klarar med lite hjälp. Paren håller ihop tre till fyra veckor.
+forsta:
+  rubrik: Första lektionen
+  text:
+    - "Första lektionen hör till träningen, på innehåll klassen redan kan, som en text klassen har läst. Du tänker högt om en uppgift: ”Jag tänker … därför att … Vad tänker du?” Sedan visar du rollerna med en elev, först på fel sätt: du säger svaret direkt, och klassen säger vad som blev fel. Därefter visar du hjälpens trappa, där du väntar, pekar och låter eleven göra om."
+    - "Säg: ”Målet är att båda förstår, och fel är bra, för då kan ni hjälpa varandra.” Rundorna börjar med att paren lär känna varandra och hittar på en egen hälsning, och du skriver de tre reglerna på tavlan."
+  plan:
+    klass: 3B
+    datum: mån 11/1
+    lektion: 1 av 4 i träningen
+    mal: läsa en text tillsammans och hjälpa genom att vänta och peka
+    belagg: att lyssnaren väntar och läsaren gör om, och en mening om ett nytt stycke
+    blad: hjälpkortet, strukturkortet Läsa tillsammans och en text klassen har läst
+    forberett: orden i texten, med dem som behöver
+    fore:
+      kortet: Läsa tillsammans
+      facit: texten, som klassen redan har läst
+      bytet: efter stycket, som kamraten sedan läser
+      steget: hela trappan, fel sätt först
+      felet: lyssnaren säger ordet direkt
+    delar:
+      - { fas: Genomgång, text: "Fel sätt först med en elev, sedan trappan. Säg varför, och öva att sätta sig ihop och stanna vid signalen" }
+      - { fas: Rundorna, text: "Hälsningen och tre saker gemensamt först. En text klassen kan. Stopp vid minut 25 med ett steg jag hörde" }
+      - { fas: Själv, text: "Ett nytt stycke tyst, och en mening" }
+      - { fas: Vad hjälpte?, text: "Väntan, om jag hör den hos flera par" }
+    beslut:
+      elever: 28
+      nastanAlla: de som missförstod stycket
+      deFlesta:
+        - nya stycken
+        - de med fel
+      halften: stycket med klassen
+rutiner:
+  rubrik: Rutinerna klassen lär sig
+  rader:
+    - namn: Ett nytt par börjar
+      vecka: 1
+      vad: "Paret lär känna varandra, hittar på en egen hälsning och lär sig de tre reglerna: vi arbetar båda och turas om, vi tänker högt, och vi är klara när båda kan förklara."
+      steg: ["Gör en kort lära känna-övning, som tre saker gemensamt.", "Hitta på en egen hälsning, som en high five.", "Sätt er bredvid varandra med materialet och hjälpkortet, gör hälsningen och säg vem som börjar."]
+      forsta: Ta fem minuter i början av rundorna i första lektionen och när paren byts i vecka 5. Skriv reglerna på tavlan. Öva i genomgången hur paren sätter sig ihop, tills alla sitter klara inom två minuter.
+    - namn: Hjälpens trappa
+      vecka: 2
+      vad: Den som hjälper följer trappan på hjälpkortet vid varje fel.
+      forsta: I första lektionen visar du hela trappan, och sedan ett steg i varje genomgång i vecka 1–⁠3, med en elev som gör fel med flit. I rundorna under träningen gör den som övar ett fel med flit i varje stycke eller uppgift, så att alla som hjälper får öva dagens steg. Säg till klassen att felen är med flit.
+    - namn: Bytet och stoppet
+      vecka: 3
+      vad: Paret byter där kortet säger, och alla stannar en minut på din signal mitt i rundorna.
+      steg: ["Byt där kortet säger.", "Var tysta vid signalen och titta på läraren.", "Fortsätt där ni var."]
+      forsta: Öva signalen i första lektionen.
+    - namn: Vad hjälpte?
+      vecka: 4
+      vad: Sist i lektionen säger var och en vad kamraten gjorde strax innan hen klarade det själv, och paret tackar varandra.
+      forsta: Ge ett exempel ur det du hörde, och låt två par säga sitt inför klassen. I vecka 4 säger paret också en sak de gör bättre nästa gång.
+larandet:
+  rubrik: Så syns lärandet i klassen
+  omraden:
+    - { omrade: amneskunskaper, syns: "I Själv gör eleverna på egen hand det paret övade, och den som hjälpte kan förklara varför svaret är rätt." }
+    - { omrade: lasning, syns: "Den som läser rättar sig själv när kamraten väntar, och läser vidare ensam med färre fel." }
+    - { omrade: kommunikation, syns: "Eleverna säger hur de tänker och varför, frågar varandra ”Vad tänker du?” och ger en ledtråd i stället för svaret." }
+    - { omrade: socialt, syns: "Paren byter roll utan påminnelse, berömmer ett bestämt steg och tackar varandra, och ingen tar över." }
+uppdrag:
+  rubrik: Till arbetslaget
+  text: Ni i arbetslaget prövar metoden i era klasser och lyssnar på hjälpen hos varandra. Ni har två möten, och den som får besök visar kollegan sin parlista.
+  forbered:
+    text: Läs metoden, och tänk igenom frågorna före mötet. På mötet bestämmer arbetslaget samma hjälpkort, samma ord för rollerna och samma signal, planerar första lektionen och bokar besöken.
+    fragor:
+      - Vem gör det sista steget i uppgiften när en elev hjälper en annan i dina lektioner?
+      - "Vad säger dina elever när kamraten gör fel: svaret, en ledtråd eller ingenting?"
+      - Vilket innehåll övar eleverna i ditt ämne där rätt och fel syns?
+      - "Titta på filmen Så lyssnar läraren på hjälpen. Vad gör läraren hos paret?"
+  planera: "Planera nästa lektion med kamratlärande i planeringsmallen: kortet, det den som hjälper har framför sig och felet i hjälpen du lyssnar efter."
+  genomfor: Följ Lär dig metoden på metodens sida, och be en kollega lyssna på hjälpen med parlistans bokstäver.
+  reflektera:
+    - Hur fungerade det för dig och för eleverna?
+    - När väntade den som hjälper, vad hände då, och när kunde båda förklara?
+    - Vad visade Själv om vad var och en kunde?
+    - Vad är klokt för dig att göra nu?
+  taMed: Ta med din parlista och dina planeringar med kryssen.
+
+# 4 Håll i
+lararensFragor:
+  rubrik: Lärarens frågor
+  fragor:
+    - { fraga: "Får jag låta eleverna välja kamrat själva?", svar: "Nej, du sätter paren, också när de byts. Med en lagom skillnad lär sig båda, och när en äldre läste sämre än den yngre gick det illa (Topping, 2014; Lloyd m.fl., 2015a).", komponent: Paren som du sätter }
+    - { fraga: "Får jag hoppa över träningen när klassen redan kan arbeta i par?", svar: "Nej. I de prövade versionerna tränades eleverna i rollerna först, i PALS-UK de fyra första veckorna (Lewin m.fl., 2024). Här är träningen de två första veckorna, och i vecka 3 och 4 övar klassen den i hela lektionen.", komponent: Du lär ut hjälpen och lyssnar på den }
+    - { fraga: "Får jag ha fasta roller i stället för att paren byter roll?", svar: "Ja, när den som hjälper kan mer, som en äldre i läsning. Annars byter paren roll, eftersom fasta roller mellan jämnåriga gav lite i en sammanställning, där rollbyten gav mest (Zeneli m.fl., 2016).", komponent: Två roller och hjälpens trappa }
+    - { fraga: "Får jag använda kamratlärande när jag går igenom något nytt?", svar: "Ja, när du först har visat det nya, som i explicit undervisning, eftersom kamratlärandet kompletterar din undervisning (Almqvist m.fl., 2015). Är innehållet nytt för hela klassen, går lektionen i två varv.", komponent: "Båda lär sig, och var och en visar" }
+    - { fraga: "Hur hinner jag kursen med kamratlärande?", svar: "Låt paren i ämnets egna lektioner öva det eleverna annars gör ensamma." }
+    - { fraga: "Vad säger jag när eleverna frågar hur paren är satta?", svar: "Säg att paren är satta så att båda kan hjälpa och lära sig, och att den som läser säkrare börjar, så att kamraten hör texten först. Parlistan är din och visas inte för klassen." }
+hinder:
+  rubrik: Det svåraste med metoden
+  text: "Det som oftast glider är att den som hjälper säger svaret direkt eller bara rättar, och ingen i paret säger varför. Då gör kamraten inte det sista steget själv. I ett stort försök rättade de som hjälpte uttalet men förklarade inte orden (Lloyd m.fl., 2015a). Lyssna hos varje par varje vecka: väntar den som hjälper, och kan båda förklara?"
+  kort: "Det som ofta glider är att den som hjälper säger svaret direkt eller bara rättar. Lyssna hos varje par varje vecka: väntar den som hjälper, och kan båda förklara?"
+  komponent: Du lär ut hjälpen och lyssnar på den
+fallgropar:
+  rubrik: Vanliga fallgropar
+  rader:
+    - { fallgrop: "Paret är tyst, arbetar bredvid varandra eller en tar över", hander: "Paret sitter tyst, var och en gör sitt, eller den ena gör allt och den andra tittar på.", prova: "Fråga paret vem som börjar, lägg materialet mellan dem och låt den som hjälper fråga: ”Vad tänker du?”", komponent: Två roller och hjälpens trappa }
+    - { fallgrop: "Träningen hoppas över", hander: "Paren börjar med nytt innehåll första dagen, och den som hjälper säger svaret.", prova: "Låt paren träna på känt innehåll de två första veckorna.", komponent: Du lär ut hjälpen och lyssnar på den }
+    - { fallgrop: "Du tar över", hander: "Du rättar själv den som övar, och den som hjälper blir överflödig.", prova: "Tala med den som hjälper, och fråga vad hjälpkortet säger att hen gör först.", komponent: Du lär ut hjälpen och lyssnar på den }
+    - { fallgrop: "Paren blir för olika, eller två som har svårt hamnar ihop", hander: "Skillnaden är så stor att ingen av dem behöver tänka, eller den som hjälper klarar inte innehållet.", prova: "Blanda paren, men para inte den som kan mest med den som har svårast, och inte två som har svårt med samma sak.", komponent: Paren som du sätter }
+    - { fallgrop: "Själv och Vad hjälpte? faller bort", hander: "Rundorna drar över, och du vet inte vad var och en kan.", prova: "Avsluta rundorna på utsatt tid, också när paren inte är klara.", komponent: "Båda lär sig, och var och en visar" }
+    - fallgrop: När den som hjälper säger svaret
+      moment: [Rundorna]
+      hander: Kamraten hinner inte rätta sig själv, och paret går vidare.
+      steg:
+        - Gå till paret och lyssna en stund.
+        - Fråga den som hjälper vad hjälpkortet säger att hen gör först.
+        - "Låt hen pröva igen: hen väntar och pekar, och kamraten gör om."
+        - Säg vad du hörde när hen väntade.
+        - Kom tillbaka till paret efter en stund.
+    - fallgrop: När ett par blir klart före tiden
+      moment: [Rundorna]
+      hander: Paret har gjort alla uppgifter, och de andra arbetar.
+      steg:
+        - Låt den som hjälper hitta på en uppgift åt kamraten.
+        - Låt ingen läsa det stycke som kommer i Själv.
+        - Avsluta ändå rundorna på utsatt tid.
+    - fallgrop: När en elev saknar sin kamrat
+      moment: [Rundorna]
+      hander: En eller två elever har ingen kamrat i dag.
+      steg:
+        - Sätt två ensamma ihop för dagen.
+        - Annars blir det en trio, där de hjälper i tur och ordning.
+        - Skriv i parlistan vilket par som är tillfälligt.
+hallFast:
+  rubrik: Fem saker att hålla fast vid
+  rader:
+    - { sak: "När ett nytt arbetsområde börjar: låt paren öva det", text: "Paren övar det du har undervisat, med uppgifter ur arbetsområdet, så att kamratlärandet inte blir ett sidospår." }
+    - { sak: "När paren byts: låt dem börja om", text: "Låt de nya paren lära känna varandra och hitta på en hälsning. Gå igenom reglerna och trappan, så att paren kan dem från början." }
+    - { sak: "När tiden är knapp: korta rundorna och behåll Själv", text: "I korta lektioner blir det färre frågor. Ta färre uppgifter, och behåll väntan, frågan ”Kan båda förklara?” och Själv sist." }
+    - { sak: "Efter ett lov: börja med lätt innehåll", text: "Visa ett steg i trappan i första lektionen efter lovet. Paren lyckas då med både innehållet och hjälpen innan det blir svårt." }
+    - { sak: "När det går bra: be en kollega lyssna på hjälpen", text: "Kollegan skriver parlistans bokstäver och lyssnar på de lottade, och ni två hör om paren väntar och tänker högt." }
+
+# Bilaga A Att skriva ut
+ramar:
+  rubrik: Materialet för klassen
+  text: ["Utöver lektionskortet och strukturkorten finns hjälpkortet, ett blad med hjälpens trappa för varje par. Parlistan är din mall, en egen fil på metodens sida, och tabellen Parlistan visar ett ifyllt exempel."]
+  ramar:
+    - rubrik: Hjälpkortet
+      text: ["Skriv ut ett blad per fyra par och klipp isär korten, så att varje par har ett kort på bordet i rundorna. Kortet har trappans fem steg med en kort replik för varje, och nederst står det som paret säger när de tänker högt. Kortet följer med den som hjälper, också när paret byter."]
+strukturkort:
+  text: "Här är metodens 16 kort, ett för varje situation i ämnena, ordnade efter det den som hjälper har framför sig: texten eller kartan, ett kort eller en lista med svaret, facit med stegen och sist kriterierna. Fråga dig först vad den som hjälper kan ha framför sig i din lektion i morgon, och välj sedan kortet. Ett nytt kort visar du med en elev på innehåll klassen kan, innan paren tar det. Lektionens syfte är det viktiga, och kortet är ett hjälpmedel: ta det när paren ska öva det du har undervisat."
+  strukturer:
+    - lasa-tillsammans
+    - lasa-med-en-yngre
+    - krympa-stycket
+    - fraga-och-forklara-varfor
+    - skriva-ord-tillsammans
+    - folja-en-instruktion
+    - ljuda-och-lasa-ord
+    - forhora-varandra-infor-provet
+    - gora-provfragor-at-varandra
+    - ga-igenom-laxan-i-par
+    - bygga-och-skriva-tal
+    - rakna-med-stodfragor
+    - losa-problem-och-forklara
+    - ge-respons-pa-en-text
+    - skriva-med-en-skrivhjalpare
+    - en-gor-en-coachar
+tabeller:
+  - rubrik: Så leder du kamratlärandet
+    plats: efter-inledning
+    text: Du ger innehållet och visar vägen. När ingen i paret är expert leder du mer själv och utgår från hur eleverna förstår det nya. Sist ser du till att paren har försökt förstå tillsammans och inte bara gjort uppgifterna.
+    kolumner: [Ditt drag, I båda varianterna, Dessutom när den ena kan mer]
+    rader:
+      - [Förbereda, "Du väljer innehållet och materialet, och sätter paren efter vad eleverna kan.", "Du ser till att den som guidar kan innehållet."]
+      - [Visa, "Du tänker högt när du löser en uppgift, och visar med en elev hur man hjälper, först fel och sedan med trappan.", "Du visar trappan för den som ska guida, innan paren möts."]
+      - [Träna, "Paren övar att fråga ”Vad tänker du?”, att turas om och att vänta innan de säger svaret.", "Den som guidar övar trappan, och de äldre övar i sin klass."]
+      - [Lyssna, "Du går till ett par i taget, frågar ”Kan båda förklara?” och talar med den som hjälper.", "Du lyssnar mest på den som guidar."]
+      - [Växla, "Du växlar mellan alla, par och enskilt, och går två varv när innehållet är nytt.", "Den som får hjälp gör mer och mer själv."]
+      - [Följa upp, "Du lottar några som berättar hur paret tänkte, och ser i Själv vad var och en kan.", "Du säger till den som guidade vad som hjälpte."]
+  - rubrik: Två varianter
+    plats: efter-inledning
+    text: Välj variant efter vad eleverna kan och vad schemat tillåter.
+    kolumner: [Varianten, Paren, Veckorna]
+    rader:
+      - ["Jämbördiga par", "I din klass blandar du paren, men inte för ojämnt, och de turas om, så att båda hjälper och båda arbetar.", "Fem veckor, minst två lektioner i veckan"]
+      - ["En som kan mer och en som kan mindre", "När den ena i paret kan mer om något, guidar hen den andra. Det kan vara en kamrat i din klass som har lärt sig en egen del, som i Par-pussel, eller en äldre med en yngre, till exempel i läsning.", "I din klass efter de fem veckorna. Äldre med yngre tar åtta veckor, och de två första veckorna tränar klasserna var för sig."]
+  - rubrik: Former av kamratlärande
+    plats: efter-inledning
+    text: Ibland stöttar paret varandra växelvis, och ibland kan den ena mer om något och guidar den andra. Forskningen kallar det ömsesidigt och riktat kamratlärande och har flera namn på formerna. Här är de fyra du oftast möter.
+    kolumner: [Formen, Så går det till, I metoden]
+    rader:
+      - ["Kamratcoachning, peer coaching", "Ömsesidigt. Två som kan ungefär lika mycket turas om. Den ena gör eller tänker högt. Den andra lyssnar, frågar och säger vad hen ser, och har ibland ett kort med kriterier.", "En gör, en coachar; Ge respons på en text"]
+      - ["Kamrathandledning, peer tutoring", "Den ena hjälper den andra att öva, som när paret läser eller förhör glosor, och har texten eller facit framför sig. Jämbördiga par byter roll, eller så guidar den som kan mer, som en äldre med en yngre i läsning.", "Läsa tillsammans; Förhöra varandra inför provet; Bygga och skriva tal; Lösa ett problem så att båda kan förklara; Läsa med en yngre kamrat"]
+      - ["PALS, Peer-Assisted Learning Strategies", "Det är kamrathandledning i hela klassen, prövad i stora försök i USA och England. Paren byter mellan att vara coach och läsare, och den som läser säkrare börjar.", "Läsa tillsammans; Krympa stycket"]
+      - ["Kamratmentorskap, peer mentoring", "Riktat. En äldre elev träffar en yngre regelbundet under lång tid, ofta ett läsår, och relationen är en del av det den yngre får.", "Läsmentorer efter perioden"]
+  - rubrik: Ett par över tid
+    plats: efter-progression
+    text: Varje nytt par går igenom samma sex steg, och paren byts ungefär var fjärde vecka. Bilden Ett par över tid visar stegen i ordning, från att du sätter paren till att de tackar varandra och nya par börjar.
+    kolumner: [Steget, När, Det paret gör, Det du gör]
+    rader:
+      - ["1 Skapa paret", "Vecka 1, och när paren byts", "Får veta vem kamraten är och var de sitter.", "Blandar paren, men inte för ojämnt, och gör parlistan."]
+      - ["2 Lär känna varandra", "Första lektionen med paret", "Gör en lära känna-övning, hittar på en hälsning och säger de tre reglerna.", "Väljer en övning ur Lära känna-övningar för nya par och visar den."]
+      - ["3 Använd och utveckla kunskaperna", "Vecka 1–⁠4, två till tre lektioner i veckan", "Turas om, tänker högt och följer trappan när de hjälper.", "Lyssnar på ett par i taget och skriver i parlistan."]
+      - ["4 Reflektera och förbättra samarbetet", "Sist i varje lektion, och mer i vecka 4", "Säger vad som hjälpte, och i vecka 4 en sak de gör bättre nästa gång.", "Säger ett steg du hörde, och frågar i vecka 4 vad paret vill bli bättre på."]
+      - ["5 Avsluta och tacka", "Sista lektionen med paret", "Säger vad de har lärt sig av kamraten och tackar varandra.", "Ger tid till tacket och sparar parlistan."]
+      - ["6 Nya par", "Vecka 5, efter tre till fyra veckor", "Börjar om med en ny kamrat och ett strukturkort klassen känner.", "Gör en ny parlista."]
+  - rubrik: Lära känna-övningar för nya par
+    plats: efter-progression
+    meny: true
+    text: Ett nytt par börjar med att lära känna varandra, så att båda vågar fråga och hjälpa. Välj en kort övning till första lektionen, och gärna en längre, som intervjun eller parets skylt, vid ett annat tillfälle samma vecka. I Gruppstärkande aktiviteter finns fler övningar för par, som Venndiagram och Parpromenad.
+    kolumner: [Övningen, Så gör paret, Tid]
+    rader:
+      - [Tre saker gemensamt, "Letar efter tre saker som båda gillar eller har gjort, och skriver dem på en lapp.", "3 min"]
+      - [Parets hälsning, "Hittar på en egen hälsning, som en high five, och gör den när de börjar och slutar arbeta.", "2 min"]
+      - [Rita tillsammans, "Turas om att dra en linje i taget på samma bild, och ger sedan bilden ett namn.", "5 min"]
+      - [Intervjun, "Frågar varandra om sina intressen med tre frågor från tavlan, och berättar en sak om kamraten för ett annat par.", "10 min"]
+      - [Parets skylt, "Ritar en skylt med ett parnamn och en bild av något båda gillar. Skylten står på bordet när de arbetar.", "10 min"]
+  - rubrik: Parlistan
+    plats: efter-progression
+    meny: true
+    text: "Skriv ut en ny lista varje gång du sätter nya par. Under rundorna lyssnar du omkring två minuter per par och skriver en bokstav för det du hörde i paret: V väntade · L pekade, gav en ledtråd eller frågade · D sa det rätta direkt, eller tog över · G kamraten gjorde om själv · 0 inget fel hört. Hör du mer än en sak, skriver du en bokstav för varje. Börja hos ett eller två par som hade fel i Själv, och fortsätt sedan där du slutade förra lektionen, så att du hör alla par varje vecka. Står det bara 0 två veckor i rad, och ingen i paret har fel i Själv, är innehållet för lätt, och paret får något svårare nästa gång."
+    kolumner: ["Paret, A och B", Hjälper först, Vecka 1, Vecka 2, Vecka 3, Vecka 4]
+    rader:
+      - [Par 1, A, D, D, V G, V G]
+      - [Par 2, B, D D, D D, D, V]
+      - [Par 3, A, V, "0", "0", D G]
+vardagen:
+  text: Välj ett eller två strukturkort och lägg dem i de lektioner där eleverna behöver öva innehållet. Paren ur parlistan har samma hjälpkort och samma trappa. Du lyssnar på ett par i taget och frågar ”Kan båda förklara?”, och sist gör var och en en uppgift själv.
+  delar:
+    - { namn: Förhöra varandra inför provet, var: i slutet, tid: 10 min, text: "Paren förhör varandra med en lista eller kort med svaret inför ett prov." }
+    - { namn: Läsa tillsammans, var: mitt i, tid: 15 min, text: "Paren läser en text i ämnet tillsammans innan klassen talar om den." }
+    - { namn: Gå igenom läxan i par, var: i början, tid: 10 min, text: "Paren går igenom läxan med facit innan lektionens genomgång." }
+planeringsmall:
+  text: "Det grå gör du i varje lektion. Gör först i ordning det den som hjälper ska ha framför sig, facit, texten eller kriterierna, och välj sedan kortet. Skriv steget du visar och felet i hjälpen du lyssnar efter."
+  fore:
+    - { etikett: Kortet och facit, rader: ["Kortet:", "Den som hjälper har framför sig:", "Paret byter:"], falt: [kortet, facit, bytet] }
+    - { etikett: Trappan och felet, rader: ["Steget jag visar:", "Felet i hjälpen jag lyssnar efter:"], falt: [steget, felet] }
+  delar:
+    - { fas: Genomgång, skriv: "Innehållet jag går igenom:", hojd: 0.8 }
+    - { fas: Rundorna, skriv: "Uppgifterna:", not: "Lyssna två minuter per par hos hälften. Ge signalen mitt i rundorna.", hojd: 1.1 }
+    - { fas: Själv, skriv: "Uppgiften var och en gör utan kamraten:", not: Räkna eleverna med fel., hojd: 0.8 }
+    - { fas: Vad hjälpte?, skriv: "Steget jag säger, om jag hör det:", not: "Lotta två eller tre: Hur tänkte ni i paret?", hojd: 0.6 }
+  beslut:
+    nastanAlla: "Jag börjar hos:"
+    deFlesta: ["Samma slags uppgifter igen:", "Jag börjar hos:"]
+    halften: "Det jag undervisar igen:"
+  efter:
+    text: Fyll i när du har läst parlistan och uppgifterna från Själv.
+    kontrollen: "Själv: ___ med fel"
+    hogar: "Uppgifterna från Själv: Kan   Nästan   Inte än (antalet)"
+    sag: Det jag hörde den som hjälper säga
+    nasta: Nästa gång övar paren
+    forst: I rundorna går jag först till
+  overst: ["Kortet, facit och felet jag lyssnar efter"]
+  kolumner: ["Vad jag gör och vad paren gör"]
+  sist: ["Efter lektionen: kan, nästan och inte än", "Nästa lektion"]
+observation:
+  fraga: Vad säger paret när de tänker högt och när det blir fel, och gör kamraten om själv?
+  text: "Skriv ut dubbelsidigt, och välj med läraren två elever att följa, A och B, gärna en som brukar ha det svårt. Stå där du hör A och B, och skriv det den som hjälper säger vid varje fel. Under A och B skriver du parlistans bokstav för det de själva gör, och under Paren det du hör hos andra par. Be läraren om facit. Talen från rundorna räknar du bara bland de elever du hörde."
+  fokus: Väntar den som hjälper innan hen säger det rätta, och vad säger jag när jag står hos paret?
+  huvud: ["Kortet och felet i hjälpen som läraren lyssnar efter"]
+  kolumner:
+    - { namn: Vid tavlan, text: det läraren visar och säger, bredd: 25 }
+    - { namn: Paren, text: "V · L · D · G · 0", bredd: 17, elever: true }
+    - { namn: Vid paren, text: "det den som hjälper säger, och det läraren säger", bredd: 39 }
+  tecken: V väntade · L pekade, gav en ledtråd eller frågade · D sa det rätta direkt, eller tog över · G kamraten gjorde om själv · 0 inget fel hört. Ring in bokstaven när läraren talar med paret.
+  delar:
+    - { fas: Genomgång, rader: 1, rakna: "Ett steg i trappan visat eller nämnt: ja · nej   Paren sa sitt mål: ja · nej" }
+    - { fas: Rundorna, rader: 4, rakna: "Elever som väntade när de hjälpte: ___ av ___   Elever som gjorde om själva: ___ av ___" }
+    - { fas: Själv, rader: 1, rakna: "Med fel: ___ av ___   Utfallet: Nästan alla · De flesta · Hälften eller färre" }
+    - { fas: Vad hjälpte?, rader: 1, rakna: "Lottade som kunde förklara: ___ av ___   Elever som nämnde ett steg: ___ av ___" }
+  streck:
+    - { etikett: Den som hjälper, drag: [Väntade, Pekade eller frågade, Sa det rätta direkt, Tog över] }
+    - { etikett: Läraren, drag: [Talade med den som hjälper, Rättade själv den som övar, Sa ett steg hen hörde] }
+  rader:
+    - "Elever som tänkte högt: __ av __. Elever som väntade när de hjälpte: __ av __. Elever som gjorde om själva: __ av __"
+    - "Par som läraren lyssnade på: __ av __, och hälften räcker. Läraren talade med den som hjälper: ja · nej"
+    - "Elever som klarade innehållet när de hjälpte: __ av __"
+    - "Elever som gjorde Själv utan hjälp: __ av __. Lottade som förklarade hur paret tänkte: __ av __"
+
+# Bilaga B Valet och forskningen
+passar:
+  rubrik: När passar metoden?
+  kort: eleverna ska förstå och öva det du har undervisat. Är innehållet nytt, börjar du med explicit undervisning.
+  rader:
+    - { fraga: "Vad ska eleverna lära sig?", metoden: "Att förstå och öva det du har undervisat, som att läsa, skriva, räkna, lösa problem eller plugga inför ett prov.", annat: "Något nytt med ett rätt sätt att göra. Börja med explicit undervisning, och låt paren öva efter genomgången." }
+    - { fraga: "Arbetar eleverna två och två, eller i grupp?", metoden: "Två och två, där båda ska förstå och de hjälper varandra att tänka.", annat: "Ska en grupp lösa något som kräver alla, passar kooperativt lärande." }
+    - { fraga: "Kan eleverna hjälpa varandra med innehållet?", metoden: "Ja. Jämbördiga par stöttar varandra, och den som kan mer om något guidar den andra. Båda formerna gav effekt (Zeneli m.fl., 2016).", annat: "Kan ingen i paret innehållet än, blir det gissningar. Undervisa det först, som i explicit undervisning." }
+    - { fraga: "Hur gamla är eleverna?", metoden: "Effekten var störst för yngre elever och i den vanliga klassen (Almqvist m.fl., 2015).", annat: "I åk 7–⁠9 behöver den som hjälper ett innehåll som utmanar också hen (Topping, 2014)." }
+  tumregel: Välj kamratlärande när eleverna ska förstå och öva något du har undervisat, och en kamrat kan hjälpa dem att tänka. Tabellen är ett stöd för tanken och ingen regel.
+  metoder: [explicit-undervisning, kooperativt-larande]
+invandningar:
+  rubrik: Invändningar och nyanser
+  fragor:
+    - { fraga: "Blir inte den som kan mest en gratis lärare?", svar: "Inte om hjälpen kräver något av den som hjälper. Äldre elever som hjälpte yngre lärde sig också, när de förklarade det de kunde (Chang m.fl., 2025). Därför sätter du paren så att innehållet utmanar båda (Topping, 2014), och jämbördiga par byter roll." }
+    - { fraga: "Lär inte eleverna varandra fel?", svar: "Sällan, när paren övar det du har undervisat och den som hjälper har facit eller läser texten säkert. I ett stort skotskt projekt gjorde de som hjälpte få felaktiga rättningar (Topping, 2014). Risken är oftare att hjälpen blir ytlig: den som hjälper rättar uttalet utan att förklara orden (Lloyd m.fl., 2015a). Därför lyssnar du på hjälpen, ett par i taget." }
+    - { fraga: "Visar inte de stora försöken i England att det inte fungerar?", svar: "De visar att det inte fungerar av sig självt. I ett av dem tränade skolorna eleverna olika mycket eller inte alls, och hjälpen blev ytlig (Lloyd m.fl., 2015a). PALS-UK, där eleverna tränades först, gav en säker effekt (Lewin m.fl., 2024), men ett tidigare försök med programmet gav ingen säker skillnad och stördes av covid (Culora m.fl., 2024). Därför står träningen i kärnan, och Själv visar om det fungerar i din klass." }
+grund:
+  rubrik: Det forskningen visar
+  text:
+    - "Elever som hjälper varandra i par med roller lär sig mer än i vanlig undervisning. I en sammanställning över flera ämnen var effekten störst i de tidiga skolåren och när paren bytte roll, och i studierna i hela klasser var den 0,31 (Zeneli m.fl., 2016). En svensk forskningsöversikt räknar kamratlärande till de undervisningssätt som hjälper elever i svårigheter mest, särskilt yngre elever och elever i den vanliga klassen (Almqvist m.fl., 2015). Både den som hjälper och den som får hjälp lär sig. När äldre elever hjälpte yngre var effekten 0,39 för de äldre och 0,37 för de yngre (Chang m.fl., 2025)."
+    - "Bland elever i svårigheter i F–⁠6 gav kamratstödd undervisning 0,33 i läsning och 0,54 i matematik i studier med jämförbara grupper och prov som forskarna inte hade gjort själva, men talet i matematik bygger på sex studier (Dietrichson m.fl., 2021). I de stora försöken i England blir talen mindre. PALS-UK, tre gånger i veckan i åk 3–⁠4, gav 0,12 i ett försök där 114 skolor lottades (Lewin m.fl., 2024). Det första försöket med samma program gav ingen säker skillnad, men det stördes av covid (Culora m.fl., 2024). De två stora försöken där äldre elever hjälpte yngre en gång i veckan gav ingen säker förbättring i läsning eller matematik (Lloyd m.fl., 2015a och 2015b)."
+    - "I skrivande gav bearbetning i par bättre texter i en liten studie med elever i svårigheter i åk 4–⁠6, och en andra studie gav ingen säker skillnad (Graham, Bollinger m.fl., 2012). I NO fick elever i åk 8 som arbetade i par med anpassat material bättre resultat på delstatens prov i USA (Mastropieri m.fl., 2006)."
+    - "Effekten på det sociala är osäker. En översikt av par och grupper fann små till måttliga sociala effekter, men talen gick inte att få fram (Ginsburg-Block m.fl., 2006), och två små studier av par visade ingen säker skillnad (WSIPP, 2020). I ett stort skotskt projekt ökade självkänslan som läsare hos båda i paren (Topping, 2014). I källorna metoden bygger på är kamratcoachning prövad bara i skrivande, och ingen av dem har prövat vad eleverna lär sig av kamratmentorskap, där en äldre och en yngre träffas fler än tio gånger, ofta under ett läsår (Karcher, 2007). Ett fast sätt att rätta vid fel finns i alla prövade versioner, men stegens ordning skiljer sig, och hjälpens trappa är inte prövad för sig."
+kallor:
+  - id: zeneli-m-fl-2016
+    doi: "10.1016/j.ijer.2015.11.010"
+    slag: metaanalys
+    grupp: oversikt
+    omraden: [larande]
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    effekt: "Stor effekt: 0,51 i 32 studier med jämförelsegrupp, flera ämnen"
+    titel: "The influence of experimental design on the magnitude of the effect size: peer tutoring for elementary, middle and high school settings"
+    text: "Zeneli, M., Thurston, A. och Roseth, C. (2016). The influence of experimental design on the magnitude of the effect size: peer tutoring for elementary, middle and high school settings. International Journal of Educational Research."
+    adress: "https://pureadmin.qub.ac.uk/ws/files/23827693/influence_of_experimental.pdf"
+    oppnad: 2026-12-02
+  - id: ginsburg-block-m-fl-2006
+    doi: "10.1037/0022-0663.98.4.732"
+    slag: metaanalys
+    grupp: oversikt
+    omraden: [socialt]
+    strang: false
+    stor: false
+    las: sammanfattning
+    fohlin: false
+    effekt: "Inte säker: små till måttliga sociala effekter, utan tal i sammanfattningen"
+    titel: "A meta-analytic review of social, self-concept, and behavioral outcomes of peer-assisted learning"
+    text: "Ginsburg-Block, M. D., Rohrbeck, C. A. och Fantuzzo, J. W. (2006). A meta-analytic review of social, self-concept, and behavioral outcomes of peer-assisted learning. Journal of Educational Psychology."
+    adress: "https://doi.org/10.1037/0022-0663.98.4.732"
+    oppnad: 2026-12-02
+  - id: chang-m-fl-2025
+    doi: "10.1007/s10648-025-09997-z"
+    slag: metaanalys
+    grupp: oversikt
+    omraden: [larande, lasning]
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    effekt: "Måttlig effekt: 0,37 för dem som fick hjälp av äldre elever, 17 studier"
+    titel: "Examining the academic effects of cross-age tutoring: A meta-analysis"
+    text: "Chang, A., Mauer, E., Wanzek, J. m.fl. (2025). Examining the academic effects of cross-age tutoring: A meta-analysis. Educational Psychology Review."
+    adress: "https://link.springer.com/content/pdf/10.1007/s10648-025-09997-z.pdf"
+    oppnad: 2026-12-02
+  - id: wsipp-2020
+    slag: metaanalys
+    grupp: oversikt
+    omraden: [socialt, larande]
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    effekt: "Inte säker: 0,05 för den sociala utvecklingen, två studier"
+    titel: "Tutoring: By peers"
+    text: "WSIPP, Washington State Institute for Public Policy (2020). Tutoring: By peers. Benefit-cost results."
+    adress: "https://www.wsipp.wa.gov/BenefitCost/Program/107"
+    oppnad: 2026-12-02
+  - id: dietrichson-m-fl-2021
+    doi: "10.1002/cl2.1152"
+    slag: systematisk-oversikt
+    grupp: oversikt
+    omraden: [larande, lasning, matematik]
+    strang: true
+    stor: false
+    las: fulltext
+    fohlin: false
+    effekt: "Stor effekt: 0,44 i 32 studier av kamratstödd undervisning, elever i svårigheter"
+    titel: "Targeted school-based interventions for improving reading and mathematics for students with or at risk of academic difficulties in Grades K-6: A systematic review"
+    text: "Dietrichson, J., Filges, T., Seerup, J. K. m.fl. (2021). Targeted school-based interventions for improving reading and mathematics for students with or at risk of academic difficulties in Grades K-6: A systematic review. Campbell Systematic Reviews."
+    adress: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8356298/"
+    oppnad: 2026-12-02
+  - id: lewin-m-fl-2024
+    slag: rapport
+    grupp: experiment
+    omraden: [lasning, larande]
+    strang: true
+    stor: true
+    las: fulltext
+    fohlin: false
+    effekt: "Måttlig effekt: 0,12 i läsning, 114 skolor, åk 3–⁠4"
+    titel: "Peer Assisted Learning Strategies – UK (PALS-UK): A whole-class reading approach. Evaluation report"
+    text: "Lewin, C., Morris, S., Ainsworth, S. m.fl. (2024). Peer Assisted Learning Strategies – UK (PALS-UK): A whole-class reading approach. Evaluation report. Education Endowment Foundation."
+    adress: "https://hdl.handle.net/10779/mmu.32490807"
+    oppnad: 2026-12-02
+  - id: culora-m-fl-2024
+    slag: rapport
+    grupp: experiment
+    omraden: [lasning, larande]
+    strang: true
+    stor: true
+    las: fulltext
+    fohlin: false
+    effekt: "Inte säker: −0,07 i läsning, 1 459 elever i 89 skolor, stört av covid"
+    titel: "Peer Assisted Learning Strategies – UK: Evaluation report"
+    text: "Culora, A., Dimova, S., Ilie, S. m.fl. (2024). Peer Assisted Learning Strategies – UK: Evaluation report. Education Endowment Foundation."
+    adress: "https://d2tic4wvo1iusb.cloudfront.net/production/documents/projects/peer_assisted_learning_strategies_%E2%80%93_UK_-_evaluation_report.pdf"
+    oppnad: 2026-12-02
+  - id: lloyd-m-fl-2015a
+    eric: ED581127
+    slag: rapport
+    grupp: experiment
+    omraden: [lasning, larande]
+    strang: true
+    stor: true
+    las: fulltext
+    fohlin: false
+    effekt: "Inte säker: −0,04 i läsning när åk 7–⁠8 hjälpte åk 5–⁠6"
+    titel: "Paired Reading: Evaluation report and executive summary"
+    text: "Lloyd, C., Edovald, T., Kiss, Z. m.fl. (2015a). Paired Reading: Evaluation report and executive summary. Education Endowment Foundation."
+    adress: "https://dera.ioe.ac.uk//31487/1/Paired_Reading.pdf"
+    oppnad: 2026-12-02
+  - id: lloyd-m-fl-2015b
+    slag: rapport
+    grupp: experiment
+    omraden: [matematik, larande]
+    strang: true
+    stor: true
+    las: fulltext
+    fohlin: false
+    effekt: "Inte säker: 0,02 i matematik, 82 skolor"
+    titel: "Durham Shared Maths Project: Evaluation report and executive summary"
+    text: "Lloyd, C., Edovald, T., Morris, S. m.fl. (2015b). Durham Shared Maths Project: Evaluation report and executive summary. Education Endowment Foundation."
+    adress: "https://d2tic4wvo1iusb.cloudfront.net/production/documents/projects/shared_maths_-_evaluation_report_v.1.1.0.pdf"
+    oppnad: 2026-12-02
+  - id: mastropieri-m-fl-2006
+    doi: "10.1177/00224669060400030101"
+    slag: studie
+    grupp: experiment
+    omraden: [amnen]
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    effekt: "Liten effekt: bättre på delstatens prov i NO, åk 8"
+    titel: "Differentiated curriculum enhancement in inclusive middle school science: Effects on classroom and high-stakes tests"
+    text: "Mastropieri, M. A., Scruggs, T. E., Norland, J. J. m.fl. (2006). Differentiated curriculum enhancement in inclusive middle school science: Effects on classroom and high-stakes tests. The Journal of Special Education."
+    adress: "https://files.eric.ed.gov/fulltext/EJ758174.pdf"
+    oppnad: 2026-12-02
+  - id: graham-bollinger-m-fl-2012
+    eric: ED533112
+    slag: vagledning
+    grupp: annan
+    omraden: [skrivning]
+    strang: true
+    stor: false
+    las: fulltext
+    fohlin: false
+    bidrag: "Bearbetning i par efter kriterier, två studier"
+    titel: "Teaching elementary school students to be effective writers: A practice guide"
+    text: "Graham, S., Bollinger, A., Booth Olson, C. m.fl. (2012). Teaching elementary school students to be effective writers: A practice guide. What Works Clearinghouse."
+    adress: "https://ies.ed.gov/ncee/wwc/Docs/practiceguide/writing_pg_062612.pdf"
+    oppnad: 2026-12-02
+  - id: topping-2014
+    slag: artikel
+    grupp: annan
+    omraden: []
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    bidrag: "Paired Reading steg för steg, med väntan och beröm"
+    titel: "Paired reading and related methods for improving fluency"
+    text: "Topping, K. J. (2014). Paired reading and related methods for improving fluency. International Electronic Journal of Elementary Education."
+    adress: "https://iejee.com/index.php/IEJEE/article/download/64/62/132"
+    oppnad: 2026-12-02
+  - id: almqvist-m-fl-2015
+    slag: rapport
+    grupp: annan
+    omraden: []
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    bidrag: "Svensk forskningsöversikt om stöd för elever i svårigheter"
+    titel: "Vilka stödinsatser främjar uppfyllelse av kunskapsmål för elever i svårigheter?"
+    text: "Almqvist, L., Malmqvist, J. och Nilholm, C. (2015). Vilka stödinsatser främjar uppfyllelse av kunskapsmål för elever i svårigheter? En forskningsöversikt. Vetenskapsrådet."
+    adress: "https://www.vr.se/download/18.2412c5311624176023d25be5/1555424869045/Tre-forskningsoeversikter-specialpedagogik-inkludering_VR_2015.pdf"
+    oppnad: 2026-12-02
+  - id: duran-m-fl-2019
+    doi: "10.1080/17501229.2018.1462370"
+    slag: studie
+    grupp: annan
+    omraden: []
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    bidrag: "Väntan, ledtråd och beröm vid fel, i Reading in Pairs"
+    titel: "Reading in Pairs: description and results of a peer tutoring program for English as a foreign language"
+    text: "Duran, D., Flores, M., Oller, M. m.fl. (2019). Reading in Pairs: description and results of a peer tutoring program for English as a foreign language. Innovation in Language Learning and Teaching."
+    adress: "https://doi.org/10.1080/17501229.2018.1462370"
+    oppnad: 2026-12-02
+  - id: karcher-2007
+    slag: rapport
+    grupp: annan
+    omraden: []
+    strang: false
+    stor: false
+    las: fulltext
+    fohlin: false
+    bidrag: "Kamratmentorskap mellan äldre och yngre elever"
+    titel: "Cross-age peer mentoring"
+    text: "Karcher, M. J. (2007). Cross-age peer mentoring. Research in Action, MENTOR."
+    adress: "https://media.scottishmentoringnetwork.co.uk/Cross_age_mentoring_6464b33ca7.pdf"
+    oppnad: 2026-12-02
+lasMer:
+  - { slag: text, titel: "Rätt till hjälp i skolan, en viktig del i likvärdig utbildning", upphov: "Joakim Malmqvist, Skolverkets Lärportal", ar: 2021, adress: "https://larportalen.skolverket.se/api/resource/P05124673", oppnad: 2026-12-02, text: "Kamratlärande, ett av tre undervisningssätt som hjälper elever i svårigheter." }
+  - { slag: text, titel: "Kamrathandledning", upphov: "Carina Björkman och Maria Hasselblad, Skolporten", ar: 2016, adress: "https://www.skolporten.se/app/uploads/2016/02/undervisning-larande-3-2016.pdf", oppnad: 2026-12-02, text: "Två lärare i åk 8–⁠9 berättar om kamrathandledning med par som byts var fjärde vecka." }
+  - { slag: text, titel: "Paired reading and related methods for improving fluency", upphov: "Keith Topping, International Electronic Journal of Elementary Education", ar: 2014, adress: "https://iejee.com/index.php/IEJEE/article/download/64/62/132", oppnad: 2026-12-02, text: "Paired Reading steg för steg, med väntan, knackningen och berömmet. På engelska." }
+  - { slag: text, titel: "Peer tutoring", upphov: "Education Endowment Foundation", ar: 2025, adress: "https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/peer-tutoring", oppnad: 2026-12-02, text: "Vad forskningen visar och varför kamratlärande passar för att repetera och befästa. På engelska." }
+  - { slag: text, titel: "Partner Reading", upphov: "The Meadows Center, University of Texas at Austin", ar: 2018, adress: "https://meadowscenter.org/wp-content/uploads/2022/09/PartnerReadingBrief_final.pdf", oppnad: 2026-12-02, text: "Läsning i par, med en guide för läraren och de två första lektionerna. På engelska." }
+
+plan:
+  variantval:
+    text: "Välj variant efter vad eleverna kan och vad schemat tillåter. När den ena i paret kan mer om något, guidar hen den andra. Äldre med yngre tar åtta veckor, och de två första veckorna tränar klasserna var för sig."
+    mer: Två varianter
+  passen:
+    - { nar: första lektionen, kort: Rollerna och trappan, text: "Första lektionen hör till träningen, på innehåll klassen redan kan, som en text klassen har läst. Du tänker högt om en uppgift: ”Jag tänker … därför att … Vad tänker du?” Sedan visar du rollerna med en elev, först på fel sätt: du säger svaret direkt, och klassen säger vad som blev fel. Därefter visar du hjälpens trappa, där du väntar, pekar och låter eleven göra om." }
+  fore:
+    - Välj ett strukturkort efter det den som hjälper har framför sig, helst Läsa tillsammans, och ett innehåll klassen kan.
+    - "Gör parlistan: rangordna klassen grovt och blanda paren, men para inte den som kan mest med den som har svårast."
+  utvardering:
+    - Du lägger strukturkorten i ämnenas lektioner, och en kollega lyssnar på hjälpen varje månad. Elever som ofta har fel i Själv får stödundervisning, och du tar deras uppgifter till specialläraren.
+  skattningar:
+    - namn: Hur säker är jag på metoden?
+      vem: lararen
+      rad: lararen
+      text: "Skatta i slutet av veckan. Tänk på kärnan: Tänkte båda högt, och väntade den som hjälpte? Visade du hur man tänker och ett steg i trappan, och lyssnade du på paren? Satte du paren efter vad eleverna kan? Sa paren sitt mål, kunde de lottade förklara hur paret tänkte, och gjorde alla Själv?"
+      skala: { fran: 1, till: 10 }
+      regler:
+        - { om: under 5 i 2 veckor i rad, rad: osaker }
+    - namn: Hur väl fungerar den i praktiken?
+      vem: lararen
+      rad: klassen
+      text: "Tänk på det du ser i klasserna: Klarar eleverna i Själv det paret övade? Väntar den som hjälper, och gör kamraten om själv? Byter paren roll och tackar varandra utan påminnelse?"
+      skala: { fran: 1, till: 10 }
+      regler:
+        - { om: under 5 i 2 veckor i rad, rad: klassenstar }
+
+lathund:
+  metoden:
+    text:
+      - "Eleverna arbetar i par med något du har undervisat, och målet är att båda ska förstå. De turas om kring uppgifterna och tänker högt: ”Jag tänker … därför att … Vad tänker du?”"
+      - När kamraten fastnar väntar den som hjälper, frågar eller pekar, och kamraten försöker igen. Du visar hur man hjälper och lyssnar på ett par i taget, och sist gör var och en en uppgift själv.
+  lektion:
+    text: "Första lektionen hör till träningen, på innehåll klassen kan. Tänk högt om en uppgift och visa rollerna med en elev. Först säger du svaret direkt, så att klassen ser felet. Sedan väntar du, pekar och låter eleven göra om. Säg att målet är att båda förstår och att fel är bra. Paren hittar på en hälsning, och de tre reglerna står på tavlan."
+  igang:
+    rubrik: De första veckorna

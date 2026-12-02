@@ -1,28 +1,22 @@
 {
-  "datum": "2026-11-25T18:13:04.982Z",
+  "datum": "2026-12-02T02:05:39.260Z",
   "strukturer": [
     {
       "id": "turas-om",
-      "antal": 127,
-      "besok": 62,
-      "utskrifter": 13
+      "antal": 120,
+      "besok": 60,
+      "utskrifter": 12
     },
     {
       "id": "visa",
-      "antal": 67,
-      "besok": 27,
+      "antal": 69,
+      "besok": 29,
       "utskrifter": 8
     },
     {
-      "id": "beratta-mera",
-      "antal": 53,
-      "besok": 23,
-      "utskrifter": 6
-    },
-    {
       "id": "byt-och-sortera",
-      "antal": 51,
-      "besok": 21,
+      "antal": 50,
+      "besok": 20,
       "utskrifter": 6
     },
     {
@@ -32,39 +26,45 @@
       "utskrifter": 4
     },
     {
+      "id": "beratta-mera",
+      "antal": 47,
+      "besok": 22,
+      "utskrifter": 5
+    },
+    {
       "id": "5-3-1",
-      "antal": 45,
-      "besok": 20,
+      "antal": 46,
+      "besok": 21,
       "utskrifter": 5
     },
     {
       "id": "ping-pong-prat",
-      "antal": 41,
+      "antal": 36,
       "besok": 16,
-      "utskrifter": 5
-    },
-    {
-      "id": "epa",
-      "antal": 37,
-      "besok": 12,
-      "utskrifter": 5
+      "utskrifter": 4
     },
     {
       "id": "anteckningspar",
-      "antal": 28,
-      "besok": 18,
+      "antal": 31,
+      "besok": 21,
       "utskrifter": 2
     },
     {
+      "id": "epa",
+      "antal": 31,
+      "besok": 11,
+      "utskrifter": 4
+    },
+    {
       "id": "fraga-fraga-byt",
-      "antal": 28,
-      "besok": 13,
+      "antal": 29,
+      "besok": 14,
       "utskrifter": 3
     },
     {
       "id": "tva-loser-problem",
-      "antal": 27,
-      "besok": 12,
+      "antal": 28,
+      "besok": 13,
       "utskrifter": 3
     },
     {
@@ -75,8 +75,8 @@
     },
     {
       "id": "hitta-min-regel",
-      "antal": 17,
-      "besok": 12,
+      "antal": 18,
+      "besok": 13,
       "utskrifter": 1
     },
     {
@@ -92,33 +92,27 @@
       "utskrifter": 2
     },
     {
+      "id": "provet-tva-ganger",
+      "antal": 16,
+      "besok": 6,
+      "utskrifter": 2
+    },
+    {
       "id": "sanningsjakten",
       "antal": 16,
       "besok": 6,
       "utskrifter": 2
     },
     {
-      "id": "lyssna-och-skriv",
-      "antal": 15,
-      "besok": 5,
-      "utskrifter": 2
-    },
-    {
-      "id": "motas-pa-mitten",
+      "id": "lika-och-olika",
       "antal": 15,
       "besok": 10,
       "utskrifter": 1
     },
     {
-      "id": "lika-och-olika",
+      "id": "motas-pa-mitten",
       "antal": 14,
       "besok": 9,
-      "utskrifter": 1
-    },
-    {
-      "id": "kooperativ-fyrfaltare",
-      "antal": 13,
-      "besok": 8,
       "utskrifter": 1
     },
     {
@@ -126,6 +120,24 @@
       "antal": 13,
       "besok": 3,
       "utskrifter": 2
+    },
+    {
+      "id": "kooperativ-fyrfaltare",
+      "antal": 12,
+      "besok": 7,
+      "utskrifter": 1
+    },
+    {
+      "id": "rita-byt-och-skriv",
+      "antal": 12,
+      "besok": 7,
+      "utskrifter": 1
+    },
+    {
+      "id": "ape",
+      "antal": 11,
+      "besok": 11,
+      "utskrifter": 0
     },
     {
       "id": "formulera-dela-lyssna-skapa",
@@ -140,19 +152,7 @@
       "utskrifter": 1
     },
     {
-      "id": "inspireras",
-      "antal": 11,
-      "besok": 6,
-      "utskrifter": 1
-    },
-    {
       "id": "kims-prov",
-      "antal": 11,
-      "besok": 6,
-      "utskrifter": 1
-    },
-    {
-      "id": "rita-byt-och-skriv",
       "antal": 11,
       "besok": 6,
       "utskrifter": 1
@@ -164,39 +164,27 @@
       "utskrifter": 1
     },
     {
-      "id": "ape",
-      "antal": 10,
-      "besok": 10,
-      "utskrifter": 0
-    },
-    {
       "id": "en-for-alla",
       "antal": 10,
       "besok": 5,
       "utskrifter": 1
     },
     {
-      "id": "karusellen",
-      "antal": 10,
-      "besok": 5,
-      "utskrifter": 1
-    },
-    {
-      "id": "provet-tva-ganger",
-      "antal": 10,
-      "besok": 5,
-      "utskrifter": 1
-    },
-    {
-      "id": "lar-klassen",
+      "id": "brainstorm",
       "antal": 9,
       "besok": 4,
       "utskrifter": 1
     },
     {
-      "id": "brainstorm",
-      "antal": 8,
-      "besok": 3,
+      "id": "karusellen",
+      "antal": 9,
+      "besok": 4,
+      "utskrifter": 1
+    },
+    {
+      "id": "lyssna-och-skriv",
+      "antal": 9,
+      "besok": 4,
       "utskrifter": 1
     },
     {
@@ -218,9 +206,15 @@
       "utskrifter": 1
     },
     {
+      "id": "lar-klassen",
+      "antal": 8,
+      "besok": 3,
+      "utskrifter": 1
+    },
+    {
       "id": "las-med-roller",
-      "antal": 7,
-      "besok": 2,
+      "antal": 8,
+      "besok": 3,
       "utskrifter": 1
     },
     {
@@ -242,13 +236,13 @@
       "utskrifter": 0
     },
     {
-      "id": "kooperativ-redovisning",
-      "antal": 5,
-      "besok": 5,
-      "utskrifter": 0
+      "id": "par-pussel",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
     },
     {
-      "id": "laxkontroll-i-grupp",
+      "id": "inspireras",
       "antal": 5,
       "besok": 5,
       "utskrifter": 0
@@ -266,6 +260,12 @@
       "utskrifter": 0
     },
     {
+      "id": "snobollen",
+      "antal": 5,
+      "besok": 5,
+      "utskrifter": 0
+    },
+    {
       "id": "sortering",
       "antal": 5,
       "besok": 0,
@@ -278,13 +278,13 @@
       "utskrifter": 1
     },
     {
-      "id": "en-far-ga",
+      "id": "kooperativ-redovisning",
       "antal": 4,
       "besok": 4,
       "utskrifter": 0
     },
     {
-      "id": "huvuden-ihop",
+      "id": "laxkontroll-i-grupp",
       "antal": 4,
       "besok": 4,
       "utskrifter": 0
@@ -308,12 +308,6 @@
       "utskrifter": 0
     },
     {
-      "id": "snobollen",
-      "antal": 4,
-      "besok": 4,
-      "utskrifter": 0
-    },
-    {
       "id": "stationssamtal",
       "antal": 4,
       "besok": 4,
@@ -323,6 +317,24 @@
       "id": "vem-ar-jag",
       "antal": 4,
       "besok": 4,
+      "utskrifter": 0
+    },
+    {
+      "id": "vi-jamfor",
+      "antal": 4,
+      "besok": 4,
+      "utskrifter": 0
+    },
+    {
+      "id": "en-far-ga",
+      "antal": 3,
+      "besok": 3,
+      "utskrifter": 0
+    },
+    {
+      "id": "huvuden-ihop",
+      "antal": 3,
+      "besok": 3,
       "utskrifter": 0
     },
     {
@@ -362,19 +374,7 @@
       "utskrifter": 0
     },
     {
-      "id": "vi-jamfor",
-      "antal": 3,
-      "besok": 3,
-      "utskrifter": 0
-    },
-    {
       "id": "epk",
-      "antal": 2,
-      "besok": 2,
-      "utskrifter": 0
-    },
-    {
-      "id": "kunskapskedjan",
       "antal": 2,
       "besok": 2,
       "utskrifter": 0
@@ -404,6 +404,12 @@
       "utskrifter": 0
     },
     {
+      "id": "vandrande-reportern",
+      "antal": 2,
+      "besok": 2,
+      "utskrifter": 0
+    },
+    {
       "id": "hitta-en-kompis",
       "antal": 1,
       "besok": 1,
@@ -416,19 +422,13 @@
       "utskrifter": 0
     },
     {
+      "id": "kunskapskedjan",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
       "id": "las-och-fraga",
-      "antal": 1,
-      "besok": 1,
-      "utskrifter": 0
-    },
-    {
-      "id": "rosta",
-      "antal": 1,
-      "besok": 1,
-      "utskrifter": 0
-    },
-    {
-      "id": "rubriceringsspel",
       "antal": 1,
       "besok": 1,
       "utskrifter": 0
@@ -459,12 +459,6 @@
     },
     {
       "id": "stall-en-fraga",
-      "antal": 1,
-      "besok": 1,
-      "utskrifter": 0
-    },
-    {
-      "id": "vandrande-reportern",
       "antal": 1,
       "besok": 1,
       "utskrifter": 0

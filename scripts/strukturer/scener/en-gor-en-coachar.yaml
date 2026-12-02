@@ -1,0 +1,14 @@
+# En gör, en coachar: utövaren kastar bollen, observatören håller upp kriteriekortet och tittar efter en sak, och
+# läraren talar med observatören och inte med utövaren.
+id: en-gor-en-coachar
+skala: 74
+djup: false
+delar:
+  - figur: { namn: utovaren, x: 330, y: 520, stallning: kasta, trojan: orange, ansikte: glad, tittar: [250, 150] }
+  - boll: { x: 262, y: 190, r: 16, farg: '#e8955a' }
+  - rorelse: { x: 290, y: 236, riktning: 230, langd: 20, antal: 3 }
+  - figur: { namn: observatoren, x: 520, y: 526, trojan: gron, ansikte: glad, tittar: utovaren, nar: { V: [470, 400] } }
+  - kort: { hand: [observatoren, V], dx: -6, dy: -26, b: 50, h: 62, vinkel: -6, farg: '#ffffff', symbol: bock }
+  - figur: { namn: lararen, x: 680, y: 520, storlek: 1.3, trojan: lila, byxor: gra, ansikte: prata, tittar: observatoren, fokus: false }
+  - bubbla: { till: observatoren, dx: -10, dy: 60, symboler: [bock], visar: "Observatören säger först det som stämmer med kortet och sedan en sak att ändra" }
+  - bubbla: { till: lararen, dx: 60, dy: 40, symboler: [fraga], visar: "Läraren talar med observatören och frågar vad hen ser" }

@@ -1,0 +1,20 @@
+# Bygga och skriva tal: byggaren lägger talet med tiostavar och kuber och förklarar hur hen tänker, och kontrollanten
+# håller upp tavlan med uträkningen och jämför med facit.
+id: bygga-och-skriva-tal
+skala: 80
+djup: false
+delar:
+  - figur: { namn: byggaren, x: 384, y: 446, stallning: sitta, utanBen: true, trojan: rod, ansikte: prata, tittar: kontrollanten, lutar: materialet, nar: { H: [452, 416] }, armarEfter: materialet }
+  - figur: { namn: kontrollanten, x: 594, y: 450, stallning: sitta, utanBen: true, trojan: ljusbla, ansikte: glad, tittar: materialet, lutar: byggaren, nar: { V: [540, 386] } }
+  - bord: { x: 290, y: 480, b: 380, d: 100, h: 55, snett: 20 }
+  - punkt: { namn: materialet, x: 462, y: 424 }
+  - kort: { x: 430, y: 430, b: 10, h: 60, vinkel: 0, farg: '#9edcaa' }
+  - kort: { x: 444, y: 430, b: 10, h: 60, vinkel: 0, farg: '#9edcaa' }
+  - kort: { x: 458, y: 430, b: 10, h: 60, vinkel: 0, farg: '#9edcaa' }
+  - kort: { x: 478, y: 446, b: 10, h: 10, vinkel: 0, farg: '#efc65a' }
+  - kort: { x: 490, y: 446, b: 10, h: 10, vinkel: 0, farg: '#efc65a' }
+  - kort: { x: 502, y: 446, b: 10, h: 10, vinkel: 0, farg: '#efc65a' }
+  - kort: { x: 478, y: 434, b: 10, h: 10, vinkel: 0, farg: '#efc65a' }
+  - papper: { namn: tavlan, hand: [kontrollanten, V], dx: -6, dy: -25, b: 86, h: 62, vinkel: 5, rader: 2 }
+  - bubbla: { till: byggaren, dx: -66, dy: 40, symboler: [kvadrat], visar: "Byggaren bygger talet och säger hur hen tänker" }
+  - bubbla: { till: kontrollanten, dx: 70, dy: 40, symboler: [kvadrat, penna], visar: "Kontrollanten tar upp det byggaren sa, skriver uträkningen och jämför med facit" }
