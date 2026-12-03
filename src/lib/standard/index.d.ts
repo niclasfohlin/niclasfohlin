@@ -650,6 +650,8 @@ export declare function spannKort(fran: string, till: string): string;
 export declare const uppraknat: (ord: string[]) => string;
 /** Ett pass med sitt nummer, "pass 4" och "Pass 4" (K-851, R22). Flera pass skrivs med passnummerText. */
 export declare const passetsNamn: (nr: number | string) => { text: string; Text: string };
+/** Ett pass med sitt nummer av planens pass, "pass 4 av 12" och "Pass 4 av 12", och kort, "4 av 12" (K-851, NR2). Antalet är planens högsta passnummer (hogstaPassnr). */
+export declare const passetAvAlla: (plan: { pass: Pass[] }, nr: number) => { text: string; Text: string; kort: string };
 /** Passens nummer i en text, "Pass 4–6" eller "Pass 4 och 6" när ett pass är struket däremellan. */
 export declare const passnummerText: (nr: number[]) => string;
 export declare function veckansDagar(plan: { pass: Pass[] }, v: PlanVecka): { fran: string; till: string };

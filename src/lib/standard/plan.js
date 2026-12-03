@@ -4579,6 +4579,16 @@ export const passetBehoverText = (behover, langd, nr) => (nr
  */
 export const passetsNamn = (nr) => ({ text: `pass ${nr}`, Text: `Pass ${nr}` });
 /**
+ * Ett pass med sitt nummer av planens pass, "pass 4 av 12", med stor bokstav, "Pass 4 av 12", och kort, "4 av 12", efter
+ * veckan och passet i veckan i passets ruta: en rot för passets ruta, raden Nästa pass och kalenderfilen, så att ingen
+ * sätter ihop passets namn med planens högsta passnummer själv (K-851, NR2; rotprovet inför 1.0: "av 12" med hogstaPassnr
+ * skrevs på fyra ställen). Antalet är planens högsta passnummer (hogstaPassnr), som är antalet pass när numren inte har
+ * någon lucka.
+ * @param {{ pass: Pass[] }} plan
+ * @param {number} nr passets nummer
+ */
+export const passetAvAlla = (plan, nr) => { const namn = passetsNamn(nr), av = ` av ${hogstaPassnr(plan)}`; return { text: `${namn.text}${av}`, Text: `${namn.Text}${av}`, kort: `${nr}${av}` }; };
+/**
  * Passens nummer i en text, "Pass 4–6", och med luckan när ett pass är struket före ett pass som står kvar: "Pass 4 och 6".
  * Passen behåller sina nummer när insatsen avslutas tidigare (Codex 2026-10-25), så numren läses aldrig som ett spann.
  * @param {number[]} nr
@@ -6020,7 +6030,7 @@ export function kalenderfil(info, plan, o) {
     const forlangs = !!tid && forLangt && o.minuter !== undefined && behover > o.minuter;
     const bokad = tid && forlangs ? /** @type {[string, string]} */ ([tid[0], plusMinuter(tid[0], behover)]) : tid;
     const langre = !forLangt ? '' : forlangs ? `\nPasset behöver ${behover} minuter den här dagen. Händelsen är så lång.` : `\nPasset behöver minst ${behover} minuter. Boka längre tid den dagen.`;
-    handelse(`${o.id}-${passetsPlats(p)}`, p.datum, `${info.titel}, ${passetsNamn(p.nr).text} av ${hogstaPassnr(plan)}${vem}`, `${planveckansNamn(plan, v).Vecka} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), bokad);
+    handelse(`${o.id}-${passetsPlats(p)}`, p.datum, `${info.titel}, ${passetAvAlla(plan, p.nr).text}${vem}`, `${planveckansNamn(plan, v).Vecka} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), bokad);
   }
   // En versions extra pass före pass 1, med passets klockslag den dagen (extraPassetsDag).
   if (info.extraPass) handelse(`${o.id}-extra`, info.extraPass.datum, `${info.titel}: det extra passet före pass 1${vem}`, `${hel(info.extraPass.text)}\nFöre första passet i planen: ${o.lank('fore')}`, o.lank('fore'), rentaTider(o.tider)[String(veckodag(info.extraPass.datum))]);
