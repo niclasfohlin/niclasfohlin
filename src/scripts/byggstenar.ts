@@ -156,18 +156,21 @@ export function webblasarensTryck(ruta: HTMLElement, o: Pick<Webblasarensrad, 'f
   });
 }
 
+/** En knapp i beskedet: Ångra, eller ett svar när beskedet är en fråga. */
+export type BeskedetsKnapp = { text: string; gor: () => void; kvar?: boolean };
 /**
  * Beskedet längst ned på skärmen, där läraren ser det (granskningarna 2026-10-24: beskedet överst syntes inte från knapparna
  * längre ned), med en knapp när något går att ångra. Ett besked utan knapp går bort efter en stund, ett med knapp efter längre,
  * och båda vid nästa tryck någon annanstans eller när läraren skriver något utanför det, så att det inte täcker det läraren
  * gör och Ångra aldrig tar bort det som skrevs efter beskedet (de kalla läsarna 2026-10-24 och Codex 2026-10-25). Svaret är
- * funktionen som visar ett besked, och en tom text tar bort det.
+ * funktionen som visar ett besked, och en tom text tar bort det. Ett besked som är en fråga har en knapp för varje svar, som
+ * frågan om samma elev med Samma elev och Ny elev (K-851, UT2: frågan stod bara under elevlistan, där läraren inte var).
  */
 export function beskedet(id: string) {
   let tid = 0, vid = 0, tryckVid = 0, ram = 0;
-  let gor: (() => void) | null = null;
+  let gor: (() => void)[] = [];
   const ruta = () => $(id);
-  const gom = () => { ruta().hidden = true; gor = null; };
+  const gom = () => { ruta().hidden = true; gor = []; };
   // Beskedet täcker aldrig en fråga som läraren ska svara på (data-fraga), som frågan om samma elev eller Ta bort?: skulle det
   // täcka frågan längst ned står det överst, och täcker det den också där flyttas sidan så att frågan står ovanför beskedet
   // (verifieringen 4 inför lanseringen, fynd 1: beskedet låg över Samma elev och Ny elev i telefonen). Platsen prövas när
@@ -187,15 +190,16 @@ export function beskedet(id: string) {
     if (f && flytta) window.scrollBy(0, f.getBoundingClientRect().bottom - t.getBoundingClientRect().top + 8);
   };
   const friSnart = (flytta = false) => { cancelAnimationFrame(ram); ram = requestAnimationFrame(() => fri(flytta)); };
-  const visa = (text: string, atgard?: { text: string; gor: () => void; kvar?: boolean }) => {
+  const visa = (text: string, atgard?: BeskedetsKnapp | BeskedetsKnapp[]) => {
     const t = ruta();
     window.clearTimeout(tid);
-    gor = atgard?.gor ?? null;
+    const knappar = atgard ? (Array.isArray(atgard) ? atgard : [atgard]) : [];
+    gor = knappar.map((k) => k.gor);
     if (!text) { t.hidden = true; t.innerHTML = ''; return; }
-    t.innerHTML = `<p>${esc(text)}</p>${atgard ? `<button type="button" class="pl-toast-knapp" data-toast-gor>${esc(atgard.text)}</button>` : ''}<button type="button" class="pl-toast-stang" data-toast-stang aria-label="Stäng beskedet">×</button>`;
+    t.innerHTML = `<p>${esc(text)}</p>${knappar.map((k, i) => `<button type="button" class="pl-toast-knapp" data-toast-gor="${i}">${esc(k.text)}</button>`).join('')}<button type="button" class="pl-toast-stang" data-toast-stang aria-label="Stäng beskedet">×</button>`;
     t.hidden = false;
     vid = performance.now();
-    tid = window.setTimeout(gom, atgard ? 30000 : 8000);
+    tid = window.setTimeout(gom, knappar.length ? 30000 : 8000);
     friSnart(true);
   };
   for (const h of ['scroll', 'resize']) window.addEventListener(h, () => { if (!ruta().hidden) friSnart(); }, { passive: true });
@@ -204,7 +208,7 @@ export function beskedet(id: string) {
   document.addEventListener('click', (e) => { if (e.detail > 0 && vid > tryckVid) return; if (!ruta().hidden && !ruta().contains(e.target as Node)) gom(); }, true);
   document.addEventListener('input', (e) => { if (!ruta().hidden && !ruta().contains(e.target as Node)) gom(); }, true);
   vidTryck(ruta(), (b) => {
-    const g = b.hasAttribute('data-toast-gor') ? gor : null;
+    const g = b.hasAttribute('data-toast-gor') ? gor[Number(b.dataset.toastGor) || 0] : null;
     gom();
     g?.();
   });

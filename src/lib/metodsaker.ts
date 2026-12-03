@@ -172,18 +172,29 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
   // Fönsterplatsen", är också ett namn på ramen, när titeln börjar med stor bokstav och ingen annan ram har den
   // (länkgranskningen 2026-10-25: "bladet Åt båda hållen" och "Lägg Fönsterplatsen på A3" blev ingen länk).
   const titlar = new Map<string, string[]>();
+  // K-851, K-600: samma titel i en ram per version, som Antalsuppfattnings "Åk 1: Läxa 1–5" och "Åk 2: Läxa 1–5", leder i
+  // planen till den valda versionens ram, så att "Läxa 1–5" blir en länk där. Metodens sida har ingen vald version, och där
+  // leder titeln ingenstans, så att den inte gissar årskursen.
+  const iVersionen = new Map<string, string>();
   ramar.forEach((r, ri) => {
     if (iBanken(bank, ri)) return;
     const titel = r.rubrik.split(':').slice(1).join(':').trim();
     // En titel med liten bokstav räknas när den är ett ord för en sak, som "lärarens protokoll".
-    if (titel && (/^\p{Lu}/u.test(titel) || arSaksord(titel)) && !nivaNamn.has(titel) && !veckornaI(titel)) titlar.set(titel, [...(titlar.get(titel) ?? []), egenSida.get(ri) ?? `${sida}#${ramAnkare[ri]}`]);
+    if (titel && (/^\p{Lu}/u.test(titel) || arSaksord(titel)) && !nivaNamn.has(titel) && !veckornaI(titel)) {
+      const adress = egenSida.get(ri) ?? `${sida}#${ramAnkare[ri]}`;
+      titlar.set(titel, [...(titlar.get(titel) ?? []), adress]);
+      if (version !== undefined && versioner.some((v) => versionsform(v) === versionsform(forstaLedet(r.rubrik))) && versionsform(forstaLedet(r.rubrik)) === egen) iVersionen.set(titel, adress);
+    }
   });
   // Titeln länkas bara som titel, med stor bokstav mitt i en mening, så att "multiplikation" inte leder till Övningsblad:
   // Multiplikation.
   // En mall med samma namn är saken som skrivs ut, och titeln leder dit (länkgranskningen av texttypskurserna 2026-10-27:
   // "arket Lapparna" ledde till Till läraren: lapparna och inte till mallen).
   const mallnamn = new Set(d.mallar.flatMap((m) => [m.rubrik, forstaLedet(m.rubrik)]).map((x) => x.trim().toLocaleLowerCase('sv')));
-  for (const [titel, adresser] of titlar) if (adresser.length === 1 && !perNamn.has(titel) && !mallnamn.has(titel.toLocaleLowerCase('sv'))) saker.push(/^\p{Lu}/u.test(titel) ? { ...sak(titel, adresser[0]), versal: true } : sak(titel, adresser[0]));
+  for (const [titel, adresser] of titlar) {
+    const adress = adresser.length === 1 ? adresser[0] : iVersionen.get(titel);
+    if (adress && !perNamn.has(titel) && !mallnamn.has(titel.toLocaleLowerCase('sv'))) saker.push(/^\p{Lu}/u.test(titel) ? { ...sak(titel, adress), versal: true } : sak(titel, adress));
+  }
   // En ram för en version i planens val, som "Hjältens kort i sex steg", heter i den versionen också utan versionens namn,
   // "Hjältens kort", som texten säger (länkgranskningen av Sagoboken 2026-10-27, K-576). Den första ramen med namnet vinner.
   if (versioner.length) ramar.forEach((r, ri) => {
@@ -290,6 +301,17 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
     for (const e of bank.enheter) if (e.nr === undefined) utanNummer.set(e.l.vad, { ...(utanNummer.get(e.l.vad) ?? {}), [slugAv(e.l.niva)]: enhetAdress(id, e) });
     for (const [vad, nivaer] of utanNummer) saker.push({ namn: vad, former: ledensFormer(vad), adress: `${sida}#ramar`, nivaer });
   }
+  // K-851, K-599 d9: en ram som är kort att klippa (sagoform kort, listorna som kort) har ett kort per lista, och "kortet Ord
+  // för var och när" leder till ramen, där korten skrivs ut, också när kortet inte har något eget ankare. Bara "kortet" före
+  // namnet gör det till kortet, så att en lista som heter som ett steg, som Läsaren svarar, inte blir en länk för sig.
+  ramar.forEach((r, ri) => {
+    if (iBanken(bank, ri) || r.sagoform?.form !== 'kort') return;
+    for (const l of r.listor ?? []) {
+      const n = l.rubrik?.trim();
+      if (!n || saker.some((s) => s.namn.toLowerCase() === n.toLowerCase() || s.namn.toLowerCase() === `kortet ${n}`.toLowerCase())) continue;
+      saker.push({ namn: n, former: [`kortet ${n}`, `Kortet ${n}`], adress: egenSida.get(ri) ?? `${sida}#${ramAnkare[ri]}` });
+    }
+  });
   // Metodens avsnitt och tabeller med sina rubriker, som "Talen och bladen i veckorna" och "Var hittar du bildserierna och
   // händelserna?": en text som säger rubriken leder dit (länkgranskningen 2026-10-25; STIL.md under Hänvisningar: en
   // hänvisning till en sida som sajten har är en länk dit). Namnet är rubrikens första led, eller hela rubriken när det

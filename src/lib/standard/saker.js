@@ -5,17 +5,21 @@
  * adress står som text (sajtens K-822: "tecknet och den lugna platsen med dig i vecka 1 (del 2)" gav tre länkar till del 2
  * i en mening i Planera insatsen). Står en sak med hellre i texten, som "del 2", är det den som blir länken, och ordet som
  * delen förklarar står som text (länkgranskningen 2026-11-23). Metoder länkar varje omnämnande, och metoderprovet kräver det.
+ * Med tagna gäller en adress en gång under en rubrik, också när rubrikens stycken skrivs var för sig: en adress som redan
+ * har blivit en länk står som text, och adressen som blir en länk här läggs i mängden (sajtens K-828: veckans fokus och
+ * Efter veckan länkade del 2 två gånger under samma rubrik).
  * @template {{ namn: string, former?: string[], versal?: boolean, forst?: boolean, adress?: string, hellre?: boolean }} S
  * @param {string} text
  * @param {S[]} saker
  * @param {(s: S, text: string) => string} sak
  * @param {(text: string) => string} annat
- * @param {{ enAdress?: boolean }} [o]
+ * @param {{ enAdress?: boolean, tagna?: Set<string> }} [o]
  */
 export const sakernasText = (text, saker, sak, annat, o = {}) => {
   const delar = sakdelar(text, saker);
   /** @type {Map<string, number>} */
   const vald = new Map();
+  const tagen = (s) => s.adress !== undefined && !!o.tagna?.has(s.adress);
   if (o.enAdress) delar.forEach((x, i) => {
     if (x.sak === undefined) return;
     const s = saker[x.sak];
@@ -26,7 +30,8 @@ export const sakernasText = (text, saker, sak, annat, o = {}) => {
   return delar.map((x, i) => {
     if (x.sak === undefined) return annat(x.text);
     const s = saker[/** @type {number} */ (x.sak)];
-    if (o.enAdress && s.adress !== undefined && vald.get(s.adress) !== i) return annat(x.text);
+    if (tagen(s) || (o.enAdress && s.adress !== undefined && vald.get(s.adress) !== i)) return annat(x.text);
+    if (s.adress !== undefined) o.tagna?.add(s.adress);
     return sak(s, x.text);
   }).join('');
 };

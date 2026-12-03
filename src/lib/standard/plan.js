@@ -3313,6 +3313,24 @@ export function kalenderveckornaFor(datum) {
   const foljder = foljderna([...new Set(datum.map(mandagen))].sort(), (a, b) => plusDagar(a, 7) === b);
   return uppraknat(foljder.map((f) => kalenderveckor(isoVecka(f[0]).vecka, isoVecka(f[f.length - 1]).vecka)));
 }
+/**
+ * Beskedet efter Upprepa veckan, en rot för sidan och provet. Flyttas planens sista vecka mer än en vecka, som när ett lov
+ * ligger efter den, säger beskedet var den sista veckan och Efter insatsen hamnar (K-851, K-581 d2; de kalla testarna av
+ * K-572 2026-10-27: Upprepa veckan flyttade Efter förbi sportlovet utan att beskedet sa det).
+ * @param {string} vecka veckan med ordet och stor bokstav, Vecka ur planveckansNamn, som "Vecka 3 igen"
+ * @param {Plan} fore planen före upprepningen
+ * @param {Plan} efter planen efter
+ */
+export function upprepningensBesked(vecka, fore, efter) {
+  const text = `${vecka} tas en gång till, och resten av planen flyttas fram en vecka.`;
+  if (!fore.sistaPass || !efter.sistaPass) return text;
+  const fran = mandagen(fore.sistaPass), till = mandagen(efter.sistaPass);
+  if (plusDagar(fran, 7) >= till) return text;
+  const lov = (efter.lovveckor ?? []).filter((m) => m > fran && m < till);
+  const loven = foljderna([...lov].sort(), (a, b) => plusDagar(a, 7) === b).length;
+  const sista = `den sista veckan blir ${kalendervecka(isoVecka(till).vecka)}${efter.efter ? ` och Efter insatsen ${kalendervecka(isoVecka(efter.efter).vecka)}` : ''}.`;
+  return `${text} ${lov.length ? `${loven > 1 ? 'Loven' : 'Lovet'} ${kalenderveckornaFor(lov)} ligger emellan, så ${sista}` : stor(sista)}`;
+}
 // Vilken gång i ord: "igen" och "en tredje gång", ur standardens ordningstal (text.js).
 const gangenText = (gang) => (gang === 1 ? 'igen' : ORDNINGSTAL[gang + 1] ? `en ${ORDNINGSTAL[gang + 1]} gång` : `för ${gang + 1}:e gången`);
 /**
@@ -3538,14 +3556,16 @@ export const delensTidI = (tid, delar) => { const t = delensTid(tid); return del
  * fyller passet, "9.00", och annars som delensTidI.
  * @param {{ tid: string }[]} delar
  * @param {[string, string] | undefined} tid passets tid (passetsTid)
+ * @param {number} [minuter] passets längd i planen när passet inte har någon tid (passetsMinuter)
  * Delarnas slut i minuter, och passets minuter när passet är längre än delarna, som ett pass på 45 minuter med metodens delar på
- * 30 (K-582), annars 0.
+ * 30 (K-582), annars 0. Längden gäller också utan klockslag, så att ett pass på 30 minuter med delar på 20 säger det när läraren
+ * inte har satt någon tid (K-851, K-646 d2: Gruppstärkande aktiviteters första pass slutade på 20 utan ett ord om resten).
  * @returns {{ klockslag: boolean, slut: number, langre: number, tidFor: (t: string) => string }}
  */
-export function delarnasTider(delar, tid) {
+export function delarnasTider(delar, tid, minuter) {
   const slut = Math.max(0, ...delar.map((d) => minuterISpann(d.tid)?.till ?? 0));
-  const passet = tid ? minuterMellan(tid) : 0, foljer = !!tid && slut > 0 && delarIFoljd(delar);
-  const klockslag = foljer && passet === slut, langre = foljer && passet > slut ? passet : 0;
+  const passet = tid ? minuterMellan(tid) : minuter ?? 0, iFoljd = slut > 0 && delarIFoljd(delar), foljer = !!tid && iFoljd;
+  const klockslag = foljer && passet === slut, langre = iFoljd && passet > slut ? passet : 0;
   return { klockslag, slut, langre, tidFor: (t) => { const f = /^(\d+)/.exec(t); return klockslag && tid && f ? tidText(plusMinuter(tid[0], Number(f[1]))) : delensTidI(t, delar); } };
 }
 /**
@@ -3742,7 +3762,9 @@ export function faltetsDelar(text) {
     const m = r.match(/^(\d+)\s*[–—-]\s*(\d+)\s*min\.?\s+([^:]+?):\s*(.*)$/u);
     // En rad som börjar med "Efter passet." efter delarna är det läraren gör efter passet (riggen samma dag).
     const e = delar.length ? r.match(/^Efter passet\.\s*(.*)$/u) : null;
-    if (m) delar.push({ tid: `${m[1]}–${m[2]} min`, fas: m[3].trim(), vad: m[4].trim(), mer: [] });
+    // Delens text står för sig under delens namn, så den börjar med stor bokstav, som förberedelsen, fast fältet har liten
+    // efter kolon: "Läs: läs mentortexten Kalaset högt" (K-851, K-593 d15; riggens leverans 2026-10-27, avsnitt 4, nr 15).
+    if (m) delar.push({ tid: `${m[1]}–${m[2]} min`, fas: m[3].trim(), vad: stor(m[4].trim()), mer: [] });
     else if (e) efter = [efter, e[1].trim()].filter(Boolean).join(' ');
     // En rad före delarna som själv börjar med "Före passet." får inte etiketten två gånger (riggens leverans 2026-10-27).
     else if (!delar.length) fore.push({ namn: FORE_PASSET, nar: '', vad: stor(r.replace(/^Före passet\.\s*/u, '')), mer: [] });
@@ -3778,7 +3800,8 @@ export function faltetsSkillnader(text, delnamn) {
   const texter = [], iDelar = [], ovrigt = [];
   for (const r of rader) {
     const m = r.match(/^([^:]{2,40}):\s*(.+)$/u);
-    if (m && namn.has(delnyckel(m[1]))) iDelar.push({ del: m[1].trim(), text: m[2].trim() });
+    // Texten står för sig i delen, med stor bokstav som delarnas (K-851, K-593 d15).
+    if (m && namn.has(delnyckel(m[1]))) iDelar.push({ del: m[1].trim(), text: stor(m[2].trim()) });
     else if (m) ovrigt.push({ etikett: m[1].trim(), text: m[2].trim() });
     else texter.push(r);
   }
@@ -5365,8 +5388,18 @@ export function sammanstallningensElever(s) {
 /** Riktningen från första till senaste skattningen: upp, samma eller ned, och null med färre än två. @param {{ forsta: { varde: number } | null, senaste: { varde: number } | null, skattningar: unknown[] }} e */
 export const riktning = (e) => (e.skattningar.length < 2 || !e.forsta || e.forsta === e.senaste ? null : e.senaste.varde > e.forsta.varde ? 'upp' : e.senaste.varde < e.forsta.varde ? 'ned' : 'samma');
 const RIKTNING = { upp: 'framåt', samma: 'som förut', ned: 'bakåt' };
-/** Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". @param {Parameters<typeof riktning>[0]} e */
-export const riktningText = (e) => { const r = riktning(e); const i = e.senaste?.lektion ? ` i ${e.senaste.lektion}` : ''; return r ? `${e.forsta?.varde} till ${e.senaste?.varde}${i}, ${RIKTNING[r]}` : e.senaste ? `${e.senaste.varde}${i}, en skattning` : 'Inte skattad än'; };
+/**
+ * Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". I en serie där
+ * eleven är skattad i flera lektioner står varje lektion för sig, i den ordning de skattades, så att också de tidigare
+ * lektionernas skattningar syns: "3 till 5 i Rim, framåt; 1 i Räkna ljud, en skattning" (K-851, K-807 d a och K-805 d2:
+ * "4 i Första ljudet, en skattning" visade bara den senaste lektionen, och stapeln sa inte vilken lektion).
+ * @param {{ forsta: { varde: number, lektion?: string } | null, senaste: { varde: number, lektion?: string } | null, skattningar: { varde: number, lektion?: string }[] }} e
+ * @returns {string}
+ */
+export const riktningText = (e) => {
+  const lektionerna = [...new Set(e.skattningar.map((x) => x.lektion ?? ''))];
+  if (lektionerna.length > 1) return lektionerna.map((l) => { const x = e.skattningar.filter((y) => (y.lektion ?? '') === l); return riktningText({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }); }).join('; ');
+  const r = riktning(e); const i = e.senaste?.lektion ? ` i ${e.senaste.lektion}` : ''; return r ? `${e.forsta?.varde} till ${e.senaste?.varde}${i}, ${RIKTNING[r]}` : e.senaste ? `${e.senaste.varde}${i}, en skattning` : 'Inte skattad än'; };
 /**
  * Lektionernas mål i en serie, som veckorna skattades mot, till sidan, texterna och pdf:erna (K-551; Codex 2026-10-27): bara
  * lektionerna med en skattning, och med eleven bara de där eleven har en.
@@ -5773,7 +5806,8 @@ export const prickarna = (bx, b, pass) => pass.map((slag, j) => ({ x: bx + b / 2
 /**
  * Sammanställningen som text till dokumentationen, utan elevernas namn: målet, passen som är bockade, skattningarna som
  * medel vid första och senaste tillfället, hur många som rör sig framåt, avstämningen, utvärderingen och uppföljningen.
- * @param {{ titel: string, mal?: string, uppfoljning: { nar: string }[], valet?: { varden: [string, string][] }, ovning?: string }} info
+ * Med minuter, passens längd (passensMinuter), säger raden om passen också hur långa de är.
+ * @param {{ titel: string, mal?: string, uppfoljning: { nar: string }[], valet?: { varden: [string, string][] }, ovning?: string, minuter?: number[] }} info
  * @param {Plan} plan
  * @param {ReturnType<typeof sammanstallning>} s
  */
@@ -5785,7 +5819,9 @@ export function sammanstallningstext(info, plan, s) {
   // Det eleven har valt (K-822; Codex 2026-11-23: kopian saknade det som sidan och pdf:en har).
   if (info.valet?.varden.length) rader.push(valetsText(info.valet.varden));
   if (lektionernasMal(s)) rader.push(lektionernasMal(s));
-  rader.push(`Pass: ${passensRad(s)}`);
+  // Passens längd står med passen, så att texten som kopieras säger det som planens rad om passen säger (K-851, K-833 d1:
+  // kopian sa inte hur långa passen är).
+  rader.push(`Pass: ${passensRad(s)}${info.minuter?.length ? ` Passen är ${minuterText(info.minuter)} minuter.` : ''}`);
   if (info.ovning) rader.push(info.ovning);
   const elever = s.elever.filter((e) => e.id !== GRUPPEN);
   const skattade = (s.grupp ? s.elever : elever).filter((e) => e.skattningar.length);
