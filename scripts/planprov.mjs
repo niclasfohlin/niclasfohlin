@@ -418,6 +418,13 @@ if (tsMp) {
     const somPlan = (v) => JSON.stringify([s.planera(tsMp, v), s.planera(tsMp, v).pass.map((p) => s.passetsTid(v, p))]);
     ska('en plan från före 1.0: passens nummer läses som förut och blir passens platser när planen öppnas', somPlan(gammal) === somPlan({ ...gammal, slut: plats, passtider: { ...gammal.passtider, '2027-01-27': ['08:00', '08:45', plats] } }) && somPlan(upp.val) === somPlan(gammal) && upp.andrat && upp.val.slut === plats && upp.val.passtider['2027-01-27'][2] === plats && upp.val.passtider['2027-01-29'][2] === 3
       && upp.foljd.tidigareAvslut[0].pass === plats && upp.foljd.tidigareAvslut[0].not === 'Skälet' && upp.foljd.tidigareAvslut[1].pass === 99 && upp.foljd.gjorda.join() === '2027-01-11' && !s.medPassensPlatser(tsMp, upp.val, upp.foljd).andrat && !s.medPassensPlatser(tsMp, m1Slut).andrat && s.medPassensPlatser(tsMp, m1Slut).val === m1Slut && s.medPassensPlatser(tsMp, { ...m1, slut: 40 }).val.slut === 40, upp);
+    // Före 1.0 kunde en dag ha två pass, när ett flyttat pass hamnade på en dag som sedan blev passdag (M5), och numren räknades
+    // med båda: måndagens pass flyttat till tisdagen och tisdagen tillagd gav pass 1 och 2 den 12 januari och pass 3 den 13.
+    // Numret läses i planen som den räknades då, så att avslutet och den egna tiden står kvar på onsdagen (Codex 2026-12-03, C1).
+    const krock = { start: '2027-01-11', dagar: [1, 2, 3], langd: 6, ...tom, flytta: { '2027-01-11': '2027-01-12' } };
+    const krockPlan = s.planera(tsMp, krock), onsdag = krockPlan.pass.find((p) => p.datum === '2027-01-13'), tisdag = krockPlan.pass.find((p) => p.datum === '2027-01-12');
+    const krockUpp = s.medPassensPlatser(tsMp, { ...krock, slut: 3, passtider: { '2027-01-13': ['09:00', '10:00', 3] } }), krockTva = s.medPassensPlatser(tsMp, { ...krock, slut: 2 });
+    ska('en plan från före 1.0 med två pass samma dag: numret efter dagen blir passet på sin dag', krockPlan.pass.filter((p) => p.datum === '2027-01-12').length === 1 && onsdag?.nr === 2 && krockUpp.val.slut === s.passetsPlats(onsdag) && krockUpp.val.passtider['2027-01-13'][2] === s.passetsPlats(onsdag) && s.planera(tsMp, krockUpp.val).sistaPass === '2027-01-13' && s.passetsTid(krockUpp.val, onsdag)?.join() === '09:00,10:00' && krockTva.val.slut === s.passetsPlats(tisdag), [krockUpp.val.slut, krockUpp.val.passtider, krockTva.val.slut, onsdag && s.passetsPlats(onsdag)]);
     // Avsluten som planen minns pekar på platsen, i rensningen, i utvärderingens mening och i förlängningens.
     const m1Foljd = s.rensaFoljd({ tidigareAvslut: [{ pass: plats, not: 'Gruppen har nått målet' }, { pass: 'x' }, { pass: 0 }] });
     const m1Forlangd = s.forlangdaVal(tsMp, m1Slut, 2, '2027-02-10'), m1ForlangdPlan = s.planera(tsMp, m1Forlangd);
@@ -2824,6 +2831,54 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const flikSparr = (a, b) => /return minne\.skriv\(sparadAv\(\), \(ihop\) => \{ const vy = visa; aktiv = franSparad\(ihop\); visa = vy; rakna\(\); return sparadAv\(\); \}\);/.test(a) && /minne\.skriv\(sparadAv\(\), \(ihop\) => \{ aktiv = franSparad\(ihop\); rakna\(\); return sparadAv\(\); \}\)/.test(b) && !/sammanslagen\(\)/.test(a + b);
     ska('rotprovet, Codex fynd 1: båda lagren tar den sammanslagna planen och sparar den med sin egen kopia av datumen', flikSparr(sidKod, ldKod) && !flikSparr(sidKod.replace('aktiv = franSparad(ihop); visa = vy; rakna(); return sparadAv();', 'return ihop;'), ldKod) && !flikSparr(sidKod, `${ldKod}\nminne.sammanslagen()`));
   }
+  // Sista rundan med Codex inför 1.0 (2026-12-03): en plan från före 1.0 i två flikar, en gammal kopia i listorna, en fil utan
+  // något nytt, passens längder och dagen då insatsen avslutas av sig själv.
+  {
+    minnet();
+    const iSidansForm = (p) => { const v = s.lasVal(p.val).val, u = s.medPassensPlatser(tsMp, v, p.foljd); return u.andrat ? { ...p, val: s.kodaVal(u.val), foljd: u.foljd } : p; };
+    // C4: båda flikarna ger avslutet passets plats när planen öppnas. Fliken A ångrar avslutet, och fliken B byter namn efter det.
+    // Basen läses i sidans form, så att B:s plats inte blir en egen ändring som tar tillbaka avslutet.
+    const tvaFlikar = (form) => {
+      const P = sparadMed({ ...v6, slut: 8 }, {});
+      lager.skrivPlaner([P]);
+      const fA = lager.flikensPlan(form), fB = lager.flikensPlan(form);
+      fA.minns(P); fB.minns(P);
+      const sidan = iSidansForm(P), utan = { ...s.lasVal(sidan.val).val };
+      delete utan.slut;
+      fA.skriv({ ...sidan, val: s.kodaVal(utan), andrad: '2026-11-18T10:05:00' }, (x) => x);
+      fB.skriv({ ...sidan, namn: 'Läsgruppen B', andrad: '2026-11-18T10:06:00' }, (x) => x);
+      const sist = lager.lasPlaner().planer[0];
+      return { slut: s.lasVal(sist.val).val.slut, namn: sist.namn };
+    };
+    const medForm = tvaFlikar(iSidansForm), utanForm = tvaFlikar(undefined);
+    ska('Codex C4: ett avslut som en annan flik ångrade kommer inte tillbaka när planen från före 1.0 får passens platser', medForm.slut === undefined && medForm.namn === 'Läsgruppen B' && utanForm.slut !== undefined && /const minne = flikensPlan\(iSidansForm\);/.test(sidKod) && /medPassensPlatser\(mpFor\(v\), v, p\.foljd\)/.test(sidKod), [medForm, utanForm]);
+    // C5: en kopia från före 1.0 har inte dagen före en flytt. Måndagens pass flyttat till tisdagen och bockat under måndagen är
+    // inte nästa pass på tisdagen, också innan planen har öppnats.
+    const vFlytt = { ...v6, flytta: { '2026-11-02': '2026-11-03' } };
+    const ny = sparadMed(vFlytt, { gjorda: ['2026-11-02'] });
+    const gammalKopia = { ...ny, schema: { ...ny.schema, pass: ny.schema.pass.map((r) => r.slice(0, 4)) } };
+    ska('Codex C5: listorna läser dagen före en flytt ur planens val i en kopia från före 1.0', lager.nastaPassAv(ny, '2026-11-03') === '2026-11-04' && lager.nastaPassAv(gammalKopia, '2026-11-03') === '2026-11-04' && lager.kopiansPass(gammalKopia).find((x) => x.datum === '2026-11-03')?.flyttatFran === '2026-11-02', [lager.nastaPassAv(gammalKopia, '2026-11-03'), lager.kopiansPass(gammalKopia)[0]]);
+    // C6: filer utan något nytt laddar inte om sidan, så att det som inte är sparat står kvar, och beskedet visas på sidan.
+    const Q = sparadMed(v6, {});
+    lager.skrivPlaner([Q]);
+    let laddad = 0, visat = '';
+    const forraLoc = globalThis.location, forraSess = globalThis.sessionStorage;
+    globalThis.location = { reload: () => { laddad++; } };
+    globalThis.sessionStorage = { setItem() {}, getItem: () => null, removeItem() {} };
+    const fil = (x, namn) => new File([lager.planfilen(x, 'Planera')], namn);
+    await lager.oppnaPlanerna([fil(Q, 'a.json'), fil(Q, 'b.json')], 'nyckel', 'stodundervisning', (text) => { visat = text; });
+    const utanNytt = laddad;
+    await lager.oppnaPlanerna([fil({ ...Q, id: 'rot002' }, 'c.json'), fil(Q, 'd.json')], 'nyckel', 'stodundervisning', (text) => { visat += `|${text}`; });
+    globalThis.location = forraLoc; globalThis.sessionStorage = forraSess;
+    ska('Codex C6: filer med planer som redan står här likadana laddar inte om sidan och säger det', utanNytt === 0 && visat.startsWith('En plan fanns redan här och är oförändrad') && laddad === 1, [utanNytt, laddad, visat]);
+    // C8: dagen då insatsen avslutas av sig själv är en rot, för läget och för planens besked.
+    ska('Codex C8: dagen då insatsen avslutas av sig själv räknas i roten och läget följer den', s.avslutasAvSigSjalv('2026-11-20') === '2026-12-04' && s.avslutasAvSigSjalv('2026-11-20', '2026-11-27') === '2026-12-11' && s.avslutasAvSigSjalv('2026-11-20', '2026-11-13') === '2026-12-04' && s.avslutasAvSigSjalv(undefined) === undefined
+      && s.insatsenAvslutad('2026-11-20', undefined, '2026-12-10', undefined, '2026-11-27') === false && s.insatsenAvslutad('2026-11-20', undefined, '2026-12-11', undefined, '2026-11-27') === true && !/AVSLUTAS_EFTER/.test(sidKod) && /avslutasAvSigSjalv\(plan\.sistaPass, planensSistaDag\(plan\)\)/.test(sidKod));
+    // C7: passens längder är varje pass längd ur passetsMinuter.
+    const forst = s.planera(tsMp, v6).pass[0], v45 = { ...v6, passtider: { [forst.datum]: ['09:20', '10:05', s.passetsPlats(forst)] } }, p45 = s.planera(tsMp, v45);
+    ska('Codex C7: passens längder räknas ur varje pass längd', s.passensMinuter(v45, 30, p45).join() === '30,45' && s.passetsMinuter(v45, p45.pass[0], 30) === 45, s.passensMinuter(v45, 30, p45));
+    delete globalThis.localStorage;
+  }
   // R1, Codex fynd 2: en ny elev efter en tömd lista får dagen hon kom till, ur listans historia, så att närvaron, sammanställningen,
   // pdf:erna, texterna och kalenderfilen räknar från den dagen.
   {
@@ -4157,7 +4212,7 @@ try {
   sant('planen står kvar efter omladdning', (await f.text('#pl-veckan .meta'))?.includes('Prov 2B') && (await f.text('#pl-veckan-rubrik')) === 'Vecka 3 i planen');
   // Metodens sida: knappen och Din insats; en metod utan plan har ingen knapp.
   await f.oppna(`${bas}/stodundervisning/textsamtal-i-grupp`);
-  sant('metodens sida har knappen Planera insatsen med Beta', (await f.kor(`[...document.querySelectorAll('.metod-centrala a')].some((a) => a.textContent.replace(/\\s+/g, ' ').trim() === 'Planera insatsen Beta' && !!a.querySelector('.beta') && a.getAttribute('href') === '/stodundervisning/textsamtal-i-grupp/planera')`)));
+  sant(`metodens sida har knappen Planera insatsen${s.PLANERA.beta ? ' med Beta' : ', utan Beta'}`, (await f.kor(`[...document.querySelectorAll('.metod-centrala a')].some((a) => a.textContent.replace(/\\s+/g, ' ').trim() === 'Planera insatsen${s.PLANERA.beta ? ' Beta' : ''}' && !!a.querySelector('.beta') === ${s.PLANERA.beta} && a.getAttribute('href') === '/stodundervisning/textsamtal-i-grupp/planera')`)));
   await f.bredd(390); await vanta(150); await f.bild('7-metodens-sida-telefon'); await f.dator();
   sant('Din insats på metodens sida', (await f.text('#pl-din'))?.includes('Din insats · Prov 2B') && (await f.text('#pl-din'))?.includes('pass 8 i morgon') && (await f.kor(`document.querySelector('#pl-din a').getAttribute('href').includes('&p=')`)), await f.text('#pl-din'));
   await f.bredd(320); await vanta(150);
@@ -4535,9 +4590,9 @@ try {
   sant('inga fel på söndagen', !helg.undantag.length, helg.undantag);
   helg.stang();
 
-  // ---- Betans andra metoder (Planera 0.1) ----
+  // ---- Alla metoder med planen (sedan Planera 0.1) ----
   // Varje metod med planens fält: förslaget, en sparad plan med veckan, veckans fokus, länkar som leder till något som
-  // finns, Beta och versionen, och inga fel. Formerna prövas så: en kurs i veckor med veckans lektion (De fyra räknesätten),
+  // finns, versionen (med Beta bara medan modulen är en beta) och inga fel. Formerna prövas så: en kurs i veckor med veckans lektion (De fyra räknesätten),
   // en progression i pass (Seriesamtal), Hem och skola (TIL i grupp) och veckor efter den sista raden (Läslistor i grupp).
   const b = await flik(false, Date.UTC(2026, 10, 18, 9, 0, 0));
   const stodMetoder = [], stodFel = [], langdMetoder = [], langdFel = [], veckoFel = [], foreFel = [], foreProvade = [];
@@ -4547,7 +4602,7 @@ try {
     await b.oppna(adress);
     await b.kor(`localStorage.clear()`);
     await b.oppna(adress);
-    sant(`${m.id}: förslaget har pass, Beta och versionen`, (await b.text('#pl-summa-text'))?.includes('pass om') && (await b.kor(`!!document.querySelector('h1 .beta') && document.querySelector('.pl-version')?.textContent.includes('Planera ${s.PLANERA.version}')`)), await b.text('#pl-summa-text'));
+    sant(`${m.id}: förslaget har pass, ${s.PLANERA.beta ? 'Beta' : 'inget Beta'} och versionen`, (await b.text('#pl-summa-text'))?.includes('pass om') && (await b.kor(`!!document.querySelector('h1 .beta') === ${s.PLANERA.beta} && !!document.querySelector('.pl-version .beta') === ${s.PLANERA.beta} && document.querySelector('.pl-version')?.textContent.includes('Planera ${s.PLANERA.version}')`)), await b.text('#pl-summa-text'));
     // Förvalet för antalet veckor på sidan är motorns, ur metodens egna fält (andra rundan av Rimligheten 2026-10-26: Chambers
     // boksamtals åtta veckor fanns i motorn men inte på sidan, som bygger metodens plan ur planens data).
     const vantadLangd = s.forvaldLangd(s.metodplan(metod(m.id)).plan);
