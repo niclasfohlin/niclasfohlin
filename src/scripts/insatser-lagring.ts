@@ -164,6 +164,38 @@ export const KONVERTERINGAR: Record<number, (plan: Record<string, unknown>) => {
   5: (plan) => ({ plan, varningar: [] }),
 };
 /**
+ * Det en äldre version av formatet tappar när den läser en plan i versionen efter: DET_ALDRE_TAPPAR[5] är planen som Planera
+ * 0.12.0 och 0.13.0 (format 5) läser en plan som 1.0 har sparat. Den läsaren kastar avslutet och passets egen tid när de
+ * pekar på passets plats, de tidigare avsluten som gör det och utvärderingen före ett avslut (foreAvslutet). En flik med en
+ * äldre version kan inte spara i en nyare lagring (lagringenArNyare), men den laddar ner planen som den visar den, i sitt
+ * format, och medDetAldreTappade lägger tillbaka det filen saknar (K-851, Codex fynd 2, raden CC2). Ett fält som en ny
+ * version av formatet lägger till och som en äldre läsare tappar får en rad här.
+ */
+export const DET_ALDRE_TAPPAR: Record<number, (p: SparadPlan) => SparadPlan> = {
+  5: (p) => {
+    const v = lasVal(p.val)?.val;
+    const val = v ? kodaVal({ ...v, slut: arPlats(v.slut) ? undefined : v.slut, passtider: Object.fromEntries(Object.entries(v.passtider ?? {}).filter(([, t]) => !arPlats(t[2]))) }) : p.val;
+    const { foreAvslutet: _fore, tidigareAvslut, ...ovrigt } = (p.foljd ?? {}) as Foljd;
+    const kvar = (tidigareAvslut ?? []).filter((t) => !arPlats(t.pass));
+    return { ...p, val, foljd: rensaFoljd({ ...ovrigt, ...(kvar.length ? { tidigareAvslut: kvar } : {}) }) };
+  },
+};
+/**
+ * En plan ur en fil i ett äldre format, när samma plan står i webbläsaren och filen inte är äldre än den: det som det äldre
+ * formatet tappar läggs tillbaka ur planen i webbläsaren, och det som filen har ändrat gäller. Basen för sammanslagningen
+ * (slaSamman) är planen i webbläsaren som det äldre formatet läser den (K-851, Codex fynd 2, raden CC2: en flik med den
+ * utlagda koden, som stod öppen när 1.0 laddades upp, laddade ner planen utan avslutet och passets egen tid, och filen
+ * ersatte planen i webbläsaren, så att insatsen slutade den 19 februari i stället för den 27 januari). En fil från en annan
+ * dator är ändrad där, och det den har ändrat står kvar.
+ * @param fil planen ur filen @param v filens version av formatet @param finns planen med samma id i webbläsaren
+ */
+export function medDetAldreTappade(fil: SparadPlan, v: number, finns: SparadPlan | undefined): SparadPlan {
+  if (!finns || v >= PLANFORMAT || (fil.andrad ?? '') < (finns.andrad ?? '')) return fil;
+  let bas = finns;
+  for (let x = PLANFORMAT - 1; x >= v; x--) bas = DET_ALDRE_TAPPAR[x]?.(bas) ?? bas;
+  return planensInnehall(bas) === planensInnehall(finns) ? fil : slaSamman(bas, finns, fil);
+}
+/**
  * Formatets version ur lagringen eller en fil, en tolkning för alla som läser den (stressprovet inför 1.0: versionen som text
  * eller decimal lästes på tre sätt, så att lagringen räknades som nyare utan att sidan sa det): ett tal från 1, avrundat uppåt,
  * så att "7" och 6.5 är nyare än 6, och 1 för det som inte är en version.
@@ -841,6 +873,8 @@ export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: S
       if (har) last.plan.val = har.val;
       last.varningar.push(VALEN_OLASTA);
     }
+    // En fil i ett äldre format får tillbaka det formatet tappar ur planen i webbläsaren (medDetAldreTappade; K-851, raden CC2).
+    last.plan = medDetAldreTappade(last.plan, formatetsVersion((innehall as Record<string, unknown>).v), iWebblasaren.find((x) => x.id === last.plan.id));
     planer.push(last);
   }
   // Samma plan i flera filer: den nyaste versionen, efter när planen senast ändrades (Niclas 2026-10-28: "Om en och samma
