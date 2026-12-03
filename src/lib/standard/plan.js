@@ -5406,17 +5406,31 @@ export function sammanstallningensElever(s) {
 export const riktning = (e) => (e.skattningar.length < 2 || !e.forsta || e.forsta === e.senaste ? null : e.senaste.varde > e.forsta.varde ? 'upp' : e.senaste.varde < e.forsta.varde ? 'ned' : 'samma');
 const RIKTNING = { upp: 'framåt', samma: 'som förut', ned: 'bakåt' };
 /**
+ * Veckorna i en serie som skattades utan vald lektion, med planens eget ord för dem (K-851, NS1): sammanställningen kallar dem
+ * Veckor utan vald lektion, mot målet ovan, och riktningen "4 i veckor utan vald lektion, en skattning", så att delen som
+ * inte har en lektions namn ändå säger vad den gäller.
+ */
+export const UTAN_VALD_LEKTION = 'veckor utan vald lektion';
+/**
  * Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". I en serie där
  * eleven är skattad i flera lektioner står varje lektion för sig, i den ordning de skattades, så att också de tidigare
  * lektionernas skattningar syns: "3 till 5 i Rim, framåt; 1 i Räkna ljud, en skattning" (K-851, K-807 d a och K-805 d2:
- * "4 i Första ljudet, en skattning" visade bara den senaste lektionen, och stapeln sa inte vilken lektion).
+ * "4 i Första ljudet, en skattning" visade bara den senaste lektionen, och stapeln sa inte vilken lektion). Veckorna utan vald
+ * lektion står med sitt namn, "4 i veckor utan vald lektion, en skattning; 2 till 3 i Rim, framåt" (K-851, NS1: delen stod
+ * först utan namn, och läraren såg inte vad den gällde).
  * @param {{ forsta: { varde: number, lektion?: string } | null, senaste: { varde: number, lektion?: string } | null, skattningar: { varde: number, lektion?: string }[] }} e
  * @returns {string}
  */
 export const riktningText = (e) => {
   const lektionerna = [...new Set(e.skattningar.map((x) => x.lektion ?? ''))];
-  if (lektionerna.length > 1) return lektionerna.map((l) => { const x = e.skattningar.filter((y) => (y.lektion ?? '') === l); return riktningText({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }); }).join('; ');
-  const r = riktning(e); const i = e.senaste?.lektion ? ` i ${e.senaste.lektion}` : ''; return r ? `${e.forsta?.varde} till ${e.senaste?.varde}${i}, ${RIKTNING[r]}` : e.senaste ? `${e.senaste.varde}${i}, en skattning` : 'Inte skattad än'; };
+  if (lektionerna.length > 1) return lektionerna.map((l) => { const x = e.skattningar.filter((y) => (y.lektion ?? '') === l); return riktningenIDelen({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }, l || UTAN_VALD_LEKTION); }).join('; ');
+  return riktningenIDelen(e, e.senaste?.lektion);
+};
+/** En lektions del av riktningen, med lektionens namn efter "i" när det finns ett. */
+const riktningenIDelen = (e, namn) => {
+  const r = riktning(e); const i = namn ? ` i ${namn}` : '';
+  return r ? `${e.forsta?.varde} till ${e.senaste?.varde}${i}, ${RIKTNING[r]}` : e.senaste ? `${e.senaste.varde}${i}, en skattning` : 'Inte skattad än';
+};
 /**
  * Lektionernas mål i en serie, som veckorna skattades mot, till sidan, texterna och pdf:erna (K-551; Codex 2026-10-27): bara
  * lektionerna med en skattning, och med eleven bara de där eleven har en.
@@ -5853,7 +5867,7 @@ export function sammanstallningstext(info, plan, s) {
       for (const l of [...s.lektioner, { namn: undefined }]) {
         const iL = skattade.map((e) => e.skattningar.filter((x) => x.lektion === l.namn)).filter((x) => x.length);
         if (!iL.length) continue;
-        const namn = l.namn ?? 'Veckor utan vald lektion, mot målet ovan';
+        const namn = l.namn ?? `${stor(UTAN_VALD_LEKTION)}, mot målet ovan`;
         const jamforda = iL.filter((x) => x.length > 1);
         const upp = jamforda.filter((x) => x[x.length - 1].varde > x[0].varde).length;
         rader.push(jamforda.length ? `${namn}: medel ${decimal(medel(iL.map((x) => x[0].varde)))} vid första skattningen och ${decimal(medel(iL.map((x) => x[x.length - 1].varde)))} vid den senaste. ${upp} av ${jamforda.length} ${jamforda.length === 1 ? 'elev' : 'elever'} med två skattningar eller fler har gått framåt.` : `${namn}: medel ${decimal(medel(iL.map((x) => x[0].varde)))}, en skattning.`);

@@ -3657,6 +3657,35 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const en22 = e22([{ vecka: 1, varde: 2 }, { vecka: 2, varde: 3 }]);
     ska('K-807 d a: riktningen säger varje lektion för sig, och utan lektioner som förut', s.riktningText(tva22) === '4 i Första ljudet, en skattning; 2 till 3 i Rim, framåt' && s.riktningText(en22) === '2 till 3, framåt', [s.riktningText(tva22), s.riktningText(en22)]);
   }
+  // 22b. K-851, NS1: i en serie där eleven har skattats både i veckor utan vald lektion och i en lektion står veckorna utan lektion
+  // med sitt namn, "4 i veckor utan vald lektion, en skattning; 2 till 3 i Rim, framåt", med samma ord som sammanställningens rad
+  // Veckor utan vald lektion, ur en konstant. Prövat i Ljudlek i grupp med den riktiga planen, och åt andra hållet i källan.
+  {
+    const lj22 = metod('ljudlek-i-grupp'), ljMp22 = s.metodplan(lj22).plan;
+    const ljPl22 = s.planera(ljMp22, { ...s.forval(ljMp22, '2026-10-26'), start: '2026-11-02', langd: 6 });
+    const man22 = ljPl22.veckor.map((v) => v.mandag), ljInfo22 = { titel: lj22.titel, uppfoljning: lj22.uppfoljning.rader };
+    const rim22 = { namn: 'Rim', mal: 'rimma' }, forsta22 = { namn: 'Första ljudet', mal: 'säga första ljudet' };
+    const kor22 = (lektioner, varden) => {
+      const sm22 = s.sammanstallning(ljPl22, s.rensaFoljd({ elever: [{ id: 'a1', namn: 'Ali' }], skattning: Object.fromEntries(varden.map((v, i) => [man22[i], { a1: v }])) }), s.plusDagar(man22[5], 4), lektioner);
+      return { riktning: s.riktningText(sm22.elever[0]), text: s.sammanstallningstext(ljInfo22, ljPl22, sm22) };
+    };
+    const forst22 = kor22([null, rim22, rim22], [4, 2, 3]), tva22 = kor22([null, null, rim22], [2, 4, 3]), sist22 = kor22([rim22, null, null], [2, 4, 3]);
+    const tre22 = kor22([forsta22, rim22, null], [4, 2, 3]), ingen22 = kor22([null, null, null], [2, 3, 3]);
+    const ordet22 = `${s.stor(s.UTAN_VALD_LEKTION ?? '')}, mot målet ovan`;
+    const motor22 = readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8');
+    const spar22 = (k) => k.includes("riktningenIDelen({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }, l || UTAN_VALD_LEKTION)") && k.includes('`${stor(UTAN_VALD_LEKTION)}, mot målet ovan`') && !/'Veckor utan vald lektion/.test(k);
+    ska('K-851, NS1: veckorna utan vald lektion har ett namn i riktningen, först, sist och med flera veckor, med sammanställningens ord',
+      s.UTAN_VALD_LEKTION === 'veckor utan vald lektion'
+      && forst22.riktning === '4 i veckor utan vald lektion, en skattning; 2 till 3 i Rim, framåt'
+      && tva22.riktning === '2 till 4 i veckor utan vald lektion, framåt; 3 i Rim, en skattning'
+      && sist22.riktning === '2 i Rim, en skattning; 4 till 3 i veckor utan vald lektion, bakåt'
+      && tre22.riktning === '4 i Första ljudet, en skattning; 2 i Rim, en skattning; 3 i veckor utan vald lektion, en skattning'
+      && [forst22, tva22, sist22, tre22].every((x) => x.text.includes(`${ordet22}: medel `) && x.riktning.includes(s.UTAN_VALD_LEKTION)),
+      [forst22.riktning, tva22.riktning, sist22.riktning, tre22.riktning]);
+    ska('K-851, NS1: utan en enda vald lektion står riktningen som förut, utan namn', ingen22.riktning === '2 till 3, framåt' && !ingen22.text.includes(ordet22) && !ingen22.riktning.includes(s.UTAN_VALD_LEKTION), ingen22.riktning);
+    ska('K-851, NS1: ordet för veckorna utan lektion står på ett ställe, i en konstant som riktningen och sammanställningen läser, och provet stannar på kopierad text', spar22(motor22)
+      && !spar22(motor22.replace('`${stor(UTAN_VALD_LEKTION)}, mot målet ovan`', "'Veckor utan vald lektion, mot målet ovan'")) && !spar22(motor22.replace('l || UTAN_VALD_LEKTION', "l || 'veckor utan lektion'")));
+  }
   // 23. K-833 d1: texten som kopieras säger passens längd på raden Pass, som pdf:ens Omfattning.
   {
     const p23 = s.planera(tsMp, { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom });

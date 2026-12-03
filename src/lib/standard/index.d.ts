@@ -774,6 +774,8 @@ export declare const elevenHarNagot: (s: { gjorda: number }, e: SammanstallningE
 /** Eleverna som sammanställningen visar med planens skattning mot målet: om de visas, de med något infört och de utan. */
 export declare function sammanstallningensElever(s: Sammanstallning): { planens: boolean; visas: SammanstallningElev[]; utan: SammanstallningElev[] };
 export declare const riktning: (e: SammanstallningElev) => 'upp' | 'samma' | 'ned' | null;
+/** Veckorna i en serie som skattades utan vald lektion, med planens eget ord för dem. */
+export declare const UTAN_VALD_LEKTION: string;
 /** Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". */
 export declare const riktningText: (e: SammanstallningElev) => string;
 export declare const BESLUT: Readonly<Record<'fortsatt' | 'justera' | 'avsluta' | 'forlang' | 'byt', string>>;
