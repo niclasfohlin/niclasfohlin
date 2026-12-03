@@ -542,6 +542,8 @@ export declare function utvarderingenText(plan: Plan, u: { beslut?: string; not?
 export declare const kalenderveckor: (a: number, b: number, streck?: string) => string;
 /** Kalenderveckorna för några datum, med veckor i följd ihop och ett lov som bryter följden: "v. 45 och v. 47". */
 export declare function kalenderveckornaFor(datum: string[]): string;
+/** Beskedet efter Upprepa veckan, med var den sista veckan och Efter insatsen hamnar när de flyttas mer än en vecka (K-581 d2). */
+export declare function upprepningensBesked(vecka: string | number, fore: Plan, efter: Plan): string;
 export declare const gangen: (plan: { veckor: { nr: number; innehall: number }[] }, v: { nr: number; innehall: number; igen: boolean }) => number;
 export declare const metodveckan: (innehall: number) => string;
 /** Metodens veckor i en text ur metoden, skrivna som planens veckor när planen börjar högre upp i en stege. */
@@ -580,8 +582,8 @@ export declare function tabellensDelar(t: { kolumner: string[]; rader?: unknown[
 /** En dels tid utan "min": "0–3". */
 export declare const delensTid: (tid: string) => string;
 /** En dels tid i planen: en plats i passet, "0–4", när delarna följer på varandra, och annars längden, "3–8 min". */
-/** Delarnas tider i ett pass: klockslaget när passet har en tid och delarna fyller det från minut 0, och annars som delensTidI. */
-export declare function delarnasTider(delar: { tid: string }[], tid: [string, string] | undefined): { klockslag: boolean; slut: number; langre: number; tidFor: (t: string) => string };
+/** Delarnas tider i ett pass: klockslaget när passet har en tid och delarna fyller det från minut 0, och annars som delensTidI. Utan tid är passets längd minuter (K-646 d2). */
+export declare function delarnasTider(delar: { tid: string }[], tid: [string, string] | undefined, minuter?: number): { klockslag: boolean; slut: number; langre: number; tidFor: (t: string) => string };
 export declare const delensTidI: (tid: string, delar: { tid: string }[]) => string;
 /** Passets form vissa veckor, i vissa pass eller i ett kortare pass, en variant i metodens tidsschema. */
 export type Variant = { nar: string; text?: string; delar: { fas: string; tid: string }[] };
@@ -764,7 +766,7 @@ export declare const BESLUT: Readonly<Record<'fortsatt' | 'justera' | 'avsluta' 
 export declare const uppfoljningensTillfallen: (plan: Plan) => { nyckel: string; rad: number; datum: string; vecka: number | null }[];
 /** En elevs resultat i datumordning, också för ett tillfälle som inte står i planen längre. */
 export declare function elevensResultat(plan: Plan, resultat: Record<string, string>): { nyckel: string; rad: number; typ: Tid['typ']; datum: string; varde: string }[];
-export declare function sammanstallningstext(info: { titel: string; mal?: string; uppfoljning: { nar: string }[]; valet?: { varden: [string, string][] }; ovning?: string }, plan: Plan, s: Sammanstallning): string;
+export declare function sammanstallningstext(info: { titel: string; mal?: string; uppfoljning: { nar: string }[]; valet?: { varden: [string, string][] }; ovning?: string; minuter?: number[] }, plan: Plan, s: Sammanstallning): string;
 export declare const valetsText: (varden: [string, string][]) => string;
 export declare function resultatenFoljerFore(resultat: Record<string, Record<string, string>>, forut: { uppfoljning: { rad: number; typ: string; tillfallen: { datum: string }[] }[] }, nu: { uppfoljning: { rad: number; typ: string; tillfallen: { datum: string }[] }[] }): Record<string, Record<string, string>>;
 export declare function elevtext(info: { mal?: string; uppfoljning: { nar: string }[] }, plan: Plan, s: Sammanstallning, id: string): string;
@@ -898,7 +900,7 @@ export declare function sakensFormer(namn: string): string[];
 /** Texten i delar, där en del med sak är ett namn på en av sakerna. */
 export declare function sakdelar(text: string, saker: Sak[], o?: { citat?: boolean }): { text: string; sak?: number }[];
 /** En text med metodens saker, där saken blir det sidan gör av den och resten det sidan gör av en text, en rot för båda lagren. */
-export declare const sakernasText: <S extends Sak & { adress?: string; hellre?: boolean }>(text: string, saker: S[], sak: (s: S, text: string) => string, annat: (text: string) => string, o?: { enAdress?: boolean }) => string;
+export declare const sakernasText: <S extends Sak & { adress?: string; hellre?: boolean }>(text: string, saker: S[], sak: (s: S, text: string) => string, annat: (text: string) => string, o?: { enAdress?: boolean; tagna?: Set<string> }) => string;
 /** Namn som ser ut som en sak (ett sammansatt ord på blad, kort, mall …) men inte är någon av sakerna. */
 export declare function olankadeSaker(text: string, saker: Sak[]): string[];
 export declare const EGNA_SAKER: readonly string[];

@@ -15,7 +15,7 @@
 // fyller i den"). Elevernas namn och allt läraren för in stannar i webbläsaren och följer aldrig med länken,
 // kalenderfilen, statistiken eller texterna som kopieras.
 import {
-  iJulen, julensText, julveckorna, arDatum, AVSLUTANDE, avslutasAvSigSjalv, BESLUT, lektionernasMal, BESLUTEN, forlangdaVal, planensSistaDag, beslutensRader, dagarText, delarnasTider, dagKort, dagText, omfattningen, decimal, delensTidI, dokumentationstext, dokumentationsrader, efterDatum, elevensResultat, elevensVarden, elevtext, esc, filnamnet, forstaMandagen, forval, forvaldLangd, gangen, GRUPPEN, iDatumordning, klockslag, liten, mening, metodveckan, minuterISpann, narvaronText, harNarvaro, passensRad, passetsBeskrivning, plusMinuter, prickarna, resultatText, riktningText, sakspann, skattadeVeckor, skattningenText, stapelnsKant, stor, talText, skattningenMittI, uppfoljningensNamn, uppfoljningensRader, egnaSkattningen, veckansPass, veckodagKort, veckornaIPlanen, helgdag, isoVecka, kalenderfil, kalendervecka, kalenderveckaUtskriven, kodaVal, hogstaPassnr, LANGSTA, lasVal, malText, passetMedNr, passnummerText, PLANERA, minuterText, mittVeckan, nastaObockade, passensMinuter, passetsDag, passetsLangder, passetsVisadeRoller, passetsTid, planera, PLANKNAPPAR, planvecka, planveckanKort, planveckansNamn, plusDagar, arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, narvaronKort, passensNarvaro, prickarnasText, formularetText, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, GANG, gangensText, granslinjensText, foreLinjensText, stegetIOrd, vardenaIOrd, sammanstallningensElever, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText, kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckanNu, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn, type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val, ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, medPassensPlatser, medInfordaResultat, passetsPlats, arStartdatum, startdatumetsBesked, minuterMellan, passetsMinuter as passetsLangdIPlanen, passetBehover as instrumentetBehover, langrePass, langrePassText, efterProgressionen, efterProgressionenText, langderFranSteget, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor, avslutaUtvarderingen, angraUtvarderingen, borjansText, uppfoljningensMarke, passetBehoverText, bockaPunkt, tillbakaBesked, AVSTAMNINGENS_NAMN,
+  iJulen, julensText, julveckorna, arDatum, AVSLUTANDE, avslutasAvSigSjalv, BESLUT, lektionernasMal, BESLUTEN, forlangdaVal, planensSistaDag, beslutensRader, dagarText, delarnasTider, dagKort, dagText, omfattningen, decimal, delensTidI, dokumentationstext, dokumentationsrader, efterDatum, elevensResultat, elevensVarden, elevtext, esc, filnamnet, forstaMandagen, forval, forvaldLangd, gangen, GRUPPEN, iDatumordning, klockslag, liten, mening, metodveckan, minuterISpann, narvaronText, harNarvaro, passensRad, passetsBeskrivning, plusMinuter, prickarna, resultatText, riktningText, sakspann, skattadeVeckor, skattningenText, stapelnsKant, stor, talText, skattningenMittI, uppfoljningensNamn, uppfoljningensRader, egnaSkattningen, veckansPass, veckodagKort, veckornaIPlanen, helgdag, isoVecka, kalenderfil, kalendervecka, kalenderveckaUtskriven, kodaVal, hogstaPassnr, LANGSTA, lasVal, malText, passetMedNr, passnummerText, PLANERA, minuterText, mittVeckan, nastaObockade, passensMinuter, passetsDag, passetsLangder, passetsVisadeRoller, passetsTid, planera, PLANKNAPPAR, planvecka, planveckanKort, planveckansNamn, plusDagar, arEnElev, elevernasKolumnen, rakningenHarNagot, rakningensJamforelse, rakningensLage, rakningensRegel, rakningensText, uppfoljningenIVeckan, vemsOrd, bytDagar, delarIFoljd, narvaronKort, passensNarvaro, prickarnasText, formularetText, rensadLank, skattningensText, stegetsSpann, ELEVLISTANS_LANGD, elevernasNamn, kapaVidOrd, mandagen, passetsLage, rentaFore, rentaTider, rentaPasstider, passetsEgenTid, radText, rentMal, riktning, sakdelar, sammanstallning, sammanstallningstext, SKALAN, GANG, gangensText, granslinjensText, foreLinjensText, stegetIOrd, vardenaIOrd, sammanstallningensElever, skattningsfragan, spannKort, stegUtanfor, tidsspann, tidText, kursensPassnummer, variantenFor, upprepaIVeckan, vidareMening, vidareProvasI, uppfoljningensTillfallen, upprepningensBesked, uppraknat, utanNamn, utvarderingenText, avslutetText, kalenderveckornaFor, veckansDagar, veckansNamn, veckanFor, veckanNu, veckodag, veckonyckel, VECKODAGAR, FORE_PASSET, type Veckonamn, type Foljd, type Pass, type Skala, type Plan, type PlanVecka, type Sammanstallning, type SammanstallningElev, type Val, ANLEDNINGENS_LANGD, allaPassInstallda, flyttatHit, installtPass, medPassensPlatser, medInfordaResultat, passetsPlats, arStartdatum, startdatumetsBesked, minuterMellan, passetsMinuter as passetsLangdIPlanen, passetBehover as instrumentetBehover, langrePass, langrePassText, efterProgressionen, efterProgressionenText, langderFranSteget, installtBesked, resultatetsDelar, resultatetsVarde, resultatetsVarden, resultatAvDelar, delenArTal, namnlistan, nyaElevensDag, passetPaDagen, utanPunkt, iSommarlovet, lovveckornaAttValja, lovetsEtikett, forensFlytt, harInfortEfter, lovetLast, planveckansKort, sistaInfort, regelnIVeckan, sakernasText, skolveckan, skolveckanHarVarit, skolveckansText, stegetsInnehall, veckorText, borttagnasBesked, elevenHarInfort, resultatensNycklar, uppehalletsText, uppehalletsVeckor, avslutaUtvarderingen, angraUtvarderingen, borjansText, uppfoljningensMarke, passetBehoverText, bockaPunkt, tillbakaBesked, AVSTAMNINGENS_NAMN,
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
@@ -1272,7 +1272,9 @@ const medSpann = (text: string) => {
 // En adress leder dit en gång i ett stycke (K-822: tecknet, den lugna platsen och del 2 i samma mening).
 // Med utan står saker med den adressen som text, som i bandet Tecknet och den lugna platsen, vars rubrik redan leder till
 // delen (K-827: tecknet och lugna platsen i bandets mening gav en länk till del 2 under rubrikens länk dit).
-const lankad = (text: string, utan?: string) => sakernasText(text, utan === undefined ? data.saker : data.saker.filter((s) => s.adress !== utan), sakLank, (x) => medSpann(veckornaIPlanen(x, plan.borja)), { enAdress: true });
+// Med tagna leder en adress dit en gång under en rubrik, också när rubrikens stycken länkas var för sig (sakernasText i
+// standarden; K-851, K-828: veckans fokus, Efter veckan och listan före start länkade samma sak två gånger).
+const lankad = (text: string, utan?: string, tagna?: Set<string>) => sakernasText(text, utan === undefined ? data.saker : data.saker.filter((s) => s.adress !== utan), sakLank, (x) => medSpann(veckornaIPlanen(x, plan.borja)), { enAdress: true, ...(tagna ? { tagna } : {}) });
 // Skattningens knappar mot målet ur samma rot som metodens skalor (skalknappar; svar-rot-fable nr 25).
 const skala = (attr: string, valt: number | undefined, namn: string) => skalknappar(SKALAN.map((_, i) => i + 1), valt, namn, (x) => `${attr}="${x}"`, (x) => stegetIOrd(x));
 // Veckans gång för gruppen i ord, så att den inte förväxlas med skattningens siffror (de kalla läsarna 2026-10-24).
@@ -1382,7 +1384,7 @@ const uppfText = (rad: number, utan?: Set<string>) => {
 const uppfRad = (x: { nyckel: string; rad: number; datum: string; vecka: number | null }, utanText = false, utan?: Set<string>) => `<li><span class="pl-etikett">${esc(uppfNamn(x.rad))} · ${uppfDagen(x)}</span>${utanText ? '' : `${uppfText(x.rad, utan)}${uppfPasset(x.rad)}`}${medResultat(x.rad, x.nyckel)}</li>`;
 const meningsfalt = (id: string, etikett: string, attr: string, varde: string) => `<label class="pl-etikett" for="${id}">${esc(etikett)}</label><input class="pl-falt pl-brett" type="text" id="${id}" maxlength="200" ${attr} value="${esc(varde)}" /><p class="pl-hjalp">${NAMNEN.mening}</p>`;
 // Det ett avslut stryker, ur planens struket: passen efter sista passet i veckan och veckorna efter, en eller två veckor med
-// namn och fler som ett spann (K-542): "pass 14 och 15 i veckan och vecka 6 till 8 (v. 45–47)". Veckorna heter som i
+// namn och fler som ett spann (K-542): "pass 14 och 15 samma vecka och vecka 6 till 8 (v. 45–47)". Veckorna heter som i
 // planen utan avslutet, så att en upprepning räknas rätt.
 const helaVeckorna = (p: Plan) => ({ ...p, veckor: [...p.veckor, ...(p.struket?.veckor ?? [])] });
 const struketText = (p: Plan) => {
@@ -1393,7 +1395,8 @@ const struketText = (p: Plan) => {
   const veckorna = p.struket?.veckor ?? [];
   const namn = (v: PlanVecka) => planveckansNamn(helaVeckorna(p), v);
   const vText = veckorna.length > 2 ? `vecka ${namn(veckorna[0]).plan} till ${namn(veckorna[veckorna.length - 1]).plan} (${kalenderveckornaFor(veckorna.map((x) => x.mandag))})` : uppraknat(veckorna.map((x) => namn(x).text));
-  return uppraknat([passen.length ? `${uppraknat(passen.map((x) => `pass ${x.nr}`))}${iVeckan ? ' i veckan' : ''}` : '', vText].filter(Boolean));
+  // "samma vecka" och inte "i veckan", som kunde läsas som veckan som visas (K-851, K-652 d3).
+  return uppraknat([passen.length ? `${uppraknat(passen.map((x) => `pass ${x.nr}`))}${iVeckan ? ' samma vecka' : ''}` : '', vText].filter(Boolean));
 };
 // Passen i en vecka som kan bli insatsens sista: de före planens sista pass, efter datum, lika i formuläret och för knappen
 // under utvärderingen (Codex 2026-10-25: knappen ledde till en vecka utan formuläret).
@@ -1586,8 +1589,9 @@ function passetsRuta(p: Pass | undefined, oppna: Set<string>, mitt = ''): string
   if (!delar.length && !roller.length && !postRad) return '';
   const tid = p ? passetsTid(aktiv.val, p) : undefined;
   // Klockslag bara när delarna följer på varandra från minut 0; en metod som säger delarnas längd behåller dem, ur samma rot
-  // som kalendern (delarnasTider).
-  const { klockslag: medKlockslag, slut, langre: passetLangre, tidFor } = delarnasTider(delar, tid);
+  // som kalendern (delarnasTider). Passets längd i planen gäller utan klockslag, så att ett pass som är längre än delarna säger
+  // det också då (K-851, K-646 d2).
+  const { klockslag: medKlockslag, slut, langre: passetLangre, tidFor } = delarnasTider(delar, tid, p ? passetsMinuter(p) : undefined);
   // En del där passets rad står i stället för delens vanliga text har inte metodens allmänna fraser (passetsBeskrivning).
   const stegFor = (d: { fas: string; istallet?: true }) => (egna || d.istallet ? undefined : data.passet?.steg?.rader.find((s) => s.namn.toLowerCase() === d.fas.toLowerCase()));
   const rad = (nyckel: string, tidtext: string, namn: string, inne: string) => `<details class="pl-del" data-ruta="del-${nyckel}"${oppna.has(`del-${nyckel}`) ? ' open' : ''}><summary><span class="pl-deltid">${esc(tidtext)}</span><span class="pl-delnamn">${esc(namn)}</span></summary><div class="pl-deltext">${inne}</div></details>`;
@@ -1820,7 +1824,9 @@ function foreDelar(oppna: Set<string>): string[] {
   }
   // Checklistan har ett kryss per punkt, som i lathunden och på metodens sida, och kryssen sparas med planen och följer med filen
   // (foljd.bockat, som checklistan i Lär dig metoden; K-850: Före start gick inte att kryssa i planen).
-  if (data.forstaChecklista && data.checklista.length) delar.push(`<section class="pl-block"><h3>${esc(data.checklistaRubrik ?? 'Före första passet')}</h3>${kryssLista('pl-checklista pl-kryssad', data.checklista, aktiv.foljd.bockat, 'data-bocka-punkt', (x) => lankad(x))}</section>`);
+  // En sak länkas en gång i listan, i första punkten som nämner den (K-851, K-828: bemötandeplanen två gånger i listan).
+  const tagnaFore = new Set<string>();
+  if (data.forstaChecklista && data.checklista.length) delar.push(`<section class="pl-block"><h3>${esc(data.checklistaRubrik ?? 'Före första passet')}</h3>${kryssLista('pl-checklista pl-kryssad', data.checklista, aktiv.foljd.bockat, 'data-bocka-punkt', (x) => lankad(x, undefined, tagnaFore))}</section>`);
   if (data.principer) delar.push(`<section class="pl-block pl-principer"><h3>${esc(data.principer.rubrik)}</h3><p>${lankad(mening(data.principer.text))}</p></section>`);
   if (data.gruppen) delar.push(`<details class="pl-fallut" data-ruta="gruppen"${oppna.has('gruppen') ? ' open' : ''}><summary>${esc(data.gruppen.rubrik)}</summary><p>${lankad(mening(data.gruppen.text))}</p></details>`);
   const forstaV = plan.veckor[0];
@@ -2193,7 +2199,14 @@ function veckansInnehall(v: PlanVecka, oppna: Set<string>): string[] {
   // Veckan heter som i planen överallt, så rutan säger inte metodens vecka i en stege som börjar högre upp (Samma sak
   // överallt 2026-10-25: "Vecka 4 i metoden" stod under planens vecka 2, och planen hade en egen vecka 4). Ledet står först,
   // som i stegets namn i listan och i Börja på (stegetsNamnIPlanen; Samma sak överallt inför lanseringen, E4).
-  for (const r of allaPassInstallda(v) ? [] : radernaI(v)) delar.push(`<div class="pl-fokusruta">${iPass || r.led || r.rubrik ? `<p class="pl-led">${[iPass ? `Pass ${esc(r.vecka.replace(/^pass\s+/i, ''))}` : '', r.led ? lankad(r.led) : '', r.rubrik ? lankad(r.rubrik) : ''].filter(Boolean).join(' · ')}</p>` : ''}<span class="pl-etikett">${iPass ? 'Passens fokus' : 'Veckans fokus'}</span>${samma ? `<p class="pl-not">Samma fokus som ${esc(rubrikVecka(forraV).toLocaleLowerCase('sv'))}.</p>` : ''}<p>${lankad(mening(r.fokus))}</p>${rutanSagerRollen(r.roll) ? '' : `<span class="pl-etikett">Det du gör</span><p>${lankad(mening(r.roll))}</p>`}</div>`);
+  // I en progression i pass säger rutan veckans egna pass med raden, i planens nummer som veckans lista, och inte radens alla
+  // pass (K-851, K-541 d2: "Pass 2–6 · Vi gör" stod i en vecka med pass 4 och 5). En sak länkas en gång i rutan, också när
+  // rubriken och texten under säger samma sak (K-851, K-828: rubriken Tecknet och raden under länkade båda del 2).
+  const radensPass = (r: NonNullable<PlanData['progression']>['rader'][number]) => { const i = data.progression!.rader.indexOf(r); return passnummerText(v.pass.filter((n) => passetMedNr(plan, n)?.steg === i)) || `Pass ${r.vecka.replace(/^pass\s+/i, '')}`; };
+  for (const r of allaPassInstallda(v) ? [] : radernaI(v)) {
+    const tagna = new Set<string>();
+    delar.push(`<div class="pl-fokusruta">${iPass || r.led || r.rubrik ? `<p class="pl-led">${[iPass ? esc(radensPass(r)) : '', r.led ? lankad(r.led, undefined, tagna) : '', r.rubrik ? lankad(r.rubrik, undefined, tagna) : ''].filter(Boolean).join(' · ')}</p>` : ''}<span class="pl-etikett">${iPass ? 'Passens fokus' : 'Veckans fokus'}</span>${samma ? `<p class="pl-not">Samma fokus som ${esc(rubrikVecka(forraV).toLocaleLowerCase('sv'))}.</p>` : ''}<p>${lankad(mening(r.fokus), undefined, tagna)}</p>${rutanSagerRollen(r.roll) ? '' : `<span class="pl-etikett">Det du gör</span><p>${lankad(mening(r.roll), undefined, tagna)}</p>`}</div>`);
+  }
   // En vecka efter metodens progression, som efter Förläng insatsen, säger att progressionen är slut och visar metodens egen
   // regel för beslutet efter insatsen, där metoden säger vad en period till innehåller. Planen skriver inget eget innehåll
   // (efterProgressionen i standarden; M7: Veckans fokus och Det du gör var tomma).
@@ -2285,13 +2298,16 @@ function veckansInnehall(v: PlanVecka, oppna: Set<string>): string[] {
   const regeln = upprepaIVeckan(data.upprepa, medRegler, vidare.length > 0);
   const igenRegel = regeln && !regeln.hela && !plan.veckor[v.nr] ? null : regeln;
   const planens = `Behöver ${ORD.den} mer tid tar ni samma vecka en gång till, och resten av planen flyttas fram.`;
-  const igen = igenRegel?.hela ? lankad(mening(igenRegel.text)) : [planens, ...(igenRegel ? [lankad(mening(igenRegel.text))] : [])].join(' ');
+  // En sak länkas en gång under Efter veckan, i den ordning styckena står (K-851, K-828: del 2 två gånger i vecka 2 och 4).
+  const tagnaEfter = new Set<string>();
+  const vidareText = vidare.length ? lankad(vidare.join(' '), undefined, tagnaEfter) : '';
+  const igen = () => (igenRegel?.hela ? lankad(mening(igenRegel.text), undefined, tagnaEfter) : [planens, ...(igenRegel ? [lankad(mening(igenRegel.text), undefined, tagnaEfter)] : [])].join(' '));
   const efterVeckan = [
-    vidare.length ? `<p class="pl-vidare">${lankad(vidare.join(' '))}</p>` : '',
-    kanUpprepa ? `<p>${igen}</p><p class="pl-andra-knappar">${upprepaKnapp}${taBort}</p>` : '',
+    vidareText ? `<p class="pl-vidare">${vidareText}</p>` : '',
+    kanUpprepa ? `<p>${igen()}</p><p class="pl-andra-knappar">${upprepaKnapp}${taBort}</p>` : '',
     // Ligger veckorna fast (plan.utanUpprepa) står metodens regel utan knappen (Rimligheten 2026-11-23: planen sa när ni går
     // vidare men inte vad ni gör annars).
-    data.utanUpprepa && igenRegel?.hela ? `<p>${lankad(mening(igenRegel.text))}</p>` : '',
+    data.utanUpprepa && igenRegel?.hela ? `<p>${lankad(mening(igenRegel.text), undefined, tagnaEfter)}</p>` : '',
     // Varför knappen saknas, när något är infört senare (verifieringen 2026-10-26: knappen försvann utan förklaring).
     veckorAttTaOm && !kanUpprepa && !harVarit ? '<p class="pl-hjalp">Veckan går inte att ta en gång till när du har bockat, skattat eller skrivit något i en vecka efter den, så att det står kvar under sin vecka.</p>' : '',
     snabbmallen() && !aktiv.folj ? `<p>Skriv i ${esc(snabbmallensNamn())} vad du såg och vad ni gör nästa vecka.</p><p class="metod-centrala">${snabbmallen()}</p>` : '',
@@ -2534,7 +2550,8 @@ $('pl-veckan').addEventListener('click', (e) => {
     // med Ångra (Niclas 2026-10-25: "Avsluta onsdagen 'gör' inget synligt ... Vill ju ha någon fanfar nästan").
     const avslutar = slag === 'utvardering' && AVSLUTANDE.includes(beslut) && !AVSLUTANDE.includes(tidigare ?? '') && insatsensLageFor(plan, { ...aktiv.foljd, utvardering: { beslut } }, idag).avslutad;
     if (avslutar) nyssAvslutad = true;
-    const besked = avslutar ? 'Insatsen är avslutad.' : avslutetsMening ? 'Anledningen till avslutet står kvar med avslutet, och meningen är tom för det nya beslutet.'
+    // Två korta meningar som säger vad läraren gör, i stället för "meningen är tom för det nya beslutet" (K-851, K-652 d3).
+    const besked = avslutar ? 'Insatsen är avslutad.' : avslutetsMening ? 'Anledningen till avslutet står kvar med avslutet. Meningen under beslutet är tom, så att du kan skriva en ny.'
       : borttaget ? () => (avslutadNu() ? 'Beslutet är borttaget. Planen är avslutad av sig själv, och Ångra avslutet överst öppnar den igen.' : `Avslutet är ångrat. ${fortsatter()}`) : undefined;
     andra(() => {
       const fore = aktiv.foljd[slag], senaste = avsluten.at(-1);
@@ -2609,7 +2626,12 @@ $('pl-veckan').addEventListener('click', (e) => {
   if (gor === 'alla') {
     const dagar = veckansPass(plan, v).filter((p) => p.datum <= idag && !gjort(passetsDag(p))).map(passetsDag);
     andra(() => { aktiv.foljd.gjorda = [...new Set([...aktiv.foljd.gjorda, ...dagar])].sort(); }, `${stor(talText(dagar.length))} pass är bockade.`, true);
-  } else if (gor === 'upprepa') andra(() => { aktiv.val.upprepa = [...(aktiv.val.upprepa ?? []), v.innehall]; visa = v.nr + 1; }, `Vecka ${planveckansNamn(plan, v).plan} tas en gång till, och resten av planen flyttas fram en vecka.`, true);
+  } else if (gor === 'upprepa') {
+    // Beskedet säger var den sista veckan och Efter insatsen hamnar när ett lov ligger emellan (K-851, K-581 d2).
+    const namn = planveckansNamn(plan, v).plan;
+    let fore = plan;
+    andra(() => { fore = plan; aktiv.val.upprepa = [...(aktiv.val.upprepa ?? []), v.innehall]; visa = v.nr + 1; }, () => upprepningensBesked(namn, fore, plan), true);
+  }
   else if (gor === 'ta-bort-upprepning') andra(() => { const u = [...(aktiv.val.upprepa ?? [])]; u.splice(u.indexOf(v.innehall), 1); aktiv.val.upprepa = u; visa = v.nr - 1; }, 'Upprepningen är borttagen.', true);
   else if (gor === 'flytta') { const ruta = $('pl-flytta'); ruta.hidden = !ruta.hidden; knapp.setAttribute('aria-expanded', String(!ruta.hidden)); if (!ruta.hidden) $('pl-flytta-pass').focus(); }
   else if (gor === 'flytta-klar' || gor === 'stall-in') {
@@ -3030,7 +3052,8 @@ async function samman(knapp: HTMLButtonElement) {
   // mening fick tillbaka namnet när en ny elev skrevs på raden och läraren kopierade utan att lämna fältet).
   listanKlar();
   const s = sammanstallning(plan, aktiv.foljd, idag, veckornasLektioner());
-  if (knapp.hasAttribute('data-samman')) { const ok = await kopiera(sammanstallningstext(info(), plan, s)); if (ok) kvittera(knapp, 'Kopierad'); visaBesked(ok ? NAMNEN.kopierad : 'Texten gick inte att kopiera i den här webbläsaren.'); return; }
+  // Texten säger passens längd, som planens rad om passen (K-851, K-833 d1).
+  if (knapp.hasAttribute('data-samman')) { const ok = await kopiera(sammanstallningstext({ ...info(), minuter: passensLangd() }, plan, s)); if (ok) kvittera(knapp, 'Kopierad'); visaBesked(ok ? NAMNEN.kopierad : 'Texten gick inte att kopiera i den här webbläsaren.'); return; }
   if (knapp.dataset.elevtext) { const ok = await kopiera(elevtext(info(), plan, s, knapp.dataset.elevtext)); if (ok) kvittera(knapp, 'Kopierad'); visaBesked(ok ? 'Elevens rad är kopierad, utan namnet. Klistra in den i elevens dokumentation.' : 'Texten gick inte att kopiera i den här webbläsaren.'); return; }
   if (knapp.hasAttribute('data-gruppdf') || knapp.dataset.elevpdf) {
     knapp.setAttribute('aria-busy', 'true');
