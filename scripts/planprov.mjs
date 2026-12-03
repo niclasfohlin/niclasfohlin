@@ -286,6 +286,15 @@ if (tsMp) {
   ska('kalenderfilen har passets egen tid och de andra passen veckodagens', ptIcs.includes('DTSTART:20261109T080000') && ptIcs.includes('DTEND:20261109T084500') && ptIcs.includes('DTSTART:20261102T092000') && ptIcs.includes('DTSTART:20261116T092000') && !ptIcs.includes('DTSTART:20261109T092000'), ptIcs.filter((r) => r.startsWith('DTSTART:2026110')));
   ska('passens längd räknar passets egen tid', JSON.stringify(s.passensMinuter(ptVal, 30, ptPlan)) === '[30,40,45]' && JSON.stringify(s.passensMinuter({ ...ptVal, passtider: {} }, 30, s.planera(tsMp, { ...ptVal, passtider: {} }))) === '[30,40]', s.passensMinuter(ptVal, 30, ptPlan));
   ska('sammanfattningen och texten till åtgärdsprogrammet säger passets egen tid', s.dagarText(ptVal, ptPlan).includes('och pass 4, måndag 9 november, kl. 8.00–8.45') && !s.dagarText({ ...ptVal, passtider: {} }, ptPlan).includes('pass 4'), s.dagarText(ptVal, ptPlan));
+  // Sonnet i slutrundan inför 1.0, K-855: dagarna, passet med egen tid och perioden stod i en enda mening. Passet med egen tid
+  // står nu i en egen mening efter dagarna, på sidan och i raden Omfattning, och dagarna utan det.
+  {
+    const ptRader = s.dokumentationsrader({ titel: ts.titel, adress: 'niclasfohlin.se/stodundervisning/textsamtal-i-grupp', uppfoljning: ts.uppfoljning.rader }, ptPlan, ptVal, { minuter: 30 });
+    const omf = ptRader.findIndex((r) => r.etikett === 'Omfattning');
+    ska('K-855: passet med egen tid står i en egen mening efter dagarna, i raden Omfattning och på sidan', s.egnaTiderText(ptVal, ptPlan) === 'Pass 4 är måndag 9 november kl. 8.00–8.45.' && s.egnaTiderText({ ...ptVal, passtider: {} }, ptPlan) === '' && !s.dagarnasText(ptVal, ptPlan).includes('pass 4') && omf >= 0 && !ptRader[omf].text.includes('pass 4') && ptRader[omf + 1]?.text === 'Pass 4 är måndag 9 november kl. 8.00–8.45.', [s.egnaTiderText(ptVal, ptPlan), ptRader[omf]?.text, ptRader[omf + 1]?.text]);
+    const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    ska('K-855: sidans sammanfattning och raden under Dagar läser dagarna och passen med egen tid var för sig', !/dagarText\(/.test(sidan) && /<p>\$\{esc\(dagar\)\}, \$\{esc\(omfattningen\(plan, langd\)\.period\)\}\.<\/p>\$\{egnaTider \? /.test(sidan));
+  }
   // Ett lov som lägger ett annat pass på dagen ger inte det passet tiden: tiden hör till passets dag och nummer (Codex
   // 2026-10-28).
   const ptLov = { ...ptVal, lov: ['2026-45'] }, ptLovPlan = s.planera(tsMp, ptLov);
@@ -790,10 +799,50 @@ if (tsMp) {
     const brMp = s.metodplan(metod('skrivkurs-berattelseram')).plan, brVal = s.forval(brMp, '2026-11-02'), brPlan = s.planera(brMp, brVal);
     const brSista = s.passetsDag(s.iDatumordning(brPlan.pass).at(-1)), brInst = s.installtPass(brPlan, brVal, brSista);
     const avslut = s.installtPass(s.planera(tsMp, { ...v7, slut: 8 }), { ...v7, slut: 8 }, '2026-11-18');
-    const f7Sparr = (sid) => /andra\(\(\) => \{ aktiv\.val = inst\.val; utanEgenTid\(ursprung\); \}, installtBesked\(inst\), true\);/.test(sid) && !/Insatsen slutar nu med pass/.test(sid);
+    const f7Sparr = (sid) => /andra\(\(\) => \{ aktiv\.val = inst\.val; utanEgenTid\(ursprung\); \}, \(\) => installtBesked\(inst, \{ efter: plan, stegEnhet: mp\.stegEnhet, dag: ursprung, varSittInnehall: veckansPassRaknas \}\), true\);/.test(sid) && !/Insatsen slutar nu med pass|Veckans innehåll står kvar/.test(sid);
     ska('verifieringen 4, fynd 7: det sista passet inställt säger att insatsen slutar med passet före, ur samma rot som efter ett avslut', sista?.fore?.nr === 17 && !sista.avslutet && sista.val.slut === undefined && s.planera(tsMp, sista.val).sistaPass === '2026-12-09'
       && s.installtBesked(sista) === 'Passet är inställt. Insatsen slutar nu med pass 17, onsdag 9 december.' && !mitt?.fore && s.installtBesked(mitt) === 'Passet är inställt.' && brPlan.enhet === 'pass' && !brInst?.fore && s.planera(brMp, brInst.val).pass.length === brPlan.pass.length
-      && avslut?.avslutet && s.installtBesked(avslut) === 'Passet är inställt. Insatsen slutar nu med pass 7, måndag 16 november, och passen som avslutet strök kommer inte tillbaka.' && f7Sparr(sidan) && !f7Sparr(sidan.replace('installtBesked(inst), true);', "'Passet är inställt.', true);")), [sista, s.installtBesked(sista ?? {}), brInst?.fore]);
+      && avslut?.avslutet && s.installtBesked(avslut) === 'Passet är inställt. Insatsen slutar nu med pass 7, måndag 16 november, och passen som avslutet strök kommer inte tillbaka.' && f7Sparr(sidan) && !f7Sparr(sidan.replace('() => installtBesked(inst, { efter: plan, stegEnhet: mp.stegEnhet, dag: ursprung, varSittInnehall: veckansPassRaknas }), true);', "'Passet är inställt.', true);")), [sista, s.installtBesked(sista ?? {}), brInst?.fore]);
+    // K-855 (Sonnet i slutrundan inför 1.0): beskedet säger vart det inställda passets innehåll går, ur planen efter inställningen.
+    // Textsamtal (veckans innehåll i veckan), Seriesamtal (progression i pass) och Skrivkurs: berättelseramen (kurs i pass), och en
+    // vecka där det sista passet ställs in. Beskedet utan planen är som förut.
+    {
+      const efterInst = (mp, val, dag, varSittInnehall = false) => { const i = s.installtPass(s.planera(mp, val), val, dag); return s.installtBesked(i, { efter: s.planera(mp, i.val), stegEnhet: mp.stegEnhet, dag, varSittInnehall }); };
+      const tsVar = efterInst(tsMp, v7, '2026-11-18', true);
+      const ts1 = efterInst(tsMp, v7, '2026-11-18');
+      const ts2 = efterInst(tsMp, { ...v7, stryk: ['2026-11-16', '2026-11-20'] }, '2026-11-18');
+      const ssMp = s.metodplan(metod('seriesamtal')).plan, ssVal = s.forval(ssMp, '2026-11-02');
+      const ss1 = efterInst(ssMp, ssVal, s.planera(ssMp, ssVal).pass[3].datum);
+      const br1 = efterInst(brMp, brVal, brPlan.pass[3].datum), brNy = s.planera(brMp, s.installtPass(brPlan, brVal, brPlan.pass[3].datum).val);
+      ska('K-855: beskedet efter Ställ in säger vart passets innehåll går, i veckan, i progressionen i pass och i en kurs i pass', ts1 === 'Passet är inställt. Veckans innehåll står kvar i de andra passen i veckan, och planen slutar som förut. Vill ni hålla passet en annan dag i veckan, tryck Ångra och flytta det.'
+        && tsVar === `Passet är inställt. ${s.varSittInnehallText(true)} Vill ni hålla passet en annan dag i veckan, tryck Ångra och flytta det.` && s.varSittInnehallText(false) === 'Veckans pass har var sitt innehåll, och planen lägger inget pass i stället, så håll det en annan dag i veckan om ni kan.'
+        && ts2 === 'Passet är inställt, och veckan har inga pass kvar. Veckan säger vart veckans innehåll går.' && ss1 === 'Passet är inställt. Passens innehåll flyttas fram ett pass, och planen slutar som förut, med ett pass mindre.'
+        && br1 === `Passet är inställt. Passen efter flyttas fram ett pass, och kursens sista pass är nu ${s.dagText(brNy.sistaPass)}.` && brNy.sistaPass > brPlan.sistaPass && s.installtBesked(mitt) === 'Passet är inställt.', [ts1, ts2, ss1, br1, tsVar]);
+      // Veckan säger samma om ett inställt pass som om en röd dag, ur samma rot, och beskedet får veta om veckans pass har var sitt innehåll.
+      const veckanSparr = (sid) => /b\.varfor === 'helgdag' \|\| b\.varfor === 'installt'\) && b\.datum >= idag\)/.test(sid) && /\$\{esc\(varSittInnehallText\(plan\.pass\.some\(\(x\) => x\.datum > rod\.datum\)\)\)\}<\/p>/.test(sid) && /varSittInnehall: veckansPassRaknas \}/.test(sid) && !/planen lägger inget pass i stället/.test(sid);
+      ska('K-855: veckan säger att ett inställt pass tar sin del av veckan, med samma mening som beskedet och en röd dag', veckanSparr(sidan) && !veckanSparr(sidan.replace("b.varfor === 'helgdag' || b.varfor === 'installt'", "b.varfor === 'helgdag'")));
+    }
+    // K-855 (Sonnet i slutrundan inför 1.0): en rad under Justera där metoden lägger in fler pass i veckan säger var det görs, med
+    // knappen Ändra dagarna, och andra rader om pass får ingen knapp.
+    {
+      const alla = readdirSync(join(rot, 'src/content/stodundervisning')).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).flatMap((f) => (metod(f.replace('.yaml', '')).plan?.justera ?? []).map((r) => ({ id: f.replace('.yaml', ''), r })));
+      const med = alla.filter((x) => s.justeraMedFlerPass(x.r)).map((x) => x.id).sort();
+      const sidanJ = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+      const knappSparr = (sid) => /aktiv\.sparad && aktiv\.val\.dagar\.length < mp\.takt\.max && justeraMedFlerPass\(x\)/.test(sid) && /data-till-dagar>Ändra dagarna<\/button>/.test(sid) && /<li>\$\{lankad\(x\)\}\$\{fler\(x\)\}<\/li>/.test(sid) && /if \(mal\.hasAttribute\('data-till-dagar'\)\) \{ e\.preventDefault\(\); \(\$\('pl-andra'\) as HTMLDetailsElement\)\.open = true;/.test(sid);
+      ska('K-855: raderna under Justera som lägger in fler pass i veckan får knappen Ändra dagarna, och andra rader om pass inte', ['brakkurs-i-grupp', 'fyra-raknesatten', 'laslistor-i-grupp'].every((id) => med.includes(id)) && !med.some((id) => ['problemlosning-i-grupp', 'skrivkurs-sagoboken', 'kortskrivning-skriv-varje-dag', 'faktatextsamtal-i-grupp', 'textsamtal-i-grupp', 'antalsuppfattning-i-grupp'].includes(id))
+        && knappSparr(sidanJ) && !knappSparr(sidanJ.replace('<li>${lankad(x)}${fler(x)}</li>', '<li>${lankad(x)}</li>')), med);
+    }
+    {
+      const sidanB = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+      const behovSparr = (sid) => /const behov = passetBehover\(p\);/.test(sid) && /!ar && behov > passetsMinuter\(p\) \? `Behöver minst \$\{behov\} minuter` : ''\]/.test(sid);
+      ska('K-855: raden i veckans passlista säger när passet behöver längre tid, ur samma rot som passets ruta', behovSparr(sidanB) && !behovSparr(sidanB.replace('const behov = passetBehover(p);', 'const behov = 0;')));
+    }
+    {
+      const sidanL = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+      const lektionSparr = (sid) => sid.includes("lektionslista(v.nr, l.nr, 0, oppna, `Byt lektion för ${planveckansNamn(plan, v).vecka}`)") && sid.includes('`Välj en annan lektion för ${planveckansNamn(plan, nasta).vecka}`') && !/'Byt lektion för veckan'|'Välj en annan lektion'/.test(sid);
+      ska('K-806 a och K-855: listan för att byta lektion säger veckan den gäller, i rutan med passet och under Efter veckan', lektionSparr(sidanL) && !lektionSparr(sidanL.replace('`Byt lektion för ${planveckansNamn(plan, v).vecka}`', "'Byt lektion för veckan'")));
+    }
+    ska('K-855: notisen när veckan inte går att ta om säger orsaken först, i två korta meningar', readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8').includes("const UPPREPA_GAR_INTE = 'Du har fört in något i en senare vecka, så den här veckan går inte att ta en gång till. Det du har fört in står kvar under sin vecka.';") && !readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8').includes('Veckan går inte att ta en gång till när du har bockat'));
     // Fynd 1: frågan är beskedet. En borttagen elev som en öppen fråga gäller sägs inte när listan blir klar, svaret Ny elev ger
     // beskedet om henne med Ångra, och beskedet täcker aldrig en fråga (data-fraga i byggstenarnas besked).
     const bygg = readFileSync(join(rot, 'src/scripts/byggstenar.ts'), 'utf8'), astro = readFileSync(join(rot, 'src/components/Planera.astro'), 'utf8');
@@ -1332,7 +1381,7 @@ if (tsMp) {
       const lovPlan = s.planera(tsMp, lovVal);
       const kopia = { id: 'lov001', metod: 'textsamtal-i-grupp', titel: ts.titel, val: s.kodaVal(lovVal), folj: false, foljd: {}, andrad: '2026-11-01', schema: lager.schemaAv(lovPlan, lovVal) };
       const helg = lager.lageAv(kopia, '2026-11-15'), lovet = lager.lageAv(kopia, '2026-11-16');
-      ska('raden säger samma vecka som planen på helgen före ett lov och under lovet', helg.vecka === s.veckanFor(lovPlan, '2026-11-15').nr && helg.vecka === 2 && helg.text === 'Vecka 2 i planen. Nästa pass, pass 7, är måndag 23 november, i vecka 3' && lovet.vecka === s.veckanFor(lovPlan, '2026-11-16').nr && lovet.text === 'Vecka 3 i planen, pass 7 måndag 23 november' && lager.planensNamn(kopia) === 'Mån, ons, fre från 2 nov', [helg, lovet, lager.planensNamn(kopia)]);
+      ska('raden säger samma vecka som planen på helgen före ett lov och under lovet', helg.vecka === s.veckanFor(lovPlan, '2026-11-15').nr && helg.vecka === 2 && helg.text === `Vecka 2 i planen. Nästa pass, pass 7 av ${s.hogstaPassnr(lovPlan)}, är måndag 23 november, i vecka 3` && lovet.vecka === s.veckanFor(lovPlan, '2026-11-16').nr && lovet.text === `Vecka 3 i planen, pass 7 av ${s.hogstaPassnr(lovPlan)} måndag 23 november` && lager.planensNamn(kopia) === 'Mån, ons, fre från 2 nov', [helg, lovet, lager.planensNamn(kopia)]);
       // Namnet i Dina insatser säger samma dagar som planens namn efter en flytt och ett byte av dagar, fast kopians schema inte
       // har passets dag före flytten (Codex granskning 2 inför lanseringen, fynd 4). Onsdagens pass, flyttat till fredagen efter
       // bytets dag, är ett undantag och står inte i dagarna före bytet (M6).
@@ -3223,7 +3272,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('K-851, Codex A10 och A11: en fil med fel kontrollsumma i en zip läses inte, och de andra läses', hela.filter((x) => x.text).length === 2 && trasig.filter((x) => x.text).length === 1 && trasig.length === 2, trasig.map((x) => x.text.length));
     // Codex A14 och buggjakten: nästa pass i listorna är nästa pass som inte är bockat, som på planens sida.
     const lage = lager.lageAv(sparadMed(v6, { gjorda: ['2026-11-04'] }), '2026-11-04'), lageUtan = lager.lageAv(sparadMed(v6, {}), '2026-11-04');
-    ska('K-851, Codex A14: listans nästa pass hoppar över ett bockat pass', /pass 3 fredag 6 november/.test(lage.text) && /pass 2 i dag/.test(lageUtan.text), [lage.text, lageUtan.text]);
+    ska('K-851, Codex A14: listans nästa pass hoppar över ett bockat pass', /pass 3 av \d+ fredag 6 november/.test(lage.text) && /pass 2 av \d+ i dag/.test(lageUtan.text), [lage.text, lageUtan.text]);
     // Sammanslagningen inför 1.0: kopian bär motorns svar på om planen har ett slut i förtid, så att listan säger samma läge som
     // sidan; ett slut på planens sista pass är inget slut för motorn, och då inte för listan heller. En äldre kopia räknas fram.
     const medSlut = s.planera(tsMp, { ...v6, slut: 5 }), slutSist = s.planera(tsMp, { ...v6, slut: s.planera(tsMp, v6).pass.length });
@@ -4069,10 +4118,10 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       "const fragor = JSON.parse(Buffer.concat(bitar).toString('utf8'));",
       'process.stdout.write(JSON.stringify(fragor.map((f) => metodensSaker(f.d, f.id, f.version ?? undefined))));',
     ].join('\n');
-    const fragor25 = [['texttyp-instruerande-text'], ['antalsuppfattning-i-grupp', 'Åk 3'], ['antalsuppfattning-i-grupp'], ['laslistor-i-grupp'], ['skrivkurs-berattelseram'], ['ordverkstad-i-grupp']].map(([id, version]) => ({ id, d: { mallar: [], ...metod(id) }, version: version ?? null }));
+    const fragor25 = [['texttyp-instruerande-text'], ['antalsuppfattning-i-grupp', 'Åk 3'], ['antalsuppfattning-i-grupp'], ['laslistor-i-grupp'], ['skrivkurs-berattelseram'], ['ordverkstad-i-grupp'], ['antalsuppfattning-i-grupp', 'Åk 1']].map(([id, version]) => ({ id, d: { mallar: [], ...metod(id) }, version: version ?? null }));
     let svar25 = null;
     try { svar25 = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', barn25], { cwd: rot, input: JSON.stringify(fragor25), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })); } catch (e) { svar25 = String(e?.message ?? e).slice(0, 400); }
-    const [instr25, ak3, utanVersion25, laslistor25, ramen25, ordverkstad25] = Array.isArray(svar25) ? svar25 : [[], [], [], [], [], []];
+    const [instr25, ak3, utanVersion25, laslistor25, ramen25, ordverkstad25, ak1] = Array.isArray(svar25) ? svar25 : [[], [], [], [], [], [], []];
     const kortet25 = instr25.find((x) => x.namn === 'Ord för var och när');
     const text25 = 'Den som ser på i Säg får kortet Ord för var och när.';
     const lankat25 = (saker) => s.sakdelar(text25, saker).some((x) => x.sak !== undefined && saker[x.sak].namn === 'Ord för var och när');
@@ -4086,6 +4135,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       && /#blad-\d+$/.test(laxa25(ak3, 'Läxa 1')?.adress ?? '') && laxa25(ak3, 'Läxa 1')?.adress === laxa25(utanVersion25, 'Åk 3, Läxa 1')?.adress
       && !laxa25(ak3, 'Läxa 1 och 2') && !laxa25(ak3, 'Åk 3, Läxa 1') && !laxa25(utanVersion25, 'Läxa 1')
       && s.sakdelar('Läxa 1 går hem efter första passet.', ak3).filter((x) => x.sak !== undefined).map((x) => ak3[x.sak].adress).join(' ') === laxa25(ak3, 'Läxa 1').adress, Array.isArray(svar25) ? ak3.filter((x) => /läxa/i.test(x.namn)) : svar25);
+    // K-855 (Sonnet i slutrundan inför 1.0): läxan är ett ord för en sak, så att "läxa 3 och 4" mitt i en mening leder till
+    // bladet Läxa 3 och 4 i åk 1:s plan, som "Läxa 1 och 2" och "Läxa 5" gör. Utan läxan bland huvudorden är bladets namn en
+    // titel, som bara hittas med stor bokstav, och det härmar provet åt andra hållet.
+    const text855 = 'Läxa 1 och 2 står på ett A4, som två läxkort att klippa isär, och likaså läxa 3 och 4. Läxa 5 har ett eget A4.';
+    const laxlankar855 = (saker) => s.sakdelar(text855, saker).filter((x) => x.sak !== undefined).map((x) => `${x.text}>${saker[x.sak].adress.split('#')[1]}`).join('|');
+    ska('K-855: läxa 3 och 4 med liten bokstav leder i åk 1:s plan till sitt blad, som Läxa 1 och 2 och Läxa 5', Array.isArray(svar25) && s.arSaksord('Läxa 3 och 4') && laxlankar855(ak1) === 'Läxa 1 och 2>blad-1|läxa 3 och 4>blad-2|Läxa 5>blad-3'
+      && laxlankar855(ak1.map((x) => (/^Läxa \d/.test(x.namn) ? { ...x, versal: true, former: [x.namn, `${x.namn}s`] } : x))) === 'Läxa 1 och 2>blad-1|Läxa 5>blad-3', Array.isArray(svar25) ? laxlankar855(ak1) : svar25);
     // OM43 (omtaget med taktval): det eleven tränar, som "konsonantmöten" i målet, leder inte till Läslista 4: konsonantmöten,
     // men listan och andra titlar med liten bokstav, som "återkopplingen" och "fortsättning", är fortfarande saker.
     ska('OM43: en titel med liten bokstav som står i metodens mål är ingen sak, och andra titlar med liten bokstav är det', Array.isArray(svar25)
@@ -4998,7 +5054,7 @@ try {
   await f.oppna(`${bas}/stodundervisning/textsamtal-i-grupp`);
   sant(`metodens sida har knappen Planera insatsen${s.PLANERA.beta ? ' med Beta' : ', utan Beta'}`, (await f.kor(`[...document.querySelectorAll('.metod-centrala a')].some((a) => a.textContent.replace(/\\s+/g, ' ').trim() === 'Planera insatsen${s.PLANERA.beta ? ' Beta' : ''}' && !!a.querySelector('.beta') === ${s.PLANERA.beta} && a.getAttribute('href') === '/stodundervisning/textsamtal-i-grupp/planera')`)));
   await f.bredd(390); await vanta(150); await f.bild('7-metodens-sida-telefon'); await f.dator();
-  sant('Din insats på metodens sida', (await f.text('#pl-din'))?.includes('Din insats · Prov 2B') && (await f.text('#pl-din'))?.includes('pass 8 i morgon') && (await f.kor(`document.querySelector('#pl-din a').getAttribute('href').includes('&p=')`)), await f.text('#pl-din'));
+  sant('Din insats på metodens sida', (await f.text('#pl-din'))?.includes('Din insats · Prov 2B') && /pass 8 av \d+ i morgon/.test((await f.text('#pl-din')) ?? '') && (await f.kor(`document.querySelector('#pl-din a').getAttribute('href').includes('&p=')`)), await f.text('#pl-din'));
   await f.bredd(320); await vanta(150);
   sant('metodens sida rullar inte i sidled i 320 punkter med Din insats', !(await rullar(f)));
   await f.dator();
@@ -6801,7 +6857,7 @@ try {
     await nd.tryck('#ld-lage [data-gor="avsluta-klar"]');
     await vanta(300);
     const avslut = await nd.kor(`JSON.parse(localStorage.getItem('insatser')).planer.find((p) => p.id === 'rot003')?.foljd.avslut ?? null`);
-    sant('rotprovet, Codex fynd 3: ett nytt dygn märks när sidan visas igen, i planen, i listan och i Avsluta i dag', iPlanen.fore?.startsWith('I dag') && !!iPlanen.efter && !iPlanen.efter.startsWith('I dag') && iListan.fore?.includes('pass 8 i dag') && iListan.efter?.includes('pass 9 i morgon') && avslut?.datum === '2026-11-19', { iPlanen, iListan, avslut });
+    sant('rotprovet, Codex fynd 3: ett nytt dygn märks när sidan visas igen, i planen, i listan och i Avsluta i dag', iPlanen.fore?.startsWith('I dag') && !!iPlanen.efter && !iPlanen.efter.startsWith('I dag') && /pass 8 av \d+ i dag/.test(iListan.fore ?? '') && /pass 9 av \d+ i morgon/.test(iListan.efter ?? '') && avslut?.datum === '2026-11-19', { iPlanen, iListan, avslut });
     sant('rotprovet, Codex fynd 3: inga fel', !nd.undantag.length && !(await nd.kor('window.__fel.length')), nd.undantag);
     await nd.oppna('about:blank');
     nd.stang();

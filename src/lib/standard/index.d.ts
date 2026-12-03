@@ -719,6 +719,8 @@ export declare const plusMinuter: (s: string, m: number) => string;
 export declare const minuterISpann: (tid: string) => { fran: number; till: number } | null;
 /** Dagarna med sina tider, "måndag, onsdag och fredag kl. 9.20–10.00". */
 export declare function dagarText(val: Val, plan?: { pass: Pass[] }): string;
+export declare function dagarnasText(val: Val, plan?: Plan): string;
+export declare function egnaTiderText(val: Val, plan?: { pass: Pass[] }): string;
 /** Dagarnas avsnitt, ett före varje byte av dagar och ett med dagarna som gäller nu, med passens datum. */
 export declare function dagarnasAvsnitt(val: Val, pass: { datum: string; nr?: number; flyttatFran?: string }[]): { dagar: number[]; datum: string[]; nu: boolean }[];
 /** Dagarna i planens namn: "Mån, ons, fre från 9 nov", och efter ett byte "…, sedan tis, ons, fre". */
@@ -740,7 +742,10 @@ export declare const flyttatHit: (val: Val, datum: string) => string | undefined
 /** Valen när läraren ställer in passet på en dag; det sista passet efter ett avslut ger slutet till passet före (fore, avslutet), och utan pass före null; det sista passet i en period i veckor ger fore utan avslutet. */
 export declare function installtPass(plan: Plan, val: Val, dag: string): { val: Val; fore?: Pass; avslutet?: boolean } | null;
 /** Beskedet när läraren ställer in ett pass, ur installtPass: passet insatsen nu slutar med, och efter ett avslut att det som avslutet strök inte kommer tillbaka. */
-export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }) => string;
+export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }, o?: { efter: Plan; stegEnhet?: string; dag: string; varSittInnehall?: boolean }) => string;
+export declare const varSittInnehallText: (nastaFinns: boolean) => string;
+export declare const justeraMedFlerPass: (rad: string) => boolean;
+export declare const FLER_PASS_I_JUSTERA: string;
 /** Ett avslut som ett annat beslut har kommit efter: platsen för passet insatsen slutade med, eller passets nummer ur en plan från före Planera 1.0, och lärarens anledning (Foljd.tidigareAvslut). */
 export interface Avslutet { pass: string | number; not?: string }
 /** Utvärderingen som den var före ett avslut: beslutet, och anledningen när avslutet skrev den (Foljd.foreAvslutet). */

@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt, LISTANS_KNAPPAR, PLANERNAS_NYCKEL } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, flyttatHit, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, stegetsLage, passetsTid, planvecka, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val, LANGSTA, veckansNamn, passetsNamn, isoVecka } from '../lib/standard/index.js';
+import { passetAvAlla, PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, flyttatHit, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, stegetsLage, passetsTid, planvecka, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val, LANGSTA, veckansNamn, isoVecka } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -631,15 +631,18 @@ export function lageAv(p: SparadPlan, idag: string): { text: string; vecka?: num
   const kl = nasta.tid ? ` kl. ${tidText(nasta.tid)}` : '';
   if (nasta.nr === pass[0].nr && nasta.datum > idag) return { text: forstaPassetsText(nasta.datum, idag, nasta.tid), vecka: v?.[0] };
   // Vilken gång veckan tas räknas av standardens gangen, som i planen, ur kopians veckor. Veckan heter som i planen, ur samma
-  // rot (veckansNamn, "Vecka 3 igen"), och passet ur passetsNamn (K-851, R21 och R22: raden skrev orden före numren själv).
+  // rot (veckansNamn, "Vecka 3 igen"), och passet ur passetAvAlla (K-851, R21 och R22: raden skrev orden före numren själv).
   const veckan = (x: SparadPlan['schema']['veckor'][number]) => veckansNamn({ innehall: x[1], gang: gangen({ veckor: p.schema.veckor.map(([nr, innehall]) => ({ nr, innehall })) }, { nr: x[0], innehall: x[1], igen: x[2] === 1 }), vecka: isoVecka(x[3]).vecka });
   // Veckan som gruppen är i, ur samma rot som planen (veckanFor): på helgen före ett lov är det veckan som just har slutat,
   // och nästa pass i en senare vecka säger sin vecka, så att raden och länken visar samma vecka som planen (Samma sak överallt
   // inför lanseringen, E5: söndagen före jullovet sa planen vecka 4 igen, och raden vecka 5).
   const nu = veckanFor({ veckor: p.schema.veckor.map(([nr, , , fran]) => ({ nr, mandag: mandagen(fran) })) } as unknown as Plan, idag);
   const iVeckan = nu ? p.schema.veckor.find((x) => x[0] === nu.nr) : undefined;
-  if (iVeckan && v && iVeckan[0] !== v[0]) return { text: `${veckan(iVeckan).Vecka} i planen. Nästa pass, ${passetsNamn(nasta.nr).text}, är ${narText(nasta.datum, idag)}${kl}, i ${veckan(v).vecka}`, vecka: iVeckan[0] };
-  return { text: `${v ? veckan(v).Vecka : 'Vecka ?'} i planen, ${passetsNamn(nasta.nr).text} ${narText(nasta.datum, idag)}${kl}`, vecka: v?.[0] };
+  // Passet heter som på planens översta rad, i passets ruta och i kalenderfilen, "pass 4 av 12", ur roten passetAvAlla med
+  // kopians pass (Sonnet i slutrundan inför 1.0, K-855: appens lista sa "pass 4").
+  const namn = passetAvAlla({ pass } as unknown as Plan, nasta.nr).text;
+  if (iVeckan && v && iVeckan[0] !== v[0]) return { text: `${veckan(iVeckan).Vecka} i planen. Nästa pass, ${namn}, är ${narText(nasta.datum, idag)}${kl}, i ${veckan(v).vecka}`, vecka: iVeckan[0] };
+  return { text: `${v ? veckan(v).Vecka : 'Vecka ?'} i planen, ${namn} ${narText(nasta.datum, idag)}${kl}`, vecka: v?.[0] };
 }
 
 /**

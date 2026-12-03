@@ -4372,10 +4372,23 @@ export function delarIFoljd(delar) {
 export function dagarText(val, plan) {
   // Ett pass med egen tid står efter dagarna, med sin dag och tid, så att sammanfattningen och texten till
   // åtgärdsprogrammet säger det som kalendern och veckan (Codex 2026-10-28; Niclas samma dag: "att denna ändring syns
-  // överallt så alla läser från en rot").
-  const egna = (plan?.pass ?? []).flatMap((p) => { const t = passetsEgenTid(val, p); return t ? [`${passetsNamn(p.nr).text}, ${dagText(p.datum)}, kl. ${tidsspann(t)}`] : []; });
+  // överallt så alla läser från en rot"). Sidan och texterna läser delarna var för sig (dagarnasText och egnaTiderText).
+  const egna = egnaTiderna(val, plan).map((e) => `${e.namn}, ${e.dag}, kl. ${e.tid}`);
   const text = dagarnasText(val, plan);
   return egna.length ? `${text}, och ${uppraknat(egna)}` : text;
+}
+/** Planens pass med egen tid, med passets namn, dagen och tiden, ur roten passetsEgenTid. @param {Val} val @param {{ pass: Pass[] }} [plan] */
+const egnaTiderna = (val, plan) => (plan?.pass ?? []).flatMap((p) => { const t = passetsEgenTid(val, p); return t ? [{ namn: passetsNamn(p.nr).text, dag: dagText(p.datum), tid: tidsspann(t) }] : []; });
+/**
+ * Passen med egen tid i en egen mening, "Pass 3 är onsdag 16 december kl. 13.00–14.00.", tom utan sådana pass. Sammanfattningen,
+ * raden under Dagar och raden Omfattning sätter den efter dagarna och perioden, så att dagarna, det flyttade passet och perioden
+ * inte står i en enda lång mening (Sonnet i slutrundan inför 1.0, K-855: "Tisdag och torsdag, och pass 3, onsdag 16 december,
+ * kl. 13.00–14.00, 8 december 2026 till 14 januari 2027.").
+ * @param {Val} val @param {{ pass: Pass[] }} [plan]
+ */
+export function egnaTiderText(val, plan) {
+  const egna = egnaTiderna(val, plan).map((e) => `${e.namn} är ${e.dag} kl. ${e.tid}`);
+  return egna.length ? `${stor(uppraknat(egna))}.` : '';
 }
 /**
  * Omfattningen i ord, lika i planens sammanfattning, beskedet när planen ändras, texten till åtgärdsprogrammet, sammanställningen
@@ -4385,8 +4398,8 @@ export function dagarText(val, plan) {
  * @param {number[]} minuter passens längd (passensMinuter)
  */
 export const omfattningen = (plan, minuter) => ({ pass: `${plan.pass.length} pass om ${minuterText(minuter)} minuter`, period: plan.forstaPass && plan.sistaPass ? datumspann(plan.forstaPass, plan.sistaPass) : '' });
-/** Dagarna och deras tider, med ett byte av dagar. @param {Val} val @param {Plan} [plan] */
-function dagarnasText(val, plan) {
+/** Dagarna och deras tider, med ett byte av dagar, utan passen med egen tid (egnaTiderText). @param {Val} val @param {Plan} [plan] */
+export function dagarnasText(val, plan) {
   const tider = rentaTider(val.tider);
   const namn = (d) => uppraknat(d.map((x) => VECKODAGAR[x - 1]));
   // Dagarnas gemensamma tid, "" när ingen dag har en tid och null när de har olika.
@@ -4953,7 +4966,7 @@ export function dokumentationsrader(info, plan, val, o) {
   if (mal) rader.push({ etikett: 'Mål', text: malText(mal) });
   // Det eleven har valt, som tecknet och den lugna platsen (K-822), med fältens namn och det läraren skrev.
   if (info.valet?.varden.length) rader.push({ text: valetsText(info.valet.varden) });
-  const dagar = dagarText(val, plan);
+  const dagar = dagarnasText(val, plan);
   // Metodens skattning av gruppen står i meningen om att följa insatsen, och inte en gång till bland uppföljningens rader (den
   // kalla testaren av K-559 2026-10-26).
   const gruppens = o.folj ? egnaSkattningen(plan) : undefined;
@@ -4962,6 +4975,8 @@ export function dokumentationsrader(info, plan, val, o) {
   // Periodens kalenderveckor skrivs som stegens veckor längre ner i samma text och som i resten av modulen, "v. 45–50", och
   // över nyår "v. 51 till v. 2" (K-851, NR4: raden skrev ensam "v. 45 till v. 50").
   if (omf.period) rader.push({ etikett: 'Omfattning', text: `${omf.pass}, ${dagar}, ${omf.period} (${kalenderveckor(v1, v2)})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
+  // Passen med egen tid i en egen mening efter omfattningen (egnaTiderText; Sonnet i slutrundan inför 1.0, K-855).
+  if (omf.period && egnaTiderText(val, plan)) rader.push({ text: egnaTiderText(val, plan) });
   // Förlängningens uppehåll, med samma mening som sammanställningen (uppehalletsText; lagning-3, L3).
   if (uppehalletsText(plan, o.tidigareAvslut)) rader.push({ text: uppehalletsText(plan, o.tidigareAvslut) });
   // En insats som avslutades tidigare säger det, med lärarens anledning utan elevernas namn (K-542), också när ett annat
@@ -5068,9 +5083,45 @@ export function installtPass(plan, val, dag) {
  * Beskedet när läraren ställer in ett pass, ur installtPass: slutar insatsen nu med passet före säger det vilket pass och vilken
  * dag, och efter ett avslut att passen som avslutet strök inte kommer tillbaka (rotprovet 2026-10-31, B2; verifieringen 4
  * inför lanseringen, fynd 7).
+ * Annars säger beskedet vart passets innehåll går, ur planen efter inställningen (Sonnet i slutrundan inför 1.0, K-855: "Passet
+ * försvinner ur veckan … men planen säger inget om vad som händer med passets bråk eller mall"): i en kurs i pass flyttas passen
+ * efter fram och kursen får ett pass sist; i en progression i pass flyttas innehållet fram ett pass och planen slutar som förut,
+ * eftersom ett inställt pass inte tar något nummer; annars står veckans innehåll kvar i veckans andra pass, och har veckan inga
+ * pass kvar säger veckan själv vart innehållet går (installdaText på sidan).
  * @param {{ fore?: Pass, avslutet?: boolean }} inst
+ * I en metod där veckans pass har var sitt innehåll tar passet sin del av veckan med sig, och beskedet säger det som veckan
+ * gör på en röd dag (varSittInnehallText).
+ * @param {{ efter: Plan, stegEnhet?: string, dag: string, varSittInnehall?: boolean }} [o] planen efter inställningen, metodens
+ * stegEnhet, passets dag och om veckans pass har var sitt innehåll
  */
-export const installtBesked = (inst) => (inst.fore ? `Passet är inställt. Insatsen slutar nu med ${passetsNamn(inst.fore.nr).text}, ${dagText(inst.fore.datum)}${inst.avslutet ? ', och passen som avslutet strök kommer inte tillbaka' : ''}.` : 'Passet är inställt.');
+export const installtBesked = (inst, o) => {
+  if (inst.fore) return `Passet är inställt. Insatsen slutar nu med ${passetsNamn(inst.fore.nr).text}, ${dagText(inst.fore.datum)}${inst.avslutet ? ', och passen som avslutet strök kommer inte tillbaka' : ''}.`;
+  if (!o) return 'Passet är inställt.';
+  if (o.efter.enhet === 'pass') return `Passet är inställt. Passen efter flyttas fram ett pass, och kursens sista pass är nu ${dagText(o.efter.sistaPass ?? '')}.`;
+  if (o.stegEnhet === 'pass') return 'Passet är inställt. Passens innehåll flyttas fram ett pass, och planen slutar som förut, med ett pass mindre.';
+  const v = o.efter.veckor.find((w) => w.bortfall.some((b) => b.datum === o.dag && b.varfor === 'installt'));
+  if (v && !v.pass.length) return 'Passet är inställt, och veckan har inga pass kvar. Veckan säger vart veckans innehåll går.';
+  const flytta = 'Vill ni hålla passet en annan dag i veckan, tryck Ångra och flytta det.';
+  if (o.varSittInnehall) return `Passet är inställt. ${varSittInnehallText(o.efter.pass.some((x) => x.datum > o.dag))} ${flytta}`;
+  return `Passet är inställt. Veckans innehåll står kvar i de andra passen i veckan, och planen slutar som förut. ${flytta}`;
+};
+/**
+ * Säger en av metodens rader under Justera att läraren lägger in fler pass i veckan, som Bråkkursens "lägger du in pass 3 i
+ * veckorna som är kvar", De fyra räknesättens "Ett tredje pass" och Läslistors "gå från fyra till fem pass i veckan"? Då säger
+ * planen var det görs, med en knapp till Dagar i Ändra planen (Sonnet i slutrundan inför 1.0, K-855: "Jag hittade ingen knapp
+ * som lägger in ett pass"). Mellanrummen kan vara hårda i metodens text, som i Bråkkursens "pass 3".
+ * @param {string} rad
+ */
+export const justeraMedFlerPass = (rad) => /lägger\s+du\s+in\s+pass\s+\d|ett\s+(?:tredje|fjärde|femte)\s+pass|från\s+\S+\s+till\s+\S+\s+pass\s+i\s+veckan/i.test(rad);
+/** Meningen efter en sådan rad, före knappen Ändra dagarna. */
+export const FLER_PASS_I_JUSTERA = 'Det gör du under Dagar i Ändra planen, och dagarna gäller från i dag.';
+/**
+ * Meningen när ett pass faller bort i en metod där veckans pass har var sitt innehåll, på en röd dag eller inställt, så att
+ * veckan och beskedet efter Ställ in säger samma (K-855; Rimligheten 2026-10-26: Faktatextsamtals sista modellpass föll på
+ * julafton utan ett ord).
+ * @param {boolean} nastaFinns finns det ett pass efter i planen
+ */
+export const varSittInnehallText = (nastaFinns) => `Veckans pass har var sitt innehåll, och planen lägger inget pass i stället, så håll det en annan dag i veckan om ni kan${nastaFinns ? ', eller ta det som föll bort i nästa pass' : ''}.`;
 
 /**
  * Skalan när läraren följer insatsen (Niclas 2026-10-24: "skatta enkelt 1-5 hur väl den nu klarar av metodens centrala
