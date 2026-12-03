@@ -296,7 +296,7 @@ function renderaFore(o: Set<string>): string {
   const foreFlytt = forensFlytt(plan, aktiv.val, mandagen(aktiv.val.start), 'Det du gör före start', idag);
   // Första lektionen med eleverna är ett datum, och Före räcker från dagen planen sparas till dess (Niclas 2026-10-30).
   const period = forePerioden();
-  const start = `<div class="ld-delblock"><h4>När du börjar</h4><label class="pl-etikett" for="ld-start">${esc(data.startNamn)}</label><input class="pl-falt" type="date" id="ld-start" value="${esc(forstaLektionen(plan) ?? aktiv.val.start)}" min="${plusDagar(idag, -90)}" max="${plusDagar(idag, 365)}"${last ? ' disabled' : ''} /><p class="pl-hjalp">${esc(forensMening(period.fran, period.forsta, idag))} Många behöver två till fyra veckor för att läsa in sig, plocka fram materialet och träffa arbetslaget. Stegen börjar den veckan. Metoden: ${esc(data.tid)}.${last ? ' Du har fört in något, så dagen står kvar.' : ''}</p><fieldset class="ld-lov"><legend class="pl-etikett">Tryck på veckorna som är lov</legend><div class="pl-lovveckor">${underStegen.map((m) => lovknapp(m, lov, sistaInfort(aktiv.foljd, plan), lovetsEtikett(plan, m))).join('')}</div><p class="pl-hjalp">Stegen och skattningen hoppar över dem.</p>${foreFlytt ? `<p class="pl-hjalp">${esc(foreFlytt)}</p>` : ''}${efterLov}</fieldset></div>`;
+  const start = `<div class="ld-delblock"><h4>När du börjar</h4><label class="pl-etikett" for="ld-start">${esc(data.startNamn)}</label><input class="pl-falt" type="date" id="ld-start" value="${esc(forstaLektionen(plan) ?? aktiv.val.start)}" min="${plusDagar(idag, -90)}" max="${plusDagar(idag, 365)}"${last ? ' disabled' : ''} /><p class="pl-hjalp">${esc(forensMening(period.fran, period.forsta, idag))} Många behöver två till fyra veckor för att läsa in sig, plocka fram materialet och träffa arbetslaget. Stegen börjar den veckan. Metoden: ${esc(data.tid)}.${last ? ' Dagen går inte att ändra, eftersom du har fört in något i veckorna.' : ''}</p><fieldset class="ld-lov"><legend class="pl-etikett">Tryck på veckorna som är lov</legend><div class="pl-lovveckor">${underStegen.map((m) => lovknapp(m, lov, sistaInfort(aktiv.foljd, plan), lovetsEtikett(plan, m))).join('')}</div><p class="pl-hjalp">Stegen och skattningen hoppar över dem.</p>${foreFlytt ? `<p class="pl-hjalp">${esc(foreFlytt)}</p>` : ''}${efterLov}</fieldset></div>`;
   const planen = `<section class="pl-block ld-planen" aria-labelledby="ld-planen-rubrik"><h3 id="ld-planen-rubrik">Din plan</h3><div class="ld-summa" id="ld-summa">${summaHtml()}</div>${variantensVal()}${malet}${klasser}${langd}${start}${aktiv.sparad ? '' : `<p class="pl-andra-knappar" id="ld-spara-rad"><button type="button" class="knapp sekundar ld-knapp" data-spara ${goat('spara', 'planen sparad')}>Spara förslaget som det är</button></p>`}</section>`;
   const lasvag = lasvagenHtml();
   // Verktyget Innehåll (K-795; Niclas 2026-11-15: "det alltid bör rekommenderas i Lär dig metoden, i Före, för att tänka till
@@ -397,7 +397,9 @@ function stunden(w: LarDigSammanstallning['veckor'][number], i: number, s: LarDi
   // Frågan om veckan som pågår väntar till veckans sista skoldag, som stunden (fragarGickDetNu; K-720).
   const nuFragar = fragarGickDetNu(plan, w, idag);
   const vantar = medGick && rad && fragar && !nuFragar && !svar ? `<p class="pl-hjalp">${esc(`Gick det? frågar stunden ${dagText(skolveckan(w.mandag).till)}, i slutet av veckan.`)}</p>` : '';
-  const gick = medGick && rad && (nuFragar || !!svar) ? `<div class="ld-gick"><h4>Gick det?</h4>${fragan ? `<p${rad.fraga ? ' class="pl-fraga"' : ''}>${esc(fragan)}</p>` : ''}${aktivaKlasser().length > 1 ? '<p class="pl-hjalp">Svara för det mesta av klasserna. Går en klass långsammare, skriv det i klassens rad längre ned, så står det vid klassen nästa vecka och i sammanställningen.</p>' : ''}${gickKnappar(w, 'stund', 'Gick det?')}${svar ? `<p class="pl-not">${esc(gickText(w.mandag))}</p>` : ''}</div>` : '';
+  // Stundens fråga säger veckan, som frågan överst om en vecka utan svar, så att två frågor aldrig ser lika ut (K-863).
+  const planensVecka = plan.veckor.find((v) => v.mandag === w.mandag);
+  const gick = medGick && rad && (nuFragar || !!svar) ? `<div class="ld-gick"><h4>${esc(planensVecka ? `Gick det i ${planveckansNamn(plan, planensVecka).text}?` : 'Gick det?')}</h4>${fragan ? `<p${rad.fraga ? ' class="pl-fraga"' : ''}>${esc(fragan)}</p>` : ''}${aktivaKlasser().length > 1 ? '<p class="pl-hjalp">Svara för det mesta av klasserna. Går en klass långsammare, skriv det i klassens rad längre ned, så står det vid klassen nästa vecka och i sammanställningen.</p>' : ''}${gickKnappar(w, 'stund', 'Gick det?')}${svar ? `<p class="pl-not">${esc(gickText(w.mandag))}</p>` : ''}</div>` : '';
   const mal = aktiv.val.mal ? `<p class="ld-malrad"><span class="pl-etikett">Ditt mål</span>${esc(mening(aktiv.val.mal))}</p>` : '';
   const kommentar = `<div class="ld-kommentar"><label class="pl-etikett" for="ld-kommentar">Din kommentar för veckan</label><textarea class="pl-falt pl-textfalt pl-brett" id="ld-kommentar" rows="3" maxlength="${KOMMENTARENS_LANGD}" data-kommentar="${w.mandag}">${esc(aktiv.foljd.kommentar?.[w.mandag] ?? '')}</textarea></div>`;
   const klasser = aktivaKlasser();
@@ -408,7 +410,10 @@ function stunden(w: LarDigSammanstallning['veckor'][number], i: number, s: LarDi
   const reglerna = harRegler ? linjensRegler('linjerna', 'Vad linjerna säger', o.has('linjerna'), regelRader.map((r) => ({ etikett: rader[r]?.nar ?? '', html: esc(mening(rader[r]?.vad ?? '')) }))) : '';
   // Under raden om att inget måste fyllas i står vad som krävs för rådet, ur samma rot som Vad linjerna säger (K-851, K-690 e:
   // rådet kommer bara när veckorna är skattade i följd, och det stod bara längst ner i en nedfälld ruta).
-  return `<section class="ld-stund" id="ld-stund" aria-labelledby="ld-stund-rubrik">${rubrik}<p class="pl-hjalp">Några minuter i slutet av veckan. Inget måste fyllas i.${harRegler ? ` ${esc(RADET_I_FOLJD.stund)}` : ''}</p>${inlagdaRuta(w)}${gick}${vantar}${fortsatter}${mal}${data.skattningar.map((_, j) => skattningen(j, w, i, s, o)).join('')}${kommentar}${klassrader}${reglerna}</section>`;
+  // Före veckan säger stunden när den är, också när något redan är infört (Haiku som lärare inför 1.0, P3: Gick det? stod före
+  // veckan, och läraren visste inte om hen svarar före eller efter den).
+  const foreVeckan = w.mandag > idag ? `<p class="pl-not">${esc(`Veckan har inte börjat. Veckans stund är i slutet av veckan, ${dagText(skolveckan(w.mandag).till)}.`)}</p>` : '';
+  return `<section class="ld-stund" id="ld-stund" aria-labelledby="ld-stund-rubrik">${rubrik}${foreVeckan}<p class="pl-hjalp">Några minuter i slutet av veckan. Inget måste fyllas i.${harRegler ? ` ${esc(RADET_I_FOLJD.stund)}` : ''}</p>${inlagdaRuta(w)}${gick}${vantar}${fortsatter}${mal}${data.skattningar.map((_, j) => skattningen(j, w, i, s, o)).join('')}${kommentar}${klassrader}${reglerna}</section>`;
 }
 
 // En klass i veckans stund, som fälls ut (K-631; Niclas 2026-10-30: "skatta hur det gick för olika grupperna från 1-5 (om
@@ -419,7 +424,7 @@ function klassensRad(k: { id: string; namn: string }, mandag: string, o: Set<str
   const forraRaden = forra ? aktiv.foljd.noter?.[forra]?.[k.id] : undefined;
   const varde = aktiv.foljd.klassvarden?.[mandag]?.[k.id];
   const g = { namn: klassensFraga(k.namn), skala: KLASSERNAS_SKALA, regler: [] };
-  const infort = `${varde !== undefined ? `<span class="ld-klass-har">${esc(`${varde} av ${KLASSERNAS_SKALA.till}`)}</span>` : ''}${t ? '<span class="ld-klass-har ld-klass-rad">En rad</span>' : ''}`;
+  const infort = `${varde !== undefined ? `<span class="ld-klass-har">${esc(`${varde} av ${KLASSERNAS_SKALA.till}`)}</span>` : ''}${t ? '<span class="ld-klass-har ld-klass-rad">Kommentar</span>' : ''}`;
   return `<li><details class="pl-fallut ld-klass" data-ruta="klass-${esc(k.id)}"${oppen(o, `klass-${k.id}`)}><summary><span class="ld-klassnamn">${esc(k.namn)}</span>${infort}</summary><p class="pl-etikett">${esc(g.namn)}</p>${forraRaden ? `<p class="pl-hjalp">${esc(`Förra veckan: ${forraRaden}`)}</p>` : ''}${skalansKnappar(g, mandag, varde, { klass: k.id })}${skalansAndarRad(KLASSERNAS_SKALA, KLASSERNAS_SKALA)}<label class="pl-etikett" for="ld-not-${esc(k.id)}">${esc(`Din kommentar om ${k.namn}`)}</label><textarea class="pl-falt pl-textfalt pl-brett ld-klassnot" id="ld-not-${esc(k.id)}" rows="2" maxlength="${KLASSNOTENS_LANGD}" data-klassnot="${mandag}|${esc(k.id)}">${esc(t)}</textarea></details></li>`;
 }
 
@@ -894,7 +899,7 @@ $('ld-vyn').addEventListener('input', (e) => {
     if (Object.keys(veckan).length) noter[mandag] = veckan; else delete noter[mandag];
     aktiv.foljd = { ...aktiv.foljd, noter };
     const har = t.closest('details')?.querySelector('summary');
-    if (har) { const finns = har.querySelector('.ld-klass-rad'); if (t.value.trim() && !finns) har.insertAdjacentHTML('beforeend', '<span class="ld-klass-har ld-klass-rad">En rad</span>'); if (!t.value.trim()) finns?.remove(); }
+    if (har) { const finns = har.querySelector('.ld-klass-rad'); if (t.value.trim() && !finns) har.insertAdjacentHTML('beforeend', '<span class="ld-klass-har ld-klass-rad">Kommentar</span>'); if (!t.value.trim()) finns?.remove(); }
     sparaSnart();
     return;
   }

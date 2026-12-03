@@ -3691,6 +3691,27 @@ export function bortfallnaPass(mp, rader, antal, planensVeckor) {
   }
   return [...ut].sort(([a], [b]) => a - b).map(([plats, v]) => ({ plats, veckor: v.veckor, ...(v.kort ? { kort: v.kort } : {}), alla: v.veckor.length === iTur.length }));
 }
+/**
+ * Märket i veckornas översikt för passen som faller bort en vecka, med dagen och skälet: "Tor 24/12 (julafton) faller bort"
+ * (Haiku som lärare inför 1.0, P3: "Ett pass faller bort" stod utan dag och skäl, som syntes först inne i veckan).
+ * @param {{ datum: string, varfor: string, namn?: string }[]} bortfall
+ */
+export function bortfalletsMarke(bortfall) {
+  const dagar = bortfall.map((b) => `${dagKort(b.datum)} (${b.varfor === 'helgdag' ? liten(b.namn ?? 'helgdag') : b.varfor === 'installt' ? 'inställt' : 'uppehåll'})`);
+  return dagar.length ? `${uppraknat(dagar.map((d, i) => (i ? liten(d) : d)))} faller bort` : '';
+}
+/**
+ * Det som faller bort en vecka när passen blir färre än de planerade, som på en röd dag: passens namn för platserna som
+ * föll bort med de kvarvarande passen men inte med de planerade (bortfallnaPass), så att meningen säger vilket innehåll det
+ * gäller (Haiku som lärare inför 1.0, P3: "ta det som föll bort i nästa pass" sa inte vad som föll bort).
+ * @param {Metodplan} mp @param {{ del?: string, kort?: string }[]} rader @param {number} planerade @param {number} kvar
+ * @param {number} vecka metodens vecka
+ */
+export function bortfalletsInnehall(mp, rader, planerade, kvar, vecka) {
+  if (!(vecka >= 1) || !(kvar >= 1) || kvar >= planerade) return [];
+  const fore = new Set(bortfallnaPass(mp, rader, planerade, [vecka]).map((x) => x.plats));
+  return bortfallnaPass(mp, rader, kvar, [vecka]).filter((x) => !fore.has(x.plats) && x.kort).map((x) => /** @type {string} */ (x.kort));
+}
 /** Platserna som faller bort i någon av metodens veckor (bortfallnaPass). @param {Metodplan} mp @param {{ del?: string, kort?: string }[]} rader @param {number} antal */
 export const bortfallnaPlatser = (mp, rader, antal) => bortfallnaPass(mp, rader, antal).map((x) => x.plats);
 /** Metodens veckor som text, spann för veckor i följd: "vecka 1–5 och 9–16". @param {number[]} nr */
@@ -4611,7 +4632,8 @@ export function dagarnasAvsnitt(val, pass) {
 }
 /**
  * Dagarna i planens namn, när gruppen inte har något: dagarna och första passet, "Mån, ons, fre från 9 nov", och efter ett
- * byte av dagar mitt i insatsen också dagarna efter, "Mån, ons, fre från 9 nov, sedan tis, ons, fre", ur samma avsnitt som
+ * byte av dagar mitt i insatsen också dagarna efter med sitt första pass, "Mån, ons, fre från 9 nov, sedan tis, ons, fre från
+ * 17 nov" (Haiku som lärare inför 1.0, P3: dagarna efter bytet stod utan datum), ur samma avsnitt som
  * texten till åtgärdsprogrammet (dagarnasAvsnitt). Första passet är planens första, som efter ett lov i första veckan inte
  * är startdagen (de kalla läsarna 2026-10-24). Utan pass dagarna och startdagen. Ett flyttat pass hör till sin dag före
  * flytten, också när passen kommer ur kopians schema, som inte har den: dagen läses då ur valens flytt, så att planens namn och
@@ -4626,7 +4648,7 @@ export function planensDagar(val, pass) {
   const delar = dagarnasAvsnitt(val, pass.map((p) => (p.flyttatFran || !fran.has(p.datum) ? p : { ...p, flyttatFran: fran.get(p.datum) })));
   const forsta = iDatumordning(pass)[0]?.datum ?? val.start;
   const forstaDagarna = delar[0]?.dagar ?? [...new Set(val.dagar)].sort();
-  return stor([`${kort(forstaDagarna)} från ${spannKort(forsta, forsta)}`, ...delar.slice(1).map((x) => `sedan ${kort(x.dagar)}`)].join(', '));
+  return stor([`${kort(forstaDagarna)} från ${spannKort(forsta, forsta)}`, ...delar.slice(1).map((x) => `sedan ${kort(x.dagar)}${x.datum[0] ? ` från ${spannKort(x.datum[0], x.datum[0])}` : ''}`)].join(', '));
 }
 
 /**
@@ -4825,6 +4847,20 @@ export const iHostlovet = (datum) => isoVecka(datum).vecka === HOSTLOVETS_VECKA;
  * @param {string} datum
  */
 export const iJulen = (datum) => { const [, m, d] = delar(datum); return (m === 12 && d >= 21) || (m === 1 && d <= 6); };
+/**
+ * Planens dagar som är röda dagar från starten till första passet, så att planen säger varför första passet kommer senare än
+ * startdagen (verifieringen av Planera 1.0, P3: en plan med fredagar från 21 december började 8 januari utan ett ord om
+ * juldagen och nyårsdagen).
+ * @param {{ start: string, dagar: number[] }} val @param {string | undefined} forstaPass
+ * @returns {string[]}
+ */
+export function rodaDagarForeForsta(val, forstaPass) {
+  if (!forstaPass || !arDatum(val.start) || forstaPass <= val.start) return [];
+  /** @type {string[]} */
+  const ut = [];
+  for (let d = val.start; d < forstaPass && ut.length < 10; d = plusDagar(d, 1)) if (val.dagar.includes(veckodag(d)) && helgdag(d)) ut.push(d);
+  return ut;
+}
 /** Ligger skolveckan med måndagen i ett långt lov: jul och nyår, också när bara veckans fredag gör det, eller sommarlovet? @param {string} mandag */
 const iLangtLov = (mandag) => iJulen(mandag) || iJulen(plusDagar(mandag, 4)) || iSommarlovet(mandag);
 /**

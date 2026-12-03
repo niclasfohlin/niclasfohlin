@@ -864,6 +864,12 @@ export declare function bortfallnaPass(mp: Metodplan, rader: { del?: string; kor
 export declare function metodveckornasText(nr: number[]): string;
 /** Meningen om passen som faller bort med färre dagar. */
 export declare function bortfallnaPassensText(mp: Metodplan, rader: { del?: string; kort?: string; nar?: string }[], antal: number, planensVeckor?: number[]): string;
+/** Märket i översikten för passen som faller bort en vecka: "Tor 24/12 (julafton) faller bort". */
+export declare function bortfalletsMarke(bortfall: { datum: string; varfor: string; namn?: string }[]): string;
+/** Passens namn för det som faller bort när passen blir färre än de planerade en vecka. */
+export declare function bortfalletsInnehall(mp: Metodplan, rader: { del?: string; kort?: string }[], planerade: number, kvar: number, vecka: number): string[];
+/** Planens dagar som är röda dagar från starten till första passet. */
+export declare function rodaDagarForeForsta(val: { start: string; dagar: number[] }, forstaPass: string | undefined): string[];
 export declare const insatsenSlut: (sistaPass: string | undefined, idag: string) => boolean;
 /** Passet med ett nummer; numren kan ha en lucka i en plan som avslutas tidigare. */
 export declare const passetMedNr: (plan: { pass: Pass[] }, nr: number) => Pass | undefined;
