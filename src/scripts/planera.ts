@@ -19,8 +19,8 @@ import {
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
-import { bortfallnaPlatser, varSittInnehallText, justeraMedFlerPass, FLER_PASS_I_JUSTERA, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, VALETS_LANGD, infort } from '../lib/standard/index.js';
-import { bockadePass, kanBliSista, flyttadePaNyDag, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
+import { bortfallnaPassensText, varSittInnehallText, justeraMedFlerPass, FLER_PASS_I_JUSTERA, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, VALETS_LANGD, infort } from '../lib/standard/index.js';
+import { bockadePass, kanBliSista, flyttadePaNyDag, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
 // Ett pass med sitt nummer, "pass 4" och "Pass 4", ur roten (K-851, R22). Veckan med ordet, "Vecka 3 igen", står i veckans namn (R21).
 import { forlangningarna, passetsNamn } from '../lib/standard/index.js';
@@ -1121,8 +1121,8 @@ function renderaSumma() {
   // sitt innehåll (K-580; de kalla testarna 2026-10-27: Textsamtals tredje pass föll bort, och texterna hänvisade till det).
   // Vilka platser som faller bort räknar standarden ur samma regel som planen visar passen med (bortfallnaPlatser; Planera 1.0,
   // K-851: en rad om veckans sista pass i Avsluta fick sidan att säga att Textsamtals andra pass föll bort).
-  const borta = veckansPassRaknas ? bortfallnaPlatser(mp, data.passen ?? [], antal).map(veckansPassMedNamn) : [];
-  const farre = antal < mp.takt.min || antal > mp.takt.max ? `Metoden har ${spannIOrd(mp.takt)} pass i veckan, och planen har ${antal}.${borta.length ? ` ${stor(borta.join(' och '))} faller då bort varje vecka.` : ''}` : '';
+  const borta = veckansPassRaknas ? bortfallnaPassensText(mp, data.passen ?? [], antal, plan.veckor.map((w) => w.innehall)) : '';
+  const farre = antal < mp.takt.min || antal > mp.takt.max ? `Metoden har ${spannIOrd(mp.takt)} pass i veckan, och planen har ${antal}.${borta ? ` ${borta}` : ''}` : '';
   // Pass mellan jul och trettondagen: loven skiljer sig mellan skolor, så planen föreslår inget, men säger till.
   // Bara det som kommer (verifieringen 2026-10-25: varningen stod kvar efter insatsen). Dagarna, veckorna och meningen är
   // standardens, som Lär dig metoden läser (iJulen, julveckorna och julensText; granskningen inför lanseringen, B16).
@@ -1539,12 +1539,6 @@ const veckansPassRaknas = (data.passen ?? []).some((x) => /^veckans (första|and
 // Insatsens sista pass, "sista passet" utan vecka, är inte veckans (Codex 2026-10-27: Faktatextsamtals varning sa att
 // Läspasset föll bort).
 const harVeckansSista = (data.passen ?? []).some((x) => /^veckans sista|^sista passet i vecka/i.test(x.nar.trim()));
-// Veckans pass N med planens namn för det, när en rad gäller veckans N:e pass i alla veckor, som "veckans andra pass, Dag 2"
-// (K-580: planen sa inte vilket pass som föll bort).
-function veckansPassMedNamn(n: number): string {
-  const kort = (data.passen ?? []).find((x) => x.kort && new RegExp(`^veckans ${ORDNINGSTAL[n]}( pass)?$`, 'i').test(x.nar.trim()))?.kort;
-  return `veckans ${ORDNINGSTAL[n]} pass${kort ? `, ${kort},` : ''}`;
-}
 // När veckan skattas, i en vecka som inte har börjat: efter veckans sista pass, med metodens egen mening om den finns, och
 // en vecka utan pass säger det (Rimligheten 2026-10-26: "i slutet av veckan" om en onsdag, och en vecka utan pass som
 // skulle skattas efter sitt sista pass).

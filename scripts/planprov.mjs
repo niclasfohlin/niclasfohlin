@@ -1806,13 +1806,20 @@ if (tsMp) {
     const platser = (id, antal) => { const d = metod(id); return s.bortfallnaPlatser(s.metodplan(d).plan, d.plan.passen, antal); };
     const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
     const fall = { ts2: platser('textsamtal-i-grupp', 2), ts1: platser('textsamtal-i-grupp', 1), ts3: platser('textsamtal-i-grupp', 3), up2: platser('upprepad-lasning', 2), ll3: platser('laslistor-i-grupp', 3), ll2: platser('laslistor-i-grupp', 2), ks2: platser('kortskrivning-skriv-varje-dag', 2), au2: platser('antalsuppfattning-i-grupp', 2) };
-    // En plats faller bort en vecka när ingen av dess egna rader når något pass (riggens eb4a6cb3): Textsamtals samtalspass i
-    // vecka 6–8 gäller veckans övriga pass, och med två pass är pass 2 bänkbokspasset, så bara det tredje passet faller bort.
-    // Prövat åt andra hållet: utan platsens rad om veckans andra pass faller plats 2 bort.
-    const somPlats = (() => { const d = metod('textsamtal-i-grupp'); const mp = s.metodplan(d).plan; return s.bortfallnaPlatser({ ...mp, passen: mp.passen.filter((x) => x.nar.plats !== 2) }, d.plan.passen, 2); })();
-    ska('1.0, K-580: passen som faller bort med färre dagar ur roten, och sidan läser roten',
-      JSON.stringify(fall) === JSON.stringify({ ts2: [3], ts1: [2, 3], ts3: [], up2: [2], ll3: [], ll2: [2, 3], ks2: [], au2: [3] }) && JSON.stringify(somPlats) === '[2,3]'
-        && /const borta = veckansPassRaknas \? bortfallnaPlatser\(mp, data\.passen \?\? \[\], antal\)\.map\(veckansPassMedNamn\) : \[\];/.test(sidan) && !/harVeckansSista \? 0 : 1/.test(sidan), fall);
+    // En plats faller bort en vecka när ingen av dess egna rader når något pass, och sidan säger veckorna när platsen inte
+    // faller bort varje vecka (riggens eb4a6cb3 och 3fce094b): med två pass faller Textsamtals tredje pass bort i vecka 1–5,
+    // och i vecka 6–8 samtalspasset, där pass 2 är bänkbokspasset. Läslistors två mittersta pass faller bort varje vecka.
+    const passen = (id, antal) => { const d = metod(id); return s.bortfallnaPass(s.metodplan(d).plan, d.plan.passen, antal); };
+    const texten = (id, antal) => { const d = metod(id); return s.bortfallnaPassensText(s.metodplan(d).plan, d.plan.passen, antal); };
+    const ts2Pass = passen('textsamtal-i-grupp', 2).map((x) => `${x.plats}:${x.veckor.join('-')}:${x.kort ?? ''}:${x.alla}`).join('|');
+    ska('1.0, K-580: passen som faller bort med färre dagar ur roten, vecka för vecka, och sidan läser roten',
+      JSON.stringify(fall) === JSON.stringify({ ts2: [2, 3], ts1: [2, 3], ts3: [], up2: [2], ll3: [], ll2: [2, 3], ks2: [], au2: [3] })
+        && ts2Pass === '2:6-7-8:Eleverna leder samtalet:false|3:1-2-3-4-5:Eleverna läser själva:false'
+        && texten('textsamtal-i-grupp', 2) === 'Veckans andra pass, Eleverna leder samtalet, faller då bort i vecka 6–8. Veckans tredje pass, Eleverna läser själva, faller då bort i vecka 1–5.'
+        && texten('laslistor-i-grupp', 2) === 'Veckans andra och tredje pass, Dagens kolumn, faller då bort i vecka 1–7.'
+        && (() => { const d = metod('laslistor-i-grupp'); return s.bortfallnaPassensText(s.metodplan(d).plan, d.plan.passen, 2, [1, 2, 3, 4, 5, 6]) === 'Veckans andra och tredje pass, Dagens kolumn, faller då bort varje vecka.'; })()
+        && s.metodveckornasText([9, 1, 2, 3, 10, 5, 4]) === 'vecka 1–5 och 9–10' && s.metodveckornasText([3]) === 'vecka 3'
+        && /const borta = veckansPassRaknas \? bortfallnaPassensText\(mp, data\.passen \?\? \[\], antal, plan\.veckor\.map\(\(w\) => w\.innehall\)\) : '';/.test(sidan) && !/harVeckansSista \? 0 : 1/.test(sidan), { fall, ts2Pass, ts2: texten('textsamtal-i-grupp', 2), ll2: texten('laslistor-i-grupp', 2) });
   }
   // Planera 1.0 (K-851, K-646 d1 och K-599 d4): metodens förval av pass i veckan och stödet under Dagar (plan.taktval).
   // Gruppstärkande säger "gärna två de första sex veckorna", och förvalet var metodens minsta antal, en dag i veckan.
@@ -6266,9 +6273,11 @@ try {
   await db.oppna(PLAN);
   await db.kor('localStorage.clear()');
   await db.oppna(`${PLAN}#s=2026-11-23&d=24&l=6`);
-  // Med två dagar i en metod med tre pass säger planen vilket av veckans pass som faller bort (K-580).
+  // Med två dagar i en metod med tre pass säger planen vilket av veckans pass som faller bort, och i vilka av planens veckor
+  // (K-580; riggens 3fce094b: i Textsamtals vecka 6–8 är pass 2 bänkbokspasset, så samtalspasset faller bort där, och det
+  // tredje passet i vecka 1–5). Planen har sex veckor, så samtalspasset faller bort i vecka 6.
   const farre = (await db.text('#pl-summa-text')) ?? '';
-  sant('färre dagar än metodens pass säger vilket av veckans pass som faller bort', /Metoden har 3 pass i veckan, och planen har 2\. Veckans tredje pass(, [^,]+,)? faller då bort varje vecka\./.test(farre), farre);
+  sant('färre dagar än metodens pass säger vilket av veckans pass som faller bort', farre.includes('Metoden har 3 pass i veckan, och planen har 2. Veckans andra pass, Eleverna leder samtalet, faller då bort i vecka 6. Veckans tredje pass, Eleverna läser själva, faller då bort i vecka 1–5.'), farre);
   await db.tryck('#pl-spara');
   await vanta(200);
   await db.kor(`document.getElementById('pl-andra').open = true`);

@@ -3658,26 +3658,66 @@ export function passetsVisadeRoller(plan, p, passen, varianter) {
  * egna rader når något pass, och inte när en av dem gör det (riggens eb4a6cb3: med två pass är Textsamtals pass 2
  * bänkbokspasset i vecka 6–8, där samtalspassets rader om veckans övriga pass inte når något pass, och sidan sa att pass 2,
  * Paren samtalar, föll bort varje vecka). Metodens stöd för antalet pass säger vad som byter plats.
+ * Varje plats har metodens veckor där den faller bort och passets namn i dem (kort), och alla när den faller bort i varje
+ * vecka (riggens 3fce094b: med två pass faller Textsamtals tredje pass bort i vecka 1–5 och samtalspasset i vecka 6–8, där
+ * pass 2 är bänkbokspasset, och sidan sa att båda föll bort varje vecka). Med planens veckor (metodens veckor som planen har,
+ * PlanVecka.innehall) gäller det de veckorna, och annars metodens alla.
  * @param {Metodplan} mp
- * @param {{ del?: string }[]} rader metodens rader i plan.passen, i samma ordning som mp.passen
+ * @param {{ del?: string, kort?: string }[]} rader metodens rader i plan.passen, i samma ordning som mp.passen
  * @param {number} antal planens pass i veckan
- * @returns {number[]} platserna, 1 för veckans första
+ * @param {number[]} [planensVeckor] metodens veckor som planen har
+ * @returns {{ plats: number, veckor: number[], kort?: string, alla: boolean }[]} platserna, 1 för veckans första
  */
-export function bortfallnaPlatser(mp, rader, antal) {
+export function bortfallnaPass(mp, rader, antal, planensVeckor) {
   const full = mp.takt.min;
   if (!(antal >= 1) || antal >= full) return [];
   const egna = (mp.passen ?? []).filter((x) => x.nar.typ === 'vecka' && 'plats' in x.nar && !rader[x.rad]?.del);
-  const veckor = mp.period.enhet === 'veckor' ? mp.period.max ?? mp.period.min : Math.ceil(mp.period.min / Math.max(1, full));
+  const allaVeckor = Math.max(1, mp.period.enhet === 'veckor' ? mp.period.max ?? mp.period.min : Math.ceil(mp.period.min / Math.max(1, full)));
+  const veckorna = [...new Set((planensVeckor ?? []).filter((v) => Number.isInteger(v) && v >= 1))].sort((a, b) => a - b);
+  const iTur = veckorna.length ? veckorna : Array.from({ length: allaVeckor }, (_, i) => i + 1);
   const lage = (plats, n, vecka) => ({ plats, vecka, sistIVeckan: n >= 2 && plats === n });
-  const ut = new Set();
-  for (let vecka = 1; vecka <= Math.max(1, veckor); vecka++) {
+  /** @type {Map<number, { veckor: number[], kort?: string }>} */
+  const ut = new Map();
+  for (const vecka of iTur) {
     const nas = (x) => Array.from({ length: antal }, (_, i) => i + 1).some((k) => passetTraffas(x.nar, lage(k, antal, vecka)));
     for (let plats = 1; plats <= full; plats++) {
       const platsens = egna.filter((x) => passetTraffas(x.nar, lage(plats, full, vecka)));
-      if (platsens.length && platsens.every((x) => !nas(x))) ut.add(plats);
+      if (!platsens.length || !platsens.every((x) => !nas(x))) continue;
+      const forut = ut.get(plats) ?? { veckor: [] };
+      forut.veckor.push(vecka);
+      forut.kort ??= platsens.map((x) => rader[x.rad]?.kort).find(Boolean);
+      ut.set(plats, forut);
     }
   }
-  return [...ut].sort((a, b) => a - b);
+  return [...ut].sort(([a], [b]) => a - b).map(([plats, v]) => ({ plats, veckor: v.veckor, ...(v.kort ? { kort: v.kort } : {}), alla: v.veckor.length === iTur.length }));
+}
+/** Platserna som faller bort i någon av metodens veckor (bortfallnaPass). @param {Metodplan} mp @param {{ del?: string, kort?: string }[]} rader @param {number} antal */
+export const bortfallnaPlatser = (mp, rader, antal) => bortfallnaPass(mp, rader, antal).map((x) => x.plats);
+/** Metodens veckor som text, spann för veckor i följd: "vecka 1–5 och 9–16". @param {number[]} nr */
+export function metodveckornasText(nr) {
+  /** @type {[number, number][]} */
+  const spann = [];
+  for (const n of [...new Set(nr)].sort((a, b) => a - b)) { const sista = spann.at(-1); if (sista && n === sista[1] + 1) sista[1] = n; else spann.push([n, n]); }
+  return `vecka ${uppraknat(spann.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)))}`;
+}
+/**
+ * Meningen om passen som faller bort med färre dagar, en rot för sidans stöd under Dagar: en mening för pass som faller bort
+ * i samma veckor, "varje vecka" när det gäller alla planens veckor, med passets namn ur metodens rader (bortfallnaPass), och
+ * pass med samma namn ihop, "Veckans andra och tredje pass, Dagens kolumn". Tom när inget pass faller bort.
+ * @param {Metodplan} mp @param {{ del?: string, kort?: string, nar?: string }[]} rader @param {number} antal
+ * @param {number[]} [planensVeckor] metodens veckor som planen har
+ */
+export function bortfallnaPassensText(mp, rader, antal, planensVeckor) {
+  const kortFor = (/** @type {{ plats: number, kort?: string }} */ x) => x.kort ?? rader.find((r) => r.kort && new RegExp(`^veckans ${ORDNINGSTAL[x.plats]}( pass)?$`, 'i').test(String(r.nar ?? '').trim()))?.kort;
+  /** @type {Map<string, { plats: number, veckor: number[], kort?: string, alla: boolean }[]>} */
+  const grupper = new Map();
+  for (const x of bortfallnaPass(mp, rader, antal, planensVeckor)) { const k = x.alla ? 'alla' : x.veckor.join(); grupper.set(k, [...(grupper.get(k) ?? []), x]); }
+  return [...grupper.values()].map((g) => {
+    const kort = g.map(kortFor);
+    const namn = g.length > 1 && kort.every((k) => k && k === kort[0]) ? `veckans ${uppraknat(g.map((x) => ORDNINGSTAL[x.plats]))} pass, ${kort[0]},`
+      : uppraknat(g.map((x, i) => `veckans ${ORDNINGSTAL[x.plats]} pass${kort[i] ? `, ${kort[i]},` : ''}`));
+    return `${stor(namn)} faller då bort ${g[0].alla ? 'varje vecka' : `i ${metodveckornasText(g[0].veckor)}`}.`;
+  }).join(' ');
 }
 
 // ---------- Passet ----------

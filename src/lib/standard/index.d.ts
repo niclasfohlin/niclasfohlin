@@ -858,6 +858,12 @@ export declare function avslutasAvSigSjalv(sistaPass: string | undefined, sistaD
 export declare function kanBliSista(plan: Pick<Plan, 'pass' | 'sistaPass'>, gjorda: string[] | undefined, p: { datum: string }): boolean;
 /** Passen som ligger flyttade till en veckodag som har blivit passdag, från en dag. */
 export declare const flyttadePaNyDag: (plan: { pass: { datum: string; nr: number; flyttatFran?: string }[] }, dag: number, fran?: string) => { datum: string; nr: number; flyttatFran?: string }[];
+/** Passen som faller bort med färre dagar, med metodens veckor och passets namn. */
+export declare function bortfallnaPass(mp: Metodplan, rader: { del?: string; kort?: string }[], antal: number, planensVeckor?: number[]): { plats: number; veckor: number[]; kort?: string; alla: boolean }[];
+/** Metodens veckor som text: "vecka 1–5 och 9–16". */
+export declare function metodveckornasText(nr: number[]): string;
+/** Meningen om passen som faller bort med färre dagar. */
+export declare function bortfallnaPassensText(mp: Metodplan, rader: { del?: string; kort?: string; nar?: string }[], antal: number, planensVeckor?: number[]): string;
 export declare const insatsenSlut: (sistaPass: string | undefined, idag: string) => boolean;
 /** Passet med ett nummer; numren kan ha en lucka i en plan som avslutas tidigare. */
 export declare const passetMedNr: (plan: { pass: Pass[] }, nr: number) => Pass | undefined;
