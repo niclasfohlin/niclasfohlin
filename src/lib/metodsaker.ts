@@ -176,11 +176,15 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
   // planen till den valda versionens ram, så att "Läxa 1–5" blir en länk där. Metodens sida har ingen vald version, och där
   // leder titeln ingenstans, så att den inte gissar årskursen.
   const iVersionen = new Map<string, string>();
+  // K-851, OM43: en titel med liten bokstav som står i metodens mål är det eleven tränar och inget namn på en sak, som
+  // "konsonantmöten" i "Läslista 4: konsonantmöten", som annars blev en länk till listan i målet (STIL.md under Hänvisningar).
+  const malet = [d.mal?.overgripande ?? '', ...(d.mal?.punkter ?? [])].join(' \n ').toLocaleLowerCase('sv');
+  const iMalet = (titel: string) => { const t = titel.toLocaleLowerCase('sv'); let i = malet.indexOf(t); while (i >= 0) { if (!/\p{L}/u.test(malet[i - 1] ?? ' ') && !/\p{L}/u.test(malet[i + t.length] ?? ' ')) return true; i = malet.indexOf(t, i + 1); } return false; };
   ramar.forEach((r, ri) => {
     if (iBanken(bank, ri)) return;
     const titel = r.rubrik.split(':').slice(1).join(':').trim();
-    // En titel med liten bokstav räknas när den är ett ord för en sak, som "lärarens protokoll".
-    if (titel && (/^\p{Lu}/u.test(titel) || arSaksord(titel)) && !nivaNamn.has(titel) && !veckornaI(titel)) {
+    // En titel med liten bokstav räknas när den är ett ord för en sak, som "lärarens protokoll", och inte står i målet.
+    if (titel && (/^\p{Lu}/u.test(titel) || (arSaksord(titel) && !iMalet(titel))) && !nivaNamn.has(titel) && !veckornaI(titel)) {
       const adress = egenSida.get(ri) ?? `${sida}#${ramAnkare[ri]}`;
       titlar.set(titel, [...(titlar.get(titel) ?? []), adress]);
       if (version !== undefined && versioner.some((v) => versionsform(v) === versionsform(forstaLedet(r.rubrik))) && versionsform(forstaLedet(r.rubrik)) === egen) iVersionen.set(titel, adress);
