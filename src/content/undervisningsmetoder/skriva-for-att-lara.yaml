@@ -22,7 +22,7 @@ material:
   - en klocka som alla ser
   - en penna i annan färg per elev
   - ett skrivkort i reserv från sidan Ta fram ett skrivkort
-uppdaterad: 2026-11-09
+uppdaterad: 2026-12-03
 publicerad: 2026-11-08
 relaterade: ["formativ-bedomning", "testbaserat-larande", "reciprok-undervisning", "kooperativt-larande", "kortskrivning-skriv-varje-dag", "skrivkurs-vardeskapande"]
 utkast: false
@@ -57,7 +57,7 @@ profil:
     skrivning:  { tillforlitlighet: mattlig, effekt: mattlig, motivering: "Måttlig tillförlitlighet, måttlig effekt. Stödet gäller program i åk 6–12 där eleverna skriver om lästa källor: 0,10–0,53 på oberoende prov (Slavin m.fl., 2019). Mer skrivande utan undervisning gav ingen säker skillnad i åk 1–⁠2 (Skar m.fl., 2024).", kallor: [slavin-m-fl-2019, kim-m-fl-2021, berge-m-fl-2019, skar-m-fl-2024] }
     matematik:  { tillforlitlighet: lag, effekt: mattlig, motivering: "Låg tillförlitlighet, måttlig effekt. Skrivande om matematiken gav g = 0,32 i 21 studier, åk 1–12, mest i USA. Ingen stor lottad studie finns, och det går inte att se hur många studier som var lottade (Graham m.fl., 2020).", kallor: [graham-m-fl-2020] }
     amnen:      { tillforlitlighet: mattlig, effekt: liten, motivering: "Måttlig tillförlitlighet, liten effekt. NO gav 0,31 i 26 studier och SO 0,31 i 8 (Graham m.fl., 2020), men ingen säker effekt på NO-proven i 48 skolor (Hand m.fl., 2018). Teknik är inte redovisat för sig.", kallor: [graham-m-fl-2020, hand-m-fl-2018] }
-    socialt:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, ingen effekt. Ingen studie med jämförelsegrupp. I ett danskt projekt såg lärarna att nästan alla deltog när eleverna hade skrivit först (Lützen och Nielsen, 2025).", kallor: [l-tzen-och-nielsen-2025] }
+    socialt:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, effekten är okänd. Ingen studie med jämförelsegrupp. I ett danskt projekt såg lärarna att nästan alla deltog när eleverna hade skrivit först (Lützen och Nielsen, 2025).", kallor: [l-tzen-och-nielsen-2025] }
   svarighet: { lara: 3, karnan: 3, stod: 3, tid: 3, motivering: "Klassen lär sig att skriva utan rättning, och du lär dig ställa frågan och använda texten. Kärnan glider lätt mot ifyllnad och en bok som ingen öppnar, men en kollega kan se det." }
   kostnad:   { kop: 2, timmar: 14, motivering: "Skolan har skrivböcker och pennor. Omkring 14 timmar första läsåret går till att läsa metoden, fyra möten, samtalen efter besöken och en timme i veckan för frågorna de fem första veckorna." }
   urval:
@@ -362,11 +362,11 @@ progression:
 uppfoljning:
   text: Du ser om metoden fungerar på det eleverna skriver och på vad som händer med texterna.
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På första mötet tar ni varsin lektion och byter frågan tills den inte går att återge." }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Det du läser i rundan avgör vad ni gör efter Stanna och skriv. En gång i veckan avgör fem böcker hur nästa lektion börjar." }
     - { id: klassen, nar: Klassens texter varje vecka, tid: varje vecka, vad: "Räkna i rundan hur många av sex böcker som saknar ett svar som håller. Bocka av på klasslistan vems bok du läste och vems rad som stod på tavlan." }
     - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Räkna på din planering hur ofta kärnans fyra delar fanns, och se om en kamrat läste minst en gång i veckan. Delen som föll bort visar vad du ska öva." }
     - { id: observationerna, nar: "Vecka 2 och 4", tid: vecka 2 och 4, vad: "Specialläraren ser en lektion i vecka 2 och läser böckerna från dem som inte kommer igång. I vecka 4 ser en kollega eller rektor en lektion som börjar med Skriv först." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På första mötet tar ni varsin lektion och byter frågan tills den inte går att återge." }
     - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "I slutet av vecka 5 ses ni med tre elevtexter utan namn och bestämmer hur ni går vidare." }
     - { id: idekorten, nar: Efter de fem veckorna, tid: efter, vad: "Ta fram Idékorten. Välj ett kort efter det klassen ska tänka, och läs ett uppslag högt innan ni stannar." }
     - { id: stodet, nar: Efter de första veckorna, tid: efter, vad: "Ni ses två gånger till under läsåret med tre texter utan namn. Elever som inte kommer igång eller bara återger trots stödet får stödundervisning. Läs deras skrivböcker med specialläraren." }

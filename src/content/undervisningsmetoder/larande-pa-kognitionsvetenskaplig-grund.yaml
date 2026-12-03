@@ -25,7 +25,7 @@ material:
   - färgpennor
   - återkomstlistan
   - frågekartan
-uppdaterad: 2026-11-09
+uppdaterad: 2026-12-03
 publicerad: 2026-11-03
 relaterade: ["testbaserat-larande", "explicit-undervisning", "formativ-bedomning", "kooperativt-larande"]
 utkast: false
@@ -60,7 +60,7 @@ profil:
     skrivning:  { tillforlitlighet: lag, effekt: mattlig, motivering: "Låg tillförlitlighet, måttlig effekt. Framplockning i språk, mest stavning, gav 0,23, inte säkert, i 8 små studier (Ruitenburg m.fl., 2026). I 55 skolor gav lösta exempel i textskrivning inget mer än diskuterade exempel (Aston m.fl., 2025).", kallor: [ruitenburg-m-fl-2026, aston-m-fl-2025] }
     matematik:  { tillforlitlighet: mattlig, effekt: mattlig, motivering: "Måttlig tillförlitlighet, måttlig effekt. I klassrum gav framplockning 0,35, inte säkert, och blandade uppgifter 0,54 (Ruitenburg m.fl., 2026). En omgjord kurs i åk 7 gav 0,12, inte säkert, på ett befintligt prov (Davenport m.fl., 2020).", kallor: [ruitenburg-m-fl-2026, davenport-m-fl-2020] }
     amnen:      { tillforlitlighet: mattlig, effekt: liten, motivering: "Måttlig tillförlitlighet, liten effekt. Ord och bild gav 0,74 i NO och teknik och 0,33, inte säkert, i SO, mest i korta försök (Banks m.fl., 2026). I NO i 15 skolor gav ett quiz i starten ingen skillnad mot en diskussion (Roy m.fl., 2023).", kallor: [banks-m-fl-2026, roy-m-fl-2023] }
-    socialt:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, ingen effekt. Ingen studie med jämförelsegrupp har mätt studiero eller samarbete. En lärare tyckte att klassen var lugnast med quiz, och andra att exempel som var för svåra gav oro i klassen (Roy m.fl., 2023; Aston m.fl., 2025).", kallor: [roy-m-fl-2023, aston-m-fl-2025] }
+    socialt:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, effekten är okänd. Ingen studie med jämförelsegrupp har mätt studiero eller samarbete. En lärare tyckte att klassen var lugnast med quiz, och andra att exempel som var för svåra gav oro (Roy m.fl., 2023; Aston m.fl., 2025).", kallor: [roy-m-fl-2023, aston-m-fl-2025] }
   svarighet: { lara: 3, karnan: 3, stod: 3, tid: 4, motivering: "Strategierna glider lätt mot rutiner utan elevernas tankearbete, och tio veckor är längre än vanligt. I studierna med effekt fick lärarna mer stöd, 18 timmars fortbildning och 16 timmar med kollegor per arbetsområde (Kramer m.fl., 2024)." }
   kostnad:   { kop: 2, timmar: 22, motivering: "Skolan köper färgpennor och kopierar korten och frågekartan. Omkring 22 timmar första läsåret går till att läsa metoden, två möten, fyra besök med samtal, en timmes extra planering i veckan i tio veckor och en kvart i månaden i arbetslaget." }
   urval:
@@ -350,11 +350,11 @@ progression:
 uppfoljning:
   text: Du ser om metoden fungerar på händerna i starten, i svaren i Avslut och på återkomstlistan.
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "Arbetslaget ses före första lektionen och bestämmer vad ni gör lika." }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Läs några svar från Avslut, och skriv upp vilka som inte förklarade varför. Har samma elev fel flera gånger, läser du svaren med specialläraren." }
     - { id: klassen, nar: Klassens svar varje vecka, tid: varje vecka, vad: "Räkna hur många som klarar frågan från förra månaden i starten, och hur många som förklarar varför i svaret." }
     - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Se i veckans kryss om ramen fanns i varje lektion och om verktygen kom när innehållet behövde dem. En strategi glider mot en tom rutin utan att det märks i en enskild lektion." }
     - { id: observationerna, nar: Vecka 2 och 8, tid: vecka 2 och 8, vad: "Specialläraren besöker en lektion i vecka 2 och läser skrivböckerna efteråt. En kollega besöker en lektion i vecka 8 och läser återkomstlistan." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "Arbetslaget ses före första lektionen och bestämmer vad ni gör lika." }
     - { id: arbetslaget-efter, nar: Vecka 10, tid: vecka 10, vad: "Ni ses i slutet av vecka 10 med återkomstlistorna och bestämmer hur ni fortsätter." }
     - { id: stodet, nar: Efter de första veckorna, tid: efter, vad: "En kvart i månaden tar arbetslaget upp en strategi. Ta med återkomstlistan och två elevers skrivböcker: vad gjorde de i huvudet? Den som inte lär sig innehållet tar du upp med specialläraren." }
     - { id: sexveckor, nar: Sex veckor efter de första veckorna, tid: efter 6 veckor, vad: "Räkna samma saker som varje vecka, och be en kollega se en lektion. Finns ramen, och kommer verktygen när innehållet behöver dem?" }
