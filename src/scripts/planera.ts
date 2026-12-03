@@ -2842,7 +2842,10 @@ $('pl-veckor').addEventListener('click', (e) => {
 // Metodens namn med versionen i planens val, som "Skrivkurs: värdeskapande skrivande, Guideboken", på ett ställe för
 // sammanställningen, pdf:erna, kalendern och texten till åtgärdsprogrammet (K-576; Codex 2026-10-27: projektet stod bara i
 // texten till åtgärdsprogrammet).
-const metodensNamn = () => (bas.versionsval ? `${data.titel}, ${(bas.versionsval.versioner.find((x) => x.slug === aktiv.val.version) ?? bas.versionsval.versioner[0]).namn}` : data.titel);
+// Metodens namn med versionen, i texten till åtgärdsprogrammet, sammanställningen, pdf:erna och kalendern. En årskurs står
+// med liten bokstav mitt i meningen, "bygga tal, åk 1", och en version med eget namn, som Den magiska skogen, som den heter
+// (slutrundan inför 1.0, Sonnet: "Åk 1" med versal mitt i texten till åtgärdsprogrammet).
+const metodensNamn = () => (bas.versionsval ? `${data.titel}, ${(bas.versionsval.versioner.find((x) => x.slug === aktiv.val.version) ?? bas.versionsval.versioner[0]).namn.replace(/^Åk(?=\s)/u, 'åk')}` : data.titel);
 const info = () => ({ titel: metodensNamn(), mal: aktivtMal(), uppfoljning: data.uppfoljning.rader, ...(valetsVarden().length ? { valet: { varden: valetsVarden() } } : {}), ...(ovningsRaden() ? { ovning: ovningsRaden() } : {}) });
 /** Övningens rad i sammanställningen (ovningensRad i standarden), eller tomt. */
 const ovningsRaden = () => (data.ovning ? ovningensRad(plan, aktiv.foljd.valet, data.ovning, aktiv.foljd.ovat) : '');

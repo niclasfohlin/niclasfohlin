@@ -270,8 +270,10 @@ try {
   ska('iPhone: Visa hur fäller ut stegen', (await f.rad())?.steg === true && (await f.rad())?.expanderad === 'true', await f.rad());
   // Listorna utan planer: raden om var planerna görs, med banken som en länk i meningen (lagningen inför lanseringen, A2:
   // länken stod på en egen rad utan länkens färg), och under listorna ett par knappar med Öppna planer, utan Ladda ner planer.
+  // Den första meningen säger verktyget, så att en tom lista under en fylld inte ser ut som att planerna har försvunnit
+  // (slutrundan inför 1.0, Haiku och Opus: "Inga planer än" under en lista med insatser).
   const tomma = await f.kor(`[...document.querySelectorAll('.pl-insatser')].map((l) => ({ syns: !l.hidden, tom: l.querySelector('[data-tom]')?.hidden === false ? l.querySelector('[data-tom]').textContent.trim() : '', lanken: (() => { const a = l.querySelector('[data-tom] a'); return a ? getComputedStyle(a).display + ' ' + getComputedStyle(a).paddingLeft : ''; })() }))`);
-  ska('appens sida utan planer: båda listorna säger var planerna görs, med banken som en länk inne i meningen', tomma?.length === 2 && tomma.every((x) => x.syns && x.tom && x.lanken === 'inline 0px') && tomma[0].tom.startsWith('Inga insatser än.') && tomma[1].tom.startsWith('Inga planer än.'), tomma);
+  ska('appens sida utan planer: båda listorna säger var planerna görs, med banken som en länk inne i meningen', tomma?.length === 2 && tomma.every((x) => x.syns && x.tom && x.lanken === 'inline 0px') && tomma[0].tom.startsWith('Inga insatser med Planera insatsen än.') && tomma[1].tom.startsWith('Inga planer med Lär dig metoden än.'), tomma);
   const knapparnaTom = await f.kor(PARET);
   ska('appens sida utan planer: ett par knappar under listorna, med Öppna planer och utan Ladda ner planer', knapparnaTom?.syns && !knapparnaTom.ner && knapparnaTom.oppna && knapparnaTom.iListorna === 0, knapparnaTom);
   await f.kor(PLANERNA);

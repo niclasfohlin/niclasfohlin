@@ -2777,6 +2777,12 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   // Format 5 kom med Planera 0.12.0 för det eleven väljer och övningens bockar (K-822): filerna har dem, och en plan i format 4
   // är en plan i format 5 som den är.
   ska('planens format: provfilerna från 0.12.0 har det eleven väljer och övningens bockar', filerna.includes('plan-0.12.0.json') && filerna.includes('lagring-0.12.0.json') && lagring.PLANFORMAT >= 5 && lasProvfil('plan-0.12.0.json').v === 5 && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.valet?.varden.Tecknet === 'Handen på huvudet' && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.valet?.fran === 'fore' && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.ovat?.length === 3 && lasProvfil('lagring-0.12.0.json').planer.some((p) => p.id === 'ver120') && JSON.stringify(lagring.konverteraPlan({ a: 1 }, 4)) === '{"plan":{"a":1},"varningar":[]}', filerna);
+  // En årskurs som version, "Åk 1", står med liten bokstav mitt i meningen (slutrundan inför 1.0, Sonnet).
+  {
+    const sidKodAk = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    const akSparr = (k) => /const metodensNamn = \(\) => [^\n]*\.namn\.replace\(\/\^Åk\(\?=\\s\)\/u, 'åk'\)/.test(k);
+    ska('slutrundan, P3: en årskurs som version står med liten bokstav mitt i meningen, i texten till åtgärdsprogrammet och pdf:erna', akSparr(sidKodAk) && !akSparr(sidKodAk.replace(".namn.replace(/^Åk(?=\\s)/u, 'åk')", '.namn')));
+  }
   // Format 6 kom med Planera 1.0 (K-851) för flikarnas sammanslagning post för post och dagen före en flytt i kopian av passen: en
   // plan i format 5 är en plan i format 6 som den är, och en äldre flik ser lagringen som nyare och skriver inte i den.
   ska('planens format: en plan i format 5 öppnas i format 6 som den är', lagring.PLANFORMAT === 6 && JSON.stringify(lagring.konverteraPlan({ a: 1 }, 5)) === '{"plan":{"a":1},"varningar":[]}' && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.ovat?.length === 3);
