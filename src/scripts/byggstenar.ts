@@ -4,8 +4,9 @@
 // sak"). Här räknas inget: det som räknas och de texter som visas på flera ställen står i standarden
 // (src/lib/standard/plan.js), och det som sparas i src/scripts/insatser-lagring.ts. Varje sida anropar byggstenen med sina
 // egna element och ord.
-import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, RADET_I_FOLJD, esc, isoVecka, kalendervecka, kalenderveckaUtskriven, lovetLast, sistaInfort, PLANKNAPPAR, skolveckansDagar, stor, utanFogar, veckonyckel } from '../lib/standard/index.js';
-import { APPENS_PLANER, BESKEDETS_NYCKEL, filenErsatterNyare, filensFraga, horTill, lagringenArNyare, lasPlaner, LISTANS_KNAPPAR, NYARE_VERSION, oppnaPaSinSida, planenUrFaltet, PLANEN_SOM_FIL, STATUSNAMN, type Samling, type SparadPlan, type Status } from './insatser-lagring.ts';
+import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, PLANERA, RADET_I_FOLJD, esc, isoVecka, kalendervecka, kapaVidOrd, kalenderveckaUtskriven, lovetLast, sistaInfort, PLANKNAPPAR, skolveckansDagar, stor, taBortFragan, utanFogar, veckonyckel } from '../lib/standard/index.js';
+import { APPENS_PLANER, BESKEDETS_NYCKEL, ersattaPlaner, filenErsatterNyare, filensFraga, horTill, lagringenArNyare, lasPlaner, LISTANS_KNAPPAR, laggTillbaka, NYARE_SEDAN, NYARE_VERSION, oppnaPaSinSida, planfilen, somLagrad, taBortPlanen, UTAN_SIDA, planensInnehall, planenUrFaltet, PLANEN_SOM_FIL, STATUSNAMN, type Samling, type SparadPlan, type Status } from './insatser-lagring.ts';
+import { laddaNer } from './skattning.ts';
 import { iAppen, vagenUt, webblasaren, webblasarensBesked } from './webblasaren.ts';
 
 /**
@@ -50,15 +51,99 @@ export async function oppnaPlanenUrFaltet(e: Event, o: { samling: Samling; metod
   o.fore?.();
   if (har) o.forbered(p);
   const finns = har ? o.finns(p) : lasPlaner().planer.find((x) => x.id === p.id);
-  const oppna = () => {
-    if (har ? o.oppna(p, last.varningar, finns) : oppnaPaSinSida(p, last.varningar)) return;
-    if (lagringenArNyare()) o.visaBesked(NYARE_VERSION, { text: 'Ladda om sidan', gor: () => location.reload(), kvar: true });
+  // Samma plan som är sparad här med samma innehåll skrivs inte, och sidan står kvar där läraren är och säger det, som appen
+  // (Fable 2026-12-03, slutrundan P3: sidan sa att planen var öppnad och visade en annan vecka). En plan ur en länk som inte är
+  // sparad sparas ur filen som förut.
+  const sparad = lasPlaner().planer.find((x) => x.id === p.id);
+  if (har && finns && sparad && [finns, sparad].every((x) => planensInnehall(x) === planensInnehall(p))) { o.visaBesked(PLANEN_SOM_FIL.oforandrad); return; }
+  const oppna = async () => {
+    const r = har ? o.oppna(p, last.varningar, finns) : await oppnaPaSinSida(p, last.varningar);
+    if (r === 'utan sida') { o.visaBesked(`${UTAN_SIDA} ${LISTANS_KNAPPAR.laddaNer}, under Dina insatser.`); return; }
+    if (r) return;
+    if (lagringenArNyare()) o.visaBesked(`${PLANEN_SOM_FIL.inteOppnad} ${NYARE_VERSION}`, { text: 'Ladda om sidan', gor: () => location.reload(), kvar: true });
     else o.visaBesked(PLANEN_SOM_FIL.gickInte);
   };
-  if (finns && filenErsatterNyare(finns, p)) fragaForst(vid, filensFraga(finns, p), PLANEN_SOM_FIL.ersatt, oppna);
-  else oppna();
+  if (finns && filenErsatterNyare(finns, p)) fragaForst(vid, filensFraga(finns, p), PLANEN_SOM_FIL.ersatt, () => void oppna());
+  else await oppna();
 }
 
+/**
+ * Ladda ner planen, en väg för båda lagren (Fable 2026-12-03, slutrundan: stegen stod likadant i båda lagren). En nyare version
+ * har sparat planerna: sidan säger det och laddar inget, så att filen får allt efter omladdningen (K-851, Codex A2). Annars får
+ * planen dagens kopia och sparas med flikens minne, så att filen får det en annan flik har sparat sedan (Codex A4), och filen har
+ * tiden då innehållet senast ändrades och inte nedladdningens (somLagrad; Fable, slutrundan P1). Sidan ger sitt eget: beskedet om
+ * den nyare versionen, hur planen sparas och läses, filens namn, och det som ritas och sägs efter.
+ */
+export function laddaNerPlanen(aktiv: { kopia?: string }, idag: string, o: { nyare: (text: string) => void; spara: () => void; sparad: () => SparadPlan; filnamn: string; klar: () => void }) {
+  if (lagringenArNyare()) { o.nyare(NYARE_VERSION); return; }
+  aktiv.kopia = idag;
+  o.spara();
+  laddaNer(new Blob([planfilen(somLagrad(o.sparad()), PLANERA.version)], { type: 'application/json' }), o.filnamn);
+  o.klar();
+}
+
+/**
+ * Ta bort planen, en väg för båda lagren: frågan före, med det som är infört, den senaste nedladdningen och om planen är ändrad
+ * efter den (taBortFragan; Fable 2026-12-03, slutrundan P3), och beskedet med Ångra, som står kvar tills läraren stänger det
+ * (samma runda: det försvann efter åtta sekunder). Ångra lägger aldrig en äldre plan över en nyare med samma id, som en annan
+ * flik har öppnat ur en fil sedan (laggTillbaka; K-851, Codex A5). Sidan ger sitt eget: det som görs före, planen som den är
+ * på sidan, hur sidan ritas efter, och vad den säger när det inte gick.
+ */
+export function taBortMedAngra(knapp: HTMLElement, o: { plan: { id: string; kopia?: string }; medInfort: boolean; visaBesked: ReturnType<typeof beskedet>; fore?: () => void; sparad: () => SparadPlan; fel: () => void; borttagen: () => void; tillbaka: (p: SparadPlan) => void; angraFel: () => void }) {
+  fragaForst(knapp, taBortFragan(o.medInfort, o.plan.kopia, lasPlaner().planer.find((x) => x.id === o.plan.id)?.andrad), 'Ta bort planen', () => {
+    o.fore?.();
+    const borttagen = lasPlaner().planer.find((x) => x.id === o.plan.id) ?? o.sparad();
+    if (!taBortPlanen(o.plan.id)) { o.fel(); return; }
+    o.borttagen();
+    o.visaBesked(PLANEN_SOM_FIL.borttagen, { text: 'Ångra', kvar: true, gor: () => {
+      const r = laggTillbaka(borttagen);
+      if (!r) { o.angraFel(); return; }
+      o.tillbaka(r === 'nyare' ? lasPlaner().planer.find((x) => x.id === borttagen.id) ?? borttagen : borttagen);
+      o.visaBesked(r === 'nyare' ? NYARE_SEDAN : PLANEN_SOM_FIL.tillbaka);
+    } });
+  });
+}
+
+/**
+ * Beskedet som en annan sida eller filerna lämnade, med Ångra när filerna bytte ut planer här, en rot för båda lagren
+ * (lamnatBesked och ersattaPlaner; Fable 2026-12-03, slutrundan P2). Ångra lägger tillbaka planerna och läser om sidan.
+ */
+export function lamnatMedAngra(lamnat: string, nyckel: string, visaBesked: ReturnType<typeof beskedet>) {
+  const ersatta = ersattaPlaner(nyckel);
+  if (lamnat) visaBesked(lamnat, ersatta.planer.length ? { text: 'Ångra', kvar: true, gor: () => { if (!ersatta.angra()) visaBesked(PLANEN_SOM_FIL.gickInte); } } : undefined);
+}
+
+/** Beskedet när en inklistrad text var längre än fältet rymmer och kapades. */
+export const kapadText = (max: number) => `Fältet rymmer ${max} tecken, så texten slutar med tre punkter. Det som inte kom med finns kvar där du kopierade det.`;
+
+/**
+ * Det som klistras in i ett fält, en rot för båda lagren (Fable 2026-12-03, slutrundan: Planera insatsen hade ett eget handtag och
+ * Lär dig metoden inget). Rader blir mellanslag i ett fält på en rad, där webbläsaren annars skriver ihop dem, "igång.Rad två". En
+ * text som är längre än fältets gräns kapas vid ett ord, med tre punkter sist (kapaVidOrd), i stället för mitt i ett ord där
+ * webbläsaren kapar den (K-543; buggjakten 2026-10-25: "Mycket lång anl." i sammanställningen), och beskedet säger gränsen. Det
+ * som ryms är fältets gräns utan texten före och efter markeringen, som står kvar (Codex 2026-10-25: texten efter markören
+ * försvann). En lista med ett namn per rad, som elevlistan, får webbläsarens inklistring.
+ */
+export function inklistringen(o: { visaBesked: (text: string) => void; utom?: HTMLElement[] }) {
+  document.addEventListener('paste', (e) => {
+    const f = e.target;
+    if (!(f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) || o.utom?.includes(f)) return;
+    if (f instanceof HTMLInputElement && f.type !== 'text') return;
+    const inklistrat = e.clipboardData?.getData('text/plain') ?? '';
+    const a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a;
+    const rum = f.maxLength > 0 ? f.maxLength - (f.value.length - (b - a)) : Infinity;
+    const rader = f instanceof HTMLInputElement && /[\r\n]/.test(inklistrat);
+    if (!rader && inklistrat.length <= rum) return;
+    e.preventDefault();
+    const text = rader ? inklistrat.replace(/\s*[\r\n]+\s*/g, ' ').trim() : inklistrat;
+    const kapad = text.length > rum;
+    const del = !kapad ? text : rum >= 2 ? kapaVidOrd(text.replace(/\s+/g, ' '), rum) : '';
+    f.value = f.value.slice(0, a) + del + f.value.slice(b);
+    f.setSelectionRange(a + del.length, a + del.length);
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+    if (kapad) o.visaBesked(kapadText(f.maxLength));
+  });
+}
 /** Statistikens namn för ett tryck, en rot för båda lagren och samlingarna (granskningen rot-3, fynd 14): samlingens led, metoden och vad, och titeln med metodens namn. Svaret ger attributen. */
 export const goatFor = (led: string, metod: string, titel: string) => (vad: string, text: string) => `data-goatcounter-click="${esc(led)}:${esc(metod)}:${vad}" data-goatcounter-title="${esc(titel)}: ${esc(text)}"`;
 /** Ett element i sidan ur sitt id. */
@@ -156,7 +241,11 @@ export function webblasarensTryck(ruta: HTMLElement, o: Pick<Webblasarensrad, 'f
   });
 }
 
-/** En knapp i beskedet: Ångra, eller ett svar när beskedet är en fråga. */
+/**
+ * En knapp i beskedet: Ångra, eller ett svar när beskedet är en fråga. Med kvar står beskedet tills läraren trycker någon annanstans
+ * eller stänger det, som Ångra efter Ta bort planen (Fable 2026-12-03, slutrundan: Ångra gick bort efter en stund, och flaggan
+ * som skulle hålla kvar det lästes inte).
+ */
 export type BeskedetsKnapp = { text: string; gor: () => void; kvar?: boolean };
 /**
  * Beskedet längst ned på skärmen, där läraren ser det (granskningarna 2026-10-24: beskedet överst syntes inte från knapparna
@@ -199,7 +288,7 @@ export function beskedet(id: string) {
     t.innerHTML = `<p>${esc(text)}</p>${knappar.map((k, i) => `<button type="button" class="pl-toast-knapp" data-toast-gor="${i}">${esc(k.text)}</button>`).join('')}<button type="button" class="pl-toast-stang" data-toast-stang aria-label="Stäng beskedet">×</button>`;
     t.hidden = false;
     vid = performance.now();
-    tid = window.setTimeout(gom, knappar.length ? 30000 : 8000);
+    tid = knappar.some((k) => k.kvar) ? 0 : window.setTimeout(gom, knappar.length ? 30000 : 8000);
     friSnart(true);
   };
   for (const h of ['scroll', 'resize']) window.addEventListener(h, () => { if (!ruta().hidden) friSnart(); }, { passive: true });

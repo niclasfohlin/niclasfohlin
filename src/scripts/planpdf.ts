@@ -56,7 +56,19 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   let y = A4[1] - KANT;
   const sidor: PDFPage[] = [sida];
   const ny = () => { sida = doc.addPage(A4); sidor.push(sida); y = A4[1] - KANT; };
-  const plats = (h: number) => { if (y - h < KANT + 30) ny(); };
+  // Rubrikerna som väntar på det som följer dem: nästa plats räknar rubrikerna och det som följer ihop och ritar rubrikerna där
+  // det börjar, så att en rubrik aldrig står ensam sist på en sida (Fable 2026-12-03, slutrundan P3: Kommentarerna stod ensam
+  // sist på sida 1, eftersom rubriken räknade 30 punkter för sig och tog 32,2). Överst på en sida bryts ingen sida, eftersom en
+  // ny sida inte rymmer mer.
+  let vantande: { s: string; behov: number }[] = [];
+  const RUBRIKEN = { storlek: 13, fet: true, luft: 4 };
+  const plats = (h: number) => {
+    const r = vantande;
+    vantande = [];
+    const behov = r.length ? Math.max(h, ...r.map((x) => Math.min(x.behov, SIDANS_HOJD))) + r.reduce((sum, x) => sum + 10 + textHojd(x.s, RUBRIKEN), 0) : h;
+    if (y - behov < KANT + 30 && y < A4[1] - KANT) ny();
+    for (const x of r) { y -= 10; text(x.s, RUBRIKEN); }
+  };
   // Det som följer på h punkter står på sidan där det börjar, när det ryms på en sida (K-851, K-652 d4).
   const halla = (h: number) => plats(Math.min(h, SIDANS_HOJD));
   // Raderna i en text som ryms inom bredden, en rot för texten, tabellernas celler och sidfoten. Ett ord som ensamt är
@@ -80,7 +92,10 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
     const rader: string[] = [];
     for (const stycke of ren(s).replace(/\r/g, '').split('\n')) {
       let rad = '';
-      for (const ord of stycke.split(' ')) {
+      // Veckan och passet hålls ihop med sitt nummer, som på sajten (hallIhop i src/lib/ejbryt.ts): "(v. 48)" och "vecka 4" bryts inte
+      // före talet (Opus 2026-12-03: rubriken "Avstämning mitt i insatsen, vecka 4 (v. 48)" bröts mitt i "(v. 48)").
+      const orden = stycke.split(' ').reduce<string[]>((acc, o) => { if (acc.length && /^\d/.test(o) && /(^|\()(v\.|vecka|Vecka|pass|Pass)$/.test(acc[acc.length - 1])) acc[acc.length - 1] += ` ${o}`; else acc.push(o); return acc; }, []);
+      for (const ord of orden) {
         const bitar = delat(ord);
         const prov = rad ? `${rad} ${bitar[0]}` : bitar[0];
         if (bred(prov) && rad) { rader.push(rad); rad = bitar[0]; } else rad = prov;
@@ -107,7 +122,7 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
     return brytt(s, o.fet ? fet : font, storlek, o.bredd ?? A4[0] - KANT - x).length * storlek * 1.4 + (o.luft ?? 0);
   };
   // En rubrik står aldrig ensam sist på en sida: den får plats med det som följer, behov punkter.
-  const rubrik = (s: string, behov = 40) => { plats(Math.min(behov, SIDANS_HOJD) + 30); y -= 10; text(s, { storlek: 13, fet: true, luft: 4 }); };
+  const rubrik = (s: string, behov = 40) => { vantande.push({ s, behov }); };
   // Tabellens höjd, med samma radbrytning som tabellen ritar, så att en rubrik och dess tabell står på samma sida: varje rad med
   // luften över och under, utan luften under den sista, som får stå i sidans kant.
   const tabellensHojd = (rader: { etikett?: string; text: string }[], o: { etikett?: number } = {}) => {
@@ -179,6 +194,7 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   };
   // Sidfoten står på en rad, eller på två när den är bredare än sidan (gruppens sammanställning 2026-10-28 i telefonen).
   const avsluta = async (fot: string) => {
+    if (vantande.length) plats(0);
     sidor.forEach((s, i) => brytt(`${fot} · sida ${i + 1} av ${sidor.length}`, font, 8, A4[0] - 2 * KANT).forEach((r, j, alla) => s.drawText(r, { x: KANT, y: 28 + (alla.length - 1 - j) * 10, size: 8, font, color: farg.svag })));
     return doc.save();
   };

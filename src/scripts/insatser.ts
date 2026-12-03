@@ -8,7 +8,7 @@
 // orden, och Stödundervisning visar aldrig Metoders planer eller tvärtom. Appens sida, /app, visar båda listorna med samma kod
 // (K-644, src/components/Insatslista.astro).
 import { esc, infort, liten, PLANERA, taBortFragan } from '../lib/standard/index.js';
-import { allaPlanerna, APPENS_PLANER, OLASBARA_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, statusAv, vidNyttDygn, vidAndradePlaner, metodensPlaner, lamnatBesked, laggTillbaka, taBortPlanen, LISTANS_KNAPPAR, PLANEN_SOM_FIL, type Samling, type SparadPlan } from './insatser-lagring';
+import { allaPlanerna, lagringenArNyare, NYARE_VERSION, ersattaPlaner, UTAN_SIDA, APPENS_PLANER, OLASBARA_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, planernasNamn, statusAv, vidNyttDygn, vidAndradePlaner, metodensPlaner, lamnatBesked, laggTillbaka, taBortPlanen, LISTANS_KNAPPAR, PLANEN_SOM_FIL, type Samling, type SparadPlan } from './insatser-lagring';
 import { iAppen } from './webblasaren';
 import { fragaForst, goatFor, lagetsMarke } from './byggstenar';
 import { APPEN } from '../lib/appen';
@@ -43,8 +43,8 @@ function ritaDin() {
   // Varje plan står med läge, namn och en länk till sin vecka, ur samma rötter som raden i listan (lageAv, marke, planensAdress), så
   // att raden aldrig säger fler grupper än den visar (K-536: "2 grupper" men bara planen som pågår). Gruppens namn står efter den
   // som läraren skrev det (buggjakten 2026-10-24).
-  const namnen = skiljNamnen(egna.map(planensNamn));
-  const rad = (p: SparadPlan, i: number) => { const lage = lageAv(p, idag); return `<div class="pl-din-plan"><p>${marke(p)}${esc(`${namnen[i]}: ${liten(lage.text)}`)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goat}>${ord.enLank}</a></div>`; };
+  const namnen = planernasNamn(egna);
+  const rad = (p: SparadPlan) => { const lage = lageAv(p, idag); return `<div class="pl-din-plan"><p>${marke(p)}${esc(`${namnen.get(p.id) ?? planensNamn(p)}: ${liten(lage.text)}`)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goat}>${ord.enLank}</a></div>`; };
   if (egna.length > 1) din.innerHTML = `<p class="pl-din-etikett pl-din-rubrik">${esc(ord.dina(egna.length))}</p>${egna.map(rad).join('')}`;
   else {
     const p = egna[0], lage = lageAv(p, idag);
@@ -66,7 +66,6 @@ const knappblocken = [...listorna, ...document.querySelectorAll<HTMLElement>('[d
 // leder då ingenstans utan säger det, med Ta bort planen (planfilerna inför 1.0: raden ledde till Sidan finns inte, och gick
 // varken att ta bort eller öppna). Planen följer med i Ladda ner planer som de andra.
 const harSida = (lista: HTMLElement, p: SparadPlan) => { const kanda = (lista.dataset.metoder ?? '').split(' ').filter(Boolean); return !kanda.length || kanda.includes(p.metod); };
-const UTAN_SIDA = 'Metoden har ingen sida med planen här längre, så planen går inte att öppna. Den följer med i';
 // Båda står före första ritningen, som de andra värdena listan läser.
 // Planer som läraren har tagit bort ur listan under besöket, som en plan vars metod inte har någon sida längre: raden står kvar
 // med Ångra, så att inget tas bort utan en väg tillbaka.
@@ -109,7 +108,19 @@ function knapparna(block: HTMLElement) {
   const nyckel = 'pl-alla-besked:alla';
   const besked = block.querySelector<HTMLElement>('[data-alla-besked]');
   const b = besked ? lamnatBesked(nyckel) : '';
-  if (b && besked) { besked.textContent = b; besked.hidden = false; }
+  // Planerna som filerna bytte ut går att lägga tillbaka med Ångra efter beskedet (ersattaPlaner; Fable, slutrundan P2).
+  const ersatta = besked ? ersattaPlaner(nyckel) : null;
+  // En nyare version har sparat planerna: appen säger det direkt, före en fil (Fable 2026-12-03, slutrundan P3).
+  if (!b && besked && lagringenArNyare()) { besked.textContent = NYARE_VERSION; besked.hidden = false; }
+  if (b && besked) {
+    besked.textContent = b; besked.hidden = false;
+    if (ersatta?.planer.length) {
+      const angra = document.createElement('button');
+      angra.type = 'button'; angra.className = 'pl-textknapp'; angra.textContent = 'Ångra';
+      angra.addEventListener('click', () => { if (!ersatta.angra()) besked.textContent = PLANEN_SOM_FIL.gickInte; });
+      besked.append(' ', angra);
+    }
+  }
   block.querySelector('[data-alla-oppna]')?.addEventListener('change', (e) => { const filer = valdaFiler(e); if (filer.length) void oppnaPlanerna(filer, nyckel, samling, (text) => { if (besked) { besked.textContent = text; besked.hidden = false; } }); });
   ner.addEventListener('click', () => {
     const fil = allaPlanerna(PLANERA.version, idag, samling);
@@ -134,7 +145,7 @@ function vidTryckIListan(e: Event) {
   }
   const p = lasPlaner().planer.find((x) => x.id === knapp.dataset.taBort);
   if (!p) return;
-  fragaForst(knapp, taBortFragan(infort(p.foljd ?? {}, { veckor: [] }).nagot, p.kopia), 'Ta bort planen', () => { if (taBortPlanen(p.id)) borttagna.set(p.id, p); ritaAllt(); });
+  fragaForst(knapp, taBortFragan(infort(p.foljd ?? {}, { veckor: [] }).nagot, p.kopia, p.andrad), 'Ta bort planen', () => { if (taBortPlanen(p.id)) borttagna.set(p.id, p); ritaAllt(); });
 }
 function ritaListan(lista: HTMLElement) {
   const samling = samlingAv(lista);
@@ -175,12 +186,9 @@ function ritaListan(lista: HTMLElement) {
     return `<li ${farg}><a href="${esc(planensAdress(p, lage.vecka))}" data-goatcounter-click="insatser:${var_}" data-goatcounter-title="${esc(var_ === 'app' ? `Appen ${APPEN.namn}: en plan under ${listansOrd.listan}` : listansOrd.lista)}">${vem}<span class="pl-om">${marke(p)}${esc(om)}</span><span class="pl-pil" aria-hidden="true">${samlingen(p) === 'metoder' ? 'Planen ›' : statusAv(p, idag) === 'avslutad' || nastaPassAv(p, idag) === INGET_PASS ? 'Efter ›' : 'Veckan ›'}</span></a></li>`;
   };
   const ordnade = [...planer].sort(iTurOrdning(idag));
-  // Två planer med samma namn för samma metod skiljs åt med ett nummer.
+  // Två planer med samma namn för samma metod skiljs åt med ett nummer, ur roten planernasNamn.
   const namnen = new Map<string, string>();
-  for (const m of new Set(ordnade.map((p) => p.metod))) {
-    const egna = ordnade.filter((p) => p.metod === m);
-    skiljNamnen(egna.map(planensNamn)).forEach((n, i) => namnen.set(egna[i].id, n));
-  }
+  for (const m of new Set(ordnade.map((p) => p.metod))) for (const [id, n] of planernasNamn(ordnade.filter((p) => p.metod === m))) namnen.set(id, n);
   // Pågående och kommande står öppna, i tur och ordning; de avslutade fälls ihop sist, så att listan håller också med
   // tjugo insatser och fler (Niclas 2026-10-25: "att avslutade läggs under en lista som kan tryckas ut").
   const pagar = samling === 'metoder' ? ordnade : ordnade.filter((p) => statusAv(p, idag) !== 'avslutad');

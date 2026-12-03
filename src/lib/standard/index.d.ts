@@ -316,7 +316,7 @@ export declare function kortetsMalFel(d: { mal?: { overgripande?: string } }, te
 export declare const filnamnet: (slag: 'sammanstallning' | 'plan' | 'kalender' | 'planer', o: { vem?: string; grupp?: boolean; metod?: string; datum: string; samling?: 'stodundervisning' | 'metoder' | 'alla' }) => string;
 /** Knapparnas namn för att spara planen, ladda ner den och öppna en nedladdad plan. */
 export declare const PLANKNAPPAR: Readonly<{ spara: string; laddaNer: string; oppna: string }>;
-export declare const taBortFragan: (medInfort: boolean, kopia?: string) => string;
+export declare const taBortFragan: (medInfort: boolean, kopia?: string, andrad?: string) => string;
 /** Raden under knapparna som öppnar planer. */
 export declare const PLANFILERNAS_SLAG: string;
 /** En regel på linjen i metodens skattning av gruppen (tolkaRegel). */
@@ -787,6 +787,7 @@ export declare const riktning: (e: SammanstallningElev) => 'upp' | 'samma' | 'ne
 export declare const UTAN_VALD_LEKTION: string;
 /** Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". */
 export declare const riktningText: (e: SammanstallningElev) => string;
+export declare const riktningarna: (e: SammanstallningElev) => { r: 'upp' | 'samma' | 'ned' | null; text: string }[];
 export declare const BESLUT: Readonly<Record<'fortsatt' | 'justera' | 'avsluta' | 'forlang' | 'byt', string>>;
 /** Uppföljningens tillfällen med datum, med nyckeln för elevernas resultat: radens nummer och tillfällets datum, "2-2026-12-14". */
 export declare const uppfoljningensTillfallen: (plan: Plan) => { nyckel: string; rad: number; datum: string; vecka: number | null }[];

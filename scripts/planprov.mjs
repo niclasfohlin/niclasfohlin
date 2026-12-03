@@ -1502,7 +1502,7 @@ if (tsMp) {
     // Lär dig metoden 2026-12-02 (P2): beskedet efter Spara förslaget gör inte filen valfri.
     ska('beskedet efter Spara förslaget säger att filen skyddar planen', ldEtikett.includes("'Planen är sparad i den här webbläsaren. Ladda ner den som fil, så finns den kvar.'") && !/som fil ibland/.test(ldEtikett));
     // K-845: rubriken över stödet vid skattningen säger vad som står under den.
-    ska('K-845: Stöd när du skattar', ldEtikett.includes('<summary>Stöd när du skattar</summary>') && !ldEtikett.includes('>Det du tänker med<'));
+    ska('K-845: Stöd när du skattar', ldEtikett.includes('<summary>Stöd när du skattar<span class="visually-hidden">: ${esc(sk.namn)}</span></summary>') && !ldEtikett.includes('>Det du tänker med<'));
     ska('K-766: Dina klasser, med undervisningsgruppen i hjälpen', ldEtikett.includes('<h4 id="ld-klasser-rubrik">Dina klasser</h4>') && !ldEtikett.includes('Dina klasser och grupper') && ldEtikett.includes('Skriv klassens eller undervisningsgruppens namn'));
     // K-694: i en metod där läraren läser delarna under vecka 1, som Formativ bedömning, står Läs in dig också i stegets första
     // vecka, ur samma byggsten som under Före. Prövat åt andra hållet.
@@ -2905,6 +2905,40 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const tm = sidor(await m.avsluta('fot'));
     ska('pdf:en: en tabell som ryms på en sida står hel med sin rubrik, och skalan står med tabellen', !!t && !t[0].includes('Besluten') && ['Besluten', 'Raden A', 'Raden C'].every((x) => t[1].includes(x)) && !!tm && !tm[0].includes('Ali') && ['Ali', 'Fia', 'Skalan under tabellen'].every((x) => tm[1].includes(x)), [t?.[1]?.slice(0, 120), tm?.[1]?.slice(0, 160)]);
   }
+  // Fable 2026-12-03, slutrundan P3: rubriken Kommentarerna stod ensam sist på sida 1 i Lär dig metodens pdf. Rubriken räknade 30
+  // punkter för sig och tog 32,2, så att det fanns ett glapp där rubriken rymdes men inte blocket under. Nu väntar rubriken på det
+  // som följer (plats i dokument). Provet flyttar blocket en kvarts punkt i taget genom glappet, med en och två rubriker, ett block
+  // som är högre än en sida och en rubrik sist. Prövat åt andra hållet: den gamla koden ger 49 fel.
+  {
+    const allaSidor = (bytes) => {
+      const fil = join(tmpdir(), `planprov-${process.pid}-${Math.random().toString(36).slice(2)}.pdf`);
+      writeFileSync(fil, bytes);
+      try { return execFileSync('pdftotext', ['-enc', 'UTF-8', fil, '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\f').slice(0, -1).map((x) => x.replace(/\s+/g, ' ').trim()); } catch { return null; } finally { rmSync(fil, { force: true }); }
+    };
+    const ensam = [];
+    let antal = 0;
+    const prova = async (namn, fyllnad, luft, rubriker, blocket) => {
+      const d = await pdf.dokument('prov');
+      for (let i = 0; i < fyllnad; i++) d.text(`Fyllnad ${i}`);
+      if (luft !== null) d.text('Glapp', { luft });
+      const rader = Array.from({ length: blocket }, (_, i) => `Blockets rad ${i}`), h = rader.reduce((sum, r) => sum + d.textHojd(r), 0);
+      rubriker.forEach((r) => d.rubrik(r, h));
+      d.halla(h);
+      rader.forEach((r) => d.text(r));
+      const t = allaSidor(await d.avsluta('fot'));
+      antal++;
+      const sida = t?.findIndex((x) => x.includes(rubriker[0])) ?? -1;
+      if (sida < 0 || !t[sida].includes('Blockets rad 0') || !rubriker.every((r) => t[sida].includes(r))) ensam.push(`${namn}: rubriken ensam`);
+      if (t?.some((x) => !/Fyllnad|Rubriken|Blockets/.test(x))) ensam.push(`${namn}: en tom sida`);
+    };
+    for (let luft = 55; luft <= 75; luft += 0.5) for (const rubriker of [['Rubriken'], ['Rubriken', 'Underrubriken']]) await prova(`luft ${luft}, ${rubriker.length} rubriker`, 38, luft, rubriker, 3);
+    for (const fyllnad of [0, 20, 45]) await prova(`högt block efter ${fyllnad} rader`, fyllnad, null, ['Rubriken'], 70);
+    const sist = await pdf.dokument('prov');
+    sist.text('Början');
+    sist.rubrik('Sista rubriken');
+    const sistText = allaSidor(await sist.avsluta('fot'));
+    ska('pdf:en: en rubrik står aldrig ensam sist på en sida, ingen sida är tom och en rubrik sist ritas', antal === 85 && !ensam.length && !!sistText?.join(' ').includes('Sista rubriken'), [antal, ensam.slice(0, 6)]);
+  }
   if (grupp !== null && elev !== null) {
     ska('gruppens pdf: perioden, passens rad, riktningen och närvaron som på sidan', grupp.includes(s.datumspann(p.forstaPass, p.sistaPass)) && grupp.includes(s.passensRad(sm)) && grupp.includes(`${s.riktningText(sm.elever[0])}.`) && grupp.includes(s.narvaronKort(sm.elever[0], sm).replace(/^med i /, '')), grupp.slice(0, 600));
     // Innehållet i insatsen (Niclas 2026-10-28): ingressen och raderna ur texten till åtgärdsprogrammet, en rot för båda.
@@ -3051,8 +3085,31 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     // inte nästa pass på tisdagen, också innan planen har öppnats.
     const vFlytt = { ...v6, flytta: { '2026-11-02': '2026-11-03' } };
     const ny = sparadMed(vFlytt, { gjorda: ['2026-11-02'] });
-    const gammalKopia = { ...ny, schema: { ...ny.schema, pass: ny.schema.pass.map((r) => r.slice(0, 4)) } };
+    const { slut: _slut, ...utanSlut } = ny.schema;
+    const gammalKopia = { ...ny, schema: { ...utanSlut, pass: ny.schema.pass.map((r) => r.slice(0, 4)) } };
     ska('Codex C5: listorna läser dagen före en flytt ur planens val i en kopia från före 1.0', lager.nastaPassAv(ny, '2026-11-03') === '2026-11-04' && lager.nastaPassAv(gammalKopia, '2026-11-03') === '2026-11-04' && lager.kopiansPass(gammalKopia).find((x) => x.datum === '2026-11-03')?.flyttatFran === '2026-11-02', [lager.nastaPassAv(gammalKopia, '2026-11-03'), lager.kopiansPass(gammalKopia)[0]]);
+    // Codex D1: måndagens pass flyttat till tisdagen, och sedan passdagarna bytta till tisdag, onsdag och fredag före starten. Flytten
+    // står kvar i valen, men tisdagens pass är ett vanligt pass och bockas under tisdagen. En kopia från 1.0 läser inte flytten.
+    const vByt = { ...v6, dagar: [2, 3, 5], flytta: { '2026-11-02': '2026-11-03' } };
+    const bytt = sparadMed(vByt, { gjorda: ['2026-11-03'] });
+    ska('Codex D1: ett vanligt pass på dagen som en gammal flytt pekar på är inte flyttat i kopian, och bockat är det inte nästa pass', !s.planera(tsMp, vByt).pass.some((p) => p.flyttatFran) && lager.nastaPassAv(bytt, '2026-11-03') === '2026-11-04' && !lager.kopiansPass(bytt).some((x) => x.flyttatFran), [lager.nastaPassAv(bytt, '2026-11-03'), lager.kopiansPass(bytt).slice(0, 2)]);
+    // Haiku 2026-12-03 i Formativ bedömning: Läs in dig säger läsvägens vecka med kalenderveckan, som checklistan, ur samma rot.
+    ska('Nu-raden i Lär dig slutar med stegets eget tecken när namnet är en fråga', ldKod.includes('`Nu: ${mening(liten(stegetsLage({') && s.mening('steg 1 av 5, Snabbt här och nu: För vem?') === 'steg 1 av 5, Snabbt här och nu: För vem?');
+    ska('Läs in dig säger veckan med kalenderveckan som checklistan', /veckornaMedDatum\(`Läs de här delarna av metoden \$\{data\.lasvag\.nar\}/.test(ldKod) && s.veckornaMedDatum('Läs de här delarna av metoden under vecka 1, omkring 35 minuter.', s.planera(tsMp, v6)).includes('vecka 1 (v. '));
+    // Opus 2026-12-03 (slutrundan, gamla planer): numret som skiljer planer med samma namn följer planen och inte listans ordning,
+    // en tom lagring är ingen lagring som inte går att läsa, Lär dig metoden läser om sidan när adressen pekar på en annan plan,
+    // passen som avslutet stryker i en vecka som står kvar har ett märke i Hela planen, och pdf:en bryter inte "(v. 48)".
+    const tidig = { ...sparadMed(v6, {}), id: 'bbb111' }, sen = { ...sparadMed({ ...v6, start: '2026-11-16' }, {}), id: 'aaa111' };
+    const namnAB = lager.planernasNamn([sen, tidig]), namnBA = lager.planernasNamn([tidig, sen]);
+    ska('Opus slutrundan: planer med samma namn har samma nummer i vilken ordning de än kommer', namnAB.get('bbb111') === 'Läsgruppen' && namnAB.get('aaa111') === 'Läsgruppen · 2' && JSON.stringify([...namnAB].sort()) === JSON.stringify([...namnBA].sort()) && !readFileSync(join(rot, 'src/scripts/insatser.ts'), 'utf8').includes('skiljNamnen(') && !sidKod.includes('skiljNamnen('), [...namnAB]);
+    minnet(); localStorage.setItem('insatser', '{}');
+    const tomLagring = lager.lasPlaner();
+    minnet(); localStorage.setItem('insatser', '{"v":7,"annat":1}');
+    const annanLagring = lager.lasPlaner();
+    minnet();
+    const pdfKod = readFileSync(join(rot, 'src/scripts/planpdf.ts'), 'utf8');
+    ska('Opus slutrundan: en tom lagring säger inte att det sparade inte går att läsa, och en lagring utan planer gör det', tomLagring.ok && !tomLagring.olasbar && !tomLagring.planer.length && annanLagring.olasbar, [tomLagring, annanLagring]);
+    ska('Opus slutrundan: Lär dig läser om sidan vid en annan plan i adressen, Hela planen märker passen som avslutet stryker i veckan, och pdf:en håller ihop veckan med talet', ldKod.includes("addEventListener('hashchange', () => { const p = new URLSearchParams(location.hash.slice(1)).get('p'); if (p && p !== aktiv.id) location.reload(); });") && sidKod.includes("(plan.struket?.pass ?? []).filter((p) => p.vecka === v.nr).map((p) => p.nr)") && pdfKod.includes('(v\\.|vecka|Vecka|pass|Pass)$/.test(acc[acc.length - 1])'));
     // C6: filer utan något nytt laddar inte om sidan, så att det som inte är sparat står kvar, och beskedet visas på sidan.
     const Q = sparadMed(v6, {});
     lager.skrivPlaner([Q]);
@@ -3192,8 +3249,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('1.0, rot nr 5: infort säger om något står i planen, om sammanställningen har något att visa och om något alls är infört', JSON.stringify(led) === JSON.stringify({ tom: '000', bock: '111', mening: '111', ovning: '111', tomtResultat: '000', foreStart: '011', beslutetsMening: '011', valet: '011', elever: '001', lankar: '001', klasser: '001', checklistan: '001', avslutLD: '011' }) && inf(fall.bock).datum.join() === '2026-11-02', led);
     // Sidan räknar inte själv: rådet vid sparfel, påminnelsen, raden om filen, frågan före Ta bort planen, versionens och Börja
     // pås lås och sammanställningen läser roten, i båda lagren.
-    const infortSparr = (a, b) => /const infortNu = \(\) => infort\(aktiv\.foljd, plan\);\nconst harInfort = \(\) => infortNu\(\)\.nagot;\nconst harIPlanen = \(\) => infortNu\(\)\.iPlanen;/.test(a) && /else if \(harInfort\(\)\) visaBesked\('Det gick inte att spara i den här webbläsaren\. Ladda ner planen som fil/.test(a) && /if \(!aktiv\.sparad \|\| !aktiv\.folj \|\| !harInfort\(\)\) return '';/.test(a) && /taBortFragan\(harInfort\(\), aktiv\.kopia\)/.test(a) && /return infortNu\(\)\.datum\.some\(\(d\) => d >= forstaVeckan\);/.test(a) && /aktiv\.folj && \(infortNu\(\)\.visas \|\| s\.slut\)/.test(a)
-      && !/aktiv\.foljd\.gjorda\.length > 0 \|\||Object\.keys\(aktiv\.foljd\.(skattning|resultat)\)\.length > 0/.test(a) && /taBortFragan\(infort\(aktiv\.foljd, plan\)\.nagot, aktiv\.kopia\)/.test(b);
+    const infortSparr = (a, b) => /const infortNu = \(\) => infort\(aktiv\.foljd, plan\);\nconst harInfort = \(\) => infortNu\(\)\.nagot;\nconst harIPlanen = \(\) => infortNu\(\)\.iPlanen;/.test(a) && /else if \(harInfort\(\)\) visaBesked\('Det gick inte att spara i den här webbläsaren\. Ladda ner planen som fil/.test(a) && /if \(!aktiv\.sparad \|\| !aktiv\.folj \|\| !harInfort\(\)\) return '';/.test(a) && /medInfort: harInfort\(\)/.test(a) && /return infortNu\(\)\.datum\.some\(\(d\) => d >= forstaVeckan\);/.test(a) && /aktiv\.folj && \(infortNu\(\)\.visas \|\| s\.slut\)/.test(a)
+      && !/aktiv\.foljd\.gjorda\.length > 0 \|\||Object\.keys\(aktiv\.foljd\.(skattning|resultat)\)\.length > 0/.test(a) && /medInfort: infort\(aktiv\.foljd, plan\)\.nagot,/.test(b);
     // Rotprovet nr 8: insatsens läge ur en rot, ur planen på sidan och ur kopian i listorna, dag för dag och med varje beslut,
     // också när valets slut pekar på ett pass som planen inte har: då har planen inget slut, och listan säger som sidan.
     // Slutet är passets plats (passetsPlats, sammanslagningen med motorn), och ett nummer ur en äldre plan läses som förut.
@@ -3302,6 +3359,15 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       minnet(); lager.skrivPlaner([iWebblasaren]);
       const avSexan = (await lager.lasPlanfilerna([new File([JSON.stringify(sexan)], 'plan.json')])).planer[0]?.plan;
       ska('1.0, Codex fynd 2 (CC2): en fil från den utlagda versionen tar inte bort slutet, passets tid och de tidigare avsluten som bara 1.0 kan spara, och flikens ändring står kvar', oppnadVal?.slut === 'v3d3' && oppnadVal?.passtider?.['2026-11-18']?.[2] === 'v3d3' && oppnad?.foljd?.tidigareAvslut?.[0]?.pass === 'v2d5' && oppnad?.foljd?.foreAvslutet?.beslut === 'forlang' && JSON.stringify(oppnad?.foljd?.gjorda) === JSON.stringify(['2026-11-02', '2026-11-04']) && s.lasVal(annanDator?.val)?.val.slut === undefined && s.lasVal(avSexan?.val)?.val.slut === undefined, { val: oppnadVal, foljd: oppnad?.foljd });
+      // Codex D2: filen ur den äldre versionen kan också vara en plan där läraren har tagit bort avslutet. Det går inte att se i
+      // filen, så beskedet säger att avslutet och tiderna står kvar ur webbläsaren, och det säger inget när inget lades tillbaka.
+      minnet(); lager.skrivPlaner([iWebblasaren]);
+      const femmansBesked = (await lager.lasPlanfilerna([new File([JSON.stringify(femman)], 'plan.json')])).planer[0]?.varningar ?? [];
+      minnet();
+      const utanPlanen = (await lager.lasPlanfilerna([new File([JSON.stringify(femman)], 'plan.json')])).planer[0]?.varningar ?? [];
+      minnet(); lager.skrivPlaner([iWebblasaren]);
+      const sexansBesked = (await lager.lasPlanfilerna([new File([JSON.stringify(sexan)], 'plan.json')])).planer[0]?.varningar ?? [];
+      ska('Codex D2: en fil ur den äldre versionen som får tillbaka avslutet och tiden ur webbläsaren säger det, och en fil som inte får något tillbaka säger inget', femmansBesked.includes(lager.DET_ALDRE_TAPPADE) && !utanPlanen.includes(lager.DET_ALDRE_TAPPADE) && !sexansBesked.includes(lager.DET_ALDRE_TAPPADE) && lager.oppnadUrFilen(femmansBesked).endsWith(lager.DET_ALDRE_TAPPADE), { femmansBesked, utanPlanen, sexansBesked });
       // K-643: zip-filerna ur en rot, för planerna och för de valda metodernas Word-filer, med filens bytes orörda och dagens tid.
       const bytes = Uint8Array.from({ length: 70000 }, (_, i) => (i * 7919) % 256);
       const nu = new Date(2026, 11, 3, 14, 37, 21);
@@ -3339,13 +3405,14 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       const kod = (fil) => readFileSync(join(rot, fil), 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
       const sid = kod('src/scripts/planera.ts'), ld = kod('src/scripts/lardig.ts'), listan = kod('src/scripts/insatser.ts'), app = kod('src/scripts/appdelen.ts'), webb = kod('src/scripts/webblasaren.ts'), stenar = kod('src/scripts/byggstenar.ts');
       const filSparr = (a, b) => [a, b].every((k) => /oppnaPlanenUrFaltet\(e, \{/.test(k) && /oppnadUrFilen\(varningar\)/.test(k) && /PLANEN_SOM_FIL\.(sparaForst|laddaNer|nedladdad|somFore|borttagen|tillbaka)/.test(k) && !/skolans filer|'Ersätt med filen'|'Planen i filen gick inte|'Planen är tillbaka|'Planen är borttagen|som före (kopian|filen)|\[OPPNAD_UR_FILEN,|kodaVal\(valen/.test(k));
-      ska('1.0, rot nr 11: planen som fil har en uppsättning meningar och en väg genom Öppna en nedladdad plan, i båda lagren, med frågan före en äldre fil i en ruta med Avbryt', filSparr(sid, ld) && !filSparr(`${sid}\nvisaBesked('Planen är tillbaka.')`, ld) && !filSparr(sid, ld.replace('oppnadUrFilen(varningar)', "[OPPNAD_UR_FILEN, ...varningar].join(' ')")) && lager.PLANEN_SOM_FIL.laddaNer.includes('lägg filen bland skolans filer') && lager.oppnadUrFilen(['Obs.']) === `${lager.OPPNAD_UR_FILEN} Obs.` && /fragaForst\(vid, filensFraga\(finns, p\), PLANEN_SOM_FIL\.ersatt, oppna\)/.test(stenar));
+      ska('1.0, rot nr 11: planen som fil har en uppsättning meningar och en väg genom Öppna en nedladdad plan, i båda lagren, med frågan före en äldre fil i en ruta med Avbryt', filSparr(sid, ld) && !filSparr(`${sid}\nvisaBesked('Planen är tillbaka.')`, ld) && !filSparr(sid, ld.replace('oppnadUrFilen(varningar)', "[OPPNAD_UR_FILEN, ...varningar].join(' ')")) && lager.PLANEN_SOM_FIL.laddaNer.includes('lägg filen bland skolans filer') && lager.oppnadUrFilen(['Obs.']) === `${lager.OPPNAD_UR_FILEN} Obs.` && /fragaForst\(vid, filensFraga\(finns, p\), PLANEN_SOM_FIL\.ersatt, \(\) => void oppna\(\)\)/.test(stenar));
       // Vägen genom Öppna en nedladdad plan, körd som sidan kör den: en nyare fil öppnas direkt, en äldre fil frågar först och
       // öppnas på Ja, en plan för en annan sida öppnas där, och en plan som inte går att spara säger det.
       {
         minnet();
         const stenarna = foljd(await import('../src/scripts/byggstenar.ts'));
-        const ss = new Map(), sparat = { sessionStorage: globalThis.sessionStorage, location: globalThis.location, document: globalThis.document };
+        const ss = new Map(), sparat = { sessionStorage: globalThis.sessionStorage, location: globalThis.location, document: globalThis.document, fetch: globalThis.fetch };
+        globalThis.fetch = async () => ({ status: 200 });
         globalThis.sessionStorage = { getItem: (k) => ss.get(k) ?? null, setItem: (k, v) => ss.set(k, String(v)), removeItem: (k) => ss.delete(k) };
         globalThis.location = { href: '', reload() {} };
         let klick = null, fragan = '';
@@ -3416,12 +3483,12 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       const listSparr = (k) => /vidAndradePlaner\(ritaAllt\);/.test(k) && /k\.hidden = egna\.length > 0;/.test(k) && /din\.hidden = !egna\.length;/.test(k) && /tomrad\.hidden = !utan;/.test(k) && /if \(utan\) \{\n\s*lista\.querySelector\('ul'\)!\.innerHTML = '';\n\s*if \(fall\) \{ fall\.hidden = true; fall\.innerHTML = ''; \}/.test(k) && /if \(ner\) ner\.hidden = !lasPlaner\(\)\.planer\.length;/.test(k);
       // Det listan läser när den ritas står före första ritningen: en const efter anropet finns inte när skriptet körs (provet i
       // Chrome inför 1.0: listan stannade på harSida, som stod efter ritaAllt).
-      const foreRitningen = (k) => ['const harSida = ', 'const UTAN_SIDA = ', 'const borttagna = ', 'const knappblocken = ', 'const marke = ', 'const FARG'].every((x) => k.includes(x) && k.indexOf(x) < k.indexOf('\nritaAllt();'));
+      const foreRitningen = (k) => ['const harSida = ', 'const borttagna = ', 'const knappblocken = ', 'const marke = ', 'const FARG'].every((x) => k.includes(x) && k.indexOf(x) < k.indexOf('\nritaAllt();'));
       ska('1.0: det listorna läser står före första ritningen', foreRitningen(listan) && !foreRitningen(listan.replace('\nritaAllt();', '').replace('const harSida = ', '\nritaAllt();\nconst harSida = ')));
       ska('1.0, Codex B7: listorna med planerna ritas om när planerna har ändrats i en annan flik eller läraren kommer tillbaka, och en lista som har blivit tom har inga rader kvar', utanAndring === 0 && annanNyckel === 0 && efterBorttagen === 1 && ritat === 2 && listSparr(listan) && !listSparr(listan.replace("lista.querySelector('ul')!.innerHTML = '';", '')) && !listSparr(listan.replace('vidAndradePlaner(ritaAllt);', '')), [utanAndring, annanNyckel, efterBorttagen, ritat]);
       // Planfilerna: en plan vars metod inte har någon sida med planen leder ingenstans och går att ta bort, med Ångra.
       const astro = readFileSync(join(rot, 'src/components/Insatslista.astro'), 'utf8');
-      const utanSida = (k, a) => /data-metoder=\{metoder\.join\(' '\)\}/.test(a) && /filter\(\(m\) => planbar\(m\.data\)\)/.test(a) && /filter\(\(m\) => harLarDig\(m\.data as Um\)\)/.test(a) && /if \(!harSida\(lista, p\)\) return `<li \$\{farg\}><div class="pl-utan-sida">/.test(k) && /data-ta-bort="\$\{esc\(p\.id\)\}">Ta bort planen<\/button>/.test(k) && /fragaForst\(knapp, taBortFragan\(infort\(p\.foljd \?\? \{\}, \{ veckor: \[\] \}\)\.nagot, p\.kopia\), 'Ta bort planen', \(\) => \{ if \(taBortPlanen\(p\.id\)\) borttagna\.set\(p\.id, p\); ritaAllt\(\); \}\);/.test(k) && /if \(p && laggTillbaka\(p\)\) borttagna\.delete\(p\.id\);/.test(k);
+      const utanSida = (k, a) => /data-metoder=\{metoder\.join\(' '\)\}/.test(a) && /filter\(\(m\) => planbar\(m\.data\)\)/.test(a) && /filter\(\(m\) => harLarDig\(m\.data as Um\)\)/.test(a) && /if \(!harSida\(lista, p\)\) return `<li \$\{farg\}><div class="pl-utan-sida">/.test(k) && /data-ta-bort="\$\{esc\(p\.id\)\}">Ta bort planen<\/button>/.test(k) && /fragaForst\(knapp, taBortFragan\(infort\(p\.foljd \?\? \{\}, \{ veckor: \[\] \}\)\.nagot, p\.kopia, p\.andrad\), 'Ta bort planen', \(\) => \{ if \(taBortPlanen\(p\.id\)\) borttagna\.set\(p\.id, p\); ritaAllt\(\); \}\);/.test(k) && /if \(p && laggTillbaka\(p\)\) borttagna\.delete\(p\.id\);/.test(k);
       ska('1.0, planfilerna: en plan vars metod inte har någon sida med planen står utan länk i listan, med Ta bort planen och Ångra', utanSida(listan, astro) && !utanSida(listan.replace('if (!harSida(lista, p)) return', 'if (false) return'), astro) && !utanSida(listan, astro.replace("data-metoder={metoder.join(' ')}", '')));
       // Konsistensen och buggjakten: raden om planen ur länken går bort när en plan har öppnats ur en fil eller en annan plan visas.
       const notisSparr = (k) => /function lankensNotisBort\(\) \{\n\s*if \(!notisOmLanken\) return;\n\s*notisOmLanken = false;/.test(k) && (k.match(/lankensNotisBort\(\);/g) ?? []).length === 2 && (k.match(/notisOmLanken = true;/g) ?? []).length === 2 && /uppdateraAdressen\(\);\n\s*lankensNotisBort\(\);\n\s*rendera\(\);/.test(k);
@@ -3465,7 +3532,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   // sa ändå att planen var öppnad, utan varningarna).
   {
     minnet();
-    const ss = new Map(), spara = { sessionStorage: globalThis.sessionStorage, location: globalThis.location };
+    // Nodes egen fetch sparas och läggs tillbaka, eftersom sidans prov i Chrome nedan når webbläsaren med den.
+    const ss = new Map(), spara = { sessionStorage: globalThis.sessionStorage, location: globalThis.location, fetch: globalThis.fetch };
     globalThis.sessionStorage = { getItem: (k) => ss.get(k) ?? null, setItem: (k, v) => ss.set(k, String(v)), removeItem: (k) => ss.delete(k) };
     globalThis.location = { href: '' };
     try {
@@ -3473,16 +3541,84 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       lager.skrivPlaner([nyare]);
       const fragar = lager.filenErsatterNyare(lager.lasPlaner().planer[0], fil);
       // (byggstenarnas rot frågar med samma regel, oppnaPlanenUrFaltet)
-      const ok = lager.oppnaPaSinSida(fil, [lager.NYARE_VERSION]);
+      // Sidan finns (HEAD svarar 200), så planen sparas och sidan öppnas. Fable 2026-12-03, slutrundan P2: en metod utan sida
+      // ledde till Sidan finns inte. Nu sparas planen, så att den följer med i Ladda ner planer som i appen, och sidan står kvar.
+      globalThis.fetch = async () => ({ status: 200 });
+      const ok = await lager.oppnaPaSinSida(fil, [lager.NYARE_VERSION]);
       ska('rotprovet, R4: en plan för en annan sida frågar först när filen är äldre, sparas sedan som filen, och beskedet har filens varningar', fragar && ok && lager.lasPlaner().planer[0].andrad === fil.andrad && ss.get(lager.BESKEDETS_NYCKEL.stodundervisning) === `${lager.OPPNAD_UR_FILEN} ${lager.NYARE_VERSION}` && globalThis.location.href === lager.planensAdress(fil), [ss.get(lager.BESKEDETS_NYCKEL.stodundervisning), globalThis.location.href]);
+      const fore = JSON.stringify(lager.lasPlaner().planer), adress = globalThis.location.href;
+      ss.clear();
+      globalThis.fetch = async () => ({ status: 404 });
+      const utan = await lager.oppnaPaSinSida({ ...fil, id: 'rot002', metod: 'finns-inte-metoden', andrad: '2026-11-19T10:00:00' }, []);
+      const utanSparad = lager.lasPlaner().planer.some((x) => x.id === 'rot002' && x.metod === 'finns-inte-metoden'), utanAdress = globalThis.location.href, utanBesked = ss.size;
+      globalThis.fetch = async () => { throw new Error('nätet'); };
+      const utanNat = await lager.oppnaPaSinSida({ ...fil, andrad: '2026-11-19T10:00:00' }, []);
+      ska('Fable, slutrundan P2: en plan för en metod utan sida sparas och sidan står kvar utan beskedet för en öppnad plan, och utan nät öppnas planen som förut', utan === 'utan sida' && JSON.parse(fore).length === 1 && utanSparad && utanAdress === adress && utanBesked === 0 && utanNat === true && globalThis.location.href === lager.planensAdress(fil), [utan, utanSparad, utanAdress, utanBesked, utanNat]);
     } finally {
       for (const [k, v] of Object.entries(spara)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
       delete globalThis.localStorage;
     }
     // Planera 1.0 (rotprovet nr 11): hela vägen står i byggstenarnas rot, som båda lagren anropar, med frågan i en ruta med Avbryt.
     const rotKod = readFileSync(join(rot, 'src/scripts/byggstenar.ts'), 'utf8');
-    const sinSidaSparr = (a, b, r) => [a, b].every((k) => /oppnaPlanenUrFaltet\(e, \{/.test(k) && !/sparaPlanerna\(\[p\]\)|'Planen är öppnad ur filen|oppnaPaSinSida\(|filensFraga\(/.test(k)) && /if \(har \? o\.oppna\(p, last\.varningar, finns\) : oppnaPaSinSida\(p, last\.varningar\)\) return;/.test(r) && /if \(finns && filenErsatterNyare\(finns, p\)\) fragaForst\(vid, filensFraga\(finns, p\), PLANEN_SOM_FIL\.ersatt, oppna\);/.test(r);
+    const sinSidaSparr = (a, b, r) => [a, b].every((k) => /oppnaPlanenUrFaltet\(e, \{/.test(k) && !/sparaPlanerna\(\[p\]\)|'Planen är öppnad ur filen|oppnaPaSinSida\(|filensFraga\(/.test(k)) && /const r = har \? o\.oppna\(p, last\.varningar, finns\) : await oppnaPaSinSida\(p, last\.varningar\);\s*if \(r === 'utan sida'\) \{ o\.visaBesked\(`\$\{UTAN_SIDA\} \$\{LISTANS_KNAPPAR\.laddaNer\}, under Dina insatser\.`\); return; \}\s*if \(r\) return;/.test(r) && /if \(finns && filenErsatterNyare\(finns, p\)\) fragaForst\(vid, filensFraga\(finns, p\), PLANEN_SOM_FIL\.ersatt, \(\) => void oppna\(\)\);/.test(r);
     ska('rotprovet, R4: båda lagren öppnar en annan sidas plan med samma rot', sinSidaSparr(sidKod, ldKod, rotKod) && !sinSidaSparr(sidKod, ldKod, rotKod.replace('if (finns && filenErsatterNyare(finns, p))', 'if (false)')) && !sinSidaSparr(sidKod, `${ldKod}\nsparaPlanerna([p])`, rotKod) && !sinSidaSparr(sidKod, `${ldKod}\nvisaBesked(filensFraga(dar, p), {})`, rotKod));
+  }
+  // Fable 2026-12-03, slutrundan. P1: Ladda ner planen stämplade planen som ändrad, så att en fil med äldre innehåll som laddades
+  // ner senare räknades som nyare och skrev över det nyare. P2: en nyare fil bytte ut planen här med samma besked som en ny plan och
+  // utan Ångra. P3: frågan före Ta bort sa inte att planen var ändrad efter nedladdningen, Ångra efter Ta bort försvann efter åtta
+  // sekunder, samma fil igen sa att planen var öppnad, och Lär dig metoden sa inget när lagringen inte gick att läsa.
+  {
+    minnet();
+    const ss = new Map(), spara = { sessionStorage: globalThis.sessionStorage, location: globalThis.location };
+    globalThis.sessionStorage = { getItem: (k) => ss.get(k) ?? null, setItem: (k, v) => ss.set(k, String(v)), removeItem: (k) => ss.delete(k) };
+    let omladdad = 0;
+    globalThis.location = { href: '', reload: () => { omladdad++; } };
+    try {
+      const forst = sparadMed(v6, { vecka: { '2026-11-16': { not: 'Fyra december' } } }, '2026-12-04T10:00:00');
+      lager.skrivPlaner([forst]);
+      const stamplad = { ...forst, andrad: '2026-12-07T09:00:37' };
+      const iFilen = lager.somLagrad(stamplad);
+      lager.skrivPlanen(stamplad);
+      const efter = lager.lasPlaner().planer[0].andrad;
+      const nytt = { ...forst, foljd: { ...forst.foljd, vecka: { '2026-11-16': { not: 'Sju december' } } }, andrad: '2026-12-07T09:00:37' };
+      lager.skrivPlanen(nytt);
+      ska('Fable, slutrundan P1: att spara eller ladda ner utan ändring stämplar inte planen som ändrad, och ett nytt innehåll får den nya tiden', iFilen.andrad === forst.andrad && efter === forst.andrad && lager.lasPlaner().planer[0].andrad === nytt.andrad && lager.medSammaAndrad(nytt, forst).andrad === nytt.andrad, [iFilen.andrad, efter, lager.lasPlaner().planer[0].andrad]);
+      const har = lager.lasPlaner().planer[0];
+      const nyareFil = { ...har, foljd: { ...har.foljd, vecka: { '2026-11-16': { not: 'Ur filen' } } }, andrad: '2026-12-08T10:00:00' };
+      const nyckel = lager.BESKEDETS_NYCKEL.stodundervisning;
+      ss.clear();
+      const visat = [];
+      await lager.oppnaPlanerna([new File([lager.planfilen(nyareFil, 'Planera')], 'a.json'), new File([lager.planfilen({ ...nyareFil, id: 'rot003' }, 'Planera')], 'b.json')], nyckel, 'stodundervisning', (x) => visat.push(x));
+      const besked = ss.get(nyckel) ?? '';
+      const e = lager.ersattaPlaner(nyckel);
+      const bytt = lager.lasPlaner().planer.find((x) => x.id === har.id)?.foljd.vecka?.['2026-11-16']?.not;
+      const angrad = e.angra();
+      const tillbaka = lager.lasPlaner().planer.find((x) => x.id === har.id);
+      const igen = lager.ersattaPlaner(nyckel);
+      ska('Fable, slutrundan P2: en nyare fil som byter ut planen här säger det, och Ångra lägger tillbaka planen, läser om sidan med beskedet och låter den nya planen ur filen stå', omladdad === 2 && ss.get(nyckel) === e.somFore && !visat.length && besked.includes('En plan som stod här är bytt mot den nyare i filen. Tryck på Ångra, så kommer den tillbaka.') && e.planer.length === 1 && bytt === 'Ur filen' && angrad && tillbaka?.foljd.vecka?.['2026-11-16']?.not === 'Sju december' && lager.planensInnehall(tillbaka) === lager.planensInnehall(har) && lager.lasPlaner().planer.some((x) => x.id === 'rot003') && e.somFore === lager.PLANEN_SOM_FIL.somFore && !igen.planer.length, [besked, visat, e.planer.length, bytt, tillbaka?.foljd.vecka]);
+      ss.clear();
+      await lager.oppnaPlanerna([new File([lager.planfilen({ ...nyareFil, id: 'rot004' }, 'Planera')], 'c.json')], nyckel, 'stodundervisning', () => {});
+      ska('Fable, slutrundan P2: en ny plan ur en fil har inget att ångra', !(ss.get(nyckel) ?? '').includes('Ångra') && !lager.ersattaPlaner(nyckel).planer.length, ss.get(nyckel));
+    } finally {
+      for (const [k, v] of Object.entries(spara)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
+      delete globalThis.localStorage;
+    }
+    ska('Fable, slutrundan P3: frågan före Ta bort säger när planen är ändrad efter den senaste nedladdningen', s.taBortFragan(true, '2026-12-03T10:00:00', '2026-12-05T08:00:00').endsWith('3 december 2026 och har ändrat den efter det.') && s.taBortFragan(true, '2026-12-03T10:00:00', '2026-12-03T18:00:00').endsWith('3 december 2026.') && s.taBortFragan(true, '2026-12-03T10:00:00').endsWith('3 december 2026.') && s.taBortFragan(false, '2026-12-03T10:00:00', '2026-12-05T08:00:00') === 'Ta bort planen?', s.taBortFragan(true, '2026-12-03T10:00:00', '2026-12-05T08:00:00'));
+    const rotKodF = readFileSync(join(rot, 'src/scripts/byggstenar.ts'), 'utf8'), listKodF = readFileSync(join(rot, 'src/scripts/insatser.ts'), 'utf8');
+    const andradSparr = (a, b, c, r) => [a, b].every((k) => /taBortMedAngra\(e\.currentTarget as HTMLElement, \{\s*plan: aktiv, medInfort: /.test(k)) && /taBortFragan\([^;]*, p\.kopia, p\.andrad\)/.test(c) && /taBortFragan\(o\.medInfort, o\.plan\.kopia, lasPlaner\(\)\.planer\.find\(\(x\) => x\.id === o\.plan\.id\)\?\.andrad\)/.test(r);
+    ska('Fable, slutrundan P3: båda lagren och listan ger frågan före Ta bort planens tid', andradSparr(sidKod, ldKod, listKodF, rotKodF) && !andradSparr(sidKod, ldKod, listKodF, rotKodF.replace("?.andrad), 'Ta bort planen'", "), 'Ta bort planen'")));
+    const kvarSparr = (r) => /o\.visaBesked\(PLANEN_SOM_FIL\.borttagen, \{ text: 'Ångra', kvar: true,/.test(r) && /tid = knappar\.some\(\(k\) => k\.kvar\) \? 0 : window\.setTimeout\(gom, knappar\.length \? 30000 : 8000\);/.test(r);
+    ska('Fable, slutrundan P3: Ångra efter Ta bort står kvar tills läraren stänger beskedet, i båda lagren', kvarSparr(rotKodF) && !kvarSparr(rotKodF.replace("o.visaBesked(PLANEN_SOM_FIL.borttagen, { text: 'Ångra', kvar: true,", "o.visaBesked(PLANEN_SOM_FIL.borttagen, { text: 'Ångra',")));
+    // Nedladdningen, Ta bort med Ångra och beskedet med Ångra efter filerna går en väg i byggstenarna, som båda lagren anropar
+    // (spärren mot drift hittade stegen två gånger efter Fables lagningar).
+    const vagSparr = (a, b) => [a, b].every((k) => /laddaNerPlanen\(aktiv, idag, \{/.test(k) && /taBortMedAngra\(/.test(k) && /lamnatMedAngra\(/.test(k) && !/planfilen\(|laggTillbaka\(|taBortPlanen\(|ersattaPlaner\(|somLagrad\(/.test(k));
+    ska('Fable, slutrundan: nedladdningen, Ta bort med Ångra och Ångra efter filerna går en väg i byggstenarna, i båda lagren', vagSparr(sidKod, ldKod) && !vagSparr(sidKod, `${ldKod}\nlaggTillbaka(borttagen);`));
+    const olasbarSparr = (a, b) => /if \(lagringOlasbar\) notis = OLASBARA_PLANER;/.test(a) && /if \(las\.olasbar\) notisen\('ld-notis'\)\(OLASBARA_PLANER\);/.test(b);
+    ska('Fable, slutrundan P2: båda lagren säger att det sparade inte går att läsa, med appens besked', olasbarSparr(sidKod, ldKod) && !olasbarSparr(sidKod, ldKod.replace('if (las.olasbar)', 'if (false)')));
+    const filSparr = (r) => /const sparad = lasPlaner\(\)\.planer\.find\(\(x\) => x\.id === p\.id\);\s*if \(har && finns && sparad && \[finns, sparad\]\.every\(\(x\) => planensInnehall\(x\) === planensInnehall\(p\)\)\) \{ o\.visaBesked\(PLANEN_SOM_FIL\.oforandrad\); return; \}/.test(r) && /if \(lagringenArNyare\(\)\) o\.visaBesked\(`\$\{PLANEN_SOM_FIL\.inteOppnad\} \$\{NYARE_VERSION\}`/.test(r);
+    ska('Fable, slutrundan P3: samma fil igen säger att planen är oförändrad, och en fil i en webbläsare med en nyare version säger att den inte är öppnad', filSparr(rotKodF) && !filSparr(rotKodF.replace('PLANEN_SOM_FIL.inteOppnad} ', '')));
+    const klistraSparr = (a, b, r) => ![a, b].some((k) => /addEventListener\('paste'/.test(k)) && /inklistringen\(\{ visaBesked, utom: \[elevfalt\] \}\);/.test(a) && /inklistringen\(\{ visaBesked \}\);/.test(b) && (r.match(/addEventListener\('paste'/g) ?? []).length === 1;
+    ska('Fable, slutrundan P3: inklistringen har en rot, som båda lagren anropar', klistraSparr(sidKod, ldKod, rotKodF) && !klistraSparr(`${sidKod}\nsida.addEventListener('paste', () => {});`, ldKod, rotKodF));
   }
   // R1 och R2: knapparna som läser elevlistan räknar den klar först, och Hela planens uppehållsveckor läser roten.
   {
@@ -3694,7 +3830,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   // pågår), ur samma rötter som listan i metodbanken.
   {
     const listKod12 = readFileSync(join(rot, 'src/scripts/insatser.ts'), 'utf8'), css12 = readFileSync(join(rot, 'src/styles/global.css'), 'utf8');
-    const spar12 = (k, c) => ['egna.map(rad).join(\'\')', 'ord.dina(egna.length)', 'skiljNamnen(egna.map(planensNamn))', 'const lage = lageAv(p, idag); return `<div class="pl-din-plan">'].every((x) => k.includes(x)) && c.includes('.pl-din-plan {') && !k.includes('ord.flera');
+    const spar12 = (k, c) => ['egna.map(rad).join(\'\')', 'ord.dina(egna.length)', 'planernasNamn(egna)', 'const lage = lageAv(p, idag); return `<div class="pl-din-plan">'].every((x) => k.includes(x)) && c.includes('.pl-din-plan {') && !k.includes('ord.flera');
     ska('Din insats: en rad per plan när metoden har flera, med läge och länk ur listans rötter', spar12(listKod12, css12) && !spar12(listKod12.replace("egna.map(rad).join('')", 'rad(egna[0], 0)'), css12) && !spar12(listKod12, css12.replace('.pl-din-plan {', '.x {')));
   }
   // 13. Det som är sparat men inte går att läsa säger det i listorna, och skiljs från en webbläsare som saknar lagring (användbarhetsprovet
@@ -3791,6 +3927,11 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const tva22 = e22([{ vecka: 1, varde: 4, lektion: 'Första ljudet' }, { vecka: 2, varde: 2, lektion: 'Rim' }, { vecka: 3, varde: 3, lektion: 'Rim' }]);
     const en22 = e22([{ vecka: 1, varde: 2 }, { vecka: 2, varde: 3 }]);
     ska('K-807 d a: riktningen säger varje lektion för sig, och utan lektioner som förut', s.riktningText(tva22) === '4 i Första ljudet, en skattning; 2 till 3 i Rim, framåt' && s.riktningText(en22) === '2 till 3, framåt', [s.riktningText(tva22), s.riktningText(en22)]);
+    // Codex D3: pilen och färgen står vid sin lektion. Rim 2 till 4 och Räkna ljud 4 till 2 är en uppåt och en nedåt, och sidan
+    // ritar riktningen ur delarna och inte ur riktning(e), som bara gäller den senaste lektionen.
+    const d3 = e22([{ vecka: 1, varde: 2, lektion: 'Rim' }, { vecka: 2, varde: 4, lektion: 'Rim' }, { vecka: 3, varde: 4, lektion: 'Räkna ljud' }, { vecka: 4, varde: 2, lektion: 'Räkna ljud' }]);
+    const d3delar = s.riktningarna(d3);
+    ska('Codex D3: riktningens delar har var sin pil, och sidan ritar pilen och färgen ur delarna', d3delar.map((x) => x.r).join() === 'upp,ned' && d3delar.map((x) => x.text).join('; ') === s.riktningText(d3) && s.riktningText(d3) === '2 till 4 i Rim, framåt; 4 till 2 i Räkna ljud, bakåt' && s.riktningarna(en22).length === 1 && s.riktningarna(en22)[0].r === 'upp' && !/riktning\(e\)/.test(sidKod) && (sidKod.match(/riktningHtml\(e, /g) ?? []).length === 3, d3delar);
   }
   // 22b. K-851, NS1: i en serie där eleven har skattats både i veckor utan vald lektion och i en lektion står veckorna utan lektion
   // med sitt namn, "4 i veckor utan vald lektion, en skattning; 2 till 3 i Rim, framåt", med samma ord som sammanställningens rad
@@ -3808,7 +3949,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const tre22 = kor22([forsta22, rim22, null], [4, 2, 3]), ingen22 = kor22([null, null, null], [2, 3, 3]);
     const ordet22 = `${s.stor(s.UTAN_VALD_LEKTION ?? '')}, mot målet ovan`;
     const motor22 = readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8');
-    const spar22 = (k) => k.includes("riktningenIDelen({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }, l || UTAN_VALD_LEKTION)") && k.includes('`${stor(UTAN_VALD_LEKTION)}, mot målet ovan`') && !/'Veckor utan vald lektion/.test(k);
+    const spar22 = (k) => k.includes("del({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }, l || UTAN_VALD_LEKTION)") && k.includes('`${stor(UTAN_VALD_LEKTION)}, mot målet ovan`') && !/'Veckor utan vald lektion/.test(k);
     ska('K-851, NS1: veckorna utan vald lektion har ett namn i riktningen, först, sist och med flera veckor, med sammanställningens ord',
       s.UTAN_VALD_LEKTION === 'veckor utan vald lektion'
       && forst22.riktning === '4 i veckor utan vald lektion, en skattning; 2 till 3 i Rim, framåt'
@@ -5628,6 +5769,10 @@ try {
   await av.kor(`(() => { const f = document.getElementById('pl-avsluta-not'); f.focus(); f.value = ' Början.'; f.setSelectionRange(0, 0); const dt = new DataTransfer(); dt.setData('text/plain', 'Mycket lång anledning '.repeat(12)); f.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`);
   const avInklistrat = await av.kor(`document.getElementById('pl-avsluta-not').value`);
   sant('en lång text som klistras in kapas vid ett ord, och texten efter markören står kvar', /\p{L}… Början\.$/u.test(avInklistrat ?? '') && avInklistrat.length <= 200, avInklistrat);
+  sant('Fable, slutrundan P2: en text som kapas när den klistras in har ett besked som säger fältets gräns', !!(await av.text('#pl-toast'))?.includes('Fältet rymmer 200 tecken'), await av.text('#pl-toast'));
+  await av.kor(`(() => { const f = document.getElementById('pl-avsluta-not'); f.value = ''; f.focus(); const dt = new DataTransfer(); dt.setData('text/plain', 'Rad ett.\\r\\nRad två.\\n'); f.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`);
+  const avRader = await av.kor(`document.getElementById('pl-avsluta-not').value`);
+  sant('Fable, slutrundan P3: rader som klistras in i ett fält på en rad blir mellanslag', avRader === 'Rad ett. Rad två.', avRader);
   await valjSista(8);
   await av.tryck('#pl-avsluta [data-anledning]', 'Gruppen har nått målet');
   await av.tryck('#pl-avsluta [data-gor="avsluta-klar"]');
@@ -5976,6 +6121,9 @@ try {
     await zv.filTill('#pl-kopia-fil', sammaFil);
     await vanta(600);
     sant('1.0: raden om planen ur länken går bort när en nedladdad plan har öppnats', lankNotis?.startsWith('Planen kommer från en länk.') && !(await zv.text('#pl-besked-text'))?.includes('från en länk') && (await zv.text('#pl-toast'))?.startsWith('Planen är öppnad ur filen') && (await lagrade())?.includes('zip001:stodundervisning:Zipgrupp'), [lankNotis, await zv.text('#pl-besked-text'), await zv.text('#pl-toast')]);
+    await zv.filTill('#pl-kopia-fil', sammaFil);
+    await vanta(600);
+    sant('Fable, slutrundan P3: samma fil igen säger att planen är oförändrad', (await synligtBesked(zv)) === lagringen.PLANEN_SOM_FIL.oforandrad && (await lagrade())?.includes('zip001:stodundervisning:Zipgrupp'), await synligtBesked(zv));
     // 6. Lär dig metoden frågar före en äldre fil i samma ruta med Avbryt som Planera insatsen (rotprovet nr 11: där var frågan
     // ett besked som gick bort efter en stund), och Avbryt låter planen stå.
     const aldreLd = join(profil, 'aldre-ld.json');
@@ -5994,6 +6142,8 @@ try {
     await zv.tryck('.pl-fraga-forst [data-ja]');
     await vanta(500);
     sant('1.0: Lär dig metoden frågar före en äldre fil i en ruta med Avbryt, och Ersätt med filen öppnar den', ldFragan?.startsWith('Planen här är nyare än filen:') && ldFragan?.endsWith('så har filen det senaste.') && efterAvbryt === '' && (await ldKommentar()) === 'Ur den äldre filen' && (await zv.text('#ld-toast'))?.startsWith('Planen är öppnad ur filen'), [ldFragan, efterAvbryt, await ldKommentar(), await zv.text('#ld-toast')]);
+    const ldKlistrat = await zv.kor(`(() => { const f = ['ld-avsluta-not', 'ld-kommentar', 'ld-mal'].map((id) => document.getElementById(id)).find((x) => x && x.maxLength > 0); if (!f) return null; f.value = ''; f.focus(); const dt = new DataTransfer(); dt.setData('text/plain', 'Ett långt ord '.repeat(Math.ceil(f.maxLength / 10))); f.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return { max: f.maxLength, varde: f.value }; })()`);
+    sant('Fable, slutrundan P2: Lär dig metoden kapar en lång inklistring vid ett ord och säger fältets gräns, som Planera insatsen', !!ldKlistrat && ldKlistrat.varde.endsWith('…') && ldKlistrat.varde.length <= ldKlistrat.max && !!(await zv.text('#ld-toast'))?.includes(`Fältet rymmer ${ldKlistrat.max} tecken`), [ldKlistrat, await zv.text('#ld-toast')]);
     // 7. Listorna ritas om när en annan flik har tagit bort planerna, och en tom lista har inga rader kvar (Codex B7). En plan
     // vars metod inte har någon sida med planen står utan länk, med Ta bort planen och Ångra (planfilerna inför 1.0).
     const utanSidaPlan = { ...stodPlan, id: 'zip009', metod: 'finns-inte-metoden', titel: 'Metoden som inte finns', namn: 'Utan sida' };

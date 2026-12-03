@@ -2552,9 +2552,11 @@ export const PLANKNAPPAR = Object.freeze({ spara: 'Spara planen', laddaNer: 'Lad
 /**
  * Frågan före Ta bort planen, lika i Planera insatsen och Lär dig metoden (K-851; Lär dig metoden tog bort planen utan fråga):
  * med det som förts in och när planen senast laddades ner, så att läraren vet vad som försvinner (granskningen 2026-10-24).
- * @param {boolean} medInfort @param {string} [kopia] ÅÅÅÅ-MM-DD eller en tidpunkt
+ * Är planen ändrad en senare dag än nedladdningen, säger frågan det, så att läraren vet att filen inte har det senaste (Fable
+ * 2026-12-03, slutrundan P3).
+ * @param {boolean} medInfort @param {string} [kopia] ÅÅÅÅ-MM-DD eller en tidpunkt @param {string} [andrad] när innehållet senast ändrades
  */
-export const taBortFragan = (medInfort, kopia) => (!medInfort ? 'Ta bort planen?' : kopia ? `Ta bort planen med allt du har fört in? Du laddade senast ner planen ${datumText(kopia.slice(0, 10))}.` : 'Ta bort planen med allt du har fört in? Du har inte laddat ner den.');
+export const taBortFragan = (medInfort, kopia, andrad) => (!medInfort ? 'Ta bort planen?' : kopia ? `Ta bort planen med allt du har fört in? Du laddade senast ner planen ${datumText(kopia.slice(0, 10))}${andrad && andrad.slice(0, 10) > kopia.slice(0, 10) ? ' och har ändrat den efter det' : ''}.` : 'Ta bort planen med allt du har fört in? Du har inte laddat ner den.');
 /** Raden i knapparna som öppnar planer, under namnet, i planens sidor, på bankerna och på appens sida (Niclas 2026-11-01: ".zip och .json kan väl vara i knappen"). */
 export const PLANFILERNAS_SLAG = '.zip eller .json';
 // En del av ett filnamn: bokstäverna, också å, ä och ö, och siffrorna som de är skrivna, och bindestreck i stället för
@@ -5468,10 +5470,19 @@ export const UTAN_VALD_LEKTION = 'veckor utan vald lektion';
  * @param {{ forsta: { varde: number, lektion?: string } | null, senaste: { varde: number, lektion?: string } | null, skattningar: { varde: number, lektion?: string }[] }} e
  * @returns {string}
  */
-export const riktningText = (e) => {
+export const riktningText = (e) => riktningarna(e).map((d) => d.text).join('; ');
+/**
+ * Riktningens delar, en per lektion i en serie där eleven är skattad i flera lektioner och annars en, med riktningen och orden
+ * (riktningText), så att pilen och färgen på sidan står vid sin lektion (Codex D3: "2 till 4 i Rim, framåt; 4 till 2 i Räkna
+ * ljud, bakåt" fick den senaste lektionens pil och färg framför båda).
+ * @param {{ forsta: { varde: number, lektion?: string } | null, senaste: { varde: number, lektion?: string } | null, skattningar: { varde: number, lektion?: string }[] }} e
+ * @returns {{ r: 'upp' | 'samma' | 'ned' | null, text: string }[]}
+ */
+export const riktningarna = (e) => {
+  const del = (x, namn) => ({ r: riktning(x), text: riktningenIDelen(x, namn) });
   const lektionerna = [...new Set(e.skattningar.map((x) => x.lektion ?? ''))];
-  if (lektionerna.length > 1) return lektionerna.map((l) => { const x = e.skattningar.filter((y) => (y.lektion ?? '') === l); return riktningenIDelen({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }, l || UTAN_VALD_LEKTION); }).join('; ');
-  return riktningenIDelen(e, e.senaste?.lektion);
+  if (lektionerna.length > 1) return lektionerna.map((l) => { const x = e.skattningar.filter((y) => (y.lektion ?? '') === l); return del({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }, l || UTAN_VALD_LEKTION); });
+  return [del(e, e.senaste?.lektion)];
 };
 /** En lektions del av riktningen, med lektionens namn efter "i" när det finns ett. */
 const riktningenIDelen = (e, namn) => {
