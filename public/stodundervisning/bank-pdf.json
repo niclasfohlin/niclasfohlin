@@ -5246,17 +5246,17 @@
     "datum": "2026-11-10"
   },
   "textsamtal-i-grupp": {
-    "word": "67f7c82061fbe70114a08d097cfedfa6b6a7bb6a89d836148088f2decb6c7693",
+    "word": "070c3422c9157610854ba534e31d46787d75bccb594935d90f4501b402f217f4",
     "packare": "da4966c04520cb79",
-    "pdf": "19e6c001facbf90bfae669f69092743c4709824ea3dbb52e0621d1e3b329f55c",
+    "pdf": "fc405528b0634d36c84bc48e867e57be00931cf7c644a2b86b2aeb4d572fd38e",
     "sidor": 223,
-    "kB": 2362,
+    "kB": 2348,
     "datum": "2026-12-03"
   },
   "textsamtal-i-grupp-metoden": {
-    "word": "6539ebaf346cf3fd541c919de5313bcf9904f1e4a54cb97f6e7db9659eb80df8",
+    "word": "1ed526cba220f8f492bb01d4bafc95c846aaa50e6062e57c8f9e15a817b0b222",
     "packare": "da4966c04520cb79",
-    "pdf": "09d8014398dd7f1d48d818f6d0877bee509203272b07b5a1032c15ab55a88192",
+    "pdf": "d1072e8cb47c92d47fe8ecc3728b44c40bbcf1ebfd2cc430d904c4c2d857b259",
     "sidor": 24,
     "kB": 810,
     "datum": "2026-12-03"
@@ -9217,12 +9217,12 @@
     "datum": "2026-11-10"
   },
   "textsamtal-i-grupp-snabbmall": {
-    "word": "2c569a84bf7754d1c7ece981b01da38cd12cbf6b98d1c1bb5bb36db429df00dd",
+    "word": "77714f4df5cc39293aa05dec68c6f27d4d923d0bf81901181f0b34aabaca3988",
     "packare": "da4966c04520cb79",
-    "pdf": "66a3479423334061ea4b33dbb63e6e42869af78a745e125c1da9edf845359056",
+    "pdf": "688fcd1b25a8df23916ffb03e15f4827fdc3dfa9c21c8c06ba6667d3c0b8fa53",
     "sidor": 1,
-    "kB": 248,
-    "datum": "2026-11-10"
+    "kB": 246,
+    "datum": "2026-12-03"
   },
   "til-i-grupp-snabbmall": {
     "word": "3a00019ae4049214ee3f78d8ad67d205ac745f99fda3e650040a91f3c1ca83d3",
@@ -10625,11 +10625,11 @@
     "datum": "2026-11-10"
   },
   "textsamtal-i-grupp-tabell-fran-det-du-hor-till-det-du-visar": {
-    "word": "d2103e803d21d4e1f0a82a6301965e5eca3ad473ef7b753c12237b8e922e0ac4",
+    "word": "0c787b2c5b83cc6ec3bfa9564bec0160aa95110c5bcd14a0e58fab6aef8565f1",
     "packare": "da4966c04520cb79",
-    "pdf": "f5992efc1aae595c4229fd739aa81e8b79816b8c3323036cea0cc71712a762cf",
+    "pdf": "6fd70365ce3c8aea2a7457bc8af69acfbd05912610034c0ac60a488873d05139",
     "sidor": 1,
-    "kB": 228,
+    "kB": 227,
     "datum": "2026-12-03"
   },
   "upprepad-lasning-tabell-satt-att-lasa-igen": {

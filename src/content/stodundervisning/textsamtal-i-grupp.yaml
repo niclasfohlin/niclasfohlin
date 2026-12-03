@@ -66,7 +66,7 @@ inledning:
   - Det som samtalet handlar om står ofta inte utskrivet, som hur någon känner sig, varför hen gör som hen gör, var de är eller vad någon egentligen menar. Den som läser mellan raderna märker att något inte står, letar ledtrådar i texten och lägger till det hen redan vet. Det kallas att göra en inferens, och det är det metoden tränar.
   - Det finns inga rätta eller fel tankar. Ni prövar varje tanke mot texten, och ibland ändrar eleven sin tanke när nästa mening visar något nytt. Eleverna har varit med om olika saker och ser därför olika saker i en text. Den som har sovit borta en vecka känner igen hemlängtan, och den som har en katt vet var katter kan gömma sig. Två svar kan skilja sig och ändå båda stämma med texten, och det är okej. Du ställer frågor som du inte själv har svaret på, och du berömmer en ny idé som håller mot texten.
   - Du gör tre saker. Du tänker högt när du läser, så att eleverna hör ditt inre samtal. Du leder samtalet och lämnar över tänkandet till gruppen under veckan. Och du lyssnar på vad eleverna säger, så att du kan börja nästa vecka i det de behöver.
-  - Varje vecka är en cykel med tre pass och en ny text i varje pass. I pass 1 läser du högt, stannar och tänker högt, och eleverna tänker med och säger sin tanke till en kamrat. I pass 2 tänker ni tillsammans. Vid stoppet samtalar eleverna i par, och sedan samtalar hela gruppen. I pass 3 läser eleverna själva eller i par och samtalar om frågorna medan du frågar ”Hur vet du det?” och lyssnar. Det du hör i pass 3 avgör vad du visar i nästa veckas pass 1, och så gör ni sex till åtta cykler.
+  - Varje vecka är en cykel med tre pass och en ny text i varje pass. I pass 1 läser du högt, stannar och tänker högt, och eleverna tänker med och säger sin tanke till en kamrat. I pass 2 tänker ni tillsammans. Vid stoppet samtalar eleverna i par, och sedan samtalar hela gruppen. I pass 3 läser eleverna själva eller i par och samtalar om frågorna medan du frågar ”Hur vet du det?” och lyssnar. Det du hör i veckans sista pass avgör vad du visar i nästa veckas pass 1, och så gör ni sex till åtta cykler.
   - Metoden har tre nivåer, Lättläst, Mellan och Avancerad, och på varje nivå texter med frågor och två texter för kartläggningen före och efter. Tjugo av texterna, sex eller sju på varje nivå, är skrivna i en känd författares stil, som Astrid Lindgrens, Tove Janssons eller J.R.R. Tolkiens. Välj nivå efter gruppen, och blanda gärna nivåerna. Texterna räcker till ungefär åtta veckors pass. Vill du ha fler texter, tar du dem ur serien Mellan raderna eller skriver egna, som det står i avsnittet om var du hittar texterna.
 upplagg:
   rubrik: Så fungerar insatsen
@@ -223,7 +223,7 @@ tabeller:
     meny: true
     text: Efter veckans sista pass läser du lyssningsbladet, ledtrådsbladen och frågetecknen. Välj raden med det som flest elever gjorde, och visa det som står i kolumnen Visa i nästa pass 1, med en text vars slag passar raden. Översikten under Lärarens sidor visar varje texts slag, svårighet och vändning.
     kolumner:
-      - Det du hör i pass 3
+      - Det du hör i veckans sista pass
       - Så kan det låta
       - Visa i nästa pass 1
     rader:
@@ -412,9 +412,9 @@ tabeller:
       - - Samtala om texten
         - "Den som leder läser frågan högt och frågar ”Vad tror du?” och ”Hur vet du det?” Hen ser till att alla har pratat en gång innan någon pratar en tredje gång"
         - Lutar dig tillbaka och skriver det du hör på lyssningsbladet. Frågar den som leder vilken fråga på samtalskortet som kan hjälpa när samtalet stannar. Ställer sist en av textens öppna frågor
-  - rubrik: "Bänkboken: pass 3 i vecka 6–8"
+  - rubrik: "Bänkboken: veckans sista pass i vecka 6–⁠8"
     plats: efter-arbetsform
-    text: "I vecka 6–8 läser eleverna en sida i sin egen bänkbok i pass 3, i stället för metodens text. Passet har samma delar och tider som förut. Eleven läser där hen är i boken och sätter en post-it-lapp med ett frågetecken där något inte står, eftersom man inte stryker under i en bok. Du förbereder inget stopp, eftersom eleven ska hitta sitt ställe själv. Be eleverna ta med bänkboken, och lägg fram post-it-lappar och ett ledtrådsblad till varje elev. Eleven lämnar ledtrådsbladet till dig. Lappen sitter kvar i boken, och eleven får sätta fler när hen läser vidare. I passen med bänkboken lyssnar du på alla, så att lyssningsbladet visar varje elev när du bestämmer om insatsen ska sluta."
+    text: "I veckans sista pass i vecka 6–⁠8 läser eleverna en sida i sin egen bänkbok i stället för metodens text. Passet har samma delar och tider som förut. Eleven läser där hen är i boken och sätter en post-it-lapp med ett frågetecken där något inte står, eftersom man inte stryker under i en bok. Du förbereder inget stopp, eftersom eleven ska hitta sitt ställe själv. Be eleverna ta med bänkboken, och lägg fram post-it-lappar och ett ledtrådsblad till varje elev. Eleven lämnar ledtrådsbladet till dig. Lappen sitter kvar i boken, och eleven får sätta fler när hen läser vidare. I passen med bänkboken lyssnar du på alla, så att lyssningsbladet visar varje elev när du bestämmer om insatsen ska sluta."
     kolumner:
       - Delen
       - Eleverna
@@ -487,7 +487,7 @@ tabeller:
         - Du ställer öppna frågor, paren pratar först, och ingen får poäng i samtalet.
 principer:
   rubrik: Tre saker att hålla fast vid
-  text: "Tänk högt i pass 1 varje vecka, också när eleverna börjar klara sig själva, och visa hela vägen till slutsatsen. Låt eleverna tänka tillsammans i samtalet. De säger vad de tror, visar ledtråden och bygger vidare på varandra, och ingen pratar en tredje gång förrän alla har pratat en gång. Ingen tanke är fel så länge den prövas mot texten. Och låt det du hör i pass 3 bestämma vad du visar nästa vecka."
+  text: "Tänk högt i pass 1 varje vecka, också när eleverna börjar klara sig själva, och visa hela vägen till slutsatsen. Låt eleverna tänka tillsammans i samtalet. De säger vad de tror, visar ledtråden och bygger vidare på varandra, och ingen pratar en tredje gång förrän alla har pratat en gång. Ingen tanke är fel så länge den prövas mot texten. Och låt det du hör i veckans sista pass bestämma vad du visar nästa vecka."
 passrutin:
   kallas: delar
   text: Varje pass har samma fem delar. Det som skiljer passen åt är vem som tänker i Läs och tänk och hur mycket eleverna samtalar med varandra.
@@ -678,35 +678,35 @@ progression:
       fokus: Eleverna lär sig vad det är att läsa mellan raderna och övar Det står, Jag vet och Alltså tror jag med slagen Känsla och Vem. Samtalsdraget är samtalskortets två första rader, att säga ”Jag tror att” och en ledtråd och att fråga ”Vad tror du?” och ”Hur vet du det?”
       roll: I pass 1 säger du och gruppen samtalsreglerna i Starten, du tänker högt länge och du förklarar frågornas tre grupper vid den första frågan. I pass 2 visar du parsamtalet med en elev vid stoppet.
       eleverna: Att säga ”Jag tror att” och visa ledtråden när kamraten frågar ”Hur vet du det?” De säger också om svaret står i texten eller om de listar ut det.
-      vidare: lyssningsbladet från pass 2 och 3 visar att de flesta i gruppen säger ”Jag tror att” och en ledtråd
+      vidare: veckans lyssningsblad visar att de flesta i gruppen säger ”Jag tror att” och en ledtråd
       taggar: [kansla, vem]
       rubrik: Det står, Jag vet och Alltså tror jag
     - vecka: "2"
       fokus: Ni övar Stanna och Se det framför dig med slagen Var och när och Varför. Samtalsdraget är att ta med det man har varit med om och att fråga ”Kan du säga mer?”
       roll: Du visar var och varför du stannar. I pass 2 säger du vad paren ska samtala om vid stoppet
       eleverna: Att stanna där något inte står och att knyta det de har varit med om till en ledtråd när de drar en slutsats.
-      vidare: lyssningsbladet från pass 2 och 3 visar att de flesta i gruppen knyter något de har varit med om till en ledtråd
+      vidare: veckans lyssningsblad visar att de flesta i gruppen knyter något de har varit med om till en ledtråd
       taggar: [var-och-nar, varfor]
       rubrik: Stanna och Se det framför dig
     - vecka: "3"
       fokus: Ni övar att slå ihop flera ledtrådar med slaget Före och efter. Samtalsdraget är att bygga vidare med ”Jag håller med, och”. På nivån Avancerad tar du Samma sak en annan vecka än Kvart i åtta
       roll: Du visar två ledtrådar som bara tillsammans ger svaret
       eleverna: Att slå ihop två ledtrådar till en slutsats och att bygga vidare på en kamrats tanke med ”Jag håller med, och”.
-      vidare: lyssningsbladet från pass 2 och 3 har ordet vidare och en kamrats namn hos de flesta i gruppen
+      vidare: veckans lyssningsblad har ordet vidare och en kamrats namn hos de flesta i gruppen
       taggar: [fore-och-efter]
       rubrik: Slå ihop flera ledtrådar
     - vecka: "4"
       fokus: Ni övar Stämmer det? och slaget Det som menas. Samtalsdraget är att säga ”Jag tänker annorlunda” och att fråga ”Kan det vara något annat?”
       roll: Du tänker högt kortare. I pass 2 säger en elev varför ni stannar, innan paren samtalar
       eleverna: Att säga ”Jag tänker annorlunda” och visa sin ledtråd, och att pröva om en tanke stämmer med resten av texten.
-      vidare: lyssningsbladet från pass 2 och 3 har ordet annorlunda och en kamrats namn hos de flesta i gruppen
+      vidare: veckans lyssningsblad har ordet annorlunda och en kamrats namn hos de flesta i gruppen
       taggar: [det-som-menas]
       rubrik: "Stämmer det? och Det som menas"
     - vecka: "5"
       fokus: Ni övar Stämmer det? och slaget Det som menas. Samtalsdraget är att pröva en ny riktning med ”Tänk om” och att fråga ”Stämmer det med texten?”
       roll: Du tänker högt kortare. I pass 2 säger en elev varför ni stannar, innan paren samtalar
       eleverna: Att pröva en ny riktning med ”Tänk om” och visa en ledtråd som talar för eller emot den.
-      vidare: lyssningsbladet från pass 2 och 3 visar att de flesta i gruppen säger ”Tänk om” och prövar tanken mot en ledtråd
+      vidare: veckans lyssningsblad visar att de flesta i gruppen säger ”Tänk om” och prövar tanken mot en ledtråd
       taggar: [det-som-menas]
       rubrik: "Stämmer det? och Tänk om"
     - vecka: 6–8
@@ -724,7 +724,7 @@ uppfoljning:
       resultat: "poäng 0–⁠1 på fråga 1 och 0–⁠2 på fråga 2 och 3, och h om du frågade tillbaka"
       tid: före
     - nar: Varje vecka
-      vad: Du läser frågetecknen i pass 3 och lyssningsbladet från pass 2 och 3, och ser också vem som använde veckans samtalsdrag. Nästa vecka visar du ett tankesteg efter det du hörde. Gissar eleverna utan ledtråd, visar du Det står. Letar de bara efter ord, visar du Jag vet. Läser de förbi stoppet, visar du Stanna.
+      vad: Du läser veckans frågetecken och lyssningsblad, och ser också vem som använde veckans samtalsdrag. Nästa vecka visar du ett tankesteg efter det du hörde. Gissar eleverna utan ledtråd, visar du Det står. Letar de bara efter ord, visar du Jag vet. Läser de förbi stoppet, visar du Stanna.
       tid: varje vecka
     - nar: Efter sex till åtta veckor
       perElev: [5, 8]
@@ -827,23 +827,23 @@ plan:
     - nar: veckans andra pass i vecka 1–5
       del: Läs och tänk
       text: "Eleverna prövar draget i parsamtalet. Du går runt, lyssnar efter det och skriver det du hör på lyssningsbladet, med elevernas ord."
-    - nar: veckans andra pass i vecka 6–8
+    - nar: veckans övriga pass i vecka 6–8
       kort: "Eleverna leder samtalet"
-      text: "En elev tänker högt vid stoppet i pass 2, och eleverna leder gruppens samtal efter paren. Eleverna turas om att leda samtalet, så att en ny elev leder varje fråga. Den som leder har frågorna på samtalskortet som stöd, och du lyssnar. Med två pass i veckan läser eleverna i vecka 6–⁠8 sin bänkbok i pass 2, som i det tredje passet."
-    - nar: veckans andra pass i vecka 6–8
+      text: "En elev tänker högt vid stoppet i pass 2, och eleverna leder gruppens samtal efter paren. Eleverna turas om att leda samtalet, så att en ny elev leder varje fråga. Den som leder har frågorna på samtalskortet som stöd, och du lyssnar."
+    - nar: veckans övriga pass i vecka 6–8
       del: Före passet
       text: "Bestäm före passet vem som tänker högt vid stoppet och vem som leder vilken fråga, och skriv namnen vid frågornas nummer på tavlan."
-    - nar: veckans andra pass i vecka 6–8
+    - nar: veckans övriga pass i vecka 6–8
       del: Möt texten
       istallet: true
       text: "Knyt an till förra passet. Säg titeln och ställ frågan Före läsningen, som får eleverna att tänka på det de behöver veta. Förklara ett eller två ord som texten kräver, men aldrig ett ord som avslöjar svaret."
       ur: { tabell: "Eleverna leder samtalet: pass 2 i vecka 6–8", rad: Möt texten }
-    - nar: veckans andra pass i vecka 6–8
+    - nar: veckans övriga pass i vecka 6–8
       del: Läs och tänk
       istallet: true
       text: "I pass 2 läser du högt, eleverna sätter frågetecknet vid stoppet och lägger ett papper över texten nedanför, och paren samtalar vid stoppet innan gruppen tar det."
       ur: { tabell: "Eleverna leder samtalet: pass 2 i vecka 6–8", rad: Läs och tänk }
-    - nar: veckans andra pass i vecka 6–8
+    - nar: veckans övriga pass i vecka 6–8
       del: Samtala om texten
       istallet: true
       text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna."
@@ -854,30 +854,30 @@ plan:
     # Pass 3: i vecka 6–8 läser eleverna i sin egen bänkbok (passgenomgången 2026-10-26, P1), så kolumnerna Så läser ni och
     # Eleverna gäller vecka 1–5. Raden utan veckor har namnet och Du, som gäller alla veckor. I vecka 6–8 står tabellen
     # Bänkboken i förberedelsen och i stället för Möt texten, Läs och tänk och Samtala om texten.
-    - nar: veckans tredje pass i vecka 6–8
+    - nar: veckans sista pass i vecka 6–8
       kort: "Eleverna läser i bänkboken"
-      text: "I vecka 6–8 läser eleverna en sida i sin egen bänkbok i pass 3, i stället för metodens text. Du förbereder inget stopp, eftersom eleven ska hitta sitt ställe själv. I passen med bänkboken lyssnar du på alla, så att lyssningsbladet visar varje elev när du bestämmer om insatsen ska sluta."
-    - nar: veckans tredje pass i vecka 6–8
+      text: "I veckans sista pass i vecka 6–⁠8 läser eleverna en sida i sin egen bänkbok i stället för metodens text. Du förbereder inget stopp, eftersom eleven ska hitta sitt ställe själv. I passen med bänkboken lyssnar du på alla, så att lyssningsbladet visar varje elev när du bestämmer om insatsen ska sluta."
+    - nar: veckans sista pass i vecka 6–8
       del: Före passet
       istallet: true
       text: "Be eleverna ta med bänkboken, och lägg fram post-it-lappar och ett ledtrådsblad till varje elev. Bestäm paren och vem som är A och B, och skriv startmeningen."
-    - nar: veckans tredje pass i vecka 6–8
+    - nar: veckans sista pass i vecka 6–8
       del: Möt texten
       istallet: true
       text: "Knyt an till förra passet."
-      ur: { tabell: "Bänkboken: pass 3 i vecka 6–8", rad: Möt texten }
-    - nar: veckans tredje pass i vecka 6–8
+      ur: { tabell: "Bänkboken: veckans sista pass i vecka 6–⁠8", rad: Möt texten }
+    - nar: veckans sista pass i vecka 6–8
       del: Läs och tänk
       istallet: true
-      ur: { tabell: "Bänkboken: pass 3 i vecka 6–8", rad: Läs och tänk }
-    - nar: veckans tredje pass i vecka 6–8
+      ur: { tabell: "Bänkboken: veckans sista pass i vecka 6–⁠8", rad: Läs och tänk }
+    - nar: veckans sista pass i vecka 6–8
       del: Samtala om texten
       istallet: true
-      ur: { tabell: "Bänkboken: pass 3 i vecka 6–8", rad: Samtala om texten }
+      ur: { tabell: "Bänkboken: veckans sista pass i vecka 6–⁠8", rad: Samtala om texten }
     # Regeln att sluta, ordagrant ur progressionens text, i delen där du skriver på lyssningsbladet i pass 3 i vecka 6 och 7
     # (den stängda granskningen av K-583 2026-10-27: regeln stod bara i plan.veckoval och syntes inte i veckan där den prövas).
     # Regeln står sist i delen, efter att du har skrivit på lyssningsbladet (K-596).
-    - nar: veckans tredje pass i vecka 6–7
+    - nar: veckans sista pass i vecka 6–7
       del: Samtala om texten
       sist: true
       text: "Sluta efter vecka 6 eller 7 när lyssningsbladet visar att eleverna själva hittar ett ställe i bänkboken och att ledtråden står utan h."
@@ -957,7 +957,7 @@ mal:
     - Börja läsa mellan raderna i sin egen läsning
 snabbmall:
   rubrik: Veckans cykel
-  text: Bladet gäller veckans tre pass. Före och efter passet skriver du på passets rad, och efter pass 3 också det flest elever gjorde enligt lyssningsbladet. De första veckorna kryssar du det som ska med. Det du hör i pass 3 bestämmer vad du visar nästa vecka.
+  text: Bladet gäller veckans tre pass. Före och efter passet skriver du på passets rad, och efter veckans sista pass också det flest elever gjorde enligt lyssningsbladet. De första veckorna kryssar du det som ska med. Det du hör i veckans sista pass bestämmer vad du visar nästa vecka.
   pass: 3
   period: veckan
   overst:
