@@ -17,7 +17,7 @@
 // Koden står i en egen funktion, så att inget av dess namn blir globalt: astro check läser filen som ett skript, och
 // spara krockade med src/scripts/bockar.ts.
 (() => {
-  const VERSION = 'stod-3';
+  const VERSION = 'stod-4';
   const SIDOR = `${VERSION}-sidor`;
   const FILER = `${VERSION}-filer`;
   // Lådans namn står kvar från när appen hette Stöd, så att planerna som redan är sparade finns kvar utan nät.
@@ -60,6 +60,20 @@
     }
     return filer;
   }
+  // Planera insatsen från 0.2.3 till den första versionen av 0.2.8 (25 oktober 2026) hade ingen spärr mot en nyare lagring: när
+  // sidan öppnas skriver den om lärarens planer i det äldsta formatet och tar bort allt som har kommit till sedan, i alla
+  // planer. En sådan sida kan stå sparad i den viktiga lådan och öppnas utan nät, med sina skript. Kopian tas bort när en ny
+  // version tar över, innan filerna som de viktiga sidorna läser räknas, så att också skripten går. Sidan ger sedan sidan Utan
+  // nät tills läraren öppnar den med nät (K-851, stressprovet ST3).
+  const UTAN_SPARR = /Planera 0\.2\.[0-8]\s*<\/p>/;
+  async function utanSparr() {
+    const lada = await caches.open(VIKTIGA);
+    for (const k of await lada.keys()) {
+      if (!/^\/stodundervisning\/[^/]+\/planera$/.test(new URL(k.url).pathname)) continue;
+      const svar = await lada.match(k);
+      if (svar && UTAN_SPARR.test(await svar.text().catch(() => ''))) await lada.delete(k);
+    }
+  }
   // De äldsta kopiorna tas bort när en låda har fler än sitt högsta antal, utom filerna som de viktiga sidorna läser.
   async function trimma(namn) {
     const lada = await caches.open(namn);
@@ -93,6 +107,7 @@
   self.addEventListener('activate', (e) => {
     e.waitUntil((async () => {
       const gamla = (await caches.keys()).filter((n) => n !== VIKTIGA && !n.startsWith(`${VERSION}-`));
+      try { await utanSparr(); } catch { /* prövas igen när nästa version tar över */ }
       // Går flytten inte, som när telefonens minne är fullt, står de gamla lådorna för filer kvar till nästa gång, och filerna
       // söks där (Codex 2026-10-31: skripten försvann fast flytten misslyckades).
       let flyttat = true;
