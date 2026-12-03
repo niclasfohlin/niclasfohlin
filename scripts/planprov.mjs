@@ -3738,6 +3738,52 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     }
     ska('K-851, K-807 d c: kalenderns uppföljning har radens namn och veckor ur roten i varje metod, och ingen händelse för en löpande rad utan datum', antal22c >= 25 && lopande22c >= 15 && !fel22c.length, [antal22c, lopande22c, fel22c.slice(0, 4)]);
   }
+  // 22d. K-851, K-599 d6: Upprepa veckan i en veckas plats, också i första veckan i ett led (en rad i progressionen på flera veckor,
+  // som Jag gör i Problemlösning i grupp), ger veckan en gång till med samma rad och samma material, metodens veckor i samma ordning,
+  // samma pass i kursen, Gå vidare när bara i veckorna där radens sista vecka tas, och ingen mening som hänvisar till en regel som
+  // inte står i veckan. En uppföljning i en av metodens veckor står i den sista gången veckan tas. Prövat i varje metod med knappen.
+  {
+    const fel22d = []; const metoder22d = []; let forsta22d = 0, antal22d = 0;
+    for (const f of readdirSync(join(rot, 'src/content/stodundervisning')).filter((x) => x.endsWith('.yaml') && !x.startsWith('_'))) {
+      const id = f.replace(/\.yaml$/, ''), d = metod(id), mp = s.metodplan(d).plan;
+      // Knappens villkor i planera.ts: veckor som steg i en period i veckor, och metoden har inte stängt av knappen.
+      if (!mp || d.plan?.utanUpprepa || mp.stegEnhet !== 'veckor' || mp.period.enhet === 'pass' || !(mp.steg.length > 0 || (d.plan?.passen ?? []).some((p) => /^vecka\s+\d/i.test(p.nar)))) continue;
+      metoder22d.push(id);
+      const val = { ...s.forval(mp, '2026-10-26'), start: '2026-11-02' }, bas = s.planera(mp, val), rader = d.progression?.rader ?? [];
+      const takt = mp.takt.min === mp.takt.max ? mp.takt.min : null, medRegler = rader.some((r) => r.vidare);
+      for (const mv of bas.veckor) {
+        const forstaILed = bas.veckor.filter((x) => x.steg === mv.steg).length > 1 && bas.veckor.find((x) => x.steg === mv.steg) === mv;
+        if (forstaILed) forsta22d++;
+        antal22d++;
+        const pl = s.planera(mp, { ...val, upprepa: [mv.innehall] }), a = (m) => fel22d.push(`${id}, vecka ${mv.nr}${forstaILed ? ' (ledets första)' : ''}: ${m}`);
+        const tagningar = pl.veckor.filter((v) => v.innehall === mv.innehall);
+        if (tagningar.length !== 2 || !tagningar[1].igen || tagningar[0].igen || pl.veckor.length !== bas.veckor.length + 1) { a('veckan står inte en gång till, med igen på den andra'); continue; }
+        if (tagningar[0].steg !== tagningar[1].steg || pl.veckor.filter((v) => !v.igen).some((v, i) => v.innehall !== bas.veckor[i].innehall || v.steg !== bas.veckor[i].steg)) a('veckorna har fått en annan rad eller ordning');
+        if (!pl.veckor.some((v) => s.planveckansNamn(pl, v).Vecka === `Vecka ${s.planvecka(pl, mv)} igen`)) a('ingen vecka heter igen');
+        if (takt && tagningar[0].pass.length === tagningar[1].pass.length) {
+          const nr = (v) => s.veckansPass(pl, v).map((p) => s.kursensPassnummer(pl, takt, p, mp.period.max ?? mp.period.min)).join();
+          if (nr(tagningar[0]) !== nr(tagningar[1])) a(`kursens pass skiljer mellan gångerna: ${nr(tagningar[0])} mot ${nr(tagningar[1])}`);
+        }
+        rader.forEach((r, i) => {
+          if (!r.vidare || mp.steg.find((x) => x.rad === i)?.till === undefined) return;
+          const iRaden = pl.veckor.filter((v) => v.steg === i), sista = Math.max(...iRaden.map((v) => v.innehall));
+          const provas = pl.veckor.filter((v) => v.steg === i && s.vidareProvasI(mp, pl, v, i)).map((v) => v.nr).join(), vantat = iRaden.filter((v) => v.innehall === sista).map((v) => v.nr).join();
+          if (provas !== vantat) a(`Gå vidare när för rad ${i} står i vecka ${provas} och inte ${vantat}`);
+        });
+        for (const v of pl.veckor) {
+          const vidare = v.steg !== null && v.steg !== undefined && rader[v.steg]?.vidare && s.vidareProvasI(mp, pl, v, v.steg);
+          const regeln = s.upprepaIVeckan(d.plan?.upprepa, medRegler, !!vidare);
+          if (regeln && !regeln.hela && s.hanvisarTillVidare(regeln.text)) a(`vecka ${v.nr} hänvisar till Gå vidare när, som inte står i veckan`);
+        }
+        for (const u of mp.uppfoljning.filter((x) => x.tid.typ === 'vecka')) for (const n of u.tid.veckor) {
+          const nr = pl.veckor.filter((v) => v.innehall === n).map((v) => v.nr);
+          const vantat = u.tid.plats === 'forsta' ? nr[0] : nr[nr.length - 1];
+          if (nr.length && !pl.uppfoljning.find((x) => x.rad === u.rad).tillfallen.some((t) => t.vecka === vantat)) a(`uppföljningen "${d.uppfoljning.rader[u.rad].nar}" står inte i vecka ${vantat}`);
+        }
+      }
+    }
+    ska('K-851, K-599 d6: Upprepa veckan, också i ledets första vecka, ger veckan igen med samma rad, ordning, kurspass och regler, i varje metod med knappen', metoder22d.length >= 10 && forsta22d >= 8 && antal22d >= 70 && !fel22d.length, [metoder22d.length, forsta22d, antal22d, fel22d.slice(0, 4)]);
+  }
   // 23. K-833 d1: texten som kopieras säger passens längd på raden Pass, som pdf:ens Omfattning.
   {
     const p23 = s.planera(tsMp, { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom });
