@@ -477,7 +477,7 @@ tidsschema:
   rader:
     - tid: Före passet
       fas: Förberedelse
-      vad: Lägg dagens bildserie på A3 mitt på bordet, och täck rutorna 2–⁠4 med ett halvt A4-ark på varje ruta. Lägg fram bubblorna från arket Bubblor att klippa ut, talpinnen, elevernas pärmar och en whiteboardpenna till var och en, i var sin färg. Talpinnen går runt i rundorna, och den som håller i den pratar. Lägg också fram bladet Nästa gång och kortet ”Vad behöver hen?”, och från pass 4 kortet Frågor vi ställer till varandra. Skriv det nya spanaruppdraget från lärarens sida på spanarbladen.
+      vad: Lägg dagens bildserie på A3 mitt på bordet, och täck rutorna 2–⁠4 med ett halvt A4-ark på varje ruta. Lägg fram bubblorna från arket Bubblor att klippa ut, talpinnen, elevernas pärmar och en whiteboardpenna till var och en, i var sin färg. Talpinnen går runt i rundorna, och den som håller i den pratar. Lägg också fram kortet ”Vad behöver hen?” och bladet Nästa gång. Från pass 4 lägger du fram kortet Frågor vi ställer till varandra. Skriv det nya spanaruppdraget från lärarens sida på spanarbladen.
     - tid: 0–4 min
       fas: Spaningen
       vad: Var och en håller upp bubblorna på pinne och berättar om sitt spanaruppdrag, utan att säga några namn. Du speglar det var och en såg, och från pass 4 gör en kamrat det.
@@ -729,6 +729,17 @@ plan:
     - nar: pass 6
       del: Före passet
       text: "Läs förra passets rad i snabbmallen och lärarens sida för dagens serie, och skriv vad eleverna ska få syn på i dag under Före i snabbmallen."
+    # Kortet Frågor vi ställer till varandra kommer i pass 4, så i pass 2 och 3 står förberedelsen utan den meningen,
+    # ordagrant ur tidsschemat (sajtens fynd före 1.0, 2026-12-03). Raderna står efter raden om förra passets rad, så att
+    # den kommer först i Före passet.
+    - nar: pass 2
+      del: Före passet
+      istallet: true
+      text: "Lägg dagens bildserie på A3 mitt på bordet, och täck rutorna 2–⁠4 med ett halvt A4-ark på varje ruta. Lägg fram bubblorna från arket Bubblor att klippa ut, talpinnen, elevernas pärmar och en whiteboardpenna till var och en, i var sin färg. Talpinnen går runt i rundorna, och den som håller i den pratar. Lägg också fram kortet ”Vad behöver hen?” och bladet Nästa gång. Skriv det nya spanaruppdraget från lärarens sida på spanarbladen."
+    - nar: pass 3
+      del: Före passet
+      istallet: true
+      text: "Lägg dagens bildserie på A3 mitt på bordet, och täck rutorna 2–⁠4 med ett halvt A4-ark på varje ruta. Lägg fram bubblorna från arket Bubblor att klippa ut, talpinnen, elevernas pärmar och en whiteboardpenna till var och en, i var sin färg. Talpinnen går runt i rundorna, och den som håller i den pratar. Lägg också fram kortet ”Vad behöver hen?” och bladet Nästa gång. Skriv det nya spanaruppdraget från lärarens sida på spanarbladen."
     - nar: pass 2
       kort: "Spelet"
       text: "Bildserie 2: Spelet. Under Material att skriva ut står lärarens sida före varje serie, med berättelsen, var ni stannar och vad personerna vill."

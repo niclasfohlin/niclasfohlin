@@ -231,7 +231,7 @@ progression:
       eleverna: Att börja skriva direkt och skriva utan att stanna, också med en stjärnmärkt text i skrivundervisningen.
 uppfoljning:
   rubrik: Så ser du att det hjälper
-  text: "En gång i veckan räknar eleven orden från de tre första minuterna och jämför med sitt tal förra veckan. Ingen jämför sitt tal med någon annans. Passet blir då två till tre minuter längre. Hoppa inte över räkningen. Det är den som är prövad i försök. Talet beror också på kortet. Säg det till eleverna, och ta gärna ett bildkort den dagen. Är skrivtiden tre minuter, räknar eleven alla ord. Har du inte skrivit upp eleven i dina rader efter passen i vecka 6, och är talet i Min skrivlista högre i vecka 6 än i vecka 1, har hen nått målen. Hen kan då sluta eller fortsätta så länge gruppen vill. Börjar eleven fortfarande inte inom en minut och är talet inte högre i vecka 6 än i vecka 1, tar du upp det med elevhälsan. Annars fortsätter eleven sex veckor till, och efter vecka 12 stämmer du av igen, med vecka 12 i stället för vecka 6. Har eleven inte nått målen då, tar du upp det med elevhälsan. Lägger eleven fortfarande all kraft på bokstäverna eller stavningen, får hen också undervisning i det, eller ett verktyg som dator eller diktering."
+  text: "En gång i veckan räknar eleven orden från de tre första minuterna och jämför med sitt tal förra veckan. Ingen jämför sitt tal med någon annans. Passet blir då två till tre minuter längre. Hoppa inte över räkningen. Det är den som är prövad i försök. Talet beror också på kortet. Säg det till eleverna, och ta gärna ett bildkort den dagen. Är skrivtiden tre minuter, räknar eleven alla ord. Min skrivlista räcker i åtta veckor, och sedan klistrar eleven in en ny. Har du inte skrivit upp eleven i dina rader efter passen i vecka 6, och är talet i Min skrivlista högre i vecka 6 än i vecka 1, har hen nått målen. Hen kan då sluta eller fortsätta så länge gruppen vill. Börjar eleven fortfarande inte inom en minut och är talet inte högre i vecka 6 än i vecka 1, tar du upp det med elevhälsan. Annars fortsätter eleven sex veckor till, och efter vecka 12 stämmer du av igen, med vecka 12 i stället för vecka 6. Har eleven inte nått målen då, tar du upp det med elevhälsan. Lägger eleven fortfarande all kraft på bokstäverna eller stavningen, får hen också undervisning i det, eller ett verktyg som dator eller diktering."
   rader:
     # Raderna heter efter vad de är, och tiden står i tid (sajtens K-585, steg 4b och de kalla läsarna 2026-10-27). Ordräkningen
     # är mätningen, med ett fält per elev, i veckans sista pass. Strecket och de två eleverna är steg i samma pass och inga
@@ -414,6 +414,11 @@ plan:
       del: Före passet
       istallet: true
       text: Veckans första pass är Skriv igen, utan kort.
+    # Min skrivlista har åtta rader, en i veckan, så med tolv veckor klistrar eleven in en ny före ordräkningen i vecka 9
+    # (sajtens fynd före 1.0, 2026-12-03).
+    - nar: veckans sista pass i vecka 9
+      del: Före passet
+      text: Min skrivlista räcker i åtta veckor, och sedan klistrar eleven in en ny.
   # Metodens sätt att justera vid avstämningen: första tanken igen, var det tar stopp, och bokstäverna eller
   # stavningen (K-596).
   justera:

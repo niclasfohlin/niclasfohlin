@@ -1,6 +1,6 @@
 {
   "antalsuppfattning-i-grupp": {
-    "kalla": "36eb2afb40d27d18",
+    "kalla": "92941ff214898b3d",
     "innehall": "a996375c5af9ba29",
     "skalor": [
       1.25,
@@ -11,7 +11,7 @@
     "datum": "2026-10-26"
   },
   "boksamtal-i-grupp": {
-    "kalla": "90440ca9b4c5d94c",
+    "kalla": "77ecf33ae700327f",
     "innehall": "42599363b2aca774",
     "skalor": [
       1.35,
@@ -22,7 +22,7 @@
     "datum": "2026-10-26"
   },
   "brakkurs-i-grupp": {
-    "kalla": "f24f557853c2e32d",
+    "kalla": "0da8b2cf1fc14ca7",
     "innehall": "3a240c5cebfe5597",
     "skalor": [
       1.15,
@@ -33,7 +33,7 @@
     "datum": "2026-10-26"
   },
   "faktatextsamtal-i-grupp": {
-    "kalla": "3b2f4680daf3d9c0",
+    "kalla": "3171cda8b90bfa2d",
     "innehall": "710758a3fd7c9cc7",
     "skalor": [
       1.35,
@@ -44,7 +44,7 @@
     "datum": "2026-10-26"
   },
   "fyra-raknesatten": {
-    "kalla": "86a9ffd405ffd69a",
+    "kalla": "262e895d184a70b0",
     "innehall": "735b37cc974616d4",
     "skalor": [
       1.2,
@@ -55,7 +55,7 @@
     "datum": "2026-10-28"
   },
   "gruppstarkande-aktiviteter": {
-    "kalla": "6a1ef5c04b6ef59d",
+    "kalla": "86c19acba72afbfc",
     "innehall": "7939801d9f27b3d4",
     "skalor": [
       1.05,
@@ -66,7 +66,7 @@
     "datum": "2026-10-26"
   },
   "hoglasning-i-par": {
-    "kalla": "019bacad122839e0",
+    "kalla": "3e24ad44d7661524",
     "innehall": "8b28da153ffb421a",
     "skalor": [
       1.3,
@@ -77,7 +77,7 @@
     "datum": "2026-12-03"
   },
   "kompissamtal": {
-    "kalla": "71a602fe18a93ff2",
+    "kalla": "f910818557e398d3",
     "innehall": "99b82d2f82d0a460",
     "skalor": [
       1.25,
@@ -88,7 +88,7 @@
     "datum": "2026-10-28"
   },
   "kortskrivning-skriv-varje-dag": {
-    "kalla": "85f2cc2fe88508cf",
+    "kalla": "7428d5d364ca2bb2",
     "innehall": "818edab7bd823017",
     "skalor": [
       1.1,
@@ -99,7 +99,7 @@
     "datum": "2026-10-27"
   },
   "laslistor-i-grupp": {
-    "kalla": "e10162222fc53e1b",
+    "kalla": "c38428e99cda724c",
     "innehall": "5da530bbc1d9f964",
     "skalor": [
       1.2,
@@ -110,7 +110,7 @@
     "datum": "2026-10-28"
   },
   "ljudlek-i-grupp": {
-    "kalla": "84b25817c7ecadab",
+    "kalla": "aa1b38cfc6f60b08",
     "innehall": "cac24df20ab432f4",
     "skalor": [
       1.25,
@@ -121,7 +121,7 @@
     "datum": "2026-11-17"
   },
   "ordverkstad-i-grupp": {
-    "kalla": "1011abc2bf54052e",
+    "kalla": "33e65852d32e687f",
     "innehall": "b0df312f48d4b5c7",
     "skalor": [
       1.3,
@@ -132,7 +132,7 @@
     "datum": "2026-10-27"
   },
   "problemlosning-i-grupp": {
-    "kalla": "1503100ff4d5304e",
+    "kalla": "9c33a63201e8a8d0",
     "innehall": "76766be54a7154a4",
     "skalor": [
       1.25,
@@ -143,18 +143,18 @@
     "datum": "2026-10-27"
   },
   "relationell-vagledning": {
-    "kalla": "c106d6671b781968",
-    "innehall": "4f5ac135a3dc467e",
+    "kalla": "3e526373634ce280",
+    "innehall": "a06ed1fb9470e09f",
     "skalor": [
       1.35,
       1.35,
       1.35,
       1.2
     ],
-    "datum": "2026-12-02"
+    "datum": "2026-12-03"
   },
   "sag-skriv-och-las": {
-    "kalla": "113991dd058ed19a",
+    "kalla": "3104579147251699",
     "innehall": "ed146228dbbabce7",
     "skalor": [
       1.35,
@@ -165,7 +165,7 @@
     "datum": "2026-10-27"
   },
   "seriesamtal": {
-    "kalla": "b0ed9cea9e3f46fe",
+    "kalla": "fac7b4e9ed1efb19",
     "innehall": "f881cb7a25d0263f",
     "skalor": [
       1.25,
@@ -176,7 +176,7 @@
     "datum": "2026-10-26"
   },
   "skrivkurs-berattelseram": {
-    "kalla": "445d7d16c4a281f5",
+    "kalla": "1c81acb65ff3635d",
     "innehall": "99aa153a6f9e6282",
     "skalor": [
       1.3,
@@ -187,7 +187,7 @@
     "datum": "2026-10-28"
   },
   "skrivkurs-sagoboken": {
-    "kalla": "0207cffc0151dd6a",
+    "kalla": "2751938f080ae7d9",
     "innehall": "94aefd0bb2371661",
     "skalor": [
       1.25,
@@ -198,7 +198,7 @@
     "datum": "2026-10-27"
   },
   "skrivkurs-vardeskapande": {
-    "kalla": "15783ab413682ec3",
+    "kalla": "b83d2c229ed20c37",
     "innehall": "f0f025e2f56fe7ed",
     "skalor": [
       1.35,
@@ -209,7 +209,7 @@
     "datum": "2026-10-27"
   },
   "textsamtal-i-grupp": {
-    "kalla": "b52013667d6e0997",
+    "kalla": "0ee6005ac1d2796e",
     "innehall": "e44b5a9bb237b41f",
     "skalor": [
       1.25,
@@ -220,7 +220,7 @@
     "datum": "2026-10-26"
   },
   "texttyp-argumenterande-text": {
-    "kalla": "0607a700dc42f423",
+    "kalla": "9693b23530268de9",
     "innehall": "5ff2b5115a150688",
     "skalor": [
       1.3,
@@ -231,7 +231,7 @@
     "datum": "2026-10-28"
   },
   "texttyp-berattande-text": {
-    "kalla": "ec074445c5f1160b",
+    "kalla": "2bd300fd8d5d49d7",
     "innehall": "0c086f9eec6644a6",
     "skalor": [
       1.3,
@@ -242,7 +242,7 @@
     "datum": "2026-10-28"
   },
   "texttyp-beskrivande-text": {
-    "kalla": "6e27b05ed7239158",
+    "kalla": "6a246225366b3581",
     "innehall": "d22cd0ead909f7e6",
     "skalor": [
       1.35,
@@ -253,7 +253,7 @@
     "datum": "2026-10-28"
   },
   "texttyp-instruerande-text": {
-    "kalla": "8fc5bf7d0085a321",
+    "kalla": "97293bfb3526d41b",
     "innehall": "7a0d2a1be9d2d036",
     "skalor": [
       1.3,
@@ -264,7 +264,7 @@
     "datum": "2026-10-28"
   },
   "texttyper-i-grupp": {
-    "kalla": "48b940fce45b1c40",
+    "kalla": "60c13fdfa908be66",
     "innehall": "93ca9864d65b9da2",
     "skalor": [
       1.35,
@@ -275,7 +275,7 @@
     "datum": "2026-10-27"
   },
   "til-i-grupp": {
-    "kalla": "08badff5de2c7852",
+    "kalla": "0a7bdb71b79e0fed",
     "innehall": "47323b8fcfcb806c",
     "skalor": [
       1.2,
@@ -286,7 +286,7 @@
     "datum": "2026-10-28"
   },
   "upprepad-lasning": {
-    "kalla": "3bc1dbbd27cdefa0",
+    "kalla": "e77d16c8ef328fbe",
     "innehall": "8dee972ec628877d",
     "skalor": [
       1.3,

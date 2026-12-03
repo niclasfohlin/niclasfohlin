@@ -134,7 +134,7 @@ passrutin:
       fas: Fyra sätt
     - text: Alla gör ett sista bråk tillsammans och säger veckans mening.
       fas: Veckans mening
-  efterPasset: Du antecknar i några ord vem som kunde det gruppen tränar i veckan, vem som gjorde veckans vanliga fel och vad du behöver visa igen nästa pass.
+  efterPasset: Du antecknar i några ord vem som kunde det gruppen tränar i veckan och vem som gjorde veckans vanliga fel. Du antecknar också vad du behöver visa igen nästa pass.
 tidsschema:
   rubrik: "Pass 1 och 2: 60 minuter"
   text: Förbered dig genom att göra veckans bråk själv med dagens material och säga orden högt. Översikten visar hur de 60 minuterna fördelas och vem som arbetar i varje del. Paren får längst tid, och Veckans mening får tio minuter, så att gruppen hinner säga meningen med egna exempel.
@@ -494,6 +494,12 @@ plan:
       del: Veckans mening
       sist: true
       text: "I kursens sista pass delar du ut diplomet till varje elev efter Veckans mening."
+    # Efter kursens sista pass kommer inget pass att visa något igen i, så raden Efter passet säger bara det du antecknar
+    # om veckan, ordagrant ur passrutinen (sajtens fynd före 1.0, 2026-12-03).
+    - nar: sista passet
+      del: Efter passet
+      istallet: true
+      text: "Du antecknar i några ord vem som kunde det gruppen tränar i veckan och vem som gjorde veckans vanliga fel."
     # Veckans material i Före passet, ordagrant ur fältet Material i veckans ruta Till läraren, så att läraren
     # förbereder passet ur planen och mallarna blir länkar (K-596).
     # Det eleverna gör i pass 2 står inte i förberedelsen till pass 1, och papperet till ett kort i pass 1 inte i

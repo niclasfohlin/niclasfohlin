@@ -28,7 +28,7 @@ material:
   - skrivplanen
   - tidningens sida
 
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 publicerad: 2026-10-06
 relaterade:
   - laslistor-i-grupp
@@ -113,10 +113,10 @@ passrutin:
     - text: "Varje elev läser ett ord från sin miniwhiteboard och säger vad det betyder, och paren tänker ut vad deras text ska handla om."
       fas: Läsa upp
   kallas: delar
-  efterPasset: "Skriv i protokollet vad varje elev läste och förklarade, och skriv felen från diktamen innan eleverna suddar sina miniwhiteboards. Byt ett av Ordstartens ord i pass 2 eller 3 mot ett ord som flera elever inte kunde läsa."
+  efterPasset: "Skriv i protokollet vad varje elev läste och förklarade, och skriv felen från diktamen innan eleverna suddar sina miniwhiteboards. Byt ett av Ordstartens ord i ett skrivpass mot ett ord som flera elever inte kunde läsa."
 
 tidsschema:
-  rubrik: "Pass 1: ordpasset på 60 minuter"
+  rubrik: "Veckans första pass: ordpasset på 60 minuter"
   text: "Förbered dig genom att läsa fältet Pass 1, ordpasset, på veckans sida under Till läraren: veckorna. Där står delarna och orden till Ordstarten, det du visar i Bygga, de nya orden och diktamen. Lathunden visar ett ordpass i vecka 2, minut för minut."
   rader:
     - tid: Före passet

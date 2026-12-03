@@ -383,7 +383,7 @@ roll:
 urval:
   rubrik: Var hittar du materialet och talen?
   text:
-    - Tiobas finns i de flesta skolors matematikmaterial. Talbrickor är runda lappar i kartong med 1, 10, 100 eller 1000, gärna en färg per talsort. Lekpengar finns att köpa eller kopiera. Använd bara enkronor, tiokronor, hundralappar och tusenlappar, så att varje valör är en talsort. Talsortsmattan finns på lathundens sida 3, Mallen. Skriv ut den i A3 när ni bygger med talbrickor och pengar. Med tiobas får varje talsort ett eget A4-ark i samma ordning, så att en hundraplatta eller tio tiostavar i rad får plats. Decimalmattan för åk 4–5 och mallen Ett ark per talsort för tiobas står under Mallar att skriva ut och sist i planeringsmallarna. Bladet med sifferkort står först under Material per årskurs.
+    - Tiobas finns i de flesta skolors matematikmaterial. Talbrickor är runda lappar i kartong med 1, 10, 100 eller 1000, gärna en färg per talsort. Lekpengar finns att köpa eller kopiera. Använd bara enkronor, tiokronor, hundralappar och tusenlappar, så att varje valör är en talsort. Talsortsmattan finns på lathundens sida 3, Mallen. Skriv ut den i A3 när ni bygger med talbrickor och pengar. Med tiobas får varje talsort ett eget A4-ark i samma ordning, så att en hundraplatta eller tio tiostavar i rad får plats. Mallen Ett ark per talsort för tiobas står under Mallar att skriva ut och sist i planeringsmallarna. I åk 4–5 står decimalmattan där också. Bladet med sifferkort står först under Material per årskurs.
     - Tiobaspaketet som eleven tar hem är av papper. Rita tiostavar och hundraplattor på papper med centimeterrutor och klipp ut dem. Vad påsen ska innehålla står i gruppens paket under Material per årskurs, tillsammans med kartläggningen, veckornas kort och läxorna. Gör kartläggningen två veckor före första passet, eftersom den avgör vilket paket gruppen får. Börja sedan göra materialet. Tiobaspaketen går hem efter första passet, och talbrickorna behövs till pass 2. Till sex elever i åk 2 är det 360 talbrickor.
   kravText: "Ett tal som du visar först eller skriver på ett eget kort ska uppfylla tre krav:"
   krav:
@@ -442,7 +442,7 @@ uppfoljning:
       tid: "efter"
       perElev: 10
       resultat: "antal av uppgift 1–4 som eleven klarar säkert, 0–4"
-      vad: Samma kartläggning med samma uppgifter. Jämför uppgift för uppgift. Berätta för klassläraren vilket talområde eleven bygger säkert i, vilka växlingar som behöver mer träning och hur eleven klarade uppgift 5, i åk 4–5 också uppgift 6. Klarar eleven uppgift 1–4 säkert, avslutar du insatsen. Klarar eleven fler av dem säkert än före perioden men inte alla fyra, får eleven en period till med samma paket. Den nya perioden börjar med den tidigaste vecka vars uppgift någon i gruppen inte klarade, och går till och med vecka 5. Klarar eleven inte fler av dem säkert än före, tar du upp det med elevhälsan.
+      vad: Gör samma kartläggning igen och jämför uppgift för uppgift. Berätta för klassläraren vilket talområde eleven bygger säkert i, vilka växlingar som behöver mer träning och hur eleven klarade uppgift 5. I åk 4–5 berättar du också hur eleven klarade uppgift 6. Klarar eleven uppgift 1–4 säkert, avslutar du insatsen. Klarar eleven fler av dem säkert än före perioden men inte alla fyra, får eleven en period till med samma paket. Den nya perioden börjar med den tidigaste vecka vars uppgift någon i gruppen inte klarade, och går till och med vecka 5. Klarar eleven inte fler av dem säkert än före, tar du upp det med elevhälsan.
 plan:
   # En grupp som får en period till börjar med den tidigaste vecka vars uppgift någon i gruppen inte klarade och går
   # till och med vecka 5, som beslutet efter perioden säger (K-596).
@@ -458,7 +458,7 @@ plan:
     - nar: veckans första
       del: Före passet
       sist: true
-      text: "Med tiobas får varje talsort ett eget A4-ark i samma ordning, så att en hundraplatta eller tio tiostavar i rad får plats. Decimalmattan för åk 4–5 och mallen Ett ark per talsort för tiobas står under Mallar att skriva ut och sist i planeringsmallarna."
+      text: "Med tiobas får varje talsort ett eget A4-ark i samma ordning, så att en hundraplatta eller tio tiostavar i rad får plats. Mallen Ett ark per talsort för tiobas står under Mallar att skriva ut och sist i planeringsmallarna. I åk 4–5 står decimalmattan där också."
     # Tiobaspaketen går hem efter första passet, så att läraren har dem med sig till pass 1 (K-596).
     - nar: veckans första pass i vecka 1
       del: Före passet
@@ -496,7 +496,7 @@ plan:
     - "Gör kartläggningen två veckor före första passet, eftersom den avgör vilket paket gruppen får. Börja sedan göra materialet. Tiobaspaketen går hem efter första passet, och talbrickorna behövs till pass 2. Talbrickor är runda lappar i kartong med 1, 10, 100 eller 1000, gärna en färg per talsort. Lekpengar finns att köpa eller kopiera. Använd bara enkronor, tiokronor, hundralappar och tusenlappar, så att varje valör är en talsort. Per elev: 20 brickor och 20 mynt eller sedlar av varje talsort."
     - "Eleven får ett tiobaspaket och en talsortsmatta i A3 att ha hemma, och en läxa i veckan. Tiobaspaketet som eleven tar hem är av papper. Rita tiostavar och hundraplattor på papper med centimeterrutor och klipp ut dem. Vad påsen ska innehålla står i gruppens paket under Material per årskurs, tillsammans med kartläggningen, veckornas kort och läxorna."
     # Mattorna att skriva ut, i A3 och ett A4-ark per talsort, ordagrant ur Var hittar du materialet och talen? (K-596).
-    - "Talsortsmattan finns på lathundens sida 3, Mallen. Skriv ut den i A3 när ni bygger med talbrickor och pengar. Med tiobas får varje talsort ett eget A4-ark i samma ordning, så att en hundraplatta eller tio tiostavar i rad får plats. Decimalmattan för åk 4–5 och mallen Ett ark per talsort för tiobas står under Mallar att skriva ut och sist i planeringsmallarna."
+    - "Talsortsmattan finns på lathundens sida 3, Mallen. Skriv ut den i A3 när ni bygger med talbrickor och pengar. Med tiobas får varje talsort ett eget A4-ark i samma ordning, så att en hundraplatta eller tio tiostavar i rad får plats. Mallen Ett ark per talsort för tiobas står under Mallar att skriva ut och sist i planeringsmallarna. I åk 4–5 står decimalmattan där också."
     # Läxan och vårdnadshavarna i en rad, eftersom schemat tar högst fyra rader i fore (K-596).
     - "Skicka hem veckans läxa efter veckans första pass, och i vecka 1 också rutan Till vårdnadshavaren. Berätta för vårdnadshavarna att barnet får intensivt stöd och extra träning under fem veckor, och visa hur man gör med en uppgift: läs den högt, låt barnet bygga och berätta vad det gör, jämför med bilden, och visa själv först om det blir svårt. Går det inte att göra läxan hemma kan eleven göra den i skolan eller på fritids tillsammans med en annan vuxen."
   # När veckan tas en gång till och vad läraren ändrar vid avstämningen i vecka 3, ordagrant ur progressionens text

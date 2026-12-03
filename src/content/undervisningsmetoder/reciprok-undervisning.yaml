@@ -21,7 +21,7 @@ material:
   - tavlan
   - pennor och lappar
   - planeringsmallen
-uppdaterad: 2026-11-07
+uppdaterad: 2026-12-03
 publicerad: 2026-11-07
 relaterade: ["textsamtal-i-grupp", "faktatextsamtal-i-grupp", "boksamtal-i-grupp", "kooperativt-larande", "explicit-undervisning"]
 utkast: false
@@ -650,7 +650,7 @@ uppdrag:
     fragor: ["Vem tänker i dina textsamtal, du eller eleverna?", "Vad gör eleverna direkt efter att du har tänkt högt: gör de samma sak?", "Vilken text vågar du ta som du inte har svaret på?", "Titta på huvudfilmen: när tystnar läraren, och vem talar efter vem sedan?"]
   planera: Planera en lektion i planeringsmallen, eller gör huvudexemplet till ditt eget. Spara texterna med stoppen i en gemensam mapp.
   genomfor: Var och en följer Lär dig metoden vecka för vecka. Den som blir besökt ger besökaren texten och planeringen dagen före, och ni väljer de två eleverna i observationsmallen bland de fyra paren närmast besökaren.
-  reflektera: ["Vilka frågor öppnade samtalet?", "Vem talade efter vem i din inspelning från vecka 5, och vad förvånade dig?", "När gjorde eleverna som du utan din fråga, och hur märkte du det?", "Vilken av kärnans fyra kryssade du minst, och vad prövar du nu?"]
+  reflektera: ["Vilka frågor öppnade samtalet?", "Vem talade efter vem i din inspelning från vecka 5, och vad förvånade dig?", "När gjorde eleverna som du utan din fråga, och hur märkte du det?", "Vilken av kärnans fyra blev det minst av, och vad prövar du nu?"]
   taMed: Ta med din planering med dina kryss och två repliker, gärna ur observationsmallen.
 
 # ---------------------------------------------------------------------------------------------------------------------

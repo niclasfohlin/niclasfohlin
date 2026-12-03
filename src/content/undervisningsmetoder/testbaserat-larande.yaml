@@ -22,7 +22,7 @@ material:
   - färgpennor
   - grovplaneringen
   - affischen Så gör vi provet
-uppdaterad: 2026-11-04
+uppdaterad: 2026-12-03
 publicerad: 2026-11-02
 relaterade: ["explicit-undervisning", "kooperativt-larande", "formativ-bedomning"]
 utkast: false
@@ -53,11 +53,11 @@ filmer:
 profil:
   evidens:
     larande:    { tillforlitlighet: mattlig, effekt: liten, kort: "Korta prov hjälper eleverna att minnas, mest fakta, men effekten är liten.", motivering: "Måttlig tillförlitlighet, liten effekt. Korta prov gav 0,22 mot inget prov i 38 studier, mest mätt med forskarnas prov inom en vecka. Mot en startdiskussion gav ett startprov ingen skillnad på skolans prov (Dietrichson m.fl., 2026; Roy m.fl., 2023).", kallor: [dietrichson-m-fl-2026, roy-m-fl-2023] }
-    lasning:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, ingen effekt. Bara ordförråd är studerat, i små studier som ger olika svar. Studien närmast vanliga lektioner, i åk 2–⁠6, fann ingen nytta (Goossens m.fl., 2016). Läsförståelse är inte studerad.", kallor: [goossens-m-fl-2016, ruitenburg-m-fl-2026] }
+    lasning:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, effekten är okänd. Bara ordförråd är studerat, i små studier som ger olika svar. Studien närmast vanliga lektioner, i åk 2–⁠6, fann ingen nytta (Goossens m.fl., 2016). Läsförståelse är inte studerad.", kallor: [goossens-m-fl-2016, ruitenburg-m-fl-2026] }
     skrivning:  { tillforlitlighet: lag, effekt: mattlig, motivering: "Låg tillförlitlighet, måttlig effekt. Bara stavning är studerad, i små studier där de flesta visar effekt, och den största fann ingen säker skillnad (Ruitenburg m.fl., 2026; Bouwmeester och Verkoeijen, 2011). Textskrivning är inte studerad.", kallor: [ruitenburg-m-fl-2026, bouwmeester-och-verkoeijen-2011] }
     matematik:  { tillforlitlighet: lag, effekt: mattlig, motivering: "Låg tillförlitlighet, måttlig effekt. Framplockning gav 0,35 i 10 små studier, men talet är osäkert, och blandade uppgifter gav 0,54 (Ruitenburg m.fl., 2026). Ett läsår i Nigeria gav ingen säker effekt på årsprovet (van der Haar m.fl., 2023).", kallor: [ruitenburg-m-fl-2026, rohrer-m-fl-2020, van-der-haar-m-fl-2023] }
     amnen:      { tillforlitlighet: mattlig, effekt: mattlig, motivering: "Måttlig tillförlitlighet, måttlig effekt. Framplockning gav 0,51 i 9 små studier i NO, mest faktakunskap, och 0,45 i 4 i SO, ett osäkert tal. Ett startprov i NO gav ingen skillnad mot en startdiskussion (Ruitenburg m.fl., 2026; Roy m.fl., 2023).", kallor: [ruitenburg-m-fl-2026, roy-m-fl-2023] }
-    socialt:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, ingen effekt. Ingen studie med jämförelsegrupp har mätt studiero eller samarbete. Lärare i ett försök tyckte att lektionerna blev lugnare med prov i starten (Roy m.fl., 2023).", kallor: [roy-m-fl-2023] }
+    socialt:    { tillforlitlighet: lag, effekt: ingen, motivering: "Låg tillförlitlighet, effekten är okänd. Ingen studie med jämförelsegrupp har mätt studiero eller samarbete. Lärare i ett försök tyckte att lektionerna blev lugnare med prov i starten (Roy m.fl., 2023).", kallor: [roy-m-fl-2023] }
   svarighet: { lara: 2, karnan: 3, stod: 3, tid: 3, motivering: "Proven liknar det du redan gör, men kärnan glider lätt mot frågor om fakta utan återkomst. Lärarna behövde en fast rutin och stöd under året för att använda kontrasten (Rittle-Johnson m.fl., 2020)." }
   kostnad:   { kop: 2, timmar: 14, motivering: "Skolan köper färgpennor och kopierar provbladet. Omkring 14 timmar första läsåret går till läsningen, två möten, två samtal efter besök, ett besök per termin, grovplaneringen, en kvart i månaden i ämneslaget och planering de första veckorna." }
   urval:
@@ -154,21 +154,24 @@ roll:
 # ---------------------------------------------------------------------------------------------------------------------
 tidsschema:
   rubrik: Provet i din lektion
+  # Lektionens längd, var delarna står och din egen lektion som ram, som standarden kräver av en metod av slaget
+  # strategier, som i Skriva för att lära. Fälten kom när metoden byggdes om för sajtens fynd före 1.0 (2026-12-03).
+  minuter: 45
   rader:
     - { tid: Före lektionen, fas: Före lektionen, vad: "Välj tre till fem frågor efter grovplaneringen: en lätt om förra veckan först, varför-frågan som nummer två och en om ett äldre område. Skriv dem på tavlan, och skriv facit till varför-frågan med två eller tre meningar att bocka." }
-    - { tid: 5 min, fas: Provet, form: Enskilt, vad: "Alla svarar ur minnet i skrivboken, med böckerna stängda, på frågor från olika tider." }
-    - { tid: 4 min, fas: Facit, form: Enskilt, vad: "Du visar facit, eleverna rättar med färgpennan och skriver en rad på provbladet, och du räknar eleverna med fel på frågan med flest fel." }
-    - { tid: 3 min, fas: Kontrasten, form: Gemensamt, vad: "Två svar på samma fråga står bredvid varandra, och eleverna säger vad som skiljer dem, först själva och sedan i par. Sist svarar alla på en följdfråga." }
-    - { tid: 30 min eller mer, fas: Din lektion, form: Läraren visar, vad: "Resten av lektionen undervisar du som du har planerat." }
+    - { tid: 5 min, fas: Provet, form: Enskilt, var: i början, vad: "Alla svarar ur minnet i skrivboken, med böckerna stängda, på frågor från olika tider." }
+    - { tid: 4 min, fas: Facit, form: Enskilt, var: i början, vad: "Du visar facit, eleverna rättar med färgpennan och skriver en rad på provbladet, och du räknar eleverna med fel på frågan med flest fel." }
+    - { tid: 3 min, fas: Kontrasten, form: Gemensamt, var: i början, vad: "Två svar på samma fråga står bredvid varandra, och eleverna säger vad som skiljer dem, först själva och sedan i par. Sist svarar alla på en följdfråga." }
+    - { tid: 30 min eller mer, fas: Din lektion, form: Läraren visar, ram: true, vad: "Resten av lektionen undervisar du som du har planerat." }
     - { tid: Efter lektionen, fas: Efter lektionen, vad: "Skriv frågan med flest fel i grovplaneringen, i den vecka den kommer tillbaka, med de två svar ni jämförde eller vill jämföra." }
   varianter:
     - nar: första lektionen
       text: "Provet har två frågor om förra lektionen, den andra ett varför, och en lätt fråga från förra terminen. Kontrasten tar två minuter: du tänker högt om två svar på varför-frågan, och paren säger efter dig vad svar B visar."
       delar:
         - { fas: Provet, tid: 0–⁠5 min }
-        - { fas: Facit, tid: 5–⁠9 min }
-        - { fas: Kontrasten, tid: 9–⁠11 min, fraser: ["Svar A säger bara ordet. Svar B säger vad man gör.", "Säg till din kamrat vad svar B visar."] }
-        - { fas: Din lektion, tid: 11–⁠45 min }
+        - { fas: Facit, tid: 5–⁠10 min }
+        - { fas: Kontrasten, tid: 10–⁠12 min, fraser: ["Svar A säger bara ordet. Svar B säger vad man gör.", "Säg till din kamrat vad svar B visar."] }
+        - { fas: Din lektion, tid: 12–⁠45 min }
     - nar: när provet ligger senare i lektionen
       text: "I idrott och hälsa, slöjd eller hem- och konsumentkunskap kan provet komma när klassen samlas efter uppvärmningen eller i en paus i arbetet. Eleverna svarar muntligt eller visar med kroppen, och facit kommer direkt efter. Raden på provbladet skriver de nästa gång de har skrivboken."
       delar:
@@ -340,20 +343,20 @@ progression:
   rubrik: De första veckorna
   text: "Metoden är ny för dig och för klassen. Alla fem delarna av kärnan finns från första lektionen i liten form, och veckorna säger vad ni övar särskilt. I vecka 5 kommer området från vecka 1 tillbaka, med nya tal eller ett nytt exempel. Upprepa en vecka tills rutinen sitter."
   rader:
-    - { vecka: "1", led: I liten form, rubrik: Provet ur minnet, eleverna: "Att svara själv ur minnet, med boken stängd, innan svaret visas.", roll: "Att fråga bakåt, läsa frågorna högt och vänta med facit till ”Pennan ner”.", vidare: "nästan alla skriver ett eget svar innan facit visas", fraga: "Skriver nästan alla ett eget svar innan facit visas?" }
-    - { vecka: "2", led: I liten form, rubrik: Facit och färgpennan, eleverna: "Att rätta sitt eget svar med färgpennan och skriva en rad på provbladet.", roll: "Att räkna eleverna med fel på frågan med flest fel och välja utfall efter talet.", vidare: "nästan alla rättar sitt eget svar, och du väljer utfall efter talet", fraga: "Rättar nästan alla sitt eget svar, och väljer du utfall efter talet?" }
-    - { vecka: "3", led: I liten form, rubrik: Frågor från olika tider, eleverna: "Att svara på frågor om förra veckan och förra området.", roll: "Att välja frågorna efter grovplaneringen, med en varför-fråga i varje prov.", vidare: "de flesta svarar på frågan från förra området och varför-frågan", fraga: "Hade varje prov en fråga från förra området och ett varför, och svarade de flesta på dem?" }
-    - { vecka: "4", led: Hela varvet, rubrik: Kontrasten, eleverna: "Att hitta vad som skiljer två svar, själv och i par, och svara på följdfrågan.", roll: "Att välja två svar under provet, vänta på paren och säga sist vad som håller.", vidare: "de flesta svarar rätt på följdfrågan efter kontrasten", fraga: "Säger nästan alla vad som skiljer svaren, och svarar de flesta rätt på följdfrågan?" }
-    - { vecka: "5", led: Hela varvet, rubrik: Tillbaka efter några veckor, eleverna: "Att skriva det som blev rätt sedan vecka 1 under Fel förut, rätt nu.", roll: "Att visa var eleverna skriver det som blev rätt, och räkna händerna för fel då och rätt i dag.", vidare: "nästan alla hittar raden från vecka 1 på provbladet", fraga: "Hittar nästan alla raden från vecka 1, och vet du hur många som hade fel då och rätt nu?" }
+    - { vecka: "1", stallen: [Provet, Facit, Kontrasten], led: I liten form, rubrik: Provet ur minnet, eleverna: "Att svara själv ur minnet, med boken stängd, innan svaret visas.", roll: "Att fråga bakåt, läsa frågorna högt och vänta med facit till ”Pennan ner”.", vidare: "nästan alla skriver ett eget svar innan facit visas", fraga: "Skriver nästan alla ett eget svar innan facit visas?" }
+    - { vecka: "2", stallen: [Provet, Facit, Kontrasten], led: I liten form, rubrik: Facit och färgpennan, eleverna: "Att rätta sitt eget svar med färgpennan och skriva en rad på provbladet.", roll: "Att räkna eleverna med fel på frågan med flest fel och välja utfall efter talet.", vidare: "nästan alla rättar sitt eget svar, och du väljer utfall efter talet", fraga: "Rättar nästan alla sitt eget svar, och väljer du utfall efter talet?" }
+    - { vecka: "3", stallen: [Provet, Facit, Kontrasten], led: I liten form, rubrik: Frågor från olika tider, eleverna: "Att svara på frågor om förra veckan och förra området.", roll: "Att välja frågorna efter grovplaneringen, med en varför-fråga i varje prov.", vidare: "de flesta svarar på frågan från förra området och varför-frågan", fraga: "Hade varje prov en fråga från förra området och ett varför, och svarade de flesta på dem?" }
+    - { vecka: "4", stallen: [Provet, Facit, Kontrasten], led: Hela varvet, rubrik: Kontrasten, eleverna: "Att hitta vad som skiljer två svar, själv och i par, och svara på följdfrågan.", roll: "Att välja två svar under provet, vänta på paren och säga sist vad som håller.", vidare: "de flesta svarar rätt på följdfrågan efter kontrasten", fraga: "Säger nästan alla vad som skiljer svaren, och svarar de flesta rätt på följdfrågan?" }
+    - { vecka: "5", stallen: [Provet, Facit, Kontrasten], led: Hela varvet, rubrik: Tillbaka efter några veckor, eleverna: "Att skriva det som blev rätt sedan vecka 1 under Fel förut, rätt nu.", roll: "Att visa var eleverna skriver det som blev rätt, och räkna händerna för fel då och rätt i dag.", vidare: "nästan alla hittar raden från vecka 1 på provbladet", fraga: "Hittar nästan alla raden från vecka 1, och vet du hur många som hade fel då och rätt nu?" }
 uppfoljning:
   text: Du ser om metoden fungerar på frågan med flest fel, på frågorna från äldre områden och i grovplaneringen.
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "Ämneslaget skriver in återkomsterna i grovplaneringen före den tredje veckan med provet och bokar besöken." }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Räkna felen på frågan med flest fel, och skriv i grovplaneringen när den kommer tillbaka: nästa lektion, nästa vecka eller om några veckor." }
     - { id: klassen, nar: Klassens svar varje vecka, tid: varje vecka, vad: "Räkna hur många som klarar frågan från ett äldre område. Det är där återkomsten syns, och talet växer långsamt." }
     - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Räkna hur ofta kärnans fem delar fanns i veckans lektioner. Kärnan glider lätt mot frågor om fakta utan återkomst, och det märks inte i en lektion." }
     - { id: observationerna, nar: Vecka 2 och 5, tid: vecka 2 och 5, vad: "Specialläraren besöker klassen i vecka 2 och läser provbladen hos dem som ofta har fel. En kollega eller rektor besöker klassen i vecka 5 och läser grovplaneringen." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "Ämneslaget skriver in återkomsterna i grovplaneringen före den tredje veckan med provet och bokar besöken." }
-    - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "Ni ses igen i slutet av vecka 5 med grovplaneringarna och bestämmer hur ni fortsätter." }
+    - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "Ämneslaget ses i slutet av vecka 5 med grovplaneringarna och väljer hur ni fortsätter." }
     - { id: stodet, nar: Efter de första veckorna, tid: efter, vad: "Ämneslaget går igenom grovplaneringarna en gång i månaden: vad kom tillbaka, och vad föll bort? En kollega är med vid ett prov per termin. Elever med samma fel kvar får stödundervisning." }
     - { id: sexveckor, nar: Sex veckor efter de första veckorna, tid: efter 6 veckor, vad: "Räkna samma saker som varje vecka, och be en kollega se ett prov. Kommer frågorna från äldre områden fortfarande tillbaka?" }
     - { id: nastatermin, nar: Nästa termin, tid: nästa termin, vad: "Första veckan efter lovet har provet frågor från förra terminen. Räkna hur många som klarar dem, och se om ni använder metoden i fler ämnen." }
@@ -399,16 +402,19 @@ rutiner:
   rader:
     - namn: Provet
       vecka: 1
+      stalle: Provet
       vad: "Provet är tre till fem frågor ur minnet i högst fem minuter när lektionen börjar, med böckerna stängda. Det räknas inte, och eleverna skriver svaren längst bak i skrivboken. Stegen står på affischen Så gör vi provet. Den som blir klar tidigt svarar på extrafrågan."
       steg: ["Läs frågorna på tavlan när du kommer in.", "Stäng läroboken och svara själv, i tystnad.", "Pennan ner när de fem minuterna är slut."]
       forsta: "Öva med två frågor om förra lektionen och en lätt från förra terminen. Säg varför ni gör provet och att det ska kännas lite svårt, och peka på affischen."
     - namn: Facit och färgpennan
       vecka: 2
+      stalle: Facit
       vad: "Eleverna rättar sitt eget svar mot facit samma lektion, i en annan färg och utan att sudda. De räcker upp handen för det de hade fel på och skriver en rad på provbladet. Du samlar inte in."
       steg: ["Ta färgpennan, och sudda inte.", "Rätta ditt eget svar mot facit, bocka varje mening du har med och skriv det rätta bredvid felet.", "Räck upp handen för det du hade fel på.", "Skriv på provbladet det du hade fel på, och det som var fel förut och är rätt nu."]
       forsta: "Facit finns från första lektionen. De första gångerna rättar ni varför-frågan högt tillsammans, en bock per mening, och du visar ett provblad med ett fel i färg: ”Det här är det vi ska öva på.” I vecka 2 rättar eleverna själva."
     - namn: Kontrasten
       vecka: 4
+      stalle: Kontrasten
       vad: "Du visar två svar på samma fråga bredvid varandra, utan namn, och klassen säger vad som skiljer dem. Grundformen är felet eller ordet bredvid ett svar som håller. Två rätta sätt passar när nästan alla kan."
       steg: ["Titta på svar A och svar B.", "En minut själv: vad visar det ena som det andra inte visar?", "En minut i par.", "Läraren säger vad som håller.", "Svara själv på följdfrågan, i färg."]
       forsta: "Kontrasten finns från första lektionen. De första gångerna jämför du själv: ta två svar på en fråga alla känner igen, peka mellan svaren och tänk högt, och låt paren säga efter dig vad svar B visar. I vecka 4 säger paren det först."

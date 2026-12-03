@@ -47,46 +47,5 @@
       "Färgkortet": "Din planering",
       "Rätta själv": "Starten"
     }
-  },
-  "testbaserat-larande": {
-    "minuter": 45,
-    "ram": "Din lektion",
-    "var": {
-      "Provet": "i början",
-      "Facit": "i början",
-      "Kontrasten": "i början"
-    },
-    "stallen": {
-      "1": [
-        "Provet",
-        "Facit",
-        "Kontrasten"
-      ],
-      "2": [
-        "Provet",
-        "Facit",
-        "Kontrasten"
-      ],
-      "3": [
-        "Provet",
-        "Facit",
-        "Kontrasten"
-      ],
-      "4": [
-        "Provet",
-        "Facit",
-        "Kontrasten"
-      ],
-      "5": [
-        "Provet",
-        "Facit",
-        "Kontrasten"
-      ]
-    },
-    "rutiner": {
-      "Provet": "Provet",
-      "Facit och färgpennan": "Facit",
-      "Kontrasten": "Kontrasten"
-    }
   }
 }

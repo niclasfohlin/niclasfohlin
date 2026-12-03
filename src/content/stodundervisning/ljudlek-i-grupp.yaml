@@ -428,6 +428,13 @@ uppfoljning:
     - nar: Observation av ett pass
       tid: "var 3:e vecka"
       vad: "En kollega följer ett pass med bladet Observation av ett pass, gärna samma vecka som ljudkollen."
+    # Skalans steg i lektionens steg (sajtens K-806 d, fynd före 1.0, 2026-12-03): planen skattar varje elev från 1 till 5
+    # mot lektionens mål, och raden säger vad 2 till 5 är i lektionens fyra steg. Raden heter som lektionernas rad Under
+    # passet, så att planen sätter lektionens rad, det du lyssnar efter i steg 4, efter den här. Sist, eftersom sparade
+    # resultat hör till radens plats (K-596).
+    - nar: Under passet
+      tid: "varje vecka"
+      vad: "När du skattar eleverna från 1 till 5 i slutet av veckan, är det en tvåa om eleven gör det lektionen tränar, men bara tillsammans med gruppen i steg 2, och en trea om hen gör det i par i steg 3 eller med din hjälp i steg 4. Gör eleven det oftast själv i steg 4, är det en fyra, och en femma om hen gör det själv varje gång."
 # Planera insatsen (sajtens K-551, 2026-10-26): seriens planerare med tre ingångar och lektionen vecka för vecka. Texterna
 # är ordagranna citat ur metoden: ingångarna och längden ur lektionsbanken, beslutet efter perioden ur uppföljningen.
 plan:

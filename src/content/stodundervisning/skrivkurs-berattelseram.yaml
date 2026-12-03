@@ -280,7 +280,7 @@ fastnar:
     - "Uppmuntran: ”Det du sa till Nora var bra. Skriv det.”"
     - "Rita först: i två eller tre minuter ritar eleven det första huvudpersonen ser eller hör i delen, i rutan på Min bok: sidan. Fråga ”Vad är det där?” och säg ”Skriv det.”"
     - "Starthjälp med första meningen: ”Jag hjälper dig med första meningen. Säg den till mig.” När eleven har sagt den, säger du: ”Bra tanke. Skriv ner den.”"
-    - Du skriver första meningen åt eleven, med elevens ord, och eleven skriver nästa.
+    - Räcker varken uppmuntran, att rita först eller starthjälpen, skriver du första meningen åt eleven, med elevens ord, och eleven skriver nästa.
   efter: "Den som har skrivstöd, som tal till text eller tangentbord, använder det i hela kursen. Eleven klistrar då in en utskrift på Min bok: sidan och gör titeln och bilden för hand."
 exempel:
   valt:
@@ -707,11 +707,12 @@ plan:
         tider:
           "Den korta berättelsen i början": "i det extra passet"
   # Metodens sätt att justera vid avstämningen mitt i kursen, ordagrant ur Stödet att komma igång: mer stöd ett steg i
-  # taget, första meningen med elevens ord och skrivstödet. Elevhälsan lägger sajten till sist (sajtens K-646 d6 och
-  # riggens svep 2026-12-03).
+  # taget, första meningen med elevens ord och skrivstödet. Trappans sista steg säger att det kommer när uppmuntran, att
+  # rita först och starthjälpen inte räcker, så att läraren inte hoppar dit från Justera (sajtens fynd före 1.0, 2026-12-03,
+  # och språkrundan samma dag). Elevhälsan lägger sajten till sist (sajtens K-646 d6 och riggens svep 2026-12-03).
   justera:
     - "Den som inte kommer igång efter Berätta har oftast idén men inte första meningen. Börja med att fråga, och ge mer stöd ett steg i taget."
-    - "Du skriver första meningen åt eleven, med elevens ord, och eleven skriver nästa."
+    - "Räcker varken uppmuntran, att rita först eller starthjälpen, skriver du första meningen åt eleven, med elevens ord, och eleven skriver nästa."
     - "Den som har skrivstöd, som tal till text eller tangentbord, använder det i hela kursen."
   # Beslutet efter den korta berättelsen i pass 14, ordagrant ur uppföljningen (UPPDRAG-6, 2026-10-26).
   utvardering:

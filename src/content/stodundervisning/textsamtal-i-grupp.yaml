@@ -512,7 +512,7 @@ tidsschema:
       vad: Välj veckans tankesteg och samtalsdrag ur Veckans cykel och en text vars slag passar. Läs texten och sidan om den under Lärarens sidor, bestäm var du stannar och öva på att tänka högt. Bestäm paren och vem som är A och B, och skriv startmeningen. Kopiera texten till varje elev och till dig. Kopiera också ledtrådsbladet, i pass 2 ett till varje par och i pass 3 ett till varje elev, och skriv numret på en mellan raderna-fråga på bladet.
     - tid: 0–3 min
       fas: Starten
-      vad: Skriv startmeningen på tavlan och läs den högt. Låt gruppen säga vad som står och vad de vet, och sedan säger var och en ”Jag tror att” till sin kamrat. Efter första passet är starten likadan i varje pass.
+      vad: Skriv startmeningen på tavlan och läs den högt. Låt gruppen säga vad som står och vad de vet, och sedan säger var och en ”Jag tror att” till sin kamrat.
     - tid: 3–5 min
       fas: Möt texten
       vad: Knyt an till förra passet. Säg titeln och ställ frågan Före läsningen, som får eleverna att tänka på det de behöver veta. Förklara ett eller två ord som texten kräver, men aldrig ett ord som avslöjar svaret. Säg vilket tankesteg och vilket samtalsdrag ni ska öva.
@@ -672,7 +672,7 @@ urval:
     - rubrik: Rätt längd
       text: Texten hinns med i lugn takt på ett pass
 progression:
-  text: Varje vecka börjar i pass 1 med att du visar, och det du hörde i pass 3 bestämmer vad du visar. Veckornas fokus är ett förslag på ordning när du inte har hört något annat. Varje vecka har också ett samtalsdrag, en rad på samtalskortet, som du visar i pass 1 och eleverna prövar i parsamtalet. Dragen kommer i samma ordning på alla nivåer. Gruppen tar nästa drag när den klarar det som står under Gå vidare när, och annars tar ni samma drag en vecka till med nya texter. Välj texter där frågorna har veckans slag, som översikten under Lärarens sidor visar. Planera åtta veckor. Sluta efter vecka 6 eller 7 när lyssningsbladet visar att eleverna själva hittar ett ställe i bänkboken och att ledtråden står utan h. Tar ni ett drag en vecka till, hinner ni inte alla veckorna 6–8, men ni tar minst en av dem. I de veckorna leder eleverna samtalet och läser i sin egen bänkbok.
+  text: Varje vecka börjar i pass 1 med att du visar, och det du hörde i pass 3 bestämmer vad du visar. Veckornas fokus är ett förslag på ordning när du inte har hört något annat. Varje vecka har också ett samtalsdrag, en rad på samtalskortet, som du visar i pass 1 och eleverna prövar i parsamtalet. Dragen kommer i samma ordning på alla nivåer. Gruppen tar nästa drag när den klarar det som står under Gå vidare när, och annars tar den samma drag en vecka till med nya texter. Välj texter där frågorna har veckans slag, som översikten under Lärarens sidor visar. Planera åtta veckor. Sluta efter vecka 6 eller 7 när lyssningsbladet visar att eleverna själva hittar ett ställe i bänkboken och att ledtråden står utan h. Tar ni ett drag en vecka till, hinner ni inte alla veckorna 6–8, men ni tar minst en av dem. I de veckorna leder eleverna samtalet och läser i sin egen bänkbok.
   rader:
     - vecka: "1"
       fokus: Eleverna lär sig vad det är att läsa mellan raderna och övar Det står, Jag vet och Alltså tror jag med slagen Känsla och Vem. Samtalsdraget är samtalskortets två första rader, att säga ”Jag tror att” och en ledtråd och att fråga ”Vad tror du?” och ”Hur vet du det?”
@@ -773,7 +773,9 @@ plan:
       del: Möt texten
       istallet: true
       text: "Säg titeln och ställ frågan Före läsningen, som får eleverna att tänka på det de behöver veta. Förklara ett eller två ord som texten kräver, men aldrig ett ord som avslöjar svaret. Säg vilket tankesteg och vilket samtalsdrag ni ska öva."
-    - nar: veckans första pass i vecka 6–8
+    # Raden står i vecka 8, när nivåns fyra texter med slaget Ordet är slut. I vecka 6 och 7 säger förberedelsen att du
+    # väljer en text vars slag passar, och raden sa nästan samma sak en gång till (sajtens fynd före 1.0, 2026-12-03).
+    - nar: veckans första pass i vecka 8
       del: Före passet
       text: "Varje nivå har fyra texter med slaget Ordet till pass 1 och 2 i vecka 6–8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer."
     # Pass 1 med delens hela text för passet, ordagrant ur tidsschemat (sajtens K-851 och K-530: förberedelsen, Läs och
@@ -925,8 +927,9 @@ plan:
     - "Den som avkodar mödosamt kan vara med och läser i par i pass 3, men tränar också avkodningen, till exempel i TIL i grupp."
   # När veckan tas en gång till, ur progressionens text och noten under Veckans tre pass (den kalla testaren efter del B,
   # 2026-10-27: veckan som tas om sa inte vad läraren ändrar). Noten leder till tabellen Från det du hör till det du visar.
-  # Den andra meningen säger att en vecka till tar en av veckorna 6–8 (den stängda granskningen av K-583 samma dag).
-  upprepa: "Gruppen tar nästa drag när den klarar det som står under Gå vidare när, och annars tar ni samma drag en vecka till med nya texter. Tar ni ett drag en vecka till, hinner ni inte alla veckorna 6–8, men ni tar minst en av dem. Efter pass 3 bestämmer du vad du visar i nästa veckas pass 1, med tabellen Från det du hör till det du visar."
+  # Meningen om att en vecka till tar en av veckorna 6–8 står bara i planeringen av veckorna (veckoval), eftersom planen
+  # blir en vecka längre när veckan tas om (sajtens fynd före 1.0, 2026-12-03).
+  upprepa: "Gruppen tar nästa drag när den klarar det som står under Gå vidare när, och annars tar den samma drag en vecka till med nya texter. Efter pass 3 bestämmer du vad du visar i nästa veckas pass 1, med tabellen Från det du hör till det du visar."
   utvardering:
     - "Får eleven två poäng utan h på både fråga 2 och fråga 3, och står ledtråden utan h på det sista lyssningsbladet, är eleven klar med insatsen."
     - "Har eleven fler poäng än före men är inte klar, går eleven en period till, och du börjar med det tankesteg som oftast saknades på lyssningsbladet."

@@ -24,7 +24,7 @@ material:
   - "Reflektionskortet till varje elev och lappar till frågan Lappen sist i lektionen"
   - en klasslista på en skrivplatta
   - mallen Planera uppdraget
-uppdaterad: 2026-11-16
+uppdaterad: 2026-12-03
 publicerad: 2026-11-15
 relaterade: ["kooperativt-larande", "explicit-undervisning", "formativ-bedomning", "skrivkurs-vardeskapande"]
 utkast: false
@@ -595,7 +595,7 @@ uppdrag:
     fragor: ["Vem ser det dina elever gör i dag, utom du?", "Vilket innehåll i ditt nästa arbetsområde kan vara värdefullt i dag, och för vem?", "Märker mottagaren i ditt uppdrag om ämnet inte håller?"]
   planera: "Fyll i planeringsmallen för första lektionen och mallen Planera uppdraget, och bestäm vilka mottagare i skolan ni frågar."
   genomfor: Var och en följer Lär dig metoden och skattar varje vecka, och ni hjälps åt att boka mötena med mottagarna.
-  reflektera: ["Vem tog kontakten, eleverna eller du?", "Var syntes ämnet i det eleverna skapade, och var försvann det?", "Vad sa mottagaren, och vad lärde sig eleverna av det?", "Når klassen det som står under ”Gå vidare när”, och vad gör ni annars?"]
+  reflektera: ["Vem tog kontakten, eleverna eller du?", "Var syntes ämnet i det eleverna skapade, och var försvann det?", "Vad sa mottagaren, och vad lärde sig eleverna av det?", "Når klassen det som står under Gå vidare när, och vad gör ni annars?"]
   taMed: "Ta med mallen Planera uppdraget, dina kryss, några lappar och Reflektionskort."
 
 # ---------------------------------------------------------------------------------------------------------------------

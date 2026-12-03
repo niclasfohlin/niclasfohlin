@@ -143,7 +143,7 @@ tidsschema:
   rader:
     - tid: Före passet
       fas: Förberedelse
-      vad: Välj fyra till sex ord ur veckans lista att modellera, inte hela listan, och dagens kolumn. I vecka 6 väljer du dagens rader och i vecka 7 dagens meningar. Kopiera listan till varje par, och från vecka 4 tar du fram dagens bok.
+      vad: Välj dagens kolumn och fyra till sex av listans ord att modellera. I vecka 6 väljer du dagens rader och i vecka 7 dagens meningar. Kopiera listan till varje par. Från vecka 4 tar du också fram dagens bok.
     - tid: 0–2 min
       fas: Modellering
       vad: "Sitt så att alla ser listan. Modellera som det står under Så gör ni i veckans läslista. Peka och ljuda långsamt från vänster till höger, och dra ut hållkonsonanterna: sss-⁠ooo-⁠lll. Bind ihop ljuden till ordet och läs det i normal takt. Tänk högt om det som är svårt i ordet: den långa vokalen, konsonantmötet, ändelsen. Eleverna lyssnar och följer med, de läser inte än."
@@ -256,17 +256,17 @@ urval:
       text: Varje lista bygger vidare på den förra
 progression:
   rubrik: Sju listor på sju veckor
-  text: "Listorna följer avkodningens naturliga utveckling, från säker koppling mellan bokstav och ljud, via allt längre ordstrukturer, till ord som växer med morfem och till sist hela meningar. Vägen går från alfabetisk-fonemisk läsning mot ortografisk-morfemisk läsning, där eleven börjar känna igen orddelar och stavningsmönster i stället för att ljuda varje bokstav (Høien och Lundberg, 2013). Byt lista när gruppen klarar det som står under Gå vidare när, och annars läser ni samma lista en vecka till. Klarar en elev inte det när gruppen byter lista, följer eleven med, och i parläsningen läser eleven med sin kompis först den kolumn ur förra listan som var svårast. Vid avstämningen mitt i perioden kan du sätta den som inte rör sig mot målet i par med en kompis som läser säkert, och gå från fyra till fem pass i veckan. Planera en vecka för varje lista, från den lista som gruppen börjar på, och en vecka till när gruppen stannar kvar på en lista. Läsningen efter perioden gör du när gruppen har läst Läslista 6, och senast efter åtta veckor. Veckorna i metoden följer listorna: vecka 4 är veckan med Läslista 3, hur länge gruppen än har hållit på. Från lista 5 behövs ett litet antal ordbilder för meningarna: och, är, i, på, en, ett, har, jag, vi, det, de. I vecka 6 övar ni dem som helheter under modelleringens sista minut i varje pass. Skriv några av orden på tavlan, och gruppen läser dem direkt utan att ljuda."
+  text: "Listorna följer avkodningens naturliga utveckling, från säker koppling mellan bokstav och ljud, via allt längre ordstrukturer, till ord som växer med morfem och till sist hela meningar. Vägen går från alfabetisk-fonemisk läsning mot ortografisk-morfemisk läsning, där eleven börjar känna igen orddelar och stavningsmönster i stället för att ljuda varje bokstav (Høien och Lundberg, 2013). Byt lista när gruppen klarar det som står under Gå vidare när, och annars läser ni samma lista en vecka till. Klarar en elev inte det när gruppen byter lista, följer eleven med, och i parläsningen läser eleven med sin kompis först den kolumn ur förra listan som var svårast. Vid avstämningen mitt i perioden kan du sätta den som inte rör sig mot målet i par med en kompis som läser säkert. Har gruppen fyra pass i veckan, kan du också lägga in ett femte pass varje vecka. Planera en vecka för varje lista, från den lista som gruppen börjar på, och en vecka till när gruppen stannar kvar på en lista. Läsningen efter perioden gör du när gruppen har läst Läslista 6, och senast efter åtta veckor. Veckorna i metoden följer listorna: vecka 4 är veckan med Läslista 3, hur länge gruppen än har hållit på. Från lista 5 behövs ett litet antal ordbilder för meningarna: och, är, i, på, en, ett, har, jag, vi, det, de. I vecka 6 övar ni dem som helheter under modelleringens sista minut i varje pass. Skriv några av orden på tavlan, och gruppen läser dem direkt utan att ljuda."
   enhet: Vecka
   rader:
     - vecka: "1"
-      rubrik: "Läslista start: bokstäver och ljud"
+      rubrik: Läslista start
       fokus: "Läslista start: bokstäver och ljud, först i inlärningsordning och sedan blandade."
       roll: Lyssna efter att eleven säger ljudet och inte bokstavsnamnet. Ge artikulationsstöd.
       eleverna: "Att säga ljudet direkt när de ser bokstaven, som /m/ och inte em."
       vidare: "de flesta i gruppen säger ljudet så fort de ser bokstaven i den blandade kolumnen, i veckans två sista pass"
     - vecka: "2"
-      rubrik: "Läslista 1: två ljud"
+      rubrik: "Läslista 1: KV och VK"
       fokus: "Läslista 1: två ljud, KV och VK, som se, os och ål."
       roll: "Lyssna efter att ljuden binds ihop till ett ord. Vid fel: backa och ljuda långsamt tillsammans."
       eleverna: "Att ljuda ihop två ljud till ett ord, som /s/ och /e/ till se, och läsa spegelparen rätt, som så och ås."
@@ -278,7 +278,7 @@ progression:
       eleverna: "Att ljuda ihop tre ljud med lång vokal, som sol, och läsa nästa ord i familjen genom att byta första ljudet."
       vidare: "de flesta i gruppen läser orden direkt och hela vägen till slutet, i veckans två sista pass"
     - vecka: "4"
-      rubrik: "Läslista 3: två stavelser"
+      rubrik: "Läslista 3: KVKV, två stavelser"
       fokus: "Läslista 3: KVKV, två stavelser, som sola, laga och resa. Boken växer in i avslutningen."
       roll: Lyssna efter att eleven tar en stavelse i taget. Läs cirka tre minuter i boken.
       eleverna: "Att läsa ord med två stavelser, en stavelse i taget, som so-⁠la, och sedan läsa ihop hela ordet."
@@ -290,13 +290,13 @@ progression:
       eleverna: "Att läsa konsonantmötet som ett par, som st i sten, utan att tappa eller lägga till ett ljud."
       vidare: "de flesta i gruppen läser orden direkt, utan att tappa ett ljud i mötet, i veckans två sista pass"
     - vecka: "6"
-      rubrik: "Läslista 5: ändelser och sammansatta ord"
+      rubrik: "Läslista 5: ordet växer"
       fokus: "Läslista 5: ordet växer, med ändelser och sammansatta ord, som sol, solen och solar."
       roll: Lyssna efter att eleven läser ändelsen som en helhet. Cirka fem minuter i boken.
       eleverna: "Att läsa ändelsen som en helhet och säga ordet inuti, som sol i solen. Att läsa ord som är, det och jag som ordbilder, utan att ljuda dem."
       vidare: "de flesta i gruppen läser orden med ändelser direkt, utan att ljuda om hela ordet, i veckans två sista pass"
     - vecka: "7"
-      rubrik: "Läslista 6: meningar och en kort text"
+      rubrik: "Läslista 6: meningar"
       fokus: "Läslista 6: meningar och en kort text."
       roll: Lyssna efter läsmelodin och prata om vad meningarna betyder. Cirka fem minuter i boken.
       eleverna: "Att läsa om en mening med flyt, så att rösten går ner vid punkt, och berätta vad den handlar om."
@@ -343,6 +343,16 @@ plan:
     - nar: veckans sista
       kort: "Varje elev läser listan"
       ur: { tabell: En lista i veckan, rad: Fredag }
+    # Boken kommer in i avslutningen från vecka 4, så i vecka 1–3 står Före passet och avslutningen utan den (sajtens
+    # fynd före 1.0, 2026-12-03).
+    - nar: vecka 1–3
+      del: Före passet
+      istallet: true
+      text: "Välj dagens kolumn och fyra till sex av listans ord att modellera. Kopiera listan till varje par."
+    - nar: vecka 1–3
+      del: Avslutning
+      istallet: true
+      text: "Välj det som flera behövde stöd i: ett ljud, en lång vokal som blev kort, en ändelse. Visa det en gång, låt gruppen körläsa ordet efter dig och säg vad de ska tänka på nästa gång."
     - nar: vecka 1
       text: "Modellera fyra till sex bokstäver först, läs sedan i kör och till sist i par. Dra ut hållkonsonanterna: sss, lll, mmm."
     # Listans eget sätt att modellera, ur fältet Så gör ni i veckans läslista (K-596). En rad som börjar med ett kort
@@ -437,7 +447,10 @@ plan:
   # progressionens text (riggens K-596, K-605).
   justera:
     - "Klarar en elev inte det när gruppen byter lista, följer eleven med, och i parläsningen läser eleven med sin kompis först den kolumn ur förra listan som var svårast."
-    - "Vid avstämningen mitt i perioden kan du sätta den som inte rör sig mot målet i par med en kompis som läser säkert, och gå från fyra till fem pass i veckan."
+    - "Vid avstämningen mitt i perioden kan du sätta den som inte rör sig mot målet i par med en kompis som läser säkert."
+    # Raden om ett femte pass gäller bara den som har valt fyra pass i veckan, eftersom planen föreslår fem (sajtens fynd
+    # före 1.0, 2026-12-03). Planen ger raden knappen Ändra dagarna när planen har färre pass än fem.
+    - "Har gruppen fyra pass i veckan, kan du också lägga in ett femte pass varje vecka."
 
 mal:
   overgripande: "kunna binda ihop ljuden till ett ord och läsa det med flyt."

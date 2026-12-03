@@ -332,7 +332,9 @@ progression:
       fokus: Kort utan beröring ur Lära känna varandra och Trygghet och gemenskap.
       roll: Du modellerar kortets beteende och säger högt vad någon gör för gruppen.
       eleverna: Att lyssna, turas om och heja på varandra. Att säga vad någon annan gjorde för gruppen och tacka för det.
-      vidare: de flesta ringar in 4 eller 5 på ”Jag känner mig trygg i gruppen” i Vår grupp
+      # Regeln säger vad du gör när den inte är uppfylld, eftersom veckorna inte tas om (plan.utanUpprepa): ni går vidare
+      # till samarbetet i vecka 5–7, och korten med beröring väntar (sajtens fynd före 1.0, 2026-12-03).
+      vidare: de flesta ringar in 4 eller 5 på ”Jag känner mig trygg i gruppen” i Vår grupp, och annars får korten med beröring vänta
     - vecka: 5–7
       rubrik: "Samarbete i alla kategorierna"
       fokus: Kort ur Samarbetsutmaningar, Gemensamma mål och Skapa och bygga, och kort med beröring när gruppen är trygg.
