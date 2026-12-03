@@ -1668,6 +1668,7 @@ if (tsMp) {
     ska('1.0, K-580: passen som faller bort med färre dagar ur roten, och sidan läser roten',
       JSON.stringify(fall) === JSON.stringify({ ts2: [3], ts1: [2, 3], ts3: [], up2: [2], ll3: [], ll2: [2, 3], ks2: [], au2: [3] })
         && /const borta = veckansPassRaknas \? bortfallnaPlatser\(mp, data\.passen \?\? \[\], antal\)\.map\(veckansPassMedNamn\) : \[\];/.test(sidan) && !/harVeckansSista \? 0 : 1/.test(sidan), fall);
+  }
   // Planera 1.0 (K-851, K-646 d1 och K-599 d4): metodens förval av pass i veckan och stödet under Dagar (plan.taktval).
   // Gruppstärkande säger "gärna två de första sex veckorna", och förvalet var metodens minsta antal, en dag i veckan.
   {
