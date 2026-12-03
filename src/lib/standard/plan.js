@@ -335,6 +335,9 @@ export function metodplan(d) {
       ...(arEnElev(d) ? { enElev: /** @type {const} */ (true) } : {}),
       // Planens förval i veckor när längden beror på något metoden säger (plan.veckoval).
       ...(typeof d.plan?.veckoval?.forval === 'number' && periodensLangd(d.period ?? '')?.enhet !== 'pass' ? { forvaldaVeckor: d.plan.veckoval.forval } : typeof d.plan?.versionsval?.versioner?.[0]?.veckor === 'number' ? { forvaldaVeckor: d.plan.versionsval.versioner[0].veckor } : {}),
+      // Planens förval av pass i veckan när metoden säger hur många den helst vill ha, som Gruppstärkandes "gärna två de
+      // första sex veckorna" (plan.taktval; K-851, K-646 d1: förvalet var metodens minsta antal).
+      ...(typeof d.plan?.taktval?.forval === 'number' ? { forvaldTakt: d.plan.taktval.forval } : {}),
       // Skolveckorna före första passet som det metoden gör före start behöver, när det är fler än en (plan.foreVeckor).
       ...(typeof d.plan?.foreVeckor === 'number' ? { foreVeckor: d.plan.foreVeckor } : {}),
       // Ett extra pass före pass 1 i planens version (sajten sätter plan.extraPass ur versionen), vars dag planera räknar.
@@ -386,6 +389,7 @@ export const planensTexter = (d) => [
   ...(d.plan?.ovning?.lov ? [/** @type {[string, string]} */ (['Planens övning, lov', d.plan.ovning.lov])] : []),
   ...(d.plan?.nivaval ? [/** @type {[string, string]} */ (['Planens nivåval', d.plan.nivaval.text])] : []),
   ...(d.plan?.langdval ? [/** @type {[string, string]} */ (['Planens längdval', d.plan.langdval.text])] : []),
+  ...(d.plan?.taktval ? [/** @type {[string, string]} */ (['Planens taktval', d.plan.taktval.text])] : []),
   ...(d.plan?.veckoval ? [/** @type {[string, string]} */ (['Planens veckoval', d.plan.veckoval.text])] : []),
   ...(d.plan?.versionsval ? [/** @type {[string, string]} */ (['Planens versionsval', d.plan.versionsval.text])] : []),
   ...(d.plan?.variantval ? [/** @type {[string, string]} */ (['Planens variantval', d.plan.variantval.text])] : []),
@@ -767,6 +771,25 @@ export function langdvaletsFel(d) {
   const m = tidensMatt(d.tid ?? '');
   const spann = m.minst !== undefined && m.minuter !== undefined && m.minst < m.minuter;
   return stodetsFel('langdval', d.plan?.langdval, spann ? `Faktarutans tid, "${d.tid}", är ett spann, och planen har då ett stöd för valet av passets längd i plan.langdval: ett citat ur metoden om vad längderna skiljer sig i och vad som avgör valet, och i mer metodens rubrik med resten (STIL.md under Stöd för ett val).` : '');
+}
+/**
+ * Stödet för antalet pass i veckan (K-851, K-646 d1 och K-599 d4): när metoden säger hur många pass den helst vill ha inom
+ * faktarutans spann, som Gruppstärkandes "gärna två de första sex veckorna", har plan.taktval metodens text och rubriken med
+ * mer, som planen visar under Dagar, och planens förval av pass i veckan (forval) inom faktarutans spann.
+ * @param {MetodensTexter} d
+ * @returns {string[]}
+ */
+export function taktvaletsFel(d) {
+  const v = d.plan?.taktval;
+  if (!v) return [];
+  const takt = tidensVeckotakt(d.tid);
+  const utanfor = v.forval !== undefined && (!takt || v.forval < takt.min || v.forval > takt.max);
+  const utanSpann = !!takt && takt.min === takt.max;
+  return [
+    ...stodetsFel('taktval', v, ''),
+    ...(utanSpann ? [`plan.taktval gäller ett val av antalet pass i veckan, men faktarutans tid, "${d.tid}", har ${takt.min} pass i veckan och inget att välja. Ta bort plan.taktval.`] : []),
+    ...(utanfor && !utanSpann ? [`plan.taktval.forval är ${v.forval} pass i veckan, utanför faktarutans tid, "${d.tid ?? ''}".`] : []),
+  ];
 }
 /**
  * Stödet för antalet veckor (Rimligheten 2026-10-26): när längden beror på något metoden säger, som boken i Chambers
@@ -2047,7 +2070,7 @@ export const larDigetsMetodplan = (data) => metodplan(/** @type {any} */ ({ tid:
  * period, progressionen, uppföljningen och varje fält i plan som motorn läser (metodplan), och metodens egna skattningar, som
  * läses på sajten, där metodens tabeller finns, och följer med sidans data (K-559). Planprovet stoppar ett fält i plan som
  * inte följer med hit.
- * @param {{ grupp?: { text?: string }, tid?: string, period?: string, progression?: unknown, uppfoljning?: unknown, passen?: unknown[], extraPass?: unknown, veckoval?: { text?: string, mer?: { namn?: string }, forval?: number }, foreVeckor?: number, sistaRaden?: boolean, versionsval?: { versioner: { namn: string, veckor?: number }[] }, skattningar?: unknown[] }} d
+ * @param {{ grupp?: { text?: string }, tid?: string, period?: string, progression?: unknown, uppfoljning?: unknown, passen?: unknown[], extraPass?: unknown, veckoval?: { text?: string, mer?: { namn?: string }, forval?: number }, taktval?: { text?: string, mer?: { namn?: string }, forval?: number }, foreVeckor?: number, sistaRaden?: boolean, versionsval?: { versioner: { namn: string, veckor?: number }[] }, skattningar?: unknown[] }} d
  */
 export const planensMetodplan = (d) => ({
   ...metodplan(/** @type {any} */ ({
@@ -2055,6 +2078,7 @@ export const planensMetodplan = (d) => ({
     plan: {
       passen: d.passen, ...(d.extraPass ? { extraPass: true } : {}),
       ...(d.veckoval?.forval ? { veckoval: { text: d.veckoval.text, mer: d.veckoval.mer?.namn, forval: d.veckoval.forval } } : {}),
+      ...(d.taktval?.forval ? { taktval: { text: d.taktval.text, mer: d.taktval.mer?.namn, forval: d.taktval.forval } } : {}),
       ...(d.foreVeckor ? { foreVeckor: d.foreVeckor } : {}), ...(d.sistaRaden ? { sistaRaden: true } : {}),
       ...(d.versionsval ? { versionsval: { versioner: d.versionsval.versioner.map((v) => ({ namn: v.namn, ...(v.veckor ? { veckor: v.veckor } : {}) })) } } : {}),
     },
@@ -2415,7 +2439,7 @@ export function planensDelarFel(d) {
   }
   // Stödet för ett val leder till en tabell, ett avsnitt eller en ram i metoden, så att länken leder dit (K-557). Standarden
   // prövar text och längd (nivavaletsFel och de andra).
-  for (const falt of ['nivaval', 'langdval', 'veckoval', 'lektionsval']) {
+  for (const falt of ['nivaval', 'langdval', 'taktval', 'veckoval', 'lektionsval']) {
     const n = d.plan?.[falt];
     if (n && !stodetsPlats(d, n.mer)) fel.push(`plan.${falt}.mer säger "${n.mer}", som inte är en tabell, ett avsnitt eller en ram i metoden. Skriv rubriken som den står i metoden, som Så skiljer sig nivåerna.`);
   }
@@ -2441,7 +2465,7 @@ const PLANENS_FORM = {
   ramar: FO({ ramar: FL(FO({ rubrik: FT })) }),
   tabeller: FL(FO({ rubrik: FT, kolumner: FLK(FT), rader: FL(FL(null)) })),
   nivaer: FL(FO({ namn: FK })),
-  plan: FO({ passen: FL(FO({ nar: FK, text: FT, kort: FT, tabell: FT, ur: FO({ tabell: FT, rad: FT, kolumner: FL(FT) }) })), versionsval: FO({ rubrik: FT, text: FT, mer: FT, versioner: FL(FO({ namn: FK, fore: FL(FT) })) }), nivaval: FO({ text: FT, mer: FT }), langdval: FO({ text: FT, mer: FT }), veckoval: FO({ text: FT, mer: FT }), lektionsval: FO({ text: FT, mer: FT }), fore: FL(FT), justera: FL(FT), utvardering: FL(FT), utan: FL(FT), upprepa: FT, atgard: FT, skattningar: FL(FO({ namn: FK, vem: FK, rad: FK, text: FT, regler: FL(FO({ om: FK, rad: FT, antal: FT, text: FT })), antal: FL(FO({ namn: FK, mot: FK, text: FT })) })) }),
+  plan: FO({ passen: FL(FO({ nar: FK, text: FT, kort: FT, tabell: FT, ur: FO({ tabell: FT, rad: FT, kolumner: FL(FT) }) })), versionsval: FO({ rubrik: FT, text: FT, mer: FT, versioner: FL(FO({ namn: FK, fore: FL(FT) })) }), nivaval: FO({ text: FT, mer: FT }), langdval: FO({ text: FT, mer: FT }), taktval: FO({ text: FT, mer: FT }), veckoval: FO({ text: FT, mer: FT }), lektionsval: FO({ text: FT, mer: FT }), fore: FL(FT), justera: FL(FT), utvardering: FL(FT), utan: FL(FT), upprepa: FT, atgard: FT, skattningar: FL(FO({ namn: FK, vem: FK, rad: FK, text: FT, regler: FL(FO({ om: FK, rad: FT, antal: FT, text: FT })), antal: FL(FO({ namn: FK, mot: FK, text: FT })) })) }),
 };
 /**
  * Felen i metodens form, i det som planens spärrar och planmotorn läser: ett fält som ska vara en text, en lista eller ett
@@ -2471,7 +2495,7 @@ export function planensFormFel(d) {
 }
 
 /** Felen som stoppar en metod som ska kunna planeras: formens (planensFormFel), som stannar spärrarna innan de läser fälten, och annars planmotorns, texternas i planen, citatens, stödens och de fält i planen som pekar på metodens delar (planensDelarFel). @param {Parameters<typeof metodplan>[0] & MetodensTexter} d */
-export const planFel = (d) => { const form = planensFormFel(d); return form.length ? form : [...metodplan(d).fel, ...planensRamFel(d), ...planensCitatFel(d), ...nivavaletsFel(d), ...langdvaletsFel(d), ...veckovaletsFel(d), ...versionsvaletsFel(d), ...utvarderingensFel(d), ...elevernasFel(d), ...rollensFel(d), ...resultatetsFel(d), ...planensDelarFel(d)]; };
+export const planFel = (d) => { const form = planensFormFel(d); return form.length ? form : [...metodplan(d).fel, ...planensRamFel(d), ...planensCitatFel(d), ...nivavaletsFel(d), ...langdvaletsFel(d), ...taktvaletsFel(d), ...veckovaletsFel(d), ...versionsvaletsFel(d), ...utvarderingensFel(d), ...elevernasFel(d), ...rollensFel(d), ...resultatetsFel(d), ...planensDelarFel(d)]; };
 
 // ---------- Modulen ----------
 
@@ -2559,7 +2583,7 @@ export function forvaldLangd(mp, borja = 1) {
 }
 
 /**
- * Planens förval: första passet nästa måndag, metodens minsta antal pass i veckan på jämnt fördelade dagar, och längden
+ * Planens förval: första passet nästa måndag, metodens förval av pass i veckan (plan.taktval) eller annars det minsta antalet på jämnt fördelade dagar, och längden
  * som når progressionens sista steg (forvaldLangd). Förslaget börjar inte mitt i jul och nyår eller i sommarlovet, utan
  * veckan efter (forbiLangaLov, samma rot som i Lär dig metoden; Planera 1.0, M13, sajtens K-850: en plan gjord 21 december
  * föreslog första passet 28 december). Med lärarens lov ur de andra planerna (lovenUrPlanerna) har förslaget dem från början,
@@ -2570,7 +2594,8 @@ export function forvaldLangd(mp, borja = 1) {
  * @returns {Val}
  */
 export function forval(mp, idag, lov = []) {
-  const ganger = Math.min(5, Math.max(1, mp.takt.min));
+  // Metodens förval av pass i veckan när den säger hur många den helst vill ha (plan.taktval, K-646 d1), annars det minsta.
+  const ganger = Math.min(5, Math.max(1, mp.forvaldTakt ?? mp.takt.min));
   // Räknar läraren veckan före start om en elev (K-815) börjar planen en vecka senare, så att hela den veckan är kvar att räkna
   // (användbarheten 2026-11-23: Före hamnade i veckan där läraren planerade).
   const raknasFore = (mp.skattningar ?? []).some((s) => s.vem === 'eleven' && s.fore !== undefined);
@@ -5912,8 +5937,8 @@ export function kalenderfil(info, plan, o) {
  * @typedef {{ typ: 'fore' } | { typ: 'extra' } | { typ: 'efter', veckor: number, till?: number } | { typ: 'lopande', enhet: 'pass' | 'vecka' } | { typ: 'intervall', var: number } | { typ: 'vecka', veckor: number[], plats?: 'forsta' | 'sista' } | { typ: 'sista-veckan', plats?: 'forsta' | 'sista' } | { typ: 'pass', pass: number[], till?: number, kurs?: true } | { typ: 'sista-passet', efter?: number } | { typ: 'villkor' }} Tid
  * @typedef {{ rad: number, fran: number, till?: number, vidBehov: boolean, efter?: true }} Steg
  * @typedef {{ typ: 'vecka', plats: number | 'sista' | 'ovriga' } | { typ: 'pass', fran: number, till?: number } | { typ: 'sista', efter?: number } | { typ: 'veckor', fran: number, till: number }} PassensNar
- * @typedef {{ takt: { min: number, max: number }, minuter: { min: number, max: number }, period: { min: number, max?: number, enhet: 'veckor' | 'pass', mer: boolean, perKurs: boolean }, stegEnhet: 'veckor' | 'pass' | 'nar', steg: Steg[], uppfoljning: { rad: number, tid: Tid, perElev?: true }[], passen: { rad: number, nar: PassensNar }[], forvaldaVeckor?: number, foreVeckor?: number, sistaRaden?: true, extraPass?: true }} Metodplan
- * @typedef {{ grupp?: string, uppfoljning?: { text?: string, rader: { nar: string, vad: string }[] }, progression?: { rader: { vecka: string, fokus?: string, roll?: string, led?: string, eleverna?: string, vidare?: string }[] }, checklista?: { punkter: string[] }, plan?: { passen?: { nar: string, text?: string, ur?: { tabell: string, rad: string, kolumner?: string[] }, kort?: string, tabell?: string }[], fore?: string[], justera?: string[], utvardering?: string[], upprepa?: string, atgard?: string, utan?: string[], stege?: boolean, veckansPass?: string, nivaval?: { text: string, mer: string }, langdval?: { text: string, mer: string }, veckoval?: { text: string, mer: string, forval?: number }, lektionsval?: { text: string, mer: string, ingangar?: { lektion: number, namn: string }[] }, valet?: { rubrik: string, nar: string, senare?: string, fraga?: string, falt: string[] }, ovning?: { namn: string, text: string, ganger: number, veckor: number, lov?: string }, skattningar?: { namn: string, vem: string, rad: string, text?: string, skala?: { fran: number, till: number, tabell: string }, regler?: { om: string, rad?: string, antal?: string, text?: string }[], minuter?: number, antal?: { namn: string, mot: 'ned' | 'upp', text?: string }[], fore?: string }[] }, ramar?: { ramar?: { rubrik: string, oversikt?: { rader?: unknown[][] } }[] }, tidsschema?: { text?: string, efter?: string, rader: { tid: string, fas: string, vad: string }[], varianter?: Variant[] }, gruppen?: { text: string }, passrutin?: { efterPasset?: string }, principer?: { text: string }, hem?: { text: string[] }, tabeller?: { rubrik: string, kolumner: string[], rader?: unknown[][] }[], nivaer?: { namn: string }[], tid?: string }} MetodensTexter
+ * @typedef {{ takt: { min: number, max: number }, minuter: { min: number, max: number }, period: { min: number, max?: number, enhet: 'veckor' | 'pass', mer: boolean, perKurs: boolean }, stegEnhet: 'veckor' | 'pass' | 'nar', steg: Steg[], uppfoljning: { rad: number, tid: Tid, perElev?: true }[], passen: { rad: number, nar: PassensNar }[], forvaldaVeckor?: number, forvaldTakt?: number, foreVeckor?: number, sistaRaden?: true, extraPass?: true }} Metodplan
+ * @typedef {{ grupp?: string, uppfoljning?: { text?: string, rader: { nar: string, vad: string }[] }, progression?: { rader: { vecka: string, fokus?: string, roll?: string, led?: string, eleverna?: string, vidare?: string }[] }, checklista?: { punkter: string[] }, plan?: { passen?: { nar: string, text?: string, ur?: { tabell: string, rad: string, kolumner?: string[] }, kort?: string, tabell?: string }[], fore?: string[], justera?: string[], utvardering?: string[], upprepa?: string, atgard?: string, utan?: string[], stege?: boolean, veckansPass?: string, nivaval?: { text: string, mer: string }, langdval?: { text: string, mer: string }, veckoval?: { text: string, mer: string, forval?: number }, taktval?: { text: string, mer: string, forval?: number }, lektionsval?: { text: string, mer: string, ingangar?: { lektion: number, namn: string }[] }, valet?: { rubrik: string, nar: string, senare?: string, fraga?: string, falt: string[] }, ovning?: { namn: string, text: string, ganger: number, veckor: number, lov?: string }, skattningar?: { namn: string, vem: string, rad: string, text?: string, skala?: { fran: number, till: number, tabell: string }, regler?: { om: string, rad?: string, antal?: string, text?: string }[], minuter?: number, antal?: { namn: string, mot: 'ned' | 'upp', text?: string }[], fore?: string }[] }, ramar?: { ramar?: { rubrik: string, oversikt?: { rader?: unknown[][] } }[] }, tidsschema?: { text?: string, efter?: string, rader: { tid: string, fas: string, vad: string }[], varianter?: Variant[] }, gruppen?: { text: string }, passrutin?: { efterPasset?: string }, principer?: { text: string }, hem?: { text: string[] }, tabeller?: { rubrik: string, kolumner: string[], rader?: unknown[][] }[], nivaer?: { namn: string }[], tid?: string }} MetodensTexter
  * @typedef {{ nar: string, text?: string, delar: { fas: string, tid: string }[] }} Variant
  * @typedef {{ tid: string, fas: string, vad: string, mer: { etikett: string, text: string }[] }} TabellDel
  * @typedef {{ typ: 'vecka', plats: number | 'sista' | 'ovriga' } | { typ: 'pass', fran: number, till?: number } | { typ: 'sista', efter?: number } | { typ: 'nastSista', efter?: number } | { typ: 'veckor', fran: number, till: number }} PassensNar

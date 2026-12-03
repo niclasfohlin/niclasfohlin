@@ -79,7 +79,7 @@ const STANDARDENS_ORD = [
   [/^plan\.skattningar\[\d+\]\.regler\[\d+\]\.om$/, ['nedåt 2 veckor i rad', 'uppåt 3 veckor i rad', 'under 7 i 4 veckor utan att stiga', 'minst 7 i 4 veckor', 'under 5 i 2 veckor i rad']],
   [/^plan\.skattningar\[\d+\]\.vem$/, ['gruppen', 'eleverna', 'eleven', 'lararen']],
   [/^uppfoljning\.rader\[\d+\]\.resultat$/, ['poäng 0–8', 'rätt av 4', 'ord av 8 och delar av 19', 'nivå i screeningen; klarade uppgifter av 9; påhittade ord av 4 i uppgift 9', 'längsta tiden tillbaka; elevens siffra från 0 till 10']],
-  [/^plan\.veckoval\.forval$/, [1, 3, 6, 12, 52]], [/^plan\.foreVeckor$/, [2, 3, 4]], [/^plan\.ovning\.ganger$/, [1, 3, 5]], [/^plan\.ovning\.veckor$/, [1, 4]], [/^plan\.versionsval\.versioner\[\d+\]\.veckor$/, [1, 5, 8, 52]],
+  [/^plan\.veckoval\.forval$/, [1, 3, 6, 12, 52]], [/^plan\.taktval\.forval$/, [1, 2, 3, 5]], [/^plan\.foreVeckor$/, [2, 3, 4]], [/^plan\.ovning\.ganger$/, [1, 3, 5]], [/^plan\.ovning\.veckor$/, [1, 4]], [/^plan\.versionsval\.versioner\[\d+\]\.veckor$/, [1, 5, 8, 52]],
   [/^plan\.skattningar\[\d+\]\.skala\.fran$/, [0, 1]], [/^plan\.skattningar\[\d+\]\.skala\.till$/, [1, 5, 10, 100]], [/^plan\.skattningar\[\d+\]\.minuter$/, [5, 30, 240]], [/^uppfoljning\.rader\[\d+\]\.perElev$/, [1, 5, 60]], [/^tidsschema\.minuter$/, [20, 45, 60, 90]],
 ];
 const typAv =(x) => (Array.isArray(x) ? 'lista' : x === null ? 'null' : typeof x === 'object' ? 'objekt' : typeof x);

@@ -207,7 +207,7 @@ export function stodetsUnderlag(R, id, d, alla, version) {
     nivaer: (d.nivaer ?? []).map((n) => ({ namn: n.namn, slug: slug(R, n.namn) })),
     ...(d.plan?.versionsval?.versioner ? { versionsval: { versioner: d.plan.versionsval.versioner.map((v) => ({ namn: v.namn, slug: slug(R, v.namn), ...(v.veckor ? { veckor: v.veckor } : {}) })) }, ...(versionen ? { version: { namn: versionen.namn, slug: slug(R, versionen.namn), ...(versionen.veckor ? { veckor: versionen.veckor } : {}) } } : {}) } : {}),
     ...(versionen?.extraPass ? { extraPass: { rubrik: versionen.extraPass.rubrik, delar: s.faltetsDelar(versionen.extraPass.text ?? '')?.delar.map(({ tid, fas, vad }) => ({ tid, fas, vad })), fore: versionen.fore?.[0] } } : {}),
-    ...(d.plan?.veckoval ? { veckoval: d.plan.veckoval } : {}), ...(d.plan?.foreVeckor ? { foreVeckor: d.plan.foreVeckor } : {}), ...(d.plan?.sistaRaden ? { sistaRaden: true } : {}),
+    ...(d.plan?.veckoval ? { veckoval: d.plan.veckoval } : {}), ...(d.plan?.taktval ? { taktval: d.plan.taktval } : {}), ...(d.plan?.foreVeckor ? { foreVeckor: d.plan.foreVeckor } : {}), ...(d.plan?.sistaRaden ? { sistaRaden: true } : {}),
     ...(d.plan?.atgard ? { atgard: d.plan.atgard } : {}), ...(d.plan?.valet ? { valet: d.plan.valet } : {}), ...(d.plan?.ovning ? { ovning: d.plan.ovning } : {}), ...(d.plan?.upprepa ? { upprepa: d.plan.upprepa } : {}),
     ...(d.plan?.stege ? { stege: true } : {}), ...(d.plan?.utanUpprepa ? { utanUpprepa: true } : {}), ...(lektioner.length ? { lektioner } : {}),
     // En serie vars kurser har egna planer: sidan visar bara valet av kurs (PlaneraKurser.astro).
@@ -218,7 +218,7 @@ export function stodetsUnderlag(R, id, d, alla, version) {
 /** Metodens plan ur sidans data, som mpAv i src/scripts/planera.ts. */
 export function stodetsMetodplan(R, u) {
   const { s } = R;
-  const ut = s.metodplan({ grupp: u.grupp, tid: u.tid, period: u.period, progression: u.progression, uppfoljning: u.uppfoljning, plan: { passen: u.passen, ...(u.extraPass ? { extraPass: true } : {}), ...(u.veckoval?.forval ? { veckoval: { text: u.veckoval.text, mer: u.veckoval.mer, forval: u.veckoval.forval } } : {}), ...(u.foreVeckor ? { foreVeckor: u.foreVeckor } : {}), ...(u.sistaRaden ? { sistaRaden: true } : {}), ...(u.versionsval ? { versionsval: { versioner: u.versionsval.versioner.map((v) => ({ namn: v.namn, ...(v.veckor ? { veckor: v.veckor } : {}) })) } } : {}) } });
+  const ut = s.metodplan({ grupp: u.grupp, tid: u.tid, period: u.period, progression: u.progression, uppfoljning: u.uppfoljning, plan: { passen: u.passen, ...(u.extraPass ? { extraPass: true } : {}), ...(u.veckoval?.forval ? { veckoval: { text: u.veckoval.text, mer: u.veckoval.mer, forval: u.veckoval.forval } } : {}), ...(u.taktval?.forval ? { taktval: { text: u.taktval.text, mer: u.taktval.mer, forval: u.taktval.forval } } : {}), ...(u.foreVeckor ? { foreVeckor: u.foreVeckor } : {}), ...(u.sistaRaden ? { sistaRaden: true } : {}), ...(u.versionsval ? { versionsval: { versioner: u.versionsval.versioner.map((v) => ({ namn: v.namn, ...(v.veckor ? { veckor: v.veckor } : {}) })) } } : {}) } });
   if (!ut.plan) throw new Error(`Metodens plan går inte att läsa: ${ut.fel.join(' ')}`);
   return { ...ut.plan, skattningar: u.skattningar ?? [] };
 }
@@ -245,7 +245,7 @@ function stodetsMetod(R, d, u, mp) {
     kursensVeckor: () => Object.fromEntries((s.versionernasNamn(d).length ? s.versionernasNamn(d) : [undefined]).map((v) => [v ?? 'metoden', Object.entries(s.kursensVeckodelar(d, v)).map(([vecka, x]) => `vecka ${vecka}: ${x.titel}`)])),
     texterna: () => ({ planens: s.planensTexter(d).length, visade: s.visadeTexter(d).length, summa: kort(s.visadeTexter(d)) }),
     skattningar: () => mp.skattningar.map((x) => `${x.namn} · ${x.vem} · rad ${x.rad}${x.skala ? ` · ${x.skala.fran} till ${x.skala.till} (${x.skala.steg.map((g) => `${s.stegetsSpann(g)} ${g.namn}`).join(', ')}) · gränser ${s.skattningensGranser(x).join(', ') || '–'}` : ''}${x.regler?.length ? ` · regler: ${x.regler.map((r) => `${s.regelnIOrd(r)} → rad ${r.rad}`).join('; ')}` : ''}${x.antal ? ` · räknar ${x.antal.map((a) => `${a.namn} (${a.mot})`).join(', ')}${x.fore !== undefined ? `, före på rad ${x.fore}` : ''} · regler: ${(x.antalsregler ?? []).map((r) => `${x.antal[r.antal]?.namn} ${s.regelnIOrd(r)}`).join('; ')}` : ''}${x.minuter ? ` · ${x.minuter} minuter` : ''}`),
-    stodenForValen: () => Object.fromEntries(['nivaval', 'langdval', 'veckoval', 'lektionsval', 'versionsval'].filter((f) => d.plan?.[f]).map((f) => [f, JSON.stringify(s.stodetsPlats(d, d.plan[f].mer) ?? null)])),
+    stodenForValen: () => Object.fromEntries(['nivaval', 'langdval', 'taktval', 'veckoval', 'lektionsval', 'versionsval'].filter((f) => d.plan?.[f]).map((f) => [f, JSON.stringify(s.stodetsPlats(d, d.plan[f].mer) ?? null)])),
     ord: () => s.vemsOrd(s.arEnElev({ grupp: u.grupp })).den,
     anledningar: () => s.AVSLUTETS_ANLEDNINGAR[s.arEnElev({ grupp: u.grupp }) ? 'enElev' : 'stodundervisning'].join(' | '),
   });
