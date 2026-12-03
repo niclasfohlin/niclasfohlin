@@ -5,7 +5,7 @@
 // Planera insatsens sammanställning (dokument i src/scripts/planpdf.ts), med pdf-lib, som hämtas först när läraren trycker,
 // och den lämnar aldrig enheten. Allt som räknas och varje mening som också står på sidan kommer ur standarden
 // (larDigSammanstallning och texterna under Lär dig metoden i src/lib/standard/plan.js).
-import { STALLENAS_TABELL, datumspann, linjenRitas, medDecimaler, gickDetSvaret, SKATTNINGARNAS_GRANS, klassernasSkalaText, larDigetsAvslutText, larDigetsKvar, larDigetsRegler, lovetsText, mening, mittIFragan, skalansAndar, skalansAndarText, skattningensGranser, granslinjensText, stegetsRad, type LarDigSammanstallning } from '../lib/standard/index.js';
+import { STALLENAS_TABELL, datumspann, linjenRitas, linjensText, medDecimaler, SKATTNINGARNAS_GRANS, klassernasSkalaText, larDigetsAvslutText, larDigetsKvar, larDigetsRegler, lovetsText, mening, mittIFragan, skalansAndar, skalansAndarText, skattningensGranser, granslinjensText, stegetsRad, veckansKommentarer, type LarDigSammanstallning } from '../lib/standard/index.js';
 import { dokument } from './planpdf';
 
 export interface LarDigPdfInfo {
@@ -46,13 +46,13 @@ export async function larDigPdf(s: LarDigSammanstallning, info: LarDigPdfInfo, i
   // den och den streckade linjen förklaras under den (de kalla läsarna 2026-10-30).
   for (const [j, l] of s.linjer.entries()) {
     p.rubrik(l.namn, 150);
-    // Linjen med två kryss, som på sidan (linjenRitas); ett kryss står som ett tal.
-    if (!linjenRitas(l)) { const i = l.varden.findIndex((v) => v !== undefined); p.text(i >= 0 ? `Skattad en gång, ${s.veckor[i].namn.text}: ${l.varden[i]} av ${l.skala.till}.` : 'Inte skattad än.', { luft: 4 }); continue; }
+    // Linjen med två kryss, som på sidan (linjenRitas); ett kryss står som ett tal, med samma mening som på sidan (linjensText).
+    if (!linjenRitas(l)) { p.text(linjensText(l, s.axel), { luft: 4 }); continue; }
     const andar = skalansAndar(l.namn, j);
     p.not(andar ? `${skalansAndarText(l.skala, andar)}, vecka för vecka.` : `${l.skala.fran} till ${l.skala.till}, vecka för vecka.`);
     p.linje(l.varden, etiketter, { fran: l.skala.fran, till: l.skala.till, granser: skattningensGranser(l), hojd: 80, full: true });
     if (granslinjensText(l.regler)) p.not(granslinjensText(l.regler));
-    const regler = larDigetsRegler({ ...s, linjer: [l] }, info.uppfoljning);
+    const regler = larDigetsRegler({ ...s, linjer: [l] });
     if (!regler.length) continue;
     for (const r of regler) p.text(mening(r.text), { luft: 2 });
     // Regelns råd ur metodens uppföljning, en gång för varje regel som slog till, som på sidan.
@@ -82,11 +82,11 @@ export async function larDigPdf(s: LarDigSammanstallning, info: LarDigPdfInfo, i
   // Veckan med stegets namn, och under den svaret på Gick det?, veckans kommentar och en rad för varje klass.
   if (s.kommenterade.length) {
     p.rubrik('Kommentarerna', 50);
+    // Veckan och raderna ur standarden, som på sidan (veckansKommentarer; rotprovet nr 32), med klassen före klassens rad.
     for (const w of s.kommenterade) {
-      p.text(`${w.namn.Text}${w.steg !== null && info.steg[w.steg] ? `, ${info.steg[w.steg]}` : ''}`, { fet: true, luft: 1 });
-      const fraga = w.steg !== null ? info.fragor[w.steg] : '';
-      const rader = [w.gick && !w.efter ? gickDetSvaret(fraga, w.gick) : '', w.kommentar ? mening(w.kommentar) : '', ...w.noter.map((x) => `${x.namn}: ${mening(x.text)}`)].filter(Boolean);
-      rader.forEach((r, i) => p.text(r, { x: 62, luft: i === rader.length - 1 ? 8 : 1 }));
+      const k = veckansKommentarer(w, info.steg, info.fragor);
+      p.text(k.rubrik, { fet: true, luft: 1 });
+      k.rader.forEach((r, i) => p.text(r.klass ? `${r.klass}: ${r.text}` : r.text, { x: 62, luft: i === k.rader.length - 1 ? 8 : 1 }));
     }
   }
   // Frågorna på arbetslagets möte, så att pdf:en går att ta med dit.

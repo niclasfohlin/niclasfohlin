@@ -46,21 +46,22 @@ process.env.TZ = 'Europe/Stockholm';
 const rot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BILDENS_TYP = 'planera-baslinje';
 /** Dagen läraren gör planen i fallen: onsdag 28 oktober 2026, så att förvalet börjar måndag 2 november. */
-const PLANERAD = '2026-10-28';
+export const PLANERAD = '2026-10-28';
 
 // ---------- Rötterna ----------
 
 /**
  * Standarden, webbläsarens rötter och pdf:erna, som planprovet läser dem (Node läser .ts). Sidornas skript importerar
  * varandra utan filändelse, som Vite tillåter, så en krok lägger till .ts där Node inte hittar filen; den rör bara
- * relativa importer.
+ * relativa importer. Med en annan mapp läses rötterna ur den arbetskopian, som den utlagda koden i uppgraderingsprovet
+ * (scripts/planera/uppgradering.mjs).
  */
-export async function laddaRotterna() {
+export async function laddaRotterna(mapp = rot) {
   register(`data:text/javascript,${encodeURIComponent("export async function resolve(s, c, n) { try { return await n(s, c); } catch (e) { if (e?.code === 'ERR_MODULE_NOT_FOUND' && /^\\.{1,2}\\//.test(s) && !/\\.[a-z]+$/.test(s)) return n(s + '.ts', c); throw e; } }")}`);
-  const fran = (rel) => import(pathToFileURL(join(rot, rel)).href);
+  const fran = (rel) => import(pathToFileURL(join(mapp, rel)).href);
   const [s, lagring, bygg, skatt, pdf, planbarhet] = await Promise.all(['src/lib/standard/index.js', 'src/scripts/insatser-lagring.ts', 'src/scripts/byggstenar.ts', 'src/scripts/skattning.ts', 'src/scripts/planpdf.ts', 'src/lib/planbar.ts'].map(fran));
   const ldpdf = await fran('src/scripts/lardigpdf.ts').catch((e) => ({ fel: String(e?.message ?? e) }));
-  const lagret = JSON.parse(readFileSync(join(rot, 'src/data/lagret.json'), 'utf8'));
+  const lagret = JSON.parse(readFileSync(join(mapp, 'src/data/lagret.json'), 'utf8'));
   return { s, lagring, bygg, skatt, pdf, ldpdf, planbar: planbarhet.planbar, lagret, pdftotext: hittaPdftotext() };
 }
 
@@ -77,9 +78,9 @@ function hittaPdftotext() {
 
 const SAMLINGAR = { stodundervisning: { mapp: 'src/content/stodundervisning', lager: 'Planera insatsen' }, metoder: { mapp: 'src/content/undervisningsmetoder', lager: 'Lär dig metoden' } };
 
-/** Metodernas filer, som planprovet läser dem: varje .yaml som inte börjar med _. */
-export function lasMetoderna() {
-  const las = (mapp) => readdirSync(join(rot, mapp)).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).sort().map((f) => ({ id: f.replace(/\.yaml$/, ''), d: parseYaml(readFileSync(join(rot, mapp, f), 'utf8').replace(/\r\n/g, '\n')) }));
+/** Metodernas filer, som planprovet läser dem: varje .yaml som inte börjar med _. Med en annan mapp ur den arbetskopian. */
+export function lasMetoderna(fran = rot) {
+  const las = (mapp) => readdirSync(join(fran, mapp)).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).sort().map((f) => ({ id: f.replace(/\.yaml$/, ''), d: parseYaml(readFileSync(join(fran, mapp, f), 'utf8').replace(/\r\n/g, '\n')) }));
   return { stodundervisning: las(SAMLINGAR.stodundervisning.mapp), metoder: las(SAMLINGAR.metoder.mapp) };
 }
 /** Har undervisningsmetoden Lär dig metoden? Som harLarDig i src/lib/lardig.ts, som inte går att läsa utanför bygget. */
@@ -118,7 +119,7 @@ const ritat = (html) => ({ text: String(html).replace(/<[^>]+>/g, ' ').replace(/
 
 /** Dagens datum och klockan fasta medan fallet räknas: new Date() och Date.now() ger klockan 12 den dagen. */
 const RiktigDate = Date;
-function fastTid(idag) {
+export function fastTid(idag) {
   const nu = new RiktigDate(`${idag}T12:00:00`).getTime();
   globalThis.Date = class extends RiktigDate {
     constructor(...a) { if (a.length) super(...a); else super(nu); }
@@ -138,10 +139,10 @@ function pdfText(R, bytes) {
 const veckorad = (v) => `vecka ${v.nr} · ${v.mandag} (v. ${v.vecka?.vecka}, ${v.vecka?.ar}) · metodens vecka ${v.innehall}${v.igen ? ' igen' : ''} · steg ${v.steg ?? '–'} · pass ${v.pass?.join(', ') || '–'}${v.bortfall?.length ? ` · bortfall ${v.bortfall.map((b) => `${b.datum} ${b.varfor}${b.namn ? ` (${b.namn})` : ''}`).join(', ')}` : ''}`;
 const passrad = (p) => `pass ${p.nr} · ${p.datum} · vecka ${p.vecka} · steg ${p.steg ?? '–'}${p.flyttatFran ? ` · flyttat från ${p.flyttatFran}` : ''}`;
 /** Planen som motorn ger den: veckorna, passen med datum och nummer, före och efter, uppföljningens tillfällen och det strukna. */
-const planbild = (plan) => ({
+const planbild = (plan, slutpassetsNr) => ({
   spann: `första passet ${plan.forstaPass ?? '–'}, sista passet ${plan.sistaPass ?? '–'} (pass ${plan.sistaNr ?? '–'}), före ${plan.fore?.mandag}${plan.fore?.overLov ? ' över lov' : ''}, efter ${plan.efter}, börjar på vecka ${plan.borja}, räknad i ${plan.enhet}`,
   ...(plan.extraDag ? { extraDag: plan.extraDag } : {}), ...(plan.mitt ? { mitt: plan.mitt } : {}),
-  ...(plan.slut ? { slut: `pass ${plan.slut} av ${plan.planerade} planerade`, struket: [...(plan.struket?.pass ?? []).map(passrad), ...(plan.struket?.veckor ?? []).map(veckorad)] } : {}),
+  ...(plan.slut ? { slut: `pass ${slutpassetsNr ?? plan.slut} av ${plan.planerade} planerade`, struket: [...(plan.struket?.pass ?? []).map(passrad), ...(plan.struket?.veckor ?? []).map(veckorad)] } : {}),
   ...(plan.uppehall ? { uppehall: plan.uppehall } : {}), ...(plan.lovveckor?.length ? { lovveckor: plan.lovveckor } : {}), ...(plan.efterSteg !== undefined ? { efterSteg: plan.efterSteg } : {}),
   veckor: plan.veckor.map(veckorad),
   pass: plan.pass.map(passrad),
@@ -250,15 +251,24 @@ function stodetsMetod(R, d, u, mp) {
   });
 }
 
-/** Ett fall i Planera insatsen: planen ur valen och allt lagren ovanför visar ur den, med samma indata till alla. */
+/** Följer en ny plan insatsen från början? Som foljerFranBorjan i planera.ts: metoden har en egen skattning av gruppen, eller läraren räknar något om en elev. */
+export const foljerFranBorjan = (mp) => mp.skattningar.some((x) => (x.vem === 'gruppen' && !!x.skala) || (x.vem === 'eleven' && !!x.antal?.length));
+
+/**
+ * Ett fall i Planera insatsen: planen ur valen och allt lagren ovanför visar ur den, med samma indata till alla. Med o.oppet står
+ * kopian av planens datum och lovknapparna som de är, och inte som kontrollsummor, så att uppgraderingsprovet kan säga vad i dem
+ * som skiljer.
+ */
 async function stodetsFall(R, u, mp, f, o) {
   const { s, lagring, bygg, skatt } = R;
   const { idag } = f;
-  const val = f.val;
-  const foljd = s.rensaFoljd(f.foljd ?? {});
-  const folj = f.folj ?? mp.skattningar.some((x) => (x.vem === 'gruppen' && !!x.skala) || (x.vem === 'eleven' && !!x.antal?.length));
+  // Som sidan när planen räknas (passensPlatser i src/scripts/planera.ts): det som fallet sparar om ett pass med passets nummer,
+  // som en plan från före Planera 1.0, får passets plats, så att bilden också prövar att planen blir densamma.
+  const { val, foljd } = s.medPassensPlatser(mp, f.val, s.rensaFoljd(f.foljd ?? {}));
+  const folj = f.folj ?? foljerFranBorjan(mp);
   const namn = f.namn ?? '';
-  const plan = s.planera(mp, val);
+  // Som sidan (planenNu i src/scripts/planera.ts): uppföljningen står där resultaten är införda.
+  const plan = s.medInfordaResultat(s.planera(mp, val), s.resultatensNycklar(foljd));
   const harElever = folj && foljd.elever.length > 0;
   const metodensNamn = u.version ? `${u.titel}, ${u.version.namn}` : u.titel;
   const minuter = val.minuter ?? s.passetsLangder(mp.minuter).forval;
@@ -285,7 +295,7 @@ async function stodetsFall(R, u, mp, f, o) {
     return { lektioner: grupper.filter((g) => g.datum.length), lektionerSedan: plan.veckor.some((v) => !lektionen(veckansLektion(v))) };
   };
   const atgardsunderlag = () => [{ titel: metodensNamn, undertitel: u.undertitel, ...(u.atgard ? { atgard: u.atgard } : {}), adress: u.adress, mal: u.mal, steg: (u.progression?.rader ?? []).map(s.stegetsInnehall), uppfoljning: u.uppfoljning.rader, nivaNamn, ...(valetsVarden.length ? { valet: { varden: valetsVarden } } : {}) }, plan, val,
-    { minuter, folj, avstamning: foljd.avstamning, utvardering: foljd.utvardering, elever: s.elevernasNamn(foljd), pagar: !!plan.sistaPass && !avslutad(), ...(folj && foljd.gjorda.length ? { genomforda: s.antalBockade(plan, foljd.gjorda) } : {}), ...lektionernasText(), ...(plan.extraDag ? { extraPass: { datum: plan.extraDag } } : {}), tidigareAvslut: foljd.tidigareAvslut, resultat: s.resultatensNycklar(foljd) }];
+    { minuter, folj, avstamning: foljd.avstamning, utvardering: foljd.utvardering, elever: s.elevernasNamn(foljd), pagar: !!plan.sistaPass && !avslutad(), ...(folj && foljd.gjorda.length ? { passen: s.bockadePass(plan, foljd.gjorda, idag) } : {}), ...lektionernasText(), ...(plan.extraDag ? { extraPass: { datum: plan.extraDag } } : {}), tidigareAvslut: foljd.tidigareAvslut, resultat: s.resultatensNycklar(foljd) }];
   // Passet som rutan och kalendern visar det (rollerFor, passetFor och passetIKalendern i planera.ts), utan veckans fält och bankens post.
   const passetsMinuter = (p) => { const t = s.passetsTid(val, p); return t ? s.minuterAv(t[1]) - s.minuterAv(t[0]) : minuter; };
   const passetFor = (p) => s.passetsBeskrivning(s.passetsVisadeRoller(plan, p, mp.passen, u.passet?.varianter).map((r) => u.passen[r]), u.passet, s.passetsLage(plan, p, passetsMinuter(p)));
@@ -294,22 +304,22 @@ async function stodetsFall(R, u, mp, f, o) {
     const b = passetFor(p);
     const raderna = (t) => t.map((r) => s.mening(s.radText(r))).join(' ');
     const iDelarna = [...(b.foreForst ? [`${s.FORE_PASSET}: ${raderna(b.foreForst)}`] : []), ...b.delar.filter((x) => x.forst?.length || x.sist?.length).map((x) => `${x.fas}: ${raderna([...(x.forst ?? []), ...(x.sist ?? [])])}`)];
-    return [[b.namn, ...b.texter.map((t) => (t.etikett ? `${t.etikett}: ${t.text}` : t.text))].filter(Boolean).map((t) => s.mening(t)).join(' '), b.delar.length ? `Passet: ${b.delar.map((x) => `${x.fas} ${s.delensTidI(x.tid, b.delar)}`).join(', ')}.` : '', ...iDelarna, efterPasset(b).length ? `Efter passet: ${efterPasset(b).map((t) => s.mening(t)).join(' ')}` : ''].filter(Boolean).join('\n');
+    return [[b.namn, ...b.texter.map((t) => (t.etikett ? `${t.etikett}: ${t.text}` : t.text))].filter(Boolean).map((t) => s.mening(t)).join(' '), b.delar.length ? `Passet: ${b.delar.map((x) => `${x.fas} ${s.delarnasTider(b.delar, s.passetsTid(val, p)).tidFor(x.tid)}`).join(', ')}.` : '', ...iDelarna, efterPasset(b).length ? `Efter passet: ${efterPasset(b).map((t) => s.mening(t)).join(' ')}` : ''].filter(Boolean).join('\n');
   };
   const passetBehover = (p) => { const b = passetFor(p); const tabellen = b.egenOrdning || s.delarIFoljd(b.delar) ? Math.max(0, ...b.delar.map((x) => s.minuterISpann(x.tid)?.till ?? 0)) : 0; return Math.max(tabellen, ...plan.uppfoljning.filter((x) => x.tillfallen.some((t) => t.datum === p.datum)).map((x) => mp.skattningar.find((y) => y.vem === 'eleverna' && y.rad === x.rad)?.minuter ?? 0)); };
-  const sparad = () => lagring.sparadPlan({ id: 'bas001', val, foljd }, { id: u.id, titel: u.titel, uppdaterad: u.uppdaterad }, plan, { omrade: u.omrade, namn, folj, bockade: s.antalBockade(plan, foljd.gjorda) });
+  const sparad = () => lagring.sparadPlan({ id: 'bas001', val, foljd }, { id: u.id, titel: u.titel, uppdaterad: u.uppdaterad }, plan, { omrade: u.omrade, namn, folj, bockade: s.bockadePass(plan, foljd.gjorda, idag).gjorda });
   const sm = forsok(() => s.sammanstallning(plan, foljd, idag, veckornasLektioner));
   const etiketter = () => sm.veckor.map(s.veckansNamn);
-  const pdfInfo = () => ({ ...(valetsVarden.length ? { valet: valetsVarden } : {}), ...(ovningsRaden ? { ovning: ovningsRaden } : {}), metod: metodensNamn, grupp: namn || undefined, niva: nivaNamn, mal: s.malText(aktivtMal), fragan: s.skattningsfragan(!harElever), uppfoljning: u.uppfoljning.rader, ingress: u.ingress, undertitel: u.undertitel, insatsen: s.dokumentationsrader(...atgardsunderlag()) });
+  const pdfInfo = () => ({ ...(valetsVarden.length ? { valet: valetsVarden } : {}), ...(ovningsRaden ? { ovning: ovningsRaden } : {}), metod: metodensNamn, grupp: namn || undefined, niva: nivaNamn, mal: s.malText(aktivtMal), fragan: s.skattningsfragan(!harElever && !s.arEnElev({ grupp: u.grupp })), uppfoljning: u.uppfoljning.rader, ingress: u.ingress, undertitel: u.undertitel, insatsen: s.dokumentationsrader(...atgardsunderlag()) });
   const ut = delar({
     val: () => { const kod = s.kodaVal(val); const tillbaka = s.lasVal(`#${kod}`); return { lank: kod, sammaTillbaka: !!tillbaka && s.kodaVal(tillbaka.val) === kod, folj, namn }; },
-    plan: () => planbild(plan),
+    plan: () => planbild(plan, s.passetPa(plan, plan.slut)?.nr),
     laget: () => {
       const nasta = s.nastaPass(plan, idag), ob = s.nastaObockade(plan, idag, (p) => foljd.gjorda.includes(s.passetsDag(p))), v = s.veckanFor(plan, idag);
       return {
         veckan: v ? `${s.planveckansNamn(plan, v).Text}, gången ${s.gangen(plan, v)}, kort ${JSON.stringify(s.planveckansKort(plan, v))}` : null,
         nastaPass: nasta ? passrad(nasta) : null, nastaObockade: ob.pass ? passrad(ob.pass) : null, bockadeFore: ob.bockade.map((p) => p.nr),
-        slut: s.insatsenSlut(plan.sistaPass, idag), avslutad: avslutad(), sistaDag: s.planensSistaDag(plan) ?? null, mitt: s.mittVeckan(plan),
+        slut: s.insatsenSlut(plan.sistaPass, idag), avslutad: avslutad(), sistaDag: s.planensSistaDag(plan) ?? null, mitt: s.mittVeckan(plan, foljd.avstamning),
         avslutet: s.avslutetText(plan, !avslutad()), utvarderingen: s.utvarderingenText(plan, foljd.utvardering, !avslutad(), foljd.tidigareAvslut), uppehallet: s.uppehalletsText(plan, foljd.tidigareAvslut),
         dagar: s.dagarText(val, plan), planensDagar: s.planensDagar(val, plan.pass), minuter: s.minuterText(s.passensMinuter(val, minuter, plan)), hogstaPassnr: s.hogstaPassnr(plan),
         stegUtanfor: s.stegUtanfor(mp, plan), sistaInfort: s.sistaInfort(foljd, plan) ?? null,
@@ -352,16 +362,16 @@ async function stodetsFall(R, u, mp, f, o) {
     // (helKalender), och annars som en kontrollsumma, så att bilden inte bär samma text en gång per pass och fall. Kalendern är
     // det som tar längst tid att räkna, så metodfuzz, som bara kör kärnfallen, räknar den i fallen som prövar den eller pdf:en.
     ...(o.fall === 'karna' && !f.helKalender && !f.pdf ? {} : { kalender: () => handelser(s.kalenderfil({ ...(plan.extraDag && u.extraPass ? { extraPass: { datum: plan.extraDag, text: [u.extraPass.rubrik, ...(u.extraPass.delar ?? []).map((x, _i, allaDelar) => `${x.fas} ${s.delensTidI(x.tid, allaDelar)}: ${x.vad}`), u.extraPass.delar?.length ? '' : u.extraPass.fore ?? ''].filter(Boolean).join('\n') } } : {}), titel: metodensNamn, uppfoljning: u.uppfoljning.rader, fokus: (u.progression?.rader ?? []).map((r) => r.fokus), passet: f.helKalender ? passetsText : (p) => `[passets text ${kort(passetsText(p))}]`, minuter: passetBehover, langd: passetsMinuter },
-      plan, { id: 'bas001', lank: (v) => `https://niclasfohlin.se/stodundervisning/${u.id}/planera#p=bas001${v ? `&v=${v}` : ''}`, namn: namn || undefined, nu: new Date(), tider: val.tider, passtider: val.passtider, elever: foljd.elever })) }),
+      plan, { id: 'bas001', lank: (v) => `https://niclasfohlin.se/stodundervisning/${u.id}/planera#p=bas001${v ? `&v=${v}` : ''}`, namn: namn || undefined, nu: new Date(), tider: val.tider, passtider: val.passtider, elever: foljd.elever, minuter, idag })) }),
     lagring: () => {
       const p = sparad(), status = lagring.statusAv(p, idag), lage = lagring.lageAv(p, idag);
       const fil = lagring.planfilen(p, s.PLANERA.version), last = lagring.lasPlanfil(JSON.parse(fil));
       return {
-        status: lagring.STATUSNAMN[status], lage: lage.text, veckan: lage.vecka ?? null, namn: lagring.planensNamn(p), adress: lagring.planensAdress(p, lage.vecka), andrad: p.andrad, schema: kort(p.schema), bockade: p.bockade,
+        status: lagring.STATUSNAMN[status], lage: lage.text, veckan: lage.vecka ?? null, namn: lagring.planensNamn(p), adress: lagring.planensAdress(p, lage.vecka), andrad: p.andrad, schema: o.oppet ? p.schema : kort(p.schema), bockade: p.bockade,
         filen: { namn: s.filnamnet('plan', { vem: namn, metod: u.id, datum: idag }), sammaInnehall: !!last && lagring.planensInnehall(last.plan) === lagring.planensInnehall(p), varningar: last?.varningar ?? ['filen gick inte att läsa'] },
         kalendern: s.filnamnet('kalender', { vem: namn, metod: u.id, datum: idag }), sammanstallningen: s.filnamnet('sammanstallning', { grupp: true, vem: namn, metod: u.id, datum: idag }),
         raden: ritat(bygg.lagesraden(status, lage.text)),
-        lovknapparna: kort(s.lovveckornaAttValja(plan, val, s.mandagen(val.start), idag).map((m) => bygg.lovknapp(m, new Set(val.lov ?? []), s.sistaInfort(foljd, plan), s.lovetsEtikett(plan, m))).join('')),
+        lovknapparna: ((knappar) => (o.oppet ? knappar : kort(knappar.join(''))))(s.lovveckornaAttValja(plan, val, s.mandagen(val.start), idag).map((m) => bygg.lovknapp(m, new Set(val.lov ?? []), s.sistaInfort(foljd, plan), s.lovetsEtikett(plan, m)))),
       };
     },
   });
@@ -451,36 +461,36 @@ function stodetsFallen(R, u, mp, alla, d) {
   return fall;
 }
 
-/** Bilden av en metod i Planera insatsen: metoden, och varje fall i metoden och i varje version. */
-async function stodetsBild(R, id, d, alla, o) {
+/**
+ * En metod i Planera insatsen: bildens huvud med metoden, och posterna i ordning, ett fall eller ett fel i en version, i
+ * metoden och i varje version.
+ */
+function stodetsPoster(R, id, d, alla, o) {
   const { s } = R;
   const bild = { typ: BILDENS_TYP, metod: id, samling: 'stodundervisning', lager: SAMLINGAR.stodundervisning.lager, titel: d?.titel ?? '' };
   bild.sparrar = forsok(() => sparrarna(R, 'stodundervisning', id, d));
   const grund = forsok(() => { const u = stodetsUnderlag(R, id, d, alla); return { u, mp: stodetsMetodplan(R, u) }; });
-  if (grund.fel) return { ...bild, metoden: grund, fall: {} };
+  if (grund.fel) return { bild: { ...bild, metoden: grund, fall: {} }, poster: [] };
   bild.metoden = stodetsMetod(R, d, grund.u, grund.mp);
   if (grund.u.baraKursval) bild.sidan = 'Sidan visar bara valet av kurs (PlaneraKurser.astro); fallen räknas ändå, som i planprovet.';
   // Varje version är en egen plan på sidan (versionensData i planera.ts): metodens fall i den första, och förvalet och ett följt fall i de andra.
   const versioner = d.plan?.versionsval?.versioner ?? [];
   const omgangar = versioner.length ? versioner.map((v, i) => ({ v, i })) : [{ v: undefined, i: 0 }];
   bild.fall = {};
+  const poster = [];
   for (const { v, i } of omgangar) {
     const g = v ? forsok(() => { const u = stodetsUnderlag(R, id, d, alla, v.namn); return { u, mp: stodetsMetodplan(R, u) }; }) : grund;
     const led = v ? `version-${slug(R, v.namn)}/` : '';
-    if (g.fel) { bild.fall[`${led}metoden`] = g; continue; }
+    if (g.fel) { poster.push({ nyckel: `${led}metoden`, fel: g }); continue; }
     const fallen = forsok(() => stodetsFallen(R, g.u, g.mp, alla, d).filter((f) => (o.fall === 'karna' ? f.karna : true) && (i === 0 || ['forval', 'folj-gruppen', 'folj-elever', 'upprepad-vecka'].includes(f.namn))));
-    if (fallen.fel) { bild.fall[`${led}fallen`] = fallen; continue; }
+    if (fallen.fel) { poster.push({ nyckel: `${led}fallen`, fel: fallen }); continue; }
     for (const f of fallen) {
-      bild.fall[`${led}${f.namn}`] = await forsokSedan(async () => {
-        const x = f.gor();
-        // En version som bestämmer veckorna har alltid sina veckor (tillVersionen i planera.ts), och valet bär versionen.
-        const val = v ? { ...x.val, version: g.u.version.slug, ...(g.u.version.veckor ? { langd: g.u.version.veckor } : {}) } : x.val;
-        const aterstall = fastTid(x.idag);
-        try { return { vad: f.vad, idag: x.idag, ...(await stodetsFall(R, g.u, g.mp, { ...x, val, pdf: f.pdf, helKalender: f.helKalender }, o)) }; } finally { aterstall(); }
-      });
+      // En version som bestämmer veckorna har alltid sina veckor (tillVersionen i planera.ts), och valet bär versionen.
+      const gor = () => { const x = f.gor(); return v ? { ...x, val: { ...x.val, version: g.u.version.slug, ...(g.u.version.veckor ? { langd: g.u.version.veckor } : {}) } } : x; };
+      poster.push({ nyckel: `${led}${f.namn}`, vad: f.vad, g, gor, pdf: f.pdf, helKalender: f.helKalender });
     }
   }
-  return bild;
+  return { bild, poster };
 }
 
 // ---------- Lär dig metoden ----------
@@ -489,13 +499,13 @@ async function stodetsBild(R, id, d, alla, o) {
  * Sidans data ur metodens fil, det som larDigDataFor i src/lib/lardig.ts ger sidan, för de fält som rötterna läser: tiden,
  * perioden, stegen, uppföljningen, lärarens skattningar, planens rader, rutinerna, startens namn, mötets frågor och lagret.
  */
-export function larDigetsUnderlag(R, id, d) {
+export function larDigetsUnderlag(R, id, d, variant) {
   const { s } = R;
   const strang = (x) => (typeof x === 'string' ? x : '');
   const lagret = s.lagretAv(d, R.lagret[id]);
   const mote = s.arbetslagetsMoten(d)?.moten.find((x) => x.id === 'mote-2');
   return {
-    id, titel: d.titel, uppdaterad: s.dagAv(d.uppdaterad), forstaLektionen: s.forstaLektionensForm(d).namn, forstaVeckan: s.forstaVeckansNamn(d), startNamn: s.planensStart(d), ...(s.forstaHelaLektionen(d) ? { forstaHela: s.forstaHelaLektionen(d) } : {}), tid: d.tid, period: d.period,
+    id, titel: d.titel, uppdaterad: s.dagAv(d.uppdaterad), forstaLektionen: s.forstaLektionensForm(d).namn, startNamn: s.planensStart(d, variant), ...(s.forstaHelaLektionen(d) ? { forstaHela: s.forstaHelaLektionen(d) } : {}), tid: d.tid, period: d.period,
     progression: { rader: s.somLista(d.progression?.rader).map((r) => ({ vecka: String(r?.vecka ?? ''), rubrik: strang(r?.rubrik), ...(r?.led ? { led: strang(r.led) } : {}), fokus: strang(r?.fokus) || undefined, eleverna: strang(r?.eleverna) || undefined, roll: strang(r?.roll) || undefined, vidare: strang(r?.vidare) || undefined, fraga: strang(r?.fraga) || undefined })) },
     uppfoljning: { rader: s.somLista(d.uppfoljning?.rader).map((r) => ({ ...(r?.id ? { id: String(r.id) } : {}), nar: strang(r?.nar), tid: strang(r?.tid), vad: strang(r?.vad) })) },
     skattningar: s.somLista(d.plan?.skattningar).filter((x) => x?.vem === 'lararen').map((x) => ({ namn: strang(x.namn), vem: 'lararen', rad: strang(x.rad), ...(x.text ? { text: strang(x.text) } : {}), skala: { fran: Number(x.skala?.fran), till: Number(x.skala?.till) }, regler: s.somLista(x.regler).map((r) => ({ om: strang(r?.om), rad: strang(r?.rad) })) })),
@@ -550,12 +560,12 @@ async function larDigetsFall(R, data, mp, f, o) {
       return [
         `${v.namn.Text} · ${v.efter ? 'efter stegen' : `steg ${st.nummer(v)} av ${st.antal}${st.sista(v) ? ' (sista)' : ''}, ${rubrikerna[st.rad(v)] ?? ''}${v.gang ? ', en vecka till' : ''}`}`,
         pv ? `Gick det? ${s.fragarGickDet(plan, pv) ? `frågas: ${stegRad(pv)?.fraga ?? ''}` : `frågas i ${s.planveckansNamn(plan, s.stegetsSistaVecka(plan, pv) ?? pv).text}`}${svar ? ` · svar: ${s.gickDetSvaret(stegRad(pv)?.fraga, svar)} ${s.gickDetsFoljd(plan, v.mandag, svar, rubrikerna, s.harInfortEfter(foljd, v.mandag, plan), !!data.utanUpprepa)}` : ''}` : '',
-        passen.length ? `Planens rader: ${passen.map((p) => `${/^första lektionen$/i.test(p.nar.trim()) ? data.forstaVeckan : s.stor(p.nar)}${p.kort ? `: ${p.kort}` : ''}`).join(' | ')}` : '',
+        passen.length ? `Planens rader: ${passen.map((p) => s.passetsEtikett(p, data.startNamn)).join(' | ')}` : '',
         veckans.length ? `Uppföljning: ${veckans.map((x) => uppfNar(x.rad, x.typ === 'vecka' || x.typ === 'intervall' || x.typ === 'sista-veckan' ? s.skolveckansText(v.mandag) : s.dagText(x.tillfallen.find((t) => t.vecka === v.nr).datum))).join(' | ')}` : '',
         data.lagret && veckansStallen(v).length ? (() => {
           const sk = s.lagretsSkala({ ...data.lagret, minuter }, veckansStallen(v)), forra = !v.efter && v.nr > 1 ? plan.veckor[v.nr - 2] : undefined;
           const nya = forra ? s.lagretsNya(data.lagret, stegRad(v)?.vecka, stegRad(forra)?.vecka) : [];
-          const rutiner = v.efter ? [] : s.lagretsRutiner(data.lagret, data.rutiner.filter((r) => String(r.vecka) === String(stegRad(v)?.vecka)));
+          const rutiner = v.efter ? [] : s.lagretsRutiner(data.lagret, s.stegetsRutiner(data.rutiner, stegRad(v)?.vecka));
           return `Din lektion: ${sk.stallen.map((x) => `${x.namn}${nya.includes(x.namn) ? ' (ny)' : ''}, ${s.stalletsTid(x)}`).join('; ')}${sk.grepp.length ? ` · grepp: ${sk.grepp.join(', ')}` : ''}${rutiner.length ? ` · rutiner: ${rutiner.map((r) => `${r.namn} i ${r.stalle}`).join(', ')}` : ''} · ${s.lagretsMening(sk, minuter, v.efter ? '' : 'veckans')} · skalan ${kort(s.lagretsSkalaHtml(sk.skala))} · ${s.inlagdaFragan(veckansStallen(v), { grepp: sk.grepp.length > 0 && !sk.stallen.length })}`;
         })() : '',
       ].filter(Boolean).join('\n');
@@ -571,7 +581,7 @@ async function larDigetsFall(R, data, mp, f, o) {
         tal: `fas ${sm.fas}, nu ${sm.nu ?? '–'}, dag ${sm.dag}, mål "${sm.mal}", har något ${sm.harNagot}`,
         stegen: sm.stegen.map((x) => s.stegetsRad(x, rubrikerna)), kvar: s.larDigetsKvar(sm, rubrikerna), lov: s.lovetsText(sm.lov), spann: sm.spann ? s.datumspann(sm.spann.fran, sm.spann.till) : '',
         axel: sm.axel.map((x) => x.text).join(' | '),
-        linjer: sm.linjer.map((l, j) => ({ namn: l.namn, varden: l.varden.map((x) => x ?? '–').join(' '), galler: l.galler.map((g) => g.join('+') || '–').join(' '), ritas: s.linjenRitas(l), gransen: s.granslinjensText(l.regler), andar: (() => { const a = s.skalansAndar(l.namn, j); return a ? s.skalansAndarText(l.skala, a) : ''; })(), regler: s.larDigetsRegler({ ...sm, linjer: [l] }, rader).map((x) => x.text), grafen: ritat(skatt.linjegraf({ namn: l.namn, skala: l.skala, regler: l.regler }, l.varden, sm.axel, { undan: true, vidgas: true })), knappar: ritat(skatt.skalansKnappar({ namn: l.namn, skala: l.skala, regler: l.regler }, plan.veckor[0]?.mandag ?? '', l.varden[0])) })),
+        linjer: sm.linjer.map((l, j) => ({ namn: l.namn, varden: l.varden.map((x) => x ?? '–').join(' '), galler: l.galler.map((g) => g.join('+') || '–').join(' '), ritas: s.linjenRitas(l), gransen: s.granslinjensText(l.regler), andar: (() => { const a = s.skalansAndar(l.namn, j); return a ? s.skalansAndarText(l.skala, a) : ''; })(), regler: s.larDigetsRegler({ ...sm, linjer: [l] }).map((x) => x.text), grafen: ritat(skatt.linjegraf({ namn: l.namn, skala: l.skala, regler: l.regler }, l.varden, sm.axel, { undan: true, vidgas: true })), knappar: ritat(skatt.skalansKnappar({ namn: l.namn, skala: l.skala, regler: l.regler }, plan.veckor[0]?.mandag ?? '', l.varden[0])) })),
         kommenterade: sm.kommenterade.map((w) => `${w.namn.text}: ${w.gick ? s.gickDetSvaret(stegRad(w)?.fraga, w.gick) : ''} ${w.kommentar ?? ''} ${w.noter.map((n) => `${n.namn}: ${n.text}`).join(' | ')}`.replace(/\s+/g, ' ').trim()),
         klasserna: `${sm.klassernasRubrik}: ${sm.klasserna}`, klassernasSkala: s.klassernasSkalaText(),
         klasstabell: sm.klasstabell.rader.map((r) => `${r.etikett}: ${r.varden.map((x) => x ?? '–').join(' ')} · snitt ${r.snitt === null ? '–' : s.decimal(r.snitt)}`),
@@ -585,7 +595,7 @@ async function larDigetsFall(R, data, mp, f, o) {
       const p = sparad(), status = lagring.statusAv(p, idag), lage = lagring.lageAv(p, idag);
       const fil = lagring.planfilen(p, s.PLANERA.version), last = lagring.lasPlanfil(JSON.parse(fil));
       return {
-        status: lagring.STATUSNAMN[status], lage: lage.text, veckan: lage.vecka ?? null, namn: lagring.planensNamn(p), adress: lagring.planensAdress(p), schema: kort(p.schema),
+        status: lagring.STATUSNAMN[status], lage: lage.text, veckan: lage.vecka ?? null, namn: lagring.planensNamn(p), adress: lagring.planensAdress(p), schema: o.oppet ? p.schema : kort(p.schema),
         filen: { namn: s.filnamnet('plan', { samling: 'metoder', metod: data.id, datum: idag }), sammaInnehall: !!last && lagring.planensInnehall(last.plan) === lagring.planensInnehall(p), varningar: last?.varningar ?? ['filen gick inte att läsa'] },
         sammanstallningen: s.filnamnet('sammanstallning', { samling: 'metoder', metod: data.id, datum: idag }),
         raden: ritat(bygg.lagesraden(status, lage.text)),
@@ -642,8 +652,11 @@ function larDigetsFallen(R, data, mp) {
   ];
 }
 
-/** Bilden av en metod i Lär dig metoden: metoden, och varje fall i metoden och i varje variant. */
-async function larDigetsBild(R, id, d, o) {
+/**
+ * En metod i Lär dig metoden: bildens huvud med metoden, och posterna i ordning, ett fall eller ett fel i en variant, i metoden
+ * och i varje variant.
+ */
+function larDigetsPoster(R, id, d, o) {
   const { s } = R;
   const bild = { typ: BILDENS_TYP, metod: id, samling: 'metoder', lager: SAMLINGAR.metoder.lager, titel: d?.titel ?? '' };
   bild.sparrar = forsok(() => sparrarna(R, 'metoder', id, d));
@@ -652,13 +665,14 @@ async function larDigetsBild(R, id, d, o) {
   const omgangar = !varianter.fel && varianter.length >= 2 ? varianter.map((v, i) => ({ v, i })) : [{ v: undefined, i: 0 }];
   bild.metoden = {};
   bild.fall = {};
+  const poster = [];
   for (const { v, i } of omgangar) {
     const led = v && i ? `variant-${v.id}/` : '';
-    const g = forsok(() => { const data = larDigetsUnderlag(R, id, i ? s.metodIVarianten(d, v.id) : d); const ut = s.larDigetsMetodplan(data); if (!ut.plan) throw new Error(`Metodens plan går inte att läsa: ${ut.fel.join(' ')}`); return { data, mp: ut.plan }; });
-    if (g.fel) { bild.fall[`${led}metoden`] = g; continue; }
+    const g = forsok(() => { const data = larDigetsUnderlag(R, id, i ? s.metodIVarianten(d, v.id) : d, i ? v : undefined); const ut = s.larDigetsMetodplan(data); if (!ut.plan) throw new Error(`Metodens plan går inte att läsa: ${ut.fel.join(' ')}`); return { data, mp: ut.plan }; });
+    if (g.fel) { poster.push({ nyckel: `${led}metoden`, fel: g }); continue; }
     const m = delar({
       metodplan: () => g.mp,
-      start: () => `${g.data.startNamn} · ${g.data.forstaLektionen} · ${g.data.forstaVeckan}${g.data.forstaHela ? ` · ${JSON.stringify(g.data.forstaHela)}` : ''}`,
+      start: () => `${g.data.startNamn} · ${g.data.forstaLektionen}${g.data.forstaHela ? ` · ${JSON.stringify(g.data.forstaHela)}` : ''}`,
       stegen: () => g.data.progression.rader.map((r) => `${r.vecka} · ${s.veckansRubrik(r, { vecka: false, nummer: false })} · ${r.fraga ?? ''}`),
       uppfoljning: () => g.data.uppfoljning.rader.map((r) => `${r.id ?? ''} · ${r.nar} · ${r.tid} · ${JSON.stringify(s.tolkaTid(r.tid))}`),
       planensRader: () => g.data.passen.map((p) => `${p.nar} · ${JSON.stringify(s.variantensNar(p.nar))}`),
@@ -668,17 +682,39 @@ async function larDigetsBild(R, id, d, o) {
     });
     if (led) bild.metoden[led.slice(0, -1)] = m; else Object.assign(bild.metoden, m);
     const fallen = forsok(() => larDigetsFallen(R, g.data, g.mp).filter((f) => (o.fall === 'karna' ? f.karna : true) && (i === 0 || ['forval', 'ett-steg-till', 'klasser-och-skattningar', 'efter-stegen'].includes(f.namn))));
-    if (fallen.fel) { bild.fall[`${led}fallen`] = fallen; continue; }
+    if (fallen.fel) { poster.push({ nyckel: `${led}fallen`, fel: fallen }); continue; }
     for (const f of fallen) {
-      bild.fall[`${led}${f.namn}`] = await forsokSedan(async () => {
-        const x = f.gor();
-        const val = i ? { ...x.val, version: v.id } : x.val;
-        const aterstall = fastTid(x.idag);
-        try { return { vad: f.vad, idag: x.idag, ...(await larDigetsFall(R, g.data, g.mp, { ...x, val, pdf: f.pdf, ...(i ? { variant: v.namn } : {}) }, o)) }; } finally { aterstall(); }
-      });
+      // Valet bär varianten, som versionen i Planera insatsen.
+      const gor = () => { const x = f.gor(); return i ? { ...x, val: { ...x.val, version: v.id } } : x; };
+      poster.push({ nyckel: `${led}${f.namn}`, vad: f.vad, g, gor, pdf: f.pdf, ...(i ? { variant: v.namn } : {}) });
     }
   }
-  return bild;
+  return { bild, poster };
+}
+
+/**
+ * Metodens fall, i metoden och i varje version eller variant: bildens huvud, och posterna i ordning. En post är ett fall, med
+ * nyckeln, underlaget (g) och gor, som ger valen, det införda och dagen, eller ett fel i en version. Bilden och
+ * uppgraderingsprovet går igenom samma poster.
+ * @param {{ samling: 'stodundervisning' | 'metoder', id: string, d: any }} metod
+ * @param {{ fall?: 'alla' | 'karna' }} [o]
+ */
+export const fallenI = (R, metod, alla = [], o = {}) => (metod.samling === 'metoder' ? larDigetsPoster(R, metod.id, metod.d, o) : stodetsPoster(R, metod.id, metod.d, alla, o));
+
+/**
+ * Bilden av ett fall ur valen, det införda och dagen (x), med dagen fast medan fallet räknas. Bilden tar dem ur fallets gor,
+ * och uppgraderingsprovet ur en plan som en annan version av koden har sparat.
+ * @param {'stodundervisning' | 'metoder'} samling
+ * @param {{ g: any, pdf?: boolean, helKalender?: boolean, variant?: string }} post fallet ur fallenI
+ * @param {{ val: any, foljd?: any, folj?: boolean, namn?: string, idag: string, skapad?: string }} x
+ */
+export async function fallets(R, samling, post, x, o = {}) {
+  const aterstall = fastTid(x.idag);
+  try {
+    return samling === 'metoder'
+      ? await larDigetsFall(R, post.g.data, post.g.mp, { ...x, pdf: post.pdf, ...(post.variant ? { variant: post.variant } : {}) }, o)
+      : await stodetsFall(R, post.g.u, post.g.mp, { ...x, pdf: post.pdf, helKalender: post.helKalender }, o);
+  } finally { aterstall(); }
 }
 
 /**
@@ -688,7 +724,11 @@ async function larDigetsBild(R, id, d, o) {
  */
 export async function ogonblicksbild(R, metod, alla = [], o = {}) {
   const val = { pdf: true, fall: 'alla', ...o };
-  try { return await (metod.samling === 'metoder' ? larDigetsBild(R, metod.id, metod.d, val) : stodetsBild(R, metod.id, metod.d, alla, val)); } catch (e) { return { typ: BILDENS_TYP, metod: metod.id, samling: metod.samling, ...felet(e), fall: {} }; }
+  try {
+    const { bild, poster } = fallenI(R, metod, alla, val);
+    for (const p of poster) bild.fall[p.nyckel] = p.fel ?? await forsokSedan(async () => { const x = p.gor(); return { vad: p.vad, idag: x.idag, ...(await fallets(R, metod.samling, p, x, val)) }; });
+    return bild;
+  } catch (e) { return { typ: BILDENS_TYP, metod: metod.id, samling: metod.samling, ...felet(e), fall: {} }; }
 }
 
 /** Varje fel i en bild, med vägen dit. */

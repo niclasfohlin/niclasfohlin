@@ -3918,6 +3918,9 @@ button.pl-veckoknapp:hover { background: var(--farg-ton-svag); }
 .pl-veckans > summary { line-height: 1.35; }
 .pl-checklista { margin: 0.3rem 0 0.2rem; padding-left: 1.2rem; }
 .pl-checklista li { margin: 0.25rem 0; }
+/* Checklistan i Före med ett kryss per punkt: utan siffror och med kryssen på rad (K-850). */
+.pl-checklista.pl-kryssad { list-style: none; padding-left: 0; }
+.pl-checklista.pl-kryssad .pl-kryss { align-items: flex-start; font-weight: 400; padding: 0.3rem 0; }
 .pl-bladdra { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 1.5rem 0 0; }
 .pl-foljtips { margin-top: 1.25rem; }
 
@@ -4018,7 +4021,7 @@ button.pl-veckoknapp:hover { background: var(--farg-ton-svag); }
 .pl-raknetal .pl-skalsteg { height: 3rem; font-size: 1.1rem; }
 .pl-raknetal .pl-skalsteg:nth-child(8n + 1) { border-left: 0; }
 .pl-raknetal .pl-skalsteg:nth-child(n + 9) { border-top: 1px solid var(--farg-kant); }
-.pl-raknetal .pl-fler { font-size: 0.9rem; font-weight: 600; background: var(--farg-accent-ljus); }
+.pl-raknetal button.pl-fler { font-size: 0.9rem; font-weight: 600; background: var(--farg-accent-ljus); }
 .pl-raknas[data-mot="ned"] .pl-skalsteg[aria-pressed="true"] { background: var(--farg-socialt); }
 .pl-raknas-laget { margin: 0 0 0.9rem; font-size: 1.08rem; font-weight: 700; line-height: 1.35; }
 .pl-graf .pl-rakn-namn { font: 700 15px var(--typsnitt-ui); }
@@ -4105,6 +4108,9 @@ button.pl-veckoknapp:hover { background: var(--farg-ton-svag); }
 .pl-din p { margin: 0; line-height: 1.35; }
 .pl-din-etikett { display: block; font: var(--etikett); color: var(--farg-accent); }
 .pl-din-namn { overflow-wrap: anywhere; }
+/* Med flera planer för metoden står en rad per plan under rubriken (K-536). */
+.pl-din-rubrik { flex: 1 0 100%; }
+.pl-din-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 0.9rem; flex: 1 0 100%; }
 /* Beta: Planera är en beta så länge den prövas på några metoder, märkt där läraren går in och planerar (Niclas 2026-10-24:
    "en BETA tagg (likt lösning och skrivning) men sådan som man känner igen som BETA"). Formen är områdenas etikett, i en
    egen bärnstensfärg. */
@@ -4762,8 +4768,8 @@ button.pl-passroll { min-height: 2.75rem; }
 .ld-remsa .pl-remsa-vecka { min-width: 3rem; min-height: 3rem; }
 /* Remsan på en rad i den minsta telefonen, så att Efter inte står ensam under (formgranskningen 2026-10-30, fynd 10). */
 @media (max-width: 23.99rem) {
-  .ld-remsa .pl-remsa-knappar { display: grid; grid-template-columns: repeat(var(--ld-kolumner, 6), minmax(0, 1fr)); gap: 0.3rem; }
-  .ld-remsa .pl-remsa-vecka { min-width: 0; padding-inline: 0.15rem; font-size: 0.95rem; }
+  .ld-remsa .pl-remsa-knappar, .pl-remsa .pl-remsa-knappar { display: grid; grid-template-columns: repeat(var(--remsa-kolumner, 6), minmax(0, 1fr)); gap: 0.3rem; }
+  .ld-remsa .pl-remsa-vecka, .pl-remsa .pl-remsa-vecka { min-width: 0; padding-inline: 0.15rem; font-size: 0.95rem; }
 }
 .ld-fas { margin: 1.5rem 0 2rem; }
 .ld-fas > h2 { font-size: clamp(1.6rem, 6vw, 2.1rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; margin: 0 0 0.3rem; }

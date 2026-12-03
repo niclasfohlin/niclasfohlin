@@ -67,6 +67,11 @@ export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.g
 export const knappen = <T extends Element = HTMLButtonElement>(e: Event, valjare = 'button') => (e.target as Element).closest<T>(valjare);
 /** Ett tryck på en knapp i rutan, som rutan tar hand om: rutans knappar ritas om, så trycket lyssnas efter på rutan. */
 export const vidTryck = (ruta: HTMLElement, gor: (b: HTMLButtonElement) => void) => ruta.addEventListener('click', (e) => { const b = knappen(e); if (b) gor(b); });
+/**
+ * Checklistan med ett kryss per punkt, lika i Före i Planera insatsen och i Lär dig metoden: punkterna som kryssrutor efter sitt
+ * nummer, de kryssade ur foljd.bockat (K-850). attr är rutans dataattribut, som sidan lyssnar efter, och text ritar punktens text.
+ */
+export const kryssLista = (klass: string, punkter: string[], bockat: number[] | undefined, attr: string, text: (punkt: string) => string) => `<ul class="${klass}">${punkter.map((p, i) => `<li><label class="pl-kryss"><input type="checkbox" ${attr}="${i}"${(bockat ?? []).includes(i) ? ' checked' : ''} /> <span>${text(p)}</span></label></li>`).join('')}</ul>`;
 /** En rad med knappar, eller inget utan knappar. */
 export const knappraden = (knappar: string[]) => (knappar.length ? `<p class="pl-andra-knappar">${knappar.join('')}</p>` : '');
 
@@ -220,6 +225,11 @@ export function lovknapp(m: string, lov: Set<string>, sista: string | undefined,
 
 /** En vecka i remsan överst, i båda lagren: talet och vilken gång, vald när den visas, och märkt när den är veckan läraren eller gruppen är i, med steg som det aktuella steget för en skärmläsare. */
 export const remsansKnapp = (vy: string | number, k: { tal: string; om: string }, o: { nu: boolean; vald: boolean; etikett: string; steg?: boolean }) => `<button type="button" class="pl-remsa-vecka${o.nu ? ' nu' : ''}" data-vy="${vy}" aria-pressed="${o.vald}" aria-label="${esc(o.etikett)}"${o.steg && o.nu ? ' aria-current="step"' : ''}>${esc(k.tal)}${k.om ? `<small>${esc(k.om)}</small>` : ''}</button>`;
+/**
+ * Kolumnerna i remsan med veckorna i den minsta telefonen: alla knappar på en rad upp till sex, och annars jämna rader, så att ingen
+ * knapp står ensam (formgranskningen 2026-10-30; K-647: veckoraden i Planera insatsen bröts så att Efter stod ensam).
+ */
+export const remsansKolumner = (antal: number) => (antal <= 6 ? antal : Math.ceil(antal / 2));
 /** En lista med en etikett och en text per rad, som metodens uppföljning (pl-uppf). Texten och det som står efter den är HTML. */
 export const etikettlista = (rader: { etikett?: string; html?: string; efter?: string }[]) => `<ul class="pl-uppf">${rader.map((r) => `<li>${r.etikett ? `<span class="pl-etikett">${esc(r.etikett)}</span>` : ''}${r.html ? `<p>${r.html}</p>` : ''}${r.efter ?? ''}</li>`).join('')}</ul>`;
 /** En ruta som fälls ut och står kvar utfälld när sidan ritas om (data-ruta). Rubriken är text och det som står i rutan HTML. */

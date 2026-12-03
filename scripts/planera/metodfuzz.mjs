@@ -12,12 +12,15 @@
 // Fyra slags fynd:
 //   undantag    en rot kastar i en variant som spärrarna släppte igenom
 //   spärr       en spärr kastar själv, i stället för att säga vad som är fel i metoden
-//   värde       texten undefined, NaN eller [object Object] i det planen visar, som metoden själv inte har
+//   värde       texten undefined, NaN eller [object Object] i det planen visar, en lucka där ett namn skulle stå (", v. 48") eller
+//               en plan utan pass, som metoden själv inte har
 //   underlaget  provets eget underlag kastar, där baslinje.mjs härmar byggets lager (src/lib/insatsplan.ts och src/lib/lardig.ts):
 //               roten är då byggets lager, som schemat skyddar, och fyndet står för sig
 //
 // De första varianterna av en metod är systematiska och lika för varje frö: varje del av metoden tas bort, och varje fält
-// direkt under delen tas bort och töms (omkring hundra i en metod). De andra är slumpade. Fröet är fast, och varje variant
+// direkt under delen tas bort och töms (60 till 90 i en metod). De andra är slumpade, och var tredje slumpad ändring byter
+// ett fält mot ett annat av standardens egna ord, som en annan tid i uppföljningen, så att varianten är en metod som kan
+// komma. Fröet är fast, och varje variant
 // räknas ur fröet, metoden och variantens nummer, så att ett fynd går att göra om:
 //
 //   node scripts/planera/metodfuzz.mjs [--antal N] [--fro N]             N varianter per metod (förval 400), frö (förval 1)

@@ -2,7 +2,7 @@
 // visar ur metodens fil, som JSON till sidans skript (src/scripts/lardig.ts), och bygget stannar på en metod vars plan inte
 // går att räkna. Motorn och allt som räknar står i standarden (src/lib/standard/plan.js, under Lär dig metoden), och
 // formen och faserna i underlag/prov/metoder/PLANERA-LAGRET.md och riggens standard för undervisningsmetoder, avsnitt 16.
-import { arbetslagetsMoten, dagAv, forstaHelaLektionen, forstaLektionensForm, forstaVeckansNamn, lasvagen, metodensVarianter, metodIVarianten, planensStart, rentText, slagensOrd, slugAv, somLista, variantensAnkare, variantensForm } from './standard/index.js';
+import { arbetslagetsMoten, arForstaLektionen, SLAGENS_FORM, dagAv, forstaHelaLektionen, forstaLektionensForm, lasvagen, metodensVarianter, metodIVarianten, planensStart, rentText, slagensOrd, slugAv, somLista, variantensAnkare, variantensForm } from './standard/index.js';
 import { lagretI, materialetsNamn, metodensAdress, stegetsAnkare, UM_NAMN, utfalletsAnkare, undervisningsmetodensSaker, type Um } from './undervisningsmetod';
 import type { Lagret } from './standard/index.js';
 import { metodensStrukturer, metodensKortAdress, ALLA_KORTENS_ADRESS, kortensVersion, allaKortensAntal, allaKortensStorlek, TVA_PA_A4 } from './strukturer';
@@ -22,8 +22,6 @@ export interface LarDigData {
   uppdaterad: string;
   /** Namnet på första lektionen efter metodens slag, som Den första hela lektionen i strukturerna (forstaLektionensForm). */
   forstaLektionen: string;
-  /** Rutan med planens rad om första lektionen i veckan med den: Första lektionen, och i en metod där första hela lektionen kommer senare, som strukturerna, veckans rad (forstaVeckansNamn). */
-  forstaVeckan: string;
   /** Dagen planen börjar på efter metodens slag, Första lektionen med eleverna eller i strukturerna Första samarbetet med eleverna (planensStart). */
   startNamn: string;
   /** Den första hela lektionen när den kommer efter vecka 1, med metodens mening och veckan (forstaHelaLektionen). */
@@ -59,7 +57,8 @@ export interface LarDigData {
   /** Metodens saker som en text kan nämna, med adressen: bladen och affischerna i Materialet för klassen, lektionskortet och mallarna. Checklistan länkar dem (sakdelar i standarden). */
   saker: { namn: string; versal?: boolean; forst?: boolean; adress: string }[];
   /** Läsvägen i metoden, med ankarna på metodens sida. */
-  lasvag: { delar: { namn: string; adress: string }[]; minuter: number; nar: string };
+  /** vecka1 när läraren läser delarna under vecka 1, efter metodens slag (slagensOrd), så att stegets första vecka har läsvägen. */
+  lasvag: { delar: { namn: string; adress: string }[]; minuter: number; nar: string; vecka1?: true };
   /** Verktyget Innehåll i Före (K-795; Niclas 2026-11-15: ”det alltid bör rekommenderas i Lär dig metoden, i Före, för att
    *  tänka till om innehållet på lektionen”): riggens mening, de fem frågorna och den sista ur rutan Börja här, mallen och kortet
    *  till verktyget, ur verktygets rot (src/lib/innehallsverktyg.ts), lika i alla metoder. */
@@ -116,10 +115,11 @@ export const metodensSidor = (id: string, d: Um) => [
 /**
  * Planens data ur metodens fil, och för en metod med varianter också varje variants data: metoden i varianten
  * (metodIVarianten i standarden) med bara det som skiljer från metodens, så att sidans skript lägger den över sidans data när
- * läraren väljer varianten (K-836).
+ * läraren väljer varianten (K-836). relaterade är metoderna som metoden hör ihop med (relateradeMetoder), vars titlar blir
+ * länkar i planens texter, som på metodens sida och i lathunden (K-639: "Textsamtal i grupp" efter stegen var ingen länk).
  */
-export function larDigData(id: string, d: Um): LarDigData {
-  const bas = larDigDataFor(id, d);
+export function larDigData(id: string, d: Um, relaterade: { titel: string; href: string }[] = []): LarDigData {
+  const bas = larDigDataFor(id, d, relaterade);
   const varianter = metodensVarianter(d);
   if (varianter.length < 2) return bas;
   const sida = metodensAdress(id);
@@ -133,7 +133,7 @@ export function larDigData(id: string, d: Um): LarDigData {
       // leder till sin lektion i tidsschemat (Samma sak överallt 2026-12-02, P1: kortet visade lektionen på 45 minuter). Dess
       // första dag heter första lektionen, eftersom klasserna möts först i steg 3 (P2: läraren kunde skriva in mötets dag).
       const lektion = v.lektion && lektioner.includes(v.lektion.trim()) ? { namn: v.lektion.trim(), adress: `${sida}#${variantensAnkare(v.lektion.trim())}` } : undefined;
-      const full: LarDigData = i ? { ...larDigDataFor(id, metodIVarianten(d, v.id)), ...(v.progression ? { veckornasVariant: v.id, startNamn: planensStart({}), ...(lektion ? { egenLektion: { namn: `Lektionen för ${lektion.namn}`, adress: lektion.adress } } : {}) } : {}) } : bas;
+      const full: LarDigData = i ? { ...larDigDataFor(id, metodIVarianten(d, v.id), relaterade), ...(v.progression ? { veckornasVariant: v.id, startNamn: planensStart(d, v), ...(lektion ? { egenLektion: { namn: `Lektionen för ${lektion.namn}`, adress: lektion.adress } } : {}) } : {}) } : bas;
       const fore = bas as unknown as Record<string, unknown>;
       const data = Object.fromEntries(Object.entries(full).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify(fore[k]))) as Partial<LarDigData>;
       // Ett fält som metoden har och varianten inte har tas bort när varianten läggs över metodens data (Codex 2026-12-02, nr 7:
@@ -147,13 +147,13 @@ export function larDigData(id: string, d: Um): LarDigData {
 }
 
 /** Planens data ur metodens fil, för metoden eller för metoden i en variant. */
-function larDigDataFor(id: string, d: Um): LarDigData {
+function larDigDataFor(id: string, d: Um, relaterade: { titel: string; href: string }[]): LarDigData {
   const sida = metodensAdress(id);
   const kallor = new Map(somLista(d.kallor).map((k) => [strang((k as { id?: string }).id), k as { titel?: string; text?: string; adress?: string }]));
   const filer = metodensFiler(id);
   const fil = (slag: 'lektionskort' | 'planeringsmall' | 'materialet' | 'observation', ankare: string) => { const f = filer[slag]; return f?.pdf || f?.docx ? { adress: (f.pdf ?? f.docx)!, fil: true } : { adress: `${sida}#${ankare}`, fil: false }; };
   return {
-    id, titel: d.titel, sida, uppdaterad: dagAv(d.uppdaterad), forstaLektionen: forstaLektionensForm(d).namn, forstaVeckan: forstaVeckansNamn(d), startNamn: planensStart(d), ...(forstaHelaLektionen(d) ? { forstaHela: forstaHelaLektionen(d)! } : {}), tid: d.tid, period: d.period,
+    id, titel: d.titel, sida, uppdaterad: dagAv(d.uppdaterad), forstaLektionen: forstaLektionensForm(d).namn, startNamn: planensStart(d), ...(forstaHelaLektionen(d) ? { forstaHela: forstaHelaLektionen(d)! } : {}), tid: d.tid, period: d.period,
     progression: { rubrik: strang(d.progression?.rubrik) || undefined, text: strang(d.progression?.text) || undefined, rader: somLista(d.progression?.rader).map((r) => { const x = r as Record<string, unknown>; return { vecka: String(x.vecka ?? ''), rubrik: strang(x.rubrik), ...(x.led ? { led: strang(x.led) } : {}), fokus: strang(x.fokus) || undefined, eleverna: strang(x.eleverna) || undefined, roll: strang(x.roll) || undefined, vidare: strang(x.vidare) || undefined, fraga: strang(x.fraga) || undefined }; }) },
     uppfoljning: { text: strang(d.uppfoljning?.text) || undefined, rader: somLista(d.uppfoljning?.rader).map((r) => { const x = r as Record<string, unknown>; return { ...(x.id ? { id: String(x.id) } : {}), nar: strang(x.nar), tid: strang(x.tid), vad: strang(x.vad) }; }) },
     skattningar: somLista(d.plan?.skattningar).filter((x) => (x as { vem?: string })?.vem === 'lararen').map((s) => { const x = s as Record<string, any>; return { namn: strang(x.namn), vem: 'lararen' as const, rad: strang(x.rad), ...(x.text ? { text: strang(x.text) } : {}), skala: { fran: Number(x.skala?.fran), till: Number(x.skala?.till) }, regler: somLista(x.regler).map((r) => ({ om: strang((r as { om?: string }).om), rad: strang((r as { rad?: string }).rad) })) }; }),
@@ -175,15 +175,18 @@ function larDigDataFor(id: string, d: Um): LarDigData {
       const k = x.kalla ? kallor.get(strang(x.kalla)) : undefined;
       // En post ur referenslistan har källans titel och adress, och upphovet är referensens namn före året.
       const upphov = x.upphov ? strang(x.upphov) : k?.text ? rentText(strang(k.text).split(/\s\(\d{4}/)[0], 120) : undefined;
-      return { titel: strang(x.titel) || strang(k?.titel), ...(upphov ? { upphov } : {}), ...(x.ar ? { ar: Number(x.ar) } : {}), ...(x.adress || k?.adress ? { adress: strang(x.adress) || strang(k?.adress) } : {}), text: strang(x.text), ...(x.slag ? { slag: strang(x.slag) } : {}) };
+      // Året ur referensen, som Läs mer på metodens sida läser det (K-690: en post ur referenslistan stod utan år).
+      const ar = x.ar ? Number(x.ar) : Number(/\((\d{4})\)/.exec(strang(k?.text))?.[1]) || undefined;
+      return { titel: strang(x.titel) || strang(k?.titel), ...(upphov ? { upphov } : {}), ...(ar ? { ar } : {}), ...(x.adress || k?.adress ? { adress: strang(x.adress) || strang(k?.adress) } : {}), text: strang(x.text), ...(x.slag ? { slag: strang(x.slag) } : {}) };
     }).filter((l) => l.titel),
     // Metodens saker som på metodens sida och i lathunden (undervisningsmetodensSaker), med samma ankare, så att samma ord leder
     // till samma sak (granskningen rot-3, fynd 6, och den kalla läsaren 2026-10-30, nr 12).
     // Verktygen som metoden visar med fältet centrala är saker här, så att Ta fram en lästext i passets text är en länk, och likaså
     // de verktyg som metodens text nämner, som Boklankar länkar på metodens sida (namndaVerktyg; K-734, Ta fram ett skrivkort).
-    saker: [...undervisningsmetodensSaker(d, id, { ...sakernasFiler(id, d), strukturer: metodensStrukturer(d, strang(d.titel)) }), ...[...new Map([...metodensCentrala(d), ...namndaVerktyg(JSON.stringify(d))].map((c) => [c.id, c])).values()].map((c) => ({ namn: c.namn, adress: c.adress, versal: true }))],
+    // Metoderna som metoden hör ihop med är saker med sin titel, som på metodens sida och i lathunden (K-639).
+    saker: [...undervisningsmetodensSaker(d, id, { ...sakernasFiler(id, d), strukturer: metodensStrukturer(d, strang(d.titel)) }), ...[...new Map([...metodensCentrala(d), ...namndaVerktyg(JSON.stringify(d))].map((c) => [c.id, c])).values()].map((c) => ({ namn: c.namn, adress: c.adress, versal: true })), ...relaterade.map((r) => ({ namn: r.titel, adress: r.href, versal: true }))],
     verktyg: metodensCentrala(d).map((c) => ({ namn: c.namn, knapp: c.knapp ?? c.namn, adress: c.adress })),
-    lasvag: (() => { const l = lasvagen(d); return { delar: l.delar.map((x) => ({ namn: x.namn, adress: `${sida}#${x.ankare}` })), minuter: l.minuter, nar: slagensOrd(d).lasning }; })(),
+    lasvag: (() => { const l = lasvagen(d), nar = slagensOrd(d).lasning; return { delar: l.delar.map((x) => ({ namn: x.namn, adress: `${sida}#${x.ankare}` })), minuter: l.minuter, nar, ...(nar !== SLAGENS_FORM.lektionsforlopp.lasning ? { vecka1: true as const } : {}) }; })(),
     innehall: {
       text: INNEHALL.fore,
       fragor: INNEHALL.fragor.map((f) => ({ nr: f.nr, fraga: f.fraga, kort: f.kort, adress: `${INNEHALLETS_ADRESS}#${fragansAnkare(f)}` })),
@@ -210,7 +213,7 @@ function larDigDataFor(id: string, d: Um): LarDigData {
     ...(d.hinder || somLista(d.fallgropar?.rader).length || d.hallFast ? { glider: `${sida}#nar-det-glider` } : {}),
     ...(d.stod?.rubrik ? { stod: { rubrik: strang(d.stod.rubrik), adress: `${sida}#mer-stod` } } : {}),
     // Ställena leder till sina kort i del 2, och greppen till kortet för lärarens lektion, som remsan (K-743).
-    ...((l) => (l ? { lagret: { ...l, regel: strang(d.tidsschema?.efter ?? ''), forsta: strang((d.tidsschema?.varianter ?? []).find((x: { nar?: string }) => /^första lektionen$/i.test(String(x?.nar ?? '').trim()))?.text ?? ''), adresser: Object.fromEntries([...l.stallen.map((x) => [x.namn, `${sida}#${stegetsAnkare(x.namn)}`]), ...[l.ram, ...l.grepp].map((g) => [g, `${sida}#${stegetsAnkare(l.ram)}`])]) } } : {}))(lagretI(id, d)),
+    ...((l) => (l ? { lagret: { ...l, regel: strang(d.tidsschema?.efter ?? ''), forsta: strang((somLista(d.tidsschema?.varianter) as { nar?: string; text?: string }[]).find((x) => arForstaLektionen(x?.nar))?.text ?? ''), adresser: Object.fromEntries([...l.stallen.map((x) => [x.namn, `${sida}#${stegetsAnkare(x.namn)}`]), ...[l.ram, ...l.grepp].map((g) => [g, `${sida}#${stegetsAnkare(l.ram)}`])]) } } : {}))(lagretI(id, d)),
   };
 }
 

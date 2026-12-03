@@ -8,7 +8,7 @@
 // orden, och Stödundervisning visar aldrig Metoders planer eller tvärtom. Appens sida, /app, visar båda listorna med samma kod
 // (K-644, src/components/Insatslista.astro).
 import { esc, infort, liten, PLANERA, taBortFragan } from '../lib/standard/index.js';
-import { allaPlanerna, APPENS_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, statusAv, vidNyttDygn, vidAndradePlaner, metodensPlaner, lamnatBesked, laggTillbaka, taBortPlanen, LISTANS_KNAPPAR, PLANEN_SOM_FIL, type Samling, type SparadPlan } from './insatser-lagring';
+import { allaPlanerna, APPENS_PLANER, OLASBARA_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, skiljNamnen, statusAv, vidNyttDygn, vidAndradePlaner, metodensPlaner, lamnatBesked, laggTillbaka, taBortPlanen, LISTANS_KNAPPAR, PLANEN_SOM_FIL, type Samling, type SparadPlan } from './insatser-lagring';
 import { iAppen } from './webblasaren';
 import { fragaForst, goatFor, lagetsMarke } from './byggstenar';
 import { APPEN } from '../lib/appen';
@@ -39,11 +39,17 @@ function ritaDin() {
   for (const k of document.querySelectorAll<HTMLElement>('[data-din-ersatter]')) k.hidden = egna.length > 0;
   din.hidden = !egna.length;
   if (!egna.length) { din.innerHTML = ''; return; }
-  const p = egna[0];
-  const lage = lageAv(p, idag);
-  // Etiketten står med versaler, och gruppens namn efter den som läraren skrev det (buggjakten 2026-10-24).
-  const etikett = egna.length > 1 ? ord.dina(egna.length) : ord.din;
-  din.innerHTML = `<p><span class="pl-din-etikett">${esc(etikett)}${egna.length > 1 ? '' : ` · <span class="pl-din-namn">${esc(planensNamn(p))}</span>`}</span>${marke(p)}${esc(egna.length > 1 ? `${planensNamn(p)}: ${liten(lage.text)}` : lage.text)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goatFor(ord.led, p.metod, din.dataset.titel ?? p.titel)('din-insats', ord.pagar)}>${egna.length > 1 ? ord.flera : ord.enLank}</a>`;
+  const goat = goatFor(ord.led, egna[0].metod, din.dataset.titel ?? egna[0].titel)('din-insats', ord.pagar);
+  // Varje plan står med läge, namn och en länk till sin vecka, ur samma rötter som raden i listan (lageAv, marke, planensAdress), så
+  // att raden aldrig säger fler grupper än den visar (K-536: "2 grupper" men bara planen som pågår). Gruppens namn står efter den
+  // som läraren skrev det (buggjakten 2026-10-24).
+  const namnen = skiljNamnen(egna.map(planensNamn));
+  const rad = (p: SparadPlan, i: number) => { const lage = lageAv(p, idag); return `<div class="pl-din-plan"><p>${marke(p)}${esc(`${namnen[i]}: ${liten(lage.text)}`)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goat}>${ord.enLank}</a></div>`; };
+  if (egna.length > 1) din.innerHTML = `<p class="pl-din-etikett pl-din-rubrik">${esc(ord.dina(egna.length))}</p>${egna.map(rad).join('')}`;
+  else {
+    const p = egna[0], lage = lageAv(p, idag);
+    din.innerHTML = `<p><span class="pl-din-etikett">${esc(ord.din)} · <span class="pl-din-namn">${esc(planensNamn(p))}</span></span>${marke(p)}${esc(lage.text)}</p><a href="${esc(planensAdress(p, lage.vecka))}" ${goat}>${ord.enLank}</a>`;
+  }
 }
 ritaDin();
 
@@ -65,6 +71,8 @@ const UTAN_SIDA = 'Metoden har ingen sida med planen här längre, så planen g�
 // Planer som läraren har tagit bort ur listan under besöket, som en plan vars metod inte har någon sida längre: raden står kvar
 // med Ångra, så att inget tas bort utan en väg tillbaka.
 const borttagna = new Map<string, SparadPlan>();
+// Radernas egen text för en tom lista, som står kvar när raden har sagt att det sparade inte går att läsa (OLASBARA_PLANER).
+const tomRadensText = new Map<HTMLElement, string>();
 // Raden, listorna och knapparna ritas ur planerna som de är nu, med hela läget varje gång, tomt eller fyllt, en funktion för
 // varje tillfälle (Codex B7 inför 1.0: en plan som togs bort i en annan flik stod kvar i appens lista, och en tom lista visade
 // de gamla raderna under Inga planer än).
@@ -75,7 +83,7 @@ function ritaAllt() {
 }
 for (const lista of listorna) lista.addEventListener('click', vidTryckIListan);
 // Appens par står, som listorna där, också utan planer, med Öppna planer, men inte i en webbläsare som inte sparar.
-for (const block of document.querySelectorAll<HTMLElement>('[data-alla-planer]')) block.hidden = !lasPlaner().ok;
+for (const block of document.querySelectorAll<HTMLElement>('[data-alla-planer]')) block.hidden = !lasPlaner().ok && !lasPlaner().olasbar;
 for (const block of knappblocken) knapparna(block);
 ritaAllt();
 // Ett nytt dygn medan sidan står öppen: raden och listorna ritas om med dagens läge (vidNyttDygn; rotprovet 2026-10-31, Codex
@@ -141,13 +149,20 @@ function ritaListan(lista: HTMLElement) {
   // Öppna planer, utan rubriken, men inte i en webbläsare som inte sparar. Hela läget sätts varje gång, så att en lista som
   // har blivit tom inte har kvar raderna, och en lista som har fått planer inte har kvar raden för den tomma.
   const utan = !planer.length && !angrade.length;
-  if (tom) tom.hidden = !utan;
-  if (iEnFil) iEnFil.hidden = !utan;
+  // Det som är sparat men inte går att läsa säger det, med vägen vidare, i stället för att listan är tom; på appens sida står
+  // det en gång (K-851; användbarhetsprovet inför 1.0: /app sa Inga insatser än).
+  const las = lasPlaner(), olasbar = las.olasbar;
+  for (const tomrad of [tom, iEnFil]) {
+    if (!tomrad) continue;
+    if (!tomRadensText.has(tomrad)) tomRadensText.set(tomrad, tomrad.innerHTML);
+    tomrad.hidden = !utan;
+    if (olasbar) tomrad.textContent = OLASBARA_PLANER; else tomrad.innerHTML = tomRadensText.get(tomrad)!;
+  }
   lista.classList.toggle('pl-insatser-tom', utan && !!iEnFil);
   if (utan) {
     lista.querySelector('ul')!.innerHTML = '';
     if (fall) { fall.hidden = true; fall.innerHTML = ''; }
-    lista.hidden = !(tom || iEnFil) || !lasPlaner().ok;
+    lista.hidden = !(tom || iEnFil) || (!las.ok && !olasbar) || (olasbar && lista.dataset.plats === 'app' && samling === 'metoder');
     return;
   }
   // Den som har nästa pass först. En avslutad plan står hopfälld sist, så att listan inte växer med gamla grupper.

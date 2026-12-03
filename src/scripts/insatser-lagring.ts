@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt, LISTANS_KNAPPAR, PLANERNAS_NYCKEL } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -50,9 +50,9 @@ export type Samling = (typeof SAMLINGAR)[number];
  * Samlingens ord i listan med planerna, på metodens sida och i beskedet efter Öppna planer, en tabell för båda samlingarna
  * (K-628). På appens sida står listan också utan planer, med raden tom och banken där planerna görs (K-644).
  */
-export const SAMLINGENS_ORD: Record<Samling, { led: string; listan: string; din: string; dina: (n: number) => string; enLank: string; flera: string; avslutade: (n: number) => string; lista: string; pagar: string; tom: string; bank: { namn: string; adress: string } }> = {
-  stodundervisning: { led: SAMLINGARNAS_LED.stodundervisning, listan: 'Dina insatser', din: 'Din insats', dina: (n) => `Dina insatser · ${n} planer`, enLank: 'Veckan i planen', flera: 'Planerna', avslutade: (n) => (n === 1 ? 'En avslutad insats' : `${n} avslutade insatser`), lista: 'Metodbanken: en plan under Dina insatser', pagar: 'Din insats på metodens sida', tom: 'Inga insatser än. Du planerar en insats med Planera insatsen på en metods sida i', bank: { namn: 'Stöd', adress: '/stodundervisning' } },
-  metoder: { led: SAMLINGARNAS_LED.metoder, listan: 'Dina planer', din: 'Din plan', dina: (n) => `Dina planer · ${n}`, enLank: 'Lär dig metoden', flera: 'Planerna', avslutade: (n) => (n === 1 ? 'En avslutad plan' : `${n} avslutade planer`), lista: 'Metoder: en plan under Dina planer', pagar: 'Din plan på metodens sida', tom: 'Inga planer än. Du gör en plan med Lär dig metoden på en metods sida i', bank: { namn: 'Metoder', adress: '/metoder' } },
+export const SAMLINGENS_ORD: Record<Samling, { led: string; listan: string; din: string; dina: (n: number) => string; enLank: string; avslutade: (n: number) => string; lista: string; pagar: string; tom: string; bank: { namn: string; adress: string } }> = {
+  stodundervisning: { led: SAMLINGARNAS_LED.stodundervisning, listan: 'Dina insatser', din: 'Din insats', dina: (n) => `Dina insatser · ${n} planer`, enLank: 'Veckan i planen', avslutade: (n) => (n === 1 ? 'En avslutad insats' : `${n} avslutade insatser`), lista: 'Metodbanken: en plan under Dina insatser', pagar: 'Din insats på metodens sida', tom: 'Inga insatser än. Du planerar en insats med Planera insatsen på en metods sida i', bank: { namn: 'Stöd', adress: '/stodundervisning' } },
+  metoder: { led: SAMLINGARNAS_LED.metoder, listan: 'Dina planer', din: 'Din plan', dina: (n) => `Dina planer · ${n}`, enLank: 'Lär dig metoden', avslutade: (n) => (n === 1 ? 'En avslutad plan' : `${n} avslutade planer`), lista: 'Metoder: en plan under Dina planer', pagar: 'Din plan på metodens sida', tom: 'Inga planer än. Du gör en plan med Lär dig metoden på en metods sida i', bank: { namn: 'Metoder', adress: '/metoder' } },
 };
 /**
  * Nyckeln för beskedet som en sida lämnar när den skickar läraren till en plan i en annan samling, så att beskedet visas på
@@ -70,6 +70,8 @@ export function lamnatBesked(nyckel: string): string {
  * är på"; planprovet i en tom webbläsare).
  */
 export const PLANERNA_I_EN_FIL = 'Har du planer i en fil, från en annan dator eller telefon?';
+/** Raden i listorna när det som är sparat inte går att läsa, med vägen vidare: en plan som är nedladdad (K-851; användbarhetsprovet inför 1.0: /app sa Inga insatser än). */
+export const OLASBARA_PLANER = 'Det som är sparat i den här webbläsaren går inte att läsa. Öppna en plan du har laddat ner.';
 /** Planens samling, med Stödundervisning för en plan utan fältet. */
 export const samlingen = (p: { samling?: unknown }): Samling => (p.samling === 'metoder' ? 'metoder' : 'stodundervisning');
 /** Planerna i en samling. */
@@ -181,17 +183,21 @@ export function lasPlanfil(innehall: unknown): { plan: SparadPlan; varningar: st
   return p ? { plan: p, varningar } : null;
 }
 
-/** Planerna i webbläsaren, konverterade från lagringens version och rensade, om lagringen gick att läsa, och varningarna, som när en nyare version har sparat dem (Codex 2026-10-25). */
-export function lasPlaner(): { planer: SparadPlan[]; ok: boolean; varningar: string[] } {
+/**
+ * Planerna i webbläsaren, konverterade från lagringens version och rensade, om lagringen gick att läsa, och varningarna, som när en
+ * nyare version har sparat dem (Codex 2026-10-25). olasbar: det som är sparat är en text som inte går att läsa som planer, och
+ * inte en webbläsare som saknar lagring (K-851: listorna sa Inga insatser än).
+ */
+export function lasPlaner(): { planer: SparadPlan[]; ok: boolean; olasbar: boolean; varningar: string[] } {
   try {
     const varde = JSON.parse(localStorage.getItem(NYCKEL) ?? `{"v":${PLANFORMAT},"planer":[]}`);
     const varningar = new Set<string>();
     const planer = Array.isArray(varde?.planer) ? varde.planer.map((x: unknown) => { const k = konverteraPlan(x, varde.v); k.varningar.forEach((w) => varningar.add(w)); return rensaPlan(k.plan); }).filter((p: SparadPlan | null): p is SparadPlan => !!p) : [];
     // Står samma plan två gånger, gäller den nyaste, så att sidan aldrig öppnar den äldre och en sparning aldrig tar bort den
     // nyare (stressprovet inför 1.0; nyasteAvVarje).
-    return { planer: nyasteAvVarje<SparadPlan>(planer).valda, ok: true, varningar: [...varningar] };
-  } catch {
-    return { planer: [], ok: false, varningar: [] };
+    return { planer: nyasteAvVarje<SparadPlan>(planer).valda, ok: true, olasbar: !Array.isArray(varde?.planer), varningar: [...varningar] };
+  } catch (e) {
+    return { planer: [], ok: false, olasbar: e instanceof SyntaxError, varningar: [] };
   }
 }
 
@@ -423,6 +429,27 @@ export function andraPlanerna(fn: (p: SparadPlan) => SparadPlan): boolean {
   const planer = lasPlaner().planer, nya = planer.map(fn);
   return nya.some((p, i) => p !== planer[i]) ? skrivPlaner(nya) : true;
 }
+/**
+ * Kopian av datumen som listorna läser görs om för metodens planer när sidan öppnas, i båda lagren, så att Dina planer och appens
+ * lista följer metoden som den är nu, också efter ett omtag av metoden (Codex 2026-10-24 och 2026-10-25; rotprovet 2026-12-02,
+ * nr 9: Lär dig metoden gjorde aldrig om kopian). kopia räknar kopian ur en plan med sidans motor, eller ger null när planens val
+ * inte går att läsa. Det är ingen ändring av planen, så tiden för den senaste ändringen och ordningen står kvar.
+ */
+export function friskaUppKopiorna(metod: string, samling: Samling, kopia: (p: SparadPlan) => Pick<SparadPlan, 'schema'> & Partial<Pick<SparadPlan, 'bockade'>> | null): boolean {
+  return andraPlanerna((p) => {
+    if (!horTill(p, samling, metod)) return p;
+    const k = kopia(p);
+    if (!k) return p;
+    const ny = { ...p, ...k };
+    return JSON.stringify([p.schema, p.bockade]) === JSON.stringify([ny.schema, ny.bockade]) ? p : ny;
+  });
+}
+
+/**
+ * Lovveckorna i lärarens sparade planer som inte har varit, till en ny plans förval (lovenUrPlanerna i standarden; Planera 1.0,
+ * M13: en ny plan mindes inte loven från den förra). En lagring som inte går att läsa ger inga.
+ */
+export const sparadeLov = (idag: string): string[] => lovenUrPlanerna(lasPlaner().planer.map((p) => lasVal(p.val)?.val), idag);
 
 /** Ett nytt id för en plan, sex tecken. Det står i länken, så att samma plan känns igen på en annan enhet. */
 export const nyttId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
@@ -562,8 +589,12 @@ function larDigetsLage(p: SparadPlan, idag: string): { text: string; vecka?: num
   // En plan som läraren har avslutat säger när (K-631). Märket Avslutad står före texten (statusAv).
   if (p.foljd?.avslut) return { text: `Du avslutade planen ${narText(p.foljd.avslut.datum, idag)}` };
   const varden = larDigetsLagetsVarden(p, veckor), l = larDigetsLaget(varden, idag);
-  if (l.fas === 'fore') return { text: varden.forsta ? `Före. Första lektionen ${narText(varden.forsta, idag)}` : 'Före' };
+  // Dagen utan startens namn, som efter metodens slag heter första lektionen eller första samarbetet (planensStart), eftersom
+  // kopian inte har metodens slag (rotprovet 2026-12-02, nr 2: listan sa Första lektionen i strukturerna).
+  if (l.fas === 'fore') return { text: varden.forsta ? `Före. Stegen börjar ${narText(varden.forsta, idag)}` : 'Före' };
   const v = l.vecka ? veckor[l.vecka - 1] : undefined;
+  // En vecka utan steg, som ett lov, säger steget som kommer, som raden överst i planen (nastaStegetsText; K-648).
+  if (l.fas === 'under' && v && l.mellan) return { text: utanPunkt(nastaStegetsText({ lov: (lasVal(p.val)?.val.lov ?? []).includes(veckonyckel(mandagen(idag))), nummer: v[5] ?? v[1], mandag: varden.mandagar[l.vecka! - 1] })), vecka: v[0] };
   return l.fas === 'under' && v ? { text: `Steg ${v[5] ?? v[1]}${v[2] ? ', en vecka till' : ''}`, vecka: v[0] } : { text: 'Efter stegen' };
 }
 
@@ -581,10 +612,13 @@ export function statusAv(p: SparadPlan, idag: string): Status {
   // annars Pågående, också efter stegen, där läraren skattar vidare (K-631; granskningen rot-3, fynd 3).
   if (samlingen(p) === 'metoder') return larDigetsLaget(larDigetsLagetsVarden(p), idag).lage;
   // Läget ur standardens rot, med kopians värden, som planens sida läser det ur planen (insatsensLage; rotprovet inför 1.0, nr 8).
-  // Planen har ett slut i förtid när passet med slutets nummer står i den: pekar valet på ett pass som planen inte har, ger
-  // motorn planen utan slut, och då säger listan samma sak som sidan.
+  // Planen har ett slut i förtid när slutet, passets plats eller ett nummer ur en äldre plan, står i den, läst med motorns egna
+  // rötter (passetPa och platsensDag): pekar valet på ett pass och en vecka som planen inte har, ger motorn planen utan slut,
+  // och då säger listan samma sak som sidan.
   const pass = kopiansPass(p), slut = lasVal(p.val)?.val.slut;
-  return insatsensLage({ forstaPass: pass[0]?.datum, sistaPass: pass[pass.length - 1]?.datum, sistaDag: p.schema.sista, slut: !!slut && pass.some((x) => x.nr === slut) }, p.foljd, idag).lage;
+  const kopian = { pass, veckor: [...p.schema.veckor].sort((a, b) => a[0] - b[0]).map(([nr, , , fran]) => ({ nr, mandag: mandagen(fran) })) } as unknown as Plan;
+  const harSlut = !!slut && (!!passetPa(kopian, slut) || (arPlats(slut) && !!platsensDag(kopian, slut)));
+  return insatsensLage({ forstaPass: pass[0]?.datum, sistaPass: pass[pass.length - 1]?.datum, sistaDag: p.schema.sista, slut: harSlut }, p.foljd, idag).lage;
 }
 const STATUSORDNING: Record<Status, number> = { pagaende: 0, kommande: 1, avslutad: 2 };
 /**
