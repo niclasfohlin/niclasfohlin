@@ -3309,8 +3309,13 @@ export const hogstaPassnr = (plan) => Math.max(0, ...plan.pass.map((p) => p.nr))
 export const kalendervecka = (n) => `v. ${n}`;
 /** Kalenderveckan för en skärmläsare, där förkortningen läses fel: "kalendervecka 50". */
 export const kalenderveckaUtskriven = (n) => `kalendervecka ${n}`;
-/** Ett spann av kalenderveckor: "v. 45", "v. 45–46" och över nyår "v. 52 till v. 1", så att ett spann bakåt inte ser ut som ett fel. */
-export const kalenderveckor = (a, b, streck = '–') => (b === a ? kalendervecka(a) : b < a || streck !== '–' ? `${kalendervecka(a)} till ${kalendervecka(b)}` : `${kalendervecka(a)}–${b}`);
+/**
+ * Ett spann av kalenderveckor: "v. 45", "v. 45–46" och över nyår "v. 52 till v. 1", så att ett spann bakåt inte ser ut som ett fel.
+ * Spannet har en form (K-851, NR4): förr tog funktionen ett tredje argument, som gav "v. 45 till v. 50" på raden Omfattning i
+ * texten till åtgärdsprogrammet. Formen var kvar från radens första kod (sajtens K-489 2026-10-24, "(vecka 45 till 50)") och
+ * hade inget skäl i historiken, och samma text skrev stegens veckor "v. 45–47".
+ */
+export const kalenderveckor = (a, b) => (b === a ? kalendervecka(a) : b < a ? `${kalendervecka(a)} till ${kalendervecka(b)}` : `${kalendervecka(a)}–${b}`);
 /**
  * Kalenderveckorna för några datum: veckor i följd står ihop, och en vecka utan datum, som ett lov, bryter följden:
  * "v. 45 och v. 47", "v. 45–47" (buggjakten 2026-10-25: texten till åtgärdsprogrammet sa "v. 45–47" om ett steg före och
@@ -4938,7 +4943,9 @@ export function dokumentationsrader(info, plan, val, o) {
   const gruppens = o.folj ? egnaSkattningen(plan) : undefined;
   const v1 = plan.veckor[0]?.vecka.vecka, v2 = plan.veckor[plan.veckor.length - 1]?.vecka.vecka;
   const omf = omfattningen(plan, passensMinuter(val, o.minuter, plan));
-  if (omf.period) rader.push({ etikett: 'Omfattning', text: `${omf.pass}, ${dagar}, ${omf.period} (${kalenderveckor(v1, v2, ' till ')})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
+  // Periodens kalenderveckor skrivs som stegens veckor längre ner i samma text och som i resten av modulen, "v. 45–50", och
+  // över nyår "v. 51 till v. 2" (K-851, NR4: raden skrev ensam "v. 45 till v. 50").
+  if (omf.period) rader.push({ etikett: 'Omfattning', text: `${omf.pass}, ${dagar}, ${omf.period} (${kalenderveckor(v1, v2)})${o.extraPass ? `, och det extra passet före pass 1, ${dagText(o.extraPass.datum)}` : ''}${info.nivaNamn ? `, på nivån ${info.nivaNamn}` : ''}.` });
   // Förlängningens uppehåll, med samma mening som sammanställningen (uppehalletsText; lagning-3, L3).
   if (uppehalletsText(plan, o.tidigareAvslut)) rader.push({ text: uppehalletsText(plan, o.tidigareAvslut) });
   // En insats som avslutades tidigare säger det, med lärarens anledning utan elevernas namn (K-542), också när ett annat

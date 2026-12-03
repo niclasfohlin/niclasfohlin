@@ -549,7 +549,8 @@ export declare const anledningen: (not: string | undefined) => string;
 /** Medelvärdet med en decimal, eller inget utan värden. */
 export declare const medel: (x: number[]) => number | null;
 export declare function utvarderingenText(plan: Plan, u: { beslut?: string; not?: string } | null | undefined, pagar?: boolean, tidigare?: Avslutet[] | Avslutet | null): string;
-export declare const kalenderveckor: (a: number, b: number, streck?: string) => string;
+/** Ett spann av kalenderveckor, med en form: "v. 45", "v. 45–50" och över nyår "v. 52 till v. 1" (K-851, NR4). */
+export declare const kalenderveckor: (a: number, b: number) => string;
 /** Kalenderveckorna för några datum, med veckor i följd ihop och ett lov som bryter följden: "v. 45 och v. 47". */
 export declare function kalenderveckornaFor(datum: string[]): string;
 /** Beskedet efter Upprepa veckan, med var den sista veckan och Efter insatsen hamnar när de flyttas mer än en vecka (K-581 d2). */
