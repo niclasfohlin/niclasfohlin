@@ -143,7 +143,7 @@ tidsschema:
   rader:
     - tid: Före passet
       fas: Förberedelse
-      vad: Välj dagens kolumn och fyra till sex av listans ord att modellera. I vecka 6 väljer du dagens rader och i vecka 7 dagens meningar. Kopiera listan till varje par. Från vecka 4 tar du också fram dagens bok.
+      vad: Välj dagens kolumn och fyra till sex av listans ord att modellera. I veckans första pass väljer du bara fyra till sex ord att modellera, eftersom gruppen körläser hela listan. I vecka 6 väljer du dagens rader och i vecka 7 dagens meningar. Kopiera listan till varje par. Från vecka 4 tar du också fram dagens bok.
     - tid: 0–2 min
       fas: Modellering
       vad: "Sitt så att alla ser listan. Modellera som det står under Så gör ni i veckans läslista. Peka och ljuda långsamt från vänster till höger, och dra ut hållkonsonanterna: sss-⁠ooo-⁠lll. Bind ihop ljuden till ordet och läs det i normal takt. Tänk högt om det som är svårt i ordet: den långa vokalen, konsonantmötet, ändelsen. Eleverna lyssnar och följer med, de läser inte än."
@@ -345,10 +345,33 @@ plan:
       ur: { tabell: En lista i veckan, rad: Fredag }
     # Boken kommer in i avslutningen från vecka 4, så i vecka 1–3 står Före passet och avslutningen utan den (sajtens
     # fynd före 1.0, 2026-12-03).
-    - nar: vecka 1–3
+    - nar: veckans övriga pass i vecka 1–3
       del: Före passet
       istallet: true
       text: "Välj dagens kolumn och fyra till sex av listans ord att modellera. Kopiera listan till varje par."
+    - nar: veckans sista pass i vecka 1–3
+      del: Före passet
+      istallet: true
+      text: "Välj dagens kolumn och fyra till sex av listans ord att modellera. Kopiera listan till varje par."
+    # Veckans första pass, Hela listan, körläser hela listan och har ingen dagens kolumn (sajtens fynd före 1.0,
+    # 2026-12-03, granskningen av a6f244c2). Två rader, så att boken kommer först från vecka 4, och veckans övriga pass
+    # från vecka 4 har förberedelsen utan meningen om veckans första pass.
+    - nar: veckans övriga pass i vecka 4–8
+      del: Före passet
+      istallet: true
+      text: "Välj dagens kolumn och fyra till sex av listans ord att modellera. I vecka 6 väljer du dagens rader och i vecka 7 dagens meningar. Kopiera listan till varje par. Från vecka 4 tar du också fram dagens bok."
+    - nar: veckans sista pass i vecka 4–8
+      del: Före passet
+      istallet: true
+      text: "Välj dagens kolumn och fyra till sex av listans ord att modellera. I vecka 6 väljer du dagens rader och i vecka 7 dagens meningar. Kopiera listan till varje par. Från vecka 4 tar du också fram dagens bok."
+    - nar: veckans första pass i vecka 1–3
+      del: Före passet
+      istallet: true
+      text: "I veckans första pass väljer du bara fyra till sex ord att modellera, eftersom gruppen körläser hela listan. Kopiera listan till varje par."
+    - nar: veckans första pass i vecka 4–8
+      del: Före passet
+      istallet: true
+      text: "I veckans första pass väljer du bara fyra till sex ord att modellera, eftersom gruppen körläser hela listan. Kopiera listan till varje par. Från vecka 4 tar du också fram dagens bok."
     - nar: vecka 1–3
       del: Avslutning
       istallet: true

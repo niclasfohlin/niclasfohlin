@@ -136,7 +136,7 @@ passrutin:
       fas: Veckans mening
   efterPasset: Du antecknar i några ord vem som kunde det gruppen tränar i veckan och vem som gjorde veckans vanliga fel. Du antecknar också vad du behöver visa igen nästa pass.
 tidsschema:
-  rubrik: "Pass 1 och 2: 60 minuter"
+  rubrik: "Veckans två första pass: 60 minuter"
   text: Förbered dig genom att göra veckans bråk själv med dagens material och säga orden högt. Översikten visar hur de 60 minuterna fördelas och vem som arbetar i varje del. Paren får längst tid, och Veckans mening får tio minuter, så att gruppen hinner säga meningen med egna exempel.
   rader:
     - tid: Före passet
@@ -153,7 +153,7 @@ tidsschema:
       vad: Läs det första kortet högt. I paret gör den ena kortet och berättar vad hen gör, och den andra kontrollerar med materialet eller tallinjen. De byter roller efter varje kort. Gå mellan paren och lyssna efter veckans vanliga fel. De står under Lyssna efter i rutan Till läraren i veckans ram.
     - tid: 38–50 min
       fas: Fyra sätt
-      vad: Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. I pass 1 gör eleven bråket på bordet och ritar det i rutan Med material. Sedan ritar eleven bråket som bild, från vecka 2 på en egen liten tallinje, och med siffror. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till.
+      vad: Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. I pass 1 gör eleven bråket på bordet och ritar det i rutan Med material. Sedan visar eleven bråket som bild och med siffror. Från vecka 2 ritar hen det också på en egen liten tallinje. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till.
     - tid: 50–60 min
       fas: Veckans mening
       vad: Gör det sista bråket med bitar från flera satser, och från vecka 2 på din tallinje. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen.
@@ -375,7 +375,7 @@ plan:
     - nar: veckans andra
       del: Fyra sätt
       istallet: true
-      text: "Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. Sedan ritar eleven bråket som bild, från vecka 2 på en egen liten tallinje, och med siffror. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till."
+      text: "Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. Sedan visar eleven bråket som bild och med siffror. Från vecka 2 ritar hen det också på en egen liten tallinje. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till."
     - nar: veckans tredje
       kort: "Spel och problem"
       ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }

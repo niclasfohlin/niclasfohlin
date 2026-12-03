@@ -330,7 +330,7 @@ uppfoljning:
       resultat: "antal ja av 4, början, problem och slut ja/nej, antalet ord"
     - nar: Den korta berättelsen i slutet
       tid: "pass 14"
-      vad: "Eleven får samma uppgift som i början och skriver den korta berättelsen till den andra bilden. Svara ja eller nej på samma fyra frågor om den nya korta berättelsen, och räkna orden. Titta på stjärnorna som eleven har ritat i kanten i boken där hen lånade ett sätt att skriva: behöll eleven sitt eget innehåll?"
+      vad: "Eleven får samma uppgift som i början och skriver den korta berättelsen till den andra bilden. Uppgiften står på sidan Till läraren: den korta berättelsen. Svara ja eller nej på samma fyra frågor om den nya berättelsen: Finns början, problem och slut? Märks platsen med fler än ett sinne? Driver en replik handlingen framåt? Visar texten en känsla utan att nämna den? Räkna orden. Titta på stjärnorna som eleven har ritat i kanten av sin bok, där hen lånade ett sätt att skriva: behöll hen sitt eget innehåll?"
       resultat: "antal ja av 4, början, problem och slut ja/nej, antalet ord"
 plan:
   # Planen visas när den har klarat Rimligheten (K-553).

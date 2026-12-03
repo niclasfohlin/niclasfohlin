@@ -60,7 +60,7 @@ principer:
 
 tidsschema:
   rubrik: Passet, del för del
-  text: "Skrivtiden börjar på tre minuter, och passet är då omkring tio minuter. Skriver de flesta fortfarande när klockan ringer, lägger du till en minut nästa pass, upp till åtta. Slutar de flesta före klockan, tar du bort en minut, som lägst till tre. Den som vill står över första tanken eller raden. Det allra första passet tar omkring 25 minuter och står efter tabellen. Passet och När pennan stannar står också på Lektionskortet, ett A4 att ha framför dig."
+  text: "Skrivtiden börjar på tre minuter, och passet är då omkring tio minuter. Skriver de flesta fortfarande när klockan ringer, blir skrivtiden en minut längre nästa gång, upp till åtta. Slutar de flesta före klockan, tar du bort en minut, ner till tre. Den som vill står över första tanken eller raden. Det allra första passet tar omkring 25 minuter och står efter tabellen. Passet och När pennan stannar står också på Lektionskortet, ett A4 att ha framför dig."
   rader:
     - tid: Före passet
       fas: Förberedelse
@@ -429,7 +429,7 @@ plan:
     text: "På Bas är varje kort en bild: något ur sagans värld, något knasigt eller något att undra över. Ju högre nivå, desto fler dikter och citat. Välj nivå efter eleverna och hur vuxet kortet ska vara, inte efter årskursen, och se på kortet före passet."
     mer: Var hittar du skrivkorten?
   langdval:
-    text: Skrivtiden börjar på tre minuter, och passet är då omkring tio minuter. Skriver de flesta fortfarande när klockan ringer, lägger du till en minut nästa pass, upp till åtta. Slutar de flesta före klockan, tar du bort en minut, som lägst till tre.
+    text: Skrivtiden börjar på tre minuter, och passet är då omkring tio minuter. Skriver de flesta fortfarande när klockan ringer, blir skrivtiden en minut längre nästa gång, upp till åtta. Slutar de flesta före klockan, tar du bort en minut, ner till tre.
     mer: Passet, del för del
   # Stödet för antalet pass i veckan (sajtens K-646 d1 och K-599 d4, Planera 1.0): faktarutans varje dag eller minst tre
   # gånger i veckan, och Tre saker att hålla fast vid säger helst varje dag, så planen föreslår fem pass i stället för tre.

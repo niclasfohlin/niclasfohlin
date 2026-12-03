@@ -1,6 +1,6 @@
 {
   "antalsuppfattning-i-grupp": {
-    "kalla": "92941ff214898b3d",
+    "kalla": "153f8c51c1461450",
     "innehall": "a996375c5af9ba29",
     "skalor": [
       1.25,
@@ -22,7 +22,7 @@
     "datum": "2026-10-26"
   },
   "brakkurs-i-grupp": {
-    "kalla": "0da8b2cf1fc14ca7",
+    "kalla": "00d4d10fb3c05502",
     "innehall": "3a240c5cebfe5597",
     "skalor": [
       1.15,
@@ -55,15 +55,15 @@
     "datum": "2026-10-28"
   },
   "gruppstarkande-aktiviteter": {
-    "kalla": "86c19acba72afbfc",
-    "innehall": "7939801d9f27b3d4",
+    "kalla": "93304817aea195bd",
+    "innehall": "c34ec8aaf83b4fcb",
     "skalor": [
       1.05,
       1.35,
       1.3,
       1.35
     ],
-    "datum": "2026-10-26"
+    "datum": "2026-12-03"
   },
   "hoglasning-i-par": {
     "kalla": "3e24ad44d7661524",
@@ -88,7 +88,7 @@
     "datum": "2026-10-28"
   },
   "kortskrivning-skriv-varje-dag": {
-    "kalla": "7428d5d364ca2bb2",
+    "kalla": "c38b1a833a7d2645",
     "innehall": "818edab7bd823017",
     "skalor": [
       1.1,
@@ -99,7 +99,7 @@
     "datum": "2026-10-27"
   },
   "laslistor-i-grupp": {
-    "kalla": "c38428e99cda724c",
+    "kalla": "1520dc603068c3de",
     "innehall": "5da530bbc1d9f964",
     "skalor": [
       1.2,
@@ -121,7 +121,7 @@
     "datum": "2026-11-17"
   },
   "ordverkstad-i-grupp": {
-    "kalla": "33e65852d32e687f",
+    "kalla": "723c9d13bf76329e",
     "innehall": "b0df312f48d4b5c7",
     "skalor": [
       1.3,
@@ -143,7 +143,7 @@
     "datum": "2026-10-27"
   },
   "relationell-vagledning": {
-    "kalla": "3e526373634ce280",
+    "kalla": "af2ac84734be233a",
     "innehall": "a06ed1fb9470e09f",
     "skalor": [
       1.35,
@@ -176,7 +176,7 @@
     "datum": "2026-10-26"
   },
   "skrivkurs-berattelseram": {
-    "kalla": "1c81acb65ff3635d",
+    "kalla": "9df52b6e92ee5300",
     "innehall": "99aa153a6f9e6282",
     "skalor": [
       1.3,
@@ -209,7 +209,7 @@
     "datum": "2026-10-27"
   },
   "textsamtal-i-grupp": {
-    "kalla": "0ee6005ac1d2796e",
+    "kalla": "1f2aff20336b9989",
     "innehall": "e44b5a9bb237b41f",
     "skalor": [
       1.25,

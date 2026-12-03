@@ -329,7 +329,7 @@ uppfoljning:
     - nar: "Efter vecka 10"
       tid: "efter"
       resultat: "längsta tiden tillbaka; elevens siffra från 0 till 10"
-      vad: "Jämför de två sista veckorna på bladet Svåra stunder vecka för vecka och tiden tillbaka med Före, och fråga eleven igen, också om elevens mål i bemötandeplanen. Blev de svåra stunderna farligare eller fler, behöver eleven mer än insatsen, och elevhälsan avgör vad. Stunden fortsätter. Är de färre och går eleven själv i tid, blir stunden en gång i veckan, och hälsningen och bemötandeplanen står kvar. Annars fortsätter insatsen tio veckor till, och ni vuxna börjar med det eleven inte har klarat under Gå vidare när."
+      vad: "Jämför de två sista veckorna på bladet Svåra stunder vecka för vecka och tiden tillbaka med Före, och fråga eleven igen, också om elevens mål i bemötandeplanen. Blev de svåra stunderna farligare eller fler, behöver eleven mer än insatsen, och elevhälsan avgör vad. Stunden fortsätter. Är de färre och går eleven själv i tid, blir stunden en gång i veckan, och hälsningen och bemötandeplanen står kvar. Annars fortsätter insatsen tio veckor till, och ni vuxna börjar med det eleven inte har klarat under Gå vidare när. Har eleven klarat allt under Gå vidare när, börjar de nya veckorna med Eleven själv."
 mal:
   overgripande: "kunna ta emot hjälp att bli lugn, och lösa problem med ord."
   punkter:
@@ -663,7 +663,10 @@ plan:
   utvardering:
     - "Blev de svåra stunderna farligare eller fler, behöver eleven mer än insatsen, och elevhälsan avgör vad. Stunden fortsätter."
     - "Är de färre och går eleven själv i tid, blir stunden en gång i veckan, och hälsningen och bemötandeplanen står kvar."
-    - "Annars fortsätter insatsen tio veckor till, och ni vuxna börjar med det eleven inte har klarat under Gå vidare när."
+    # En elev som har klarat allt under Gå vidare när men inte går själv i tid börjar de nya veckorna med progressionens
+    # sista rad, som inte har någon regel (sajtens P2 i granskningen av a6f244c2, 2026-12-03). Samma punkt som annars,
+    # så att planen inte läser meningen som ett fjärde utfall (språkrundan samma dag).
+    - "Annars fortsätter insatsen tio veckor till, och ni vuxna börjar med det eleven inte har klarat under Gå vidare när. Har eleven klarat allt under Gå vidare när, börjar de nya veckorna med Eleven själv."
 lathund:
   innehall: "Relation och bemötande"
   metoden:
