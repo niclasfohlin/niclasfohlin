@@ -26,6 +26,8 @@ import type { PlanLektion } from '../lib/insatsplan';
 import { forlangningarna, passetsNamn } from '../lib/standard/index.js';
 // Ett pass av planens pass, "pass 4 av 12", ur roten (K-851, NR2).
 import { passetAvAlla } from '../lib/standard/index.js';
+// Flera veckor i planen, "Vecka 4–6" och "vecka 4–6 (v. 48–50)", ur roten (K-851, NR1).
+import { planveckornasNamn } from '../lib/standard/index.js';
 import { sparadeLov, friskaUppKopiorna, laggTillbaka, NYARE_SEDAN, taBortPlanen, flikensPlan, vidAndraFlikar, vidNyttDygn, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, type SparadPlan, oppnadUrFilen, PLANEN_SOM_FIL, BESKEDETS_NYCKEL, lamnatBesked, metodensPlaner, EJ_SPARAT_NYARE, forstaPassetsText } from './insatser-lagring';
 import { tidrad } from './tidrad';
 import { elevPdf, gruppPdf } from './planpdf';
@@ -1233,9 +1235,10 @@ function renderaVeckor() {
     const hela = helaVeckorna(plan);
     const forst = strukna[0], sist = strukna[strukna.length - 1];
     const nr = strukna.flatMap((v) => v.pass);
-    const namn = strukna.length === 1 ? planveckansNamn(hela, forst).Vecka : `${planveckansNamn(hela, forst).Vecka}–${planveckansNamn(hela, sist).plan}`;
+    // Veckorna heter som roten för flera veckor säger, "Vecka 7–8", med kalenderveckorna på raden under (K-851, NR1).
+    const namnen = planveckornasNamn(hela, strukna);
     const passText = passnummerText(nr) || 'Inga pass';
-    rader.push(`<li class="pl-struken"><div class="pl-veckoknapp"><span class="pl-v">${esc(namn)}</span><span class="pl-d">${esc(spannKort(forst.mandag, skolveckan(sist.mandag).till))}</span><span class="pl-innehall"><span class="pl-pass">${esc(passText)} · ${esc(kalenderveckornaFor(strukna.map((v) => v.mandag)))}</span><span class="pl-fokus">${slutNu() || avslutadNu() ? 'Strukna när insatsen avslutades' : 'Stryks när insatsen avslutas'}</span></span></div></li>`);
+    rader.push(`<li class="pl-struken"><div class="pl-veckoknapp"><span class="pl-v">${esc(namnen.Vecka)}</span><span class="pl-d">${esc(spannKort(forst.mandag, skolveckan(sist.mandag).till))}</span><span class="pl-innehall"><span class="pl-pass">${esc(passText)} · ${esc(namnen.kalender)}</span><span class="pl-fokus">${slutNu() || avslutadNu() ? 'Strukna när insatsen avslutades' : 'Stryks när insatsen avslutas'}</span></span></div></li>`);
   }
   if (plan.veckor.length) {
     // Efter insatsen: metodens uppföljning efter och, när läraren följer insatsen, utvärderingen.
@@ -1418,18 +1421,17 @@ const uppfText = (rad: number, utan?: Set<string>) => {
 };
 const uppfRad = (x: { nyckel: string; rad: number; datum: string; vecka: number | null }, utanText = false, utan?: Set<string>) => `<li><span class="pl-etikett">${esc(uppfNamn(x.rad))} · ${uppfDagen(x)}</span>${utanText ? '' : `${uppfText(x.rad, utan)}${uppfPasset(x.rad)}`}${medResultat(x.rad, x.nyckel)}</li>`;
 const meningsfalt = (id: string, etikett: string, attr: string, varde: string) => `<label class="pl-etikett" for="${id}">${esc(etikett)}</label><input class="pl-falt pl-brett" type="text" id="${id}" maxlength="200" ${attr} value="${esc(varde)}" /><p class="pl-hjalp">${NAMNEN.mening}</p>`;
-// Det ett avslut stryker, ur planens struket: passen efter sista passet i veckan och veckorna efter, en eller två veckor med
-// namn och fler som ett spann (K-542): "pass 14 och 15 samma vecka och vecka 6 till 8 (v. 45–47)". Veckorna heter som i
-// planen utan avslutet, så att en upprepning räknas rätt.
+// Det ett avslut stryker, ur planens struket: passen efter sista passet i veckan och veckorna efter, som ett spann (K-542):
+// "pass 15 samma vecka och vecka 6–8 (v. 45–47)". Veckorna heter som i planen utan avslutet, så att en upprepning räknas rätt.
 const helaVeckorna = (p: Plan) => ({ ...p, veckor: [...p.veckor, ...(p.struket?.veckor ?? [])] });
 const struketText = (p: Plan) => {
   const sista = p.veckor[p.veckor.length - 1];
   // Ett pass i en tidigare vecka som har flyttats till efter sista passet stryks också, och då står passen utan i veckan.
   const passen = (p.struket?.pass ?? []).filter((x) => x.vecka <= (sista?.nr ?? 0));
   const iVeckan = passen.every((x) => x.vecka === sista?.nr);
-  const veckorna = p.struket?.veckor ?? [];
-  const namn = (v: PlanVecka) => planveckansNamn(helaVeckorna(p), v);
-  const vText = veckorna.length > 2 ? `${namn(veckorna[0]).vecka} till ${namn(veckorna[veckorna.length - 1]).plan} (${kalenderveckornaFor(veckorna.map((x) => x.mandag))})` : uppraknat(veckorna.map((x) => namn(x).text));
+  // Veckorna heter som på raden i Hela planen, ur roten för flera veckor: "vecka 6–8 (v. 45–47)" (K-851, NR1). Förut stod två
+  // veckor var för sig och fler som "vecka 6 till 8", så att samma veckor hette olika i meningen och på raden.
+  const vText = planveckornasNamn(helaVeckorna(p), p.struket?.veckor ?? []).text;
   // "samma vecka" och inte "i veckan", som kunde läsas som veckan som visas (K-851, K-652 d3).
   return uppraknat([passen.length ? `${uppraknat(passen.map((x) => passetsNamn(x.nr).text))}${iVeckan ? ' samma vecka' : ''}` : '', vText].filter(Boolean));
 };

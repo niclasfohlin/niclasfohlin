@@ -564,6 +564,8 @@ export declare const planveckanKort: (innehall: number, gang?: number) => { tal:
 export type Veckonamn = { plan: string; kort: string; kalender: string; vecka: string; Vecka: string; text: string; Text: string };
 export declare const veckansNamn: (v: { innehall: number; gang?: number; vecka: number }) => Veckonamn;
 export declare const planveckansNamn: (plan: Plan, v: PlanVecka) => Veckonamn;
+/** Flera veckor i planen med sina namn, veckor i följd som ett spann: vecka och Vecka, "vecka 7–9" och "vecka 1–2 och 4", kalender, "v. 50–52", och text och Text med kalenderveckorna, "vecka 7–9 (v. 50–52)" (K-851, NR1). Utan veckor är fälten tomma. */
+export declare const planveckornasNamn: (plan: Plan, veckor: PlanVecka[]) => Omit<Veckonamn, 'kort'>;
 export declare const larDigetsNamn: (v: { innehall: number; gang?: number; vecka: number; efter?: boolean }) => Veckonamn;
 /** Raderna i planens passen som gäller passet, den mest bestämda först. */
 export declare function passetsRoller(plan: Plan, p: Pass, passen: Metodplan['passen']): number[];

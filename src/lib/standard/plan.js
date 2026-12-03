@@ -2012,18 +2012,9 @@ export const larDigetsMitt = (plan) => (plan.mitt && plan.veckor.some((v) => v.n
  */
 export const larDigetsMittLast = (plan, idag) => { const nr = larDigetsMitt(plan); return nr && plan.veckor[nr - 1].mandag <= idag ? nr : undefined; };
 /**
- * Veckorna i en text, som de heter i planen: "vecka 2", "vecka 1–2" i följd, "vecka 2 till 2 igen" när en vecka tas om och
- * "vecka 1–2 och 4" med en lucka (foljderna).
- * @param {Plan} plan
- * @param {PlanVecka[]} vs
- */
-const veckornasText = (plan, vs) => `vecka ${uppraknat(foljderna(vs, (a, b) => b.nr === a.nr + 1).map((f) => {
-  const [a, b] = [planveckansNamn(plan, f[0]).plan, planveckansNamn(plan, f[f.length - 1]).plan];
-  return f.length === 1 ? a : /\s/.test(`${a}${b}`) ? `${a} till ${b}` : `${a}–${b}`;
-}))}`;
-/**
  * En klass skattning i veckorna före en vecka i planen: medlet (medel), den senaste skattningen, veckorna den är skattad i
- * en text (veckornasText) och klassens rader från de veckorna. Inget när klassen inte är skattad före veckan.
+ * en text, "vecka 1–2 och 4", ur roten för flera veckor (planveckornasNamn; K-851, NR1: förut en egen funktion här,
+ * veckornasText) och klassens rader från de veckorna. Inget när klassen inte är skattad före veckan.
  * @param {Plan} plan
  * @param {Foljd} f
  * @param {string} id klassens id
@@ -2036,7 +2027,7 @@ export function klassenHittills(plan, f, id, nr) {
   const varden = skattade.map((v) => /** @type {number} */ (f.klassvarden?.[v.mandag]?.[id]));
   const snitt = medel(varden);
   if (snitt === null) return null;
-  return { snitt, senaste: varden[varden.length - 1], veckor: veckornasText(plan, skattade), kommentarer: fore.flatMap((v) => { const text = f.noter?.[v.mandag]?.[id]; return text ? [{ vecka: planveckansNamn(plan, v).Text, text }] : []; }) };
+  return { snitt, senaste: varden[varden.length - 1], veckor: planveckornasNamn(plan, skattade).vecka, kommentarer: fore.flatMap((v) => { const text = f.noter?.[v.mandag]?.[id]; return text ? [{ vecka: planveckansNamn(plan, v).Text, text }] : []; }) };
 }
 /**
  * Mitt i stegen (Niclas 2026-10-30: "så vecka 3 skulle den klass som fått lägst tills dess lyfts fram med frågan vad läraren
@@ -3399,9 +3390,14 @@ export function veckornaIPlanen(text, borja = 1) {
  * @param {Plan} plan
  */
 export function veckornaMedDatum(text, plan) {
-  const namn = (n) => { const v = plan.veckor.find((x) => x.innehall === n); return v ? planveckansNamn(plan, v).text : `vecka ${n}`; };
+  const veckan = (n) => plan.veckor.find((x) => x.innehall === n);
+  const namn = (n) => { const v = veckan(n); return v ? planveckansNamn(plan, v).text : `vecka ${n}`; };
+  // Ett spann i metodens text, "vecka 2–4", är planens veckor från den första till den sista och heter som roten för flera
+  // veckor säger, "vecka 2–4 (v. 47–49)" (K-851, NR1: förut en fjärde form, "vecka 2 (v. 47) till vecka 4 (v. 49)"). Har planen
+  // inte båda veckorna står de var för sig, som förut.
+  const spann = (a, b) => { const [forsta, sista] = [veckan(a), veckan(b)]; return forsta && sista && sista.nr > forsta.nr ? planveckornasNamn(plan, plan.veckor.filter((x) => x.nr >= forsta.nr && x.nr <= sista.nr)).text : `${namn(a)} till ${namn(b)}`; };
   return String(text ?? '').replace(VECKOR_I_TEXT, (hel, fran, ord, lista) => {
-    const ut = uppraknat([...lista.matchAll(VECKANS_LED)].map((m) => (m[3] ? `${namn(Number(m[1]))} till ${namn(Number(m[3]))}` : namn(Number(m[1])))));
+    const ut = uppraknat([...lista.matchAll(VECKANS_LED)].map((m) => (m[3] ? spann(Number(m[1]), Number(m[3])) : namn(Number(m[1])))));
     return `${fran ?? ''}${/^V/.test(ord) && !fran ? stor(ut) : ut}`;
   });
 }
@@ -3428,6 +3424,26 @@ export const veckansNamn = (v) => {
 /** Veckan i planen kort, till remsan i båda lagren: talet ur veckan i planen och vilken gång. @param {Plan} plan @param {PlanVecka} v */
 export const planveckansKort = (plan, v) => planveckanKort(planvecka(plan, v), gangen(plan, v));
 export const planveckansNamn = (plan, v) => veckansNamn({ innehall: planvecka(plan, v), gang: gangen(plan, v), vecka: v.vecka.vecka });
+/**
+ * Flera veckor i planen med sina namn, en rot för varje ställe som säger ett spann av planens veckor (K-851, NR1; rotprovet
+ * inför 1.0: spannet skrevs på tre sätt, "Vecka 7–8" i Hela planen, "vecka 7 till 9 (v. 50–52)" i det ett avslut stryker och
+ * "vecka 1–2 och 4" i Lär dig metoden). Veckor i följd i planen står som ett spann med streck, "vecka 7–9", som passen i
+ * passnummerText och kalenderveckorna i kalenderveckor. Tas en vecka om i spannets början eller slut står till mellan namnen,
+ * "vecka 2 till 2 igen", och en lucka skrivs ut, "vecka 1–2 och 4". Fälten heter som i veckansNamn: plan utan ordet, kalender
+ * med kalenderveckorna för alla veckorna (kalenderveckornaFor, där ett lov syns som en lucka), vecka och Vecka utan
+ * kalenderveckorna, och text och Text med kalenderveckorna bredvid varje följd, "vecka 7–9 (v. 50–52)" och "vecka 1–2 (v.
+ * 45–46) och vecka 4 (v. 48)". En ensam vecka heter som i planveckansNamn, och utan veckor är alla fälten tomma.
+ * @param {Plan} plan
+ * @param {PlanVecka[]} veckor veckorna, i planens ordning
+ */
+export const planveckornasNamn = (plan, veckor) => {
+  const foljder = foljderna(veckor, (a, b) => b.nr === a.nr + 1).map((f) => {
+    const [a, b] = [planveckansNamn(plan, f[0]).plan, planveckansNamn(plan, f[f.length - 1]).plan];
+    return { plan: f.length === 1 ? a : /\s/.test(`${a}${b}`) ? `${a} till ${b}` : `${a}–${b}`, kalender: kalenderveckornaFor(f.map((v) => v.mandag)) };
+  });
+  const iPlanen = uppraknat(foljder.map((f) => f.plan)), text = uppraknat(foljder.map((f) => `vecka ${f.plan} (${f.kalender})`));
+  return { plan: iPlanen, kalender: kalenderveckornaFor(veckor.map((v) => v.mandag)), vecka: iPlanen && `vecka ${iPlanen}`, Vecka: iPlanen && `Vecka ${iPlanen}`, text, Text: stor(text) };
+};
 /**
  * En vecka i Lär dig metoden med sina namn (sajtens K-628): ett steg heter som metodens vecka, "vecka 2" och "vecka 2 igen"
  * när steget förlängs, och en vecka efter stegen heter efter, med kalenderveckan, "efter stegen (v. 2)". Diagrammen har

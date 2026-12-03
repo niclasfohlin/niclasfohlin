@@ -2106,6 +2106,11 @@ const DRIFT = [
   // eller i standarden utanför roten (passetAvAlla). Det fångas vid planens högsta passnummer och efter passets namn.
   // "Lektion 2 av 9" och "3 av 4 pass bockade" är inte ett pass av planens pass och står kvar.
   [/ av \$\{hogstaPassnr\(|passetsNamn\([^`]*?\)\.[Tt]ext\} av \$\{/, 'ett pass av planens pass skrivs med passetAvAlla(): text och Text, "pass 4 av 12", och kort, "4 av 12"'],
+  // K-851, NR1 (resten efter R21): ett spann av planens veckor sätts aldrig ihop för hand av veckornas namn, varken i ett
+  // lager eller i standarden utanför roten (planveckornasNamn). Det fångas där en veckas namn följs av streck eller till och
+  // ett värde till, där ett streck eller till följs av en veckas nummer (.plan), och där kalenderveckorna sätts efter en
+  // veckas namn för hand. "Texter till vecka 3" har ingen vecka före till och står kvar.
+  [/(?:eck\w*Namn|larDigetsNamn|\bnamn)\([^`]*?\)\.(?:plan|[Vv]ecka|[Tt]ext)\}(?:–| till )\$\{|(?:–| till )\$\{[^}`]*[Nn]amn\([^}`]*\)\.plan\}|\.(?:plan|[Vv]ecka)\} \(\$\{kalenderveck/, 'flera veckor i planen skrivs med planveckornasNamn(): vecka och Vecka ("Vecka 7–9"), kalender, och text och Text med kalenderveckorna'],
   [/'januari'|'jan', 'feb'|toLocaleDateString\(|month: '(long|short)'/, 'ett datum skrivs med datumText(), dagOchManad(), dagText(), dagKort(), spannKort() eller datumspann()'],
   [/\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\//, 'ett datum prövas med arDatum()'],
   [/['"](?:(?:mån|tis|ons|tors|fre|lör|sön)dag|[Mm]ån|[Tt]is|[Oo]ns|[Tt]or|[Ff]re)['"]/, 'veckodagarna står i VECKODAGAR och veckodagKort()'],
@@ -2152,7 +2157,7 @@ const DRIFT = [
   [/\$\{[^}]*\} pass om \$\{|datumspann\(\w+\.forstaPass/, 'passen med längden och perioden tas med omfattningen()'],
 ];
 // Raderna som är rötterna själva, i standardens plan.js; text.js är roten för texten och talen.
-const ROTRAD = /^(?:export )?const (?:passetsNamn|passetAvAlla|veckornasText|omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
+const ROTRAD = /^(?:export )?const (?:passetsNamn|passetAvAlla|omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
 // Rötterna som är funktioner på flera rader, i standardens plan.js, från export function till klammern i första kolumnen.
 const ROTFUNKTION = /^export function (?:passetsBeskrivning|planensDagar|stegensTakt)\(/;
 const drift = (fil, text) => {
@@ -2200,6 +2205,39 @@ const drift = (fil, text) => {
   const slapper = ['const a = `${passetAvAlla(plan, p.nr).Text}${namn}`;', 'const b = `Lektion ${l.nr} av ${serien.lektioner.length}`;', 'const c = `${antal} av ${pass.length} pass bockade`;', 'const d = `${planveckansNamn(plan, v).Text}: ${v.gjorda} av ${v.planerade} bockade`;'];
   ska('spärren mot drift hittar ett pass av planens pass som sätts ihop för hand', hittar.every((r) => drift('x.ts', r).length === 1) && slapper.every((r) => drift('x.ts', r).length === 0)
     && drift('src/lib/standard/plan.js', 'handelse(id, p.datum, `${info.titel}, ${passetsNamn(p.nr).text} av ${hogstaPassnr(plan)}${vem}`);').length === 1 && drift('src/lib/standard/plan.js', 'export const passetAvAlla = (plan, nr) => { const namn = passetsNamn(nr), av = ` av ${hogstaPassnr(plan)}`; return { text: `${namn.text}${av}` }; };').length === 0,
+    [...hittar.filter((r) => drift('x.ts', r).length !== 1), ...slapper.filter((r) => drift('x.ts', r).length)]);
+}
+// K-851, NR1 (resten efter R21): flera veckor i planen har en rot, planveckornasNamn. Raden i Hela planen, meningen om det ett
+// avslut stryker, Mitt i i Lär dig metoden och ett spann i metodens text säger samma veckor på samma sätt, och spärren stannar på
+// ett spann som sätts ihop för hand, i ett lager och i standarden utanför roten.
+{
+  // Åtta veckor med vecka 6 två gånger och ett lov mellan dem, över nyår: vecka 1 till 6 (v. 45–50), 6 igen (v. 52), 7 (v. 53)
+  // och 8 (v. 1).
+  const val = { start: '2026-11-02', dagar: [1, 3, 5], langd: 8, ...tom, upprepa: [6], lov: ['2026-51'] };
+  const p = s.planera(tsMp, val);
+  const n = (...nr) => s.planveckornasNamn(p, p.veckor.filter((x) => nr.includes(x.nr)));
+  const falt = ['plan', 'kalender', 'vecka', 'Vecka', 'text', 'Text'];
+  ska('flera veckor i planen ur roten: ett spann, en lucka, en vecka som tas om och kalenderveckorna, också över ett lov och nyår',
+    JSON.stringify(n(4, 5, 6)) === JSON.stringify({ plan: '4–6', kalender: 'v. 48–50', vecka: 'vecka 4–6', Vecka: 'Vecka 4–6', text: 'vecka 4–6 (v. 48–50)', Text: 'Vecka 4–6 (v. 48–50)' })
+    && n(1, 2).text === 'vecka 1–2 (v. 45–46)' && n(1, 2, 4).vecka === 'vecka 1–2 och 4' && n(1, 2, 4).kalender === 'v. 45–46 och v. 48' && n(1, 2, 4).Text === 'Vecka 1–2 (v. 45–46) och vecka 4 (v. 48)'
+    && n(6, 7).vecka === 'vecka 6 till 6 igen' && n(6, 7).text === 'vecka 6 till 6 igen (v. 50 och v. 52)' && n(7, 8, 9).Vecka === 'Vecka 6 igen till 8' && n(7, 8, 9).text === 'vecka 6 igen till 8 (v. 52 till v. 1)'
+    && n(5, 6, 7, 8).text === 'vecka 5–7 (v. 49–50 och v. 52–53)',
+    [n(4, 5, 6), n(1, 2, 4), n(6, 7), n(7, 8, 9), n(5, 6, 7, 8)]);
+  ska('flera veckor i planen ur roten: en ensam vecka heter som i planveckansNamn, och utan veckor är fälten tomma', p.veckor.length === 9 && p.veckor.every((x) => falt.every((k) => s.planveckornasNamn(p, [x])[k] === s.planveckansNamn(p, x)[k])) && falt.every((k) => s.planveckornasNamn(p, [])[k] === ''), [p.veckor.length, s.planveckornasNamn(p, [])]);
+  // Insatsen avslutas efter vecka 3: raden i Hela planen läser Vecka och kalender, och meningen läser text.
+  const kort = s.planera(tsMp, { ...val, slut: s.passetsPlats(s.veckansPass(p, p.veckor[2]).at(-1)) });
+  const strukna = s.planveckornasNamn({ ...kort, veckor: [...kort.veckor, ...(kort.struket?.veckor ?? [])] }, kort.struket?.veckor ?? []);
+  ska('de strukna veckorna heter lika på raden i Hela planen och i meningen om det ett avslut stryker', kort.struket?.veckor.length === 6 && strukna.Vecka === 'Vecka 4–8' && strukna.kalender === 'v. 48–50 och v. 52 till v. 1' && strukna.text === 'vecka 4–8 (v. 48–50 och v. 52 till v. 1)' && strukna.text === `${strukna.vecka} (${strukna.kalender})`, strukna);
+  // Mitt i i Lär dig metoden läser samma rot, utan kalenderveckorna.
+  const skattad = (...nr) => ({ klassvarden: Object.fromEntries(p.veckor.filter((x) => nr.includes(x.nr)).map((x) => [x.mandag, { a: 3 }])) });
+  ska('veckorna som klassen är skattad i kommer ur roten för flera veckor', s.klassenHittills(p, skattad(1, 2, 4), 'a', 6)?.veckor === 'vecka 1–2 och 4' && s.klassenHittills(p, skattad(6, 7), 'a', 9)?.veckor === n(6, 7).vecka && s.klassenHittills(p, skattad(3), 'a', 9)?.veckor === 'vecka 3', [s.klassenHittills(p, skattad(1, 2, 4), 'a', 6), s.klassenHittills(p, skattad(6, 7), 'a', 9)]);
+  // Ett spann i metodens text heter som roten säger, och står som förut när planen inte har båda veckorna.
+  ska('ett spann av veckor i metodens text kommer ur roten för flera veckor', s.veckornaMedDatum('Vecka 1–3 gör du listan.', p) === 'Vecka 1–3 (v. 45–47) gör du listan.' && s.veckornaMedDatum('Boka en kollega i vecka 5–7 och vecka 8.', p) === 'Boka en kollega i vecka 5–7 (v. 49–50 och v. 52–53) och vecka 8 (v. 1).'
+    && s.veckornaMedDatum('vecka 7–12', p) === 'vecka 7 (v. 53) till vecka 12' && s.veckornaMedDatum('Vecka 2 och 4', p) === 'Vecka 2 (v. 46) och vecka 4 (v. 48)', [s.veckornaMedDatum('Vecka 1–3 gör du listan.', p), s.veckornaMedDatum('Boka en kollega i vecka 5–7 och vecka 8.', p), s.veckornaMedDatum('vecka 7–12', p)]);
+  const hittar = ['const a = strukna.length === 1 ? planveckansNamn(hela, forst).Vecka : `${planveckansNamn(hela, forst).Vecka}–${planveckansNamn(hela, sist).plan}`;', 'const b = `${namn(veckorna[0]).vecka} till ${namn(veckorna[veckorna.length - 1]).plan} (${kalenderveckornaFor(veckorna.map((x) => x.mandag))})`;', 'const c = `${a}–${planveckansNamn(plan, sist).plan}`;', 'const d = `${forsta.vecka} (${kalenderveckornaFor(datum)})`;'];
+  const slapper = ['const a = planveckornasNamn(hela, strukna).Vecka;', 'const b = `${stor(planveckornasNamn(hela, veckor).text)} stryks ur planen.`;', 'const c = `${esc(stor(data.bank.flera))} till ${esc(planveckansNamn(plan, annan).vecka)}`;', 'const d = `${planveckansNamn(plan, v).Text}: ${v.gjorda} av ${v.planerade} bockade`;'];
+  ska('spärren mot drift hittar ett spann av veckor som sätts ihop för hand', hittar.every((r) => drift('x.ts', r).length === 1) && slapper.every((r) => drift('x.ts', r).length === 0)
+    && drift('src/lib/standard/plan.js', 'const veckornasText = (plan, vs) => `vecka ${uppraknat(foljderna(vs, (a, b) => b.nr === a.nr + 1).map((f) => {').length === 1,
     [...hittar.filter((r) => drift('x.ts', r).length !== 1), ...slapper.filter((r) => drift('x.ts', r).length)]);
 }
 ska('spärren mot drift hittar en vecka, ett datum, en veckodag, ett klockslag, stor bokstav och HTML-skyddet som skrivs ut för sig', drift('x.ts', 'const a = `v. ${n}`;').length === 1 && drift('x.ts', 'const b = `Vecka ${v.innehall}`;').length === 1 && drift('x.ts', "const m = ['januari', 'februari'];").length === 1 && drift('x.ts', 'const c = kalendervecka(n);').length === 0
@@ -5365,7 +5403,7 @@ try {
   await av.tryck('#pl-spara');
   await vanta(200);
   await av.tryck('#pl-lage [data-gor="avsluta"]');
-  sant('avsluta: formuläret under lägesraden väljer dagens pass och säger vad som stryks', (await av.kor(`document.getElementById('pl-avsluta-pass').value`)) === '8' && (await av.text('#pl-avsluta-text')) === 'Insatsen slutar med pass 8, onsdag 18 november. Pass 9 samma vecka och vecka 4 till 6 (v. 48–50) stryks ur planen.' && (await av.kor(`document.querySelectorAll('#pl-avsluta-pass optgroup').length`)) === 6 && (await av.kor(`[...document.querySelectorAll('#pl-avsluta-pass optgroup')][2].label`)) === 'Vecka 3, 16–20 nov' && (await av.text('#pl-lage [data-gor="avsluta-klar"]')) === 'Avsluta efter onsdag 18 november', await av.text('#pl-avsluta'));
+  sant('avsluta: formuläret under lägesraden väljer dagens pass och säger vad som stryks', (await av.kor(`document.getElementById('pl-avsluta-pass').value`)) === '8' && (await av.text('#pl-avsluta-text')) === 'Insatsen slutar med pass 8, onsdag 18 november. Pass 9 samma vecka och vecka 4–6 (v. 48–50) stryks ur planen.' && (await av.kor(`document.querySelectorAll('#pl-avsluta-pass optgroup').length`)) === 6 && (await av.kor(`[...document.querySelectorAll('#pl-avsluta-pass optgroup')][2].label`)) === 'Vecka 3, 16–20 nov' && (await av.text('#pl-lage [data-gor="avsluta-klar"]')) === 'Avsluta efter onsdag 18 november', await av.text('#pl-avsluta'));
   // En omritning, som när en annan flik ändrar planen, byter inte förvalt pass, också när läraren har bläddrat till en annan
   // vecka (Codex 2026-10-25).
   const andraFlik = (namn) => av.kor(`(() => { const x = JSON.parse(localStorage.getItem('insatser')); x.planer[0].namn = '${namn}'; localStorage.setItem('insatser', JSON.stringify(x)); dispatchEvent(new StorageEvent('storage', { key: 'insatser' })); return true; })()`);
@@ -5375,7 +5413,7 @@ try {
   sant('avsluta: förvalet står kvar när planen ritas om i en annan vecka', (await av.kor(`document.getElementById('pl-avsluta-pass')?.value`)) === '8' && (await av.kor(`document.getElementById('pl-avsluta')?.hidden`)) === false && (await av.text('#pl-grupper'))?.includes('Läsgruppen'), [await av.kor(`document.getElementById('pl-avsluta-pass')?.value`), await av.text('#pl-grupper')]);
   const valjSista = (nr) => av.kor(`(() => { const s = document.getElementById('pl-avsluta-pass'); s.value = '${nr}'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
   await valjSista(9);
-  sant('avsluta: texten följer det valda passet', (await av.text('#pl-avsluta-text')) === 'Insatsen slutar med pass 9, fredag 20 november. Vecka 4 till 6 (v. 48–50) stryks ur planen.' && (await av.text('#pl-lage [data-gor="avsluta-klar"]')) === 'Avsluta efter fredag 20 november', await av.text('#pl-avsluta-text'));
+  sant('avsluta: texten följer det valda passet', (await av.text('#pl-avsluta-text')) === 'Insatsen slutar med pass 9, fredag 20 november. Vecka 4–6 (v. 48–50) stryks ur planen.' && (await av.text('#pl-lage [data-gor="avsluta-klar"]')) === 'Avsluta efter fredag 20 november', await av.text('#pl-avsluta-text'));
   // Det läraren har valt och skrivit står kvar när planen ritas om, som när hen bläddrar till en annan vecka (Codex 2026-10-25).
   await av.kor(`(() => { const f = document.getElementById('pl-avsluta-not'); f.value = 'Eleverna byter schema'; f.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   await andraFlik('Läsgruppen B');
@@ -5439,7 +5477,7 @@ try {
   await av.tryck('#pl-lage [data-gor="angra-avslut"]');
   await vanta(300);
   const avIgen = await av.kor(`JSON.parse(localStorage.getItem('insatser')).planer[0]`);
-  sant('avsluta: Ångra avslutet tar tillbaka planen', !avIgen?.val.includes('e=') && !avIgen.foljd.utvardering?.beslut && (await av.kor(`document.querySelectorAll('#pl-veckan .pl-remsa [data-vy]').length`)) === 8 && (await av.kor(`document.querySelector('#pl-lage .pl-status')?.textContent`)) === 'Pågående' && !(await av.kor(`document.getElementById('plan').classList.contains('pl-avslutad-plan')`)) && (await av.text('#pl-toast'))?.startsWith('Insatsen pågår igen. Pass 9 samma vecka och vecka 4 till 6 (v. 48–50) är tillbaka i planen.'), [avIgen, await av.text('#pl-toast')]);
+  sant('avsluta: Ångra avslutet tar tillbaka planen', !avIgen?.val.includes('e=') && !avIgen.foljd.utvardering?.beslut && (await av.kor(`document.querySelectorAll('#pl-veckan .pl-remsa [data-vy]').length`)) === 8 && (await av.kor(`document.querySelector('#pl-lage .pl-status')?.textContent`)) === 'Pågående' && !(await av.kor(`document.getElementById('plan').classList.contains('pl-avslutad-plan')`)) && (await av.text('#pl-toast'))?.startsWith('Insatsen pågår igen. Pass 9 samma vecka och vecka 4–6 (v. 48–50) är tillbaka i planen.'), [avIgen, await av.text('#pl-toast')]);
   // Ett tömt fält ger ingen anledning, också när en gammal mening fanns (Codex samma dag).
   await av.tryck('#pl-lage [data-gor="avsluta"]');
   await av.kor(`(() => { const f = document.getElementById('pl-avsluta-not'); f.value = ''; return true; })()`);

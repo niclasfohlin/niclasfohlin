@@ -318,7 +318,7 @@ Ett värde eller en text som visas på flera ställen har en funktion, en rot, o
 | Provet | Vad det hittar | Hur det vet |
 |---|---|---|
 | Rötterna har prov | En funktion i tabellen nedan som inte finns, eller som planprovet inte prövar | Det läser tabellen här, letar efter funktionen i rötterna och efter ett prov av den, också i kanterna som nyår och en vecka som tas om |
-| Mönstren | En vecka, också med ordet före numret ("Vecka 3 igen"), ett pass med sitt nummer ("pass 4"), ett pass av planens pass ("pass 4 av 12"), ett datum, en veckodag, ett klockslag, stor bokstav, HTML-skyddet, namnets första led, talen i ord eller datumordningen som en fil skriver på egen hand | `DRIFT` i `scripts/planprov.mjs`, med funktionen som ska användas |
+| Mönstren | En vecka, också med ordet före numret ("Vecka 3 igen"), ett spann av veckor ("Vecka 7–9"), ett pass med sitt nummer ("pass 4"), ett pass av planens pass ("pass 4 av 12"), ett datum, en veckodag, ett klockslag, stor bokstav, HTML-skyddet, namnets första led, talen i ord eller datumordningen som en fil skriver på egen hand | `DRIFT` i `scripts/planprov.mjs`, med funktionen som ska användas |
 | Dubbletterna | Samma kod på två ställen, minst 25 tecken mellan två filer och 50 i samma fil; samma lilla funktion med andra namn; och samma lista av ord, också förkortad ("Mån" och "måndag") | Det jämför koden utan att veta vad den gör, så det hittar också det ingen har tänkt på |
 
 Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans prov följer en vecka genom planens lista och elevens diagram, pdf:ernas text prövas mot rötterna, och steg 8b följer samma sak genom alla vyer som läraren ser dem.
@@ -327,6 +327,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 |---|---|
 | Kalenderveckan | `kalendervecka`, `kalenderveckor` och, för skärmläsare, `kalenderveckaUtskriven` |
 | Veckan i planen, och veckan med ordet före numret, "vecka 3 igen" och "Vecka 3 igen", som står i namnets `vecka` och `Vecka` | `planveckan`, `planveckanKort`, `planveckansKort`, `gangen`, `veckansNamn` och `planveckansNamn` |
+| Flera veckor i planen, veckor i följd som ett spann, i namnets `vecka`, `Vecka`, `kalender`, `text` och `Text`: "Vecka 7–9" på raden med de strukna veckorna i Hela planen, "vecka 7–9 (v. 50–52)" i meningen om det ett avslut stryker, "vecka 1–2 och 4" i Mitt i i Lär dig metoden, och ett spann i metodens text i Lär dig metoden | `planveckornasNamn`, som `klassenHittills` och `veckornaMedDatum` läser |
 | Metodens vecka, när en stege börjar högre upp | `metodveckan`, och i metodens texter `veckornaIPlanen` |
 | Stegets namn, med ledet först, stegets innehåll utan ledet i texten till åtgärdsprogrammet, stegens takt i Börja på, och beskedet om steget planen börjar på med veckorna som är kvar, efter Börja på och under Antal veckor | `stegetsNamnIPlanen`, `stegetsInnehall`, `stegensTakt` och `borjansText` |
 | Veckorna efter metodens progression, i veckan, i planens ruta och i veckans namn, och längderna som ryms i stegen som är kvar i en stege som börjar högre upp | `efterProgressionen`, `efterProgressionenText` och `langderFranSteget` |
