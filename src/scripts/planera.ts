@@ -1289,13 +1289,14 @@ const matningensSaker = new Set(data.uppfoljning.rader.flatMap((r) => sakdelar(r
 // Metodens Ta fram-sida på planens nivå, en rot för knappen i veckan, raden när nivåns poster är slut och namnet i planens
 // texter (verifieringen 2 inför lanseringen: "sidan Ta fram ett matteproblem" i texten Fler problem öppnade Bas, knappen Medel).
 const bankensAdress = () => (data.bank ? `${data.bank.adress}${aktiv.val.niva && data.bank.nivaer.some((n) => n.slug === aktiv.val.niva) ? `#${aktiv.val.niva}` : ''}` : '');
-const sakLank = (s: PlanData['saker'][number], text: string) => {
+const sakLank = (s: PlanData['saker'][number], text: string, o: { vecka?: number } = {}) => {
   const nivan = aktiv.val.niva ? s.nivaer?.[aktiv.val.niva] : undefined;
-  const veckans = lankVecka !== undefined ? s.veckor?.[String(lankVecka)] : undefined;
   // En sak som bara finns i vissa veckor, som veckans förlaga, länkas bara i en av dem, och utanför veckorna, i Före och
-  // Efter insatsen, inte alls, eftersom "förlagorna" där gäller alla veckor och inte den första (länkgranskningen av
-  // Ordverkstad 2026-12-03, P3).
-  if (s.baraVeckorna && (lankVecka === undefined || !veckans)) return esc(text);
+  // Efter insatsen, bara när meningen säger dess vecka, som "i Kommunicera i vecka 2" (K-873), eftersom "förlagorna" utan
+  // vecka gäller alla veckor och inte den första (länkgranskningen av Ordverkstad 2026-12-03, P3). Meningens vecka är
+  // metodens, ur standarden (meningensVecka), och gäller bara de sakerna, så att allt annat länkas som förut.
+  const veckans = lankVecka !== undefined ? s.veckor?.[String(lankVecka)] : s.baraVeckorna && o.vecka !== undefined ? s.veckor?.[String(o.vecka)] : undefined;
+  if (s.baraVeckorna && !veckans) return esc(text);
   const adress = data.bank && s.namn === data.bank.namn ? bankensAdress() : nivan || veckans || s.adress;
   const lank =(a: string, t: string) => `<a href="${esc(a)}" ${goat('sak', `${s.namn} från planen`)}>${esc(t)}</a>`;
   // En sak på nivåerna leder utan vald nivå också till varje nivå, så att läraren väljer och inte hamnar på den första

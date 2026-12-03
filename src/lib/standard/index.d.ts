@@ -964,7 +964,9 @@ export declare function sakensFormer(namn: string): string[];
 /** Texten i delar, där en del med sak är ett namn på en av sakerna. */
 export declare function sakdelar(text: string, saker: Sak[], o?: { citat?: boolean }): { text: string; sak?: number }[];
 /** En text med metodens saker, där saken blir det sidan gör av den och resten det sidan gör av en text, en rot för båda lagren. */
-export declare const sakernasText: <S extends Sak & { adress?: string; hellre?: boolean }>(text: string, saker: S[], sak: (s: S, text: string) => string, annat: (text: string) => string, o?: { enAdress?: boolean; tagna?: Set<string> }) => string;
+export declare const sakernasText: <S extends Sak & { adress?: string; hellre?: boolean }>(text: string, saker: S[], sak: (s: S, text: string, o: { vecka?: number }) => string, annat: (text: string) => string, o?: { enAdress?: boolean; tagna?: Set<string> }) => string;
+/** Veckan som en mening säger, när den säger exakt en, annars undefined (K-873). */
+export declare function meningensVecka(mening: string): number | undefined;
 /** Namn som ser ut som en sak (ett sammansatt ord på blad, kort, mall …) men inte är någon av sakerna. */
 export declare function olankadeSaker(text: string, saker: Sak[]): string[];
 export declare const EGNA_SAKER: readonly string[];

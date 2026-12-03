@@ -4390,7 +4390,15 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sidan25 = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
     ska('Ordverkstad: Till läraren: veckorna är en länk hela vägen, och en sak för vissa veckor länkas inte utanför veckorna', Array.isArray(svar25) && !!hela25?.veckor
       && lankenI('Läs på veckans sida under Till läraren: veckorna.', ordverkstad25) === 'Till läraren: veckorna'
-      && sidan25.includes('if (s.baraVeckorna && (lankVecka === undefined || !veckans)) return esc(text);'), Array.isArray(svar25) ? [hela25, lankenI('Läs på veckans sida under Till läraren: veckorna.', ordverkstad25)] : svar25);
+      && sidan25.includes('if (s.baraVeckorna && !veckans) return esc(text);') && sidan25.includes("s.baraVeckorna && o.vecka !== undefined ? s.veckor?.[String(o.vecka)] : undefined"), Array.isArray(svar25) ? [hela25, lankenI('Läs på veckans sida under Till läraren: veckorna.', ordverkstad25)] : svar25);
+    // K-873: utanför veckorna leder en sak för några veckor till veckan som meningen säger, och utan vecka står den olänkad.
+    // Roten säger veckan till den som ritar saken, mening för mening, och bara när meningen säger exakt en vecka.
+    const veckorna873 = [];
+    const prov873 = [{ namn: 'Kommunicera', adress: '#kommunicera', veckor: { 2: '#kommunicera-v2' }, baraVeckorna: true }];
+    s.sakernasText('Fotografera platserna, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona. Skriv sedan ut Kommunicera.', prov873, (x, t, o) => { veckorna873.push(o?.vecka); return t; }, (t) => t);
+    ska('K-873: meningens vecka går till den som ritar saken, en mening i taget, och bara exakt en vecka räknas', veckorna873.length === 2 && veckorna873[0] === 2 && veckorna873[1] === undefined
+      && s.meningensVecka('Och i Kommunicera i vecka 2 pekar lyssnaren.') === 2 && s.meningensVecka('Skriv ut förlagorna.') === undefined && s.meningensVecka('Mina lärdomar: vecka 1–2.') === undefined
+      && s.meningensVecka('I vecka 2 och 3 skriver eleverna.') === undefined && s.meningensVecka('Först vecka 2, sedan vecka 4.') === undefined && s.meningensVecka('vecka 2 eller vecka 3') === undefined, veckorna873);
     ska('Ordverkstad: ordkorten leder i veckans pass till veckans kort, och utanför veckorna till ramen Ordkorten', Array.isArray(svar25)
       && ordkorten25?.adress === '/stodundervisning/ordverkstad-i-grupp#ordkorten'
       && ordkorten25?.veckor?.['1'] === '/stodundervisning/ordverkstad-i-grupp#vecka-1-ordkort' && ordkorten25?.veckor?.['8'] === '/stodundervisning/ordverkstad-i-grupp#vecka-8-ordkort'

@@ -11,12 +11,18 @@
  * @template {{ namn: string, former?: string[], versal?: boolean, forst?: boolean, adress?: string, hellre?: boolean }} S
  * @param {string} text
  * @param {S[]} saker
- * @param {(s: S, text: string) => string} sak
+ * Den som ritar en sak får också veckan som meningen säger, när den säger exakt en (meningensVecka), så att en sak för
+ * några veckor kan leda till rätt vecka också utanför veckorna (sajtens K-873).
+ * @param {(s: S, text: string, o: { vecka?: number }) => string} sak
  * @param {(text: string) => string} annat
  * @param {{ enAdress?: boolean, tagna?: Set<string> }} [o]
  */
 export const sakernasText = (text, saker, sak, annat, o = {}) => {
   const delar = sakdelar(text, saker);
+  // Varje dels mening, ur delens plats i texten.
+  const platser = [];
+  delar.reduce((plats, x) => { platser.push(plats); return plats + x.text.length; }, 0);
+  const meningen = (plats) => { const fore = text.slice(0, plats).search(/[^.!?]*$/); const slut = text.slice(plats).search(/[.!?](\s|$)/); return text.slice(fore, slut < 0 ? text.length : plats + slut + 1); };
   /** @type {Map<string, number>} */
   const vald = new Map();
   const tagen = (s) => s.adress !== undefined && !!o.tagna?.has(s.adress);
@@ -32,9 +38,21 @@ export const sakernasText = (text, saker, sak, annat, o = {}) => {
     const s = saker[/** @type {number} */ (x.sak)];
     if (tagen(s) || (o.enAdress && s.adress !== undefined && vald.get(s.adress) !== i)) return annat(x.text);
     if (s.adress !== undefined) o.tagna?.add(s.adress);
-    return sak(s, x.text);
+    return sak(s, x.text, { vecka: meningensVecka(meningen(platser[i])) });
   }).join('');
 };
+/**
+ * Veckan som en mening säger, när den säger exakt en: "i Kommunicera i vecka 2" ger 2, och "vecka 1–2", "vecka 2 och 3",
+ * två veckor och ingen vecka ger undefined. Veckorna är metodens, som i metodens text (sajtens K-873).
+ * @param {string} mening
+ * @returns {number | undefined}
+ */
+export function meningensVecka(mening) {
+  const m = String(mening ?? '');
+  if (/\bvecka\s+\d+\s*(?:[–-]|,|och|eller)\s*\d/i.test(m)) return undefined;
+  const nr = [...new Set([...m.matchAll(/\bvecka\s+(\d+)\b/gi)].map((x) => Number(x[1])))];
+  return nr.length === 1 ? nr[0] : undefined;
+}
 // Metodens saker i en text (sajtens K-493; Niclas 2026-10-24: "Om något är specifikt namngivet från metoden. Ett test. Ett
 // papper. En text. En specifik lektion. Då ska det vara hyperlänkat från planen", och "Du får försöka skapa en definition
 // vad namngivet och specifikt är som bör länkas"). En sak är något som metoden har ett namn på och sajten en egen adress
