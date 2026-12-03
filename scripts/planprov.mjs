@@ -3924,7 +3924,8 @@ try {
   await vanta(300);
   const ptKal = String(await f.kor('window.__fil')).replace(/\r\n /g, '');
   sant('kalenderfilen har passets egen tid och de andra fredagarna som förut', ptKal.includes('DTSTART:20261120T090000') && ptKal.includes('DTEND:20261120T093000') && ptKal.includes('DTSTART;VALUE=DATE:20261127') && !ptKal.includes('DTSTART;VALUE=DATE:20261120'), ptKal.split('\r\n').filter((r) => r.startsWith('DTSTART')).slice(10, 14));
-  sant('länken bär passets egen tid', (await f.kor('location.hash'))?.includes('pt=2026-11-20-0900-0930-9'), await f.kor('location.hash'));
+  // Passet står med sin plats i planen, v3d5 för fredagen i vecka 3, och inte med sitt nummer (passetsPlats; Planera 1.0, M2).
+  sant('länken bär passets egen tid', (await f.kor('location.hash'))?.includes('pt=2026-11-20-0900-0930-v3d5'), await f.kor('location.hash'));
   await f.tryck('[data-vanlig-tid="2026-11-20"]');
   sant('Vanlig tid igen tar bort passets egen tid', !(await f.text('#pl-veckan .pl-passlista'))?.includes('Ny tid') && !(await f.kor('location.hash'))?.includes('pt='), await f.text('#pl-veckan .pl-passlista'));
   // Kopiera till dokumentationen och länken; kalenderfilen.
@@ -4924,7 +4925,8 @@ try {
   await av.tryck('#pl-avsluta [data-gor="avsluta-klar"]');
   await vanta(300);
   const avPlan = await av.kor(`JSON.parse(localStorage.getItem('insatser')).planer[0]`);
-  sant('avsluta: planen slutar med det valda passet, och anledningen är utvärderingens mening', avPlan?.val.includes('e=8') && avPlan.foljd.utvardering?.beslut === 'avsluta' && avPlan.foljd.utvardering?.not === 'Gruppen har nått målet' && (await av.kor(`[...document.querySelectorAll('#pl-veckan .pl-remsa [data-vy]')].map((b) => b.dataset.vy).join()`)) === 'fore,1,2,3,efter', avPlan);
+  // Slutet är passets plats, v3d3 för onsdagen i vecka 3, pass 8 (passetsPlats; Planera 1.0, M1).
+  sant('avsluta: planen slutar med det valda passet, och anledningen är utvärderingens mening', avPlan?.val.includes('e=v3d3') && avPlan.foljd.utvardering?.beslut === 'avsluta' && avPlan.foljd.utvardering?.not === 'Gruppen har nått målet' && (await av.kor(`[...document.querySelectorAll('#pl-veckan .pl-remsa [data-vy]')].map((b) => b.dataset.vy).join()`)) === 'fore,1,2,3,efter', avPlan);
   sant('avsluta: det strukna står överstruket i veckan, remsan och veckolistan', (await av.kor(`[...document.querySelectorAll('#pl-veckan .pl-passlista li.struket')].map((x) => x.textContent).join('|')`))?.includes('Pass 9 · struket') && (await av.kor(`document.querySelectorAll('#pl-veckan .pl-remsa .struken').length`)) === 3 && (await av.text('#pl-veckor .pl-struken'))?.includes('Vecka 4–6'), await av.text('#pl-veckor .pl-struken'));
   sant('avsluta: rutan med bocken, läget överst med Ångra avslutet och planen grå', !!(await av.kor(`!!document.querySelector('#pl-lage.ny .pl-avslutad-bock') && !document.querySelector('#pl-veckan .pl-avslutad')`)) && (await av.text('#pl-lage'))?.startsWith('Avslutad Insatsen avslutades i vecka 3 (v. 47), efter 8 av 18 planerade pass. Anledning: Gruppen har nått målet.') && !!(await av.kor(`!!document.querySelector('#pl-lage [data-gor="angra-avslut"]')`)) && (await av.kor(`document.getElementById('plan').classList.contains('pl-avslutad-plan')`)) && (await av.text('#pl-grupper'))?.includes('Avslutad'), [await av.text('#pl-lage'), await av.text('#pl-grupper')]);
   await av.bredd(390); await vanta(1200); await av.bild('13-avslutad-veckan-telefon'); await av.dator();
@@ -4939,7 +4941,8 @@ try {
   await av.tryck('#pl-kalender');
   await vanta(300);
   const avIcs = (await av.kor('window.__fil'))?.replace(/\r\n /g, '') ?? '';
-  sant('avsluta: kalenderfilen har bara passen till och med det sista', /-p8@/.test(avIcs) && !/-p9@/.test(avIcs) && !/-p18@/.test(avIcs), avIcs.slice(0, 400));
+  // Händelsernas id bär passets plats (Planera 1.0, M3): onsdagen i vecka 3 är med, fredagen samma vecka och det sista passet inte.
+  sant('avsluta: kalenderfilen har bara passen till och med det sista', /-v3d3@/.test(avIcs) && !/-v3d5@/.test(avIcs) && !/-v6d5@/.test(avIcs) && !/-p\d+@/.test(avIcs), avIcs.slice(0, 400));
   // Raden överst, planens ruta och texten till åtgärdsprogrammet säger avslutet i samma tid, efter läget (E2 i lagningen inför
   // lanseringen 2026-10-31; förut stod avslutas i rutan och texten och avslutades på raden).
   sant('avsluta: veckan, planens ruta och texten till åtgärdsprogrammet säger avslutet', (await av.text('#pl-lage'))?.includes(avslutet) && (await av.text('#pl-summa-text'))?.includes(`8 pass om 30 minuter`) && (await av.text('#pl-summa-text'))?.includes(avslutet) && (await av.kor(`document.getElementById('pl-aptext').value`))?.includes(`${avslutet} Anledning: Gruppen har nått målet.`), [await av.text('#pl-summa-text'), await av.kor(`document.getElementById('pl-aptext').value`)]);
@@ -4965,7 +4968,7 @@ try {
   await av.kor(`(() => { document.getElementById('pl-andra').open = true; document.querySelector('#pl-lovveckor [data-lovvecka="2026-47"]').click(); return true; })()`);
   await vanta(300);
   await av.tryck('#pl-veckan .pl-remsa [data-vy="3"]');
-  sant('avsluta: ett lov före slutet flyttar slutet med passen', (await av.kor(`JSON.parse(localStorage.getItem('insatser')).planer[0].val`))?.includes('e=8') && (await av.text('#pl-lage'))?.includes('Insatsen avslutas i vecka 3 (v. 48), efter 8 av 18 planerade pass.') && !(await av.kor(`[...document.querySelectorAll('#pl-veckan .pl-paminn')].some((x) => x.textContent.includes('Insatsen avslutas'))`)) && !!(await av.kor(`!!document.querySelector('#pl-lage [data-gor="angra-avslut"]')`)) && (await av.kor(`document.querySelector('#pl-lage .pl-status')?.textContent`)) === 'Pågående', await av.text('#pl-veckan .pl-paminn'));
+  sant('avsluta: ett lov före slutet flyttar slutet med passen', (await av.kor(`JSON.parse(localStorage.getItem('insatser')).planer[0].val`))?.includes('e=v3d3') && (await av.text('#pl-lage'))?.includes('Insatsen avslutas i vecka 3 (v. 48), efter 8 av 18 planerade pass.') && !(await av.kor(`[...document.querySelectorAll('#pl-veckan .pl-paminn')].some((x) => x.textContent.includes('Insatsen avslutas'))`)) && !!(await av.kor(`!!document.querySelector('#pl-lage [data-gor="angra-avslut"]')`)) && (await av.kor(`document.querySelector('#pl-lage .pl-status')?.textContent`)) === 'Pågående', await av.text('#pl-veckan .pl-paminn'));
   await av.kor(`(() => { document.querySelector('#pl-lovveckor [data-lovvecka="2026-47"]').click(); return true; })()`);
   await vanta(300);
   await av.tryck('#pl-lage [data-gor="angra-avslut"]');
@@ -4984,7 +4987,7 @@ try {
   await vanta(300);
   const avFil = (await av.kor('window.__fil')) ?? '{}';
   const avPlanen = JSON.parse(avFil)?.plan;
-  sant('avsluta: planens fil bär slutet och beslutet', !!avPlanen?.val?.includes('e=8') && avPlanen.foljd?.utvardering?.beslut === 'avsluta', avFil.slice(0, 300));
+  sant('avsluta: planens fil bär slutet och beslutet', !!avPlanen?.val?.includes('e=v3d3') && avPlanen.foljd?.utvardering?.beslut === 'avsluta', avFil.slice(0, 300));
   await av.kor('localStorage.clear()');
   await av.oppna(PLAN);
   const avFilen = join(profil, 'avslutad.json');
@@ -5036,7 +5039,7 @@ try {
     await vanta(300);
     const kopierad = await a2.kor('window.__kopierat');
     sant('avslut och förlängning: anledningen står kvar i lägesraden, sammanställningen och texten till åtgärdsprogrammet, med uppehållets veckor som i beskedet', foreVeckorna?.includes('Anledning: Skolans andra arbete tar över. Beslut: Förläng insatsen.') && besked?.includes('V. 3–4, som har varit, står som uppehåll.')
-      && efterForlangningen.lage?.includes(forlangd) && efterForlangningen.samman?.includes(`Förlängningen${forlangd}`) && efterForlangningen.ap?.split('\n').includes(forlangd) && !efterForlangningen.ap?.includes('v. 2–4') && kopierad?.split('\n').includes(forlangd), { foreVeckorna, besked, efterForlangningen, kopierad });
+      && efterForlangningen.lage?.includes(forlangd) && efterForlangningen.samman?.includes(`Förlängningen${forlangd}`) && efterForlangningen.ap?.split('\n').includes(forlangd) && !efterForlangningen.ap?.includes('v. 2–4') && kopierad?.split('\n').includes(`Förlängningen: ${forlangd}`), { foreVeckorna, besked, efterForlangningen, kopierad });
     // Planens ruta under Hela planen säger avslutet som raden överst och texten till åtgärdsprogrammet (E2 i lagningen inför
     // lanseringen), också efter förlängningen, när avslutet står i förlängningens mening (rotprovet 2026-10-31, R2: rutan sa
     // bara passen och dagarna).
@@ -5341,8 +5344,9 @@ try {
   await st.tryck('#pl-kalender');
   await vanta(300);
   const stIcs = (await st.kor('window.__fil'))?.replace(/\r\n /g, '') ?? '';
-  const handelse = (nr) => stIcs.split('BEGIN:VEVENT').find((x) => x.includes(`UID:`) && new RegExp(`-p${nr}@`).test(x)) ?? '';
-  sant('stegen: kalendern visar passet som sidan, med ett tidsschema', handelse(1).includes('Passet: Modellering 0–3\\, Körläsning 3–6\\, Parläsning 6–14\\, Avslutning 14–15.') && handelse(1).includes('Passet är bara listan.') && !handelse(1).includes('0–2') && handelse(5).includes('Passet: Modellering 0–2\\,') && handelse(5).includes('Vecka 2 i planen.'), [handelse(1).slice(0, 700), handelse(5).slice(0, 300)]);
+  // Händelsen för ett pass, ur passets plats i planen (Planera 1.0, M3): måndagen i vecka 1 är pass 1, och måndagen i vecka 2 pass 5.
+  const handelse = (plats) => stIcs.split('BEGIN:VEVENT').find((x) => x.includes(`UID:`) && x.includes(`-${plats}@`)) ?? '';
+  sant('stegen: kalendern visar passet som sidan, med ett tidsschema', handelse('v1d1').includes('Passet: Modellering 0–3\\, Körläsning 3–6\\, Parläsning 6–14\\, Avslutning 14–15.') && handelse('v1d1').includes('Passet är bara listan.') && !handelse('v1d1').includes('0–2') && handelse('v2d1').includes('Passet: Modellering 0–2\\,') && handelse('v2d1').includes('Vecka 2 i planen.'), [handelse('v1d1').slice(0, 700), handelse('v2d1').slice(0, 300)]);
   sant('kalenderfilens namn säger vad, metoden och datumet', (await st.kor('window.__filnamn')) === 'kalender-laslistor-i-grupp-2026-10-26.ics', await st.kor('window.__filnamn'));
   sant('stegen: inga fel', !st.undantag.length && !(await st.kor('window.__fel.length')), st.undantag);
   await st.oppna(`${bas}/stodundervisning/laslistor-i-grupp`);
@@ -5985,7 +5989,7 @@ try {
     await b2.tryck('#pl-toast [data-toast-gor]');
     await vanta(300);
     const b2Igen = s.lasVal(await b2.kor(`JSON.parse(localStorage.getItem('insatser')).planer[0].val`))?.val;
-    sant('rotprovet, B2: det sista passet inställt efter ett avslut ger slutet till passet före, med beskedet och Ångra', b2Efter.besked?.startsWith('Passet är inställt. Insatsen slutar nu med pass 7, måndag 16 november, och passen som avslutet strök kommer inte tillbaka.') && b2Efter.lage?.includes('efter 7 av 17 planerade pass') && b2Efter.val?.slut === 7 && b2Efter.val.stryk?.includes('2026-11-18') && !b2Efter.passen?.includes('Fre') && b2Igen?.slut === 8 && !(b2Igen.stryk ?? []).includes('2026-11-18'), { b2Efter, b2Igen });
+    sant('rotprovet, B2: det sista passet inställt efter ett avslut ger slutet till passet före, med beskedet och Ångra', b2Efter.besked?.startsWith('Passet är inställt. Insatsen slutar nu med pass 7, måndag 16 november, och passen som avslutet strök kommer inte tillbaka.') && b2Efter.lage?.includes('efter 7 av 17 planerade pass') && b2Efter.val?.slut === 'v3d1' && b2Efter.val.stryk?.includes('2026-11-18') && !b2Efter.passen?.includes('Fre') && b2Igen?.slut === 'v3d3' && !(b2Igen.stryk ?? []).includes('2026-11-18'), { b2Efter, b2Igen });
     sant('rotprovet, B2: inga fel', !b2.undantag.length && !(await b2.kor('window.__fel.length')), b2.undantag);
     await b2.oppna('about:blank');
     b2.stang();
