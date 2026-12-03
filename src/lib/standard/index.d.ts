@@ -218,6 +218,8 @@ export declare function versionensVecka(led: string, namn: string | undefined, a
 export declare function faltetIVersionen(rubrik: string, namn: string | undefined): { rubrik: string; egen: boolean } | null;
 export declare function iVersionensKolumner<T extends { kolumn: string; text: string }>(celler: T[], namn: string | undefined, alla: string[]): T[];
 export declare const passetsDelnamn: (d: { tidsschema?: unknown; tabeller?: unknown; plan?: unknown }) => string[];
+/** Delarna som veckans fält Pass N har själva, som en rad i plan.passen kan stå i. */
+export declare const faltetsDelnamn: (d: MetodensTexter) => string[];
 /** Veckans rad i en tabell med en rad per vecka och en kolumn per pass: cellerna för varje vecka, eller null. */
 export declare function rollensVeckor(d: MetodensTexter, ur: { tabell: string; rad: string; kolumner?: string[] }): Record<string, { kolumn: string; text: string }[]> | null;
 /** Planens egna texter citerar metoden ordagrant. */

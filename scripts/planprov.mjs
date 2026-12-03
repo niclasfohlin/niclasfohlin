@@ -2393,6 +2393,25 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     // Spärren åt andra hållet: en del som passet inte har, istallet utan del och del i ett pass utan tidsschemats delar.
     const delFel = (rad) => s.planensRamFel({ tidsschema: { rader: [{ tid: '0–3 min', fas: 'Texten', vad: 'x' }] }, tabeller: [], plan: { passen: [{ nar: 'vecka 1', text: 'x', ...rad }] } });
     ska('spärren för en rad med del', !delFel({ del: 'Texten' }).length && !delFel({ del: 'Före passet', istallet: true }).length && delFel({ del: 'Visa' }).some((f) => f.includes('som passet inte har')) && delFel({ istallet: true }).some((f) => f.includes('istallet utan del')) && delFel({ del: 'Texten', utanTidsschema: true }).some((f) => f.includes('utanTidsschema')), [delFel({ del: 'Visa' }), delFel({ istallet: true }), delFel({ del: 'Texten', utanTidsschema: true })]);
+    // K-851, K-593 d1: en rad kan stå i en del som bara finns i veckans fält Pass N (en rad per del, "0–5 min Skriv: …"), för passet
+    // vars fält har den. Spärren räknar fältets delar med passets (faltetsDelnamn), men tidsschemats delnamn, som fält utan minuter
+    // läser, är oförändrade. Prövat åt båda hållen: en rad med en del som fältet har går igenom, en med en del som ingen har stannar.
+    {
+      const ram93 = { rubrik: 'Veckorna', lektioner: true, delar: [{ rubrik: 'Vecka 1 · Start', falt: [{ rubrik: 'Pass 1', text: '0–5 min Skriv: eleverna skriver.\n5–10 min Dela: de delar.' }, { rubrik: 'Pass 2', text: 'Skrivpass. Där vi slutade: läs det du skrev.' }] }] };
+      const faltet93 = (rad, medRam = true) => ({ tidsschema: { rader: [{ tid: '0–3 min', fas: 'Texten', vad: 'x' }] }, tabeller: [], ramar: { ramar: [ram93] }, plan: { ...(medRam ? { veckansPass: 'Veckorna' } : {}), passen: [{ nar: 'pass 1', text: 'x', ...rad }] } });
+      const fel93 = (d) => s.planensRamFel(d).filter((f) => f.includes('som passet inte har'));
+      const kodAv = readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8');
+      const spar93 = (k) => k.includes('const delnamn = new Set([...passetsDelnamn(d), ...faltetsDelnamn(d)].map(delnyckel));');
+      // Passets beskrivning: raden står först i fältets del, och en del som passet inte har står överst och i utanDel.
+      const fältDelar93 = [{ tid: '0–5 min', fas: 'Skriv', vad: 'Eleverna skriver.', mer: [] }, { tid: '5–10 min', fas: 'Dela', vad: 'De delar.', mer: [] }];
+      const bpFalt = s.passetsBeskrivning([{ text: 'Veckans mening.', del: 'Skriv' }, { text: 'Ingen sådan.', del: 'Läs', kort: 'Skrivpass' }, { nar: '', kort: 'Pass 1', tabell: { namn: 'Veckorna, Pass 1', adress: '/x', sida: true, delar: fältDelar93 } }], { delar: [{ tid: '0–3 min', fas: 'Texten', vad: 'x' }] });
+      ska('K-593 d1: en rad med en del som bara finns i veckans fält går igenom spärren, och en del som ingen har stannar',
+        !fel93(faltet93({ del: 'Skriv' })).length && !fel93(faltet93({ del: 'dela' })).length && fel93(faltet93({ del: 'Läs' })).some((f) => f.includes('"Läs"') && f.includes('veckans fält Pass N')) && fel93(faltet93({ del: 'Skriv' }, false)).length === 1
+        && s.faltetsDelnamn(faltet93({})).join() === 'Skriv,Dela' && !s.passetsDelnamn(faltet93({})).includes('Skriv') && s.faltetsDelnamn({ plan: {} }).length === 0
+        && bpFalt.delar[0].forst?.[0].text === 'Veckans mening.' && bpFalt.utanDel.join() === 'Läs'
+        && spar93(kodAv) && !spar93(kodAv.replace('[...passetsDelnamn(d), ...faltetsDelnamn(d)]', '[...passetsDelnamn(d)]')),
+        [fel93(faltet93({ del: 'Skriv' })), fel93(faltet93({ del: 'Läs' })), s.faltetsDelnamn(faltet93({})), bpFalt.utanDel]);
+    }
     // Passgenomgången 2026-10-26: en metod som kan planeras har metodens regel för beslutet efter insatsen, och en period som
     // är ett spann eller öppen har stödet för antalet veckor. Prövat åt båda hållen.
     ska('spärren för beslutet efter insatsen och stödet för antalet veckor', s.utvarderingensFel({ plan: { passen: [] } }).length === 1 && !s.utvarderingensFel({ plan: { utvardering: ['Avsluta när eleven klarar det.'] } }).length && !s.utvarderingensFel({}).length && s.veckovaletsFel({ period: 'Sex till åtta veckor', plan: {} }).some((f) => f.includes('plan.veckoval')) && s.veckovaletsFel({ period: 'Tolv veckor eller mer', plan: {} }).some((f) => f.includes('plan.veckoval')) && !s.veckovaletsFel({ period: 'Åtta veckor', plan: {} }).length && !s.veckovaletsFel({ period: 'Sex till åtta veckor' }).length, [s.utvarderingensFel({ plan: {} }), s.veckovaletsFel({ period: 'Sex till åtta veckor', plan: {} })]);

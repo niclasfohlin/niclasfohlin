@@ -462,11 +462,11 @@ export function planensRamFel(d) {
   for (const p of d.plan?.passen ?? []) if (p.text && tiderILoptext(p.text)) fel.push(`Planens pass "${p.nar}" säger passets tider. Tiderna står i metodens tidsschema, och tider som gäller vissa veckor som en variant (tidsschema.varianter), så att metodens sida, Word och planen läser samma rot (METODER.md under Tidsschemats varianter).`);
   // En rad med del står i en del som passet har: tidsschemats, en variants eller passets tabells, eller Före passet
   // (passetsBeskrivning; Rimligheten 2026-10-26: veckans rad stod överst i passet, och delen under sa emot den).
-  const delnamn = new Set(passetsDelnamn(d).map(delnyckel));
+  const delnamn = new Set([...passetsDelnamn(d), ...faltetsDelnamn(d)].map(delnyckel));
   for (const p of d.plan?.passen ?? []) {
     if (p.istallet && !p.del) fel.push(`Planens pass "${p.nar}" har istallet utan del. istallet säger att raden står i stället för delens vanliga text, så raden behöver delens namn i del.`);
     if (p.del && p.utanTidsschema) fel.push(`Planens pass "${p.nar}" har både del och utanTidsschema. Ett pass utan tidsschemats delar har ingen del att stå i.`);
-    else if (p.del && !delnamn.has(delnyckel(p.del))) fel.push(`Planens pass "${p.nar}" hör till delen "${p.del}", som passet inte har. Skriv delens namn som i tidsschemat eller passets tabell, eller Före passet.`);
+    else if (p.del && !delnamn.has(delnyckel(p.del))) fel.push(`Planens pass "${p.nar}" hör till delen "${p.del}", som passet inte har. Skriv delens namn som i tidsschemat, passets tabell eller veckans fält Pass N, eller Före passet.`);
   }
   const meningar = meningarna(d.tidsschema?.text);
   for (const u of d.plan?.utan ?? []) if (!meningar.includes(u.trim())) fel.push(`plan.utan nämner "${u}", som inte är en mening i tidsschemats text. Skriv meningen som den står där, eller ta bort den ur plan.utan.`);
@@ -523,6 +523,16 @@ export const passetsDelnamn = (d) => {
   const tabellensFaser = (namn) => { const t = d.tabeller?.find((x) => x.rubrik === namn); return (t && tabellensDelar(t)?.delar.map((x) => x.fas)) || []; };
   return [FORE_PASSET, EFTER_PASSET, ...(d.tidsschema?.rader ?? []).filter((r) => arDelensTid(r.tid)).map((r) => r.fas), ...(d.tidsschema?.varianter ?? []).flatMap((v) => v.delar.map((x) => x.fas)), ...(d.plan?.passen ?? []).flatMap((p) => (p.tabell ? tabellensFaser(p.tabell) : []))];
 };
+/**
+ * Delarna som veckans fält "Pass N" har själva (plan.veckansPass): en rad per del, "5–20 min Skriv: …" (faltetsDelar). En rad i
+ * plan.passen kan stå i en sådan del, i passet vars fält har den, eftersom fältets delar är passets (passetsBeskrivning), så
+ * spärren i planensRamFel räknar dem med passets delar (K-851, K-593 d1: en rad med en del som bara finns i ett fält stoppades
+ * som en del som passet inte har). De ligger inte i passetsDelnamn, som fält utan minuter läser för att veta vilka rader som
+ * står i en del i tidsschemat (faltetsSkillnader): en rad i ett sådant fält är en mening i ett pass och ingen del.
+ * @param {MetodensTexter} d
+ * @returns {string[]}
+ */
+export const faltetsDelnamn = (d) => veckansPassFalt(d).flatMap(({ f }) => faltetsDelar(f.text)?.delar.map((x) => x.fas) ?? []);
 // En dels namn som nyckel: Visa och visa är samma del.
 const delnyckel = (s) => String(s).trim().toLocaleLowerCase('sv');
 /**

@@ -490,7 +490,8 @@ const metodensFalt = z.strictObject({
         // Ett pass som metoden beskriver med ord och inte med tidsschemats delar, som mötet hos de yngre i Högläsning i par.
         utanTidsschema: z.literal(true).optional(),
         ur: z.strictObject({ tabell: text, rad: text, kolumner: z.array(text).min(1).optional() }).optional(),
-        // del: delen i passet som raden hör till, med delens namn ur tidsschemat eller passets tabell, eller Före passet.
+        // del: delen i passet som raden hör till, med delens namn ur tidsschemat, passets tabell eller veckans fält Pass N, eller
+        //   Före passet (K-851, K-593 d1: delarna i fältet räknas).
         //   Raden står först i delen, och med istallet i stället för delens vanliga text och fraser (passetsBeskrivning;
         //   Rimligheten 2026-10-26: veckans rad stod överst i passet, och delen under sa emot den).
         del: text.optional(),
