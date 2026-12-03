@@ -317,7 +317,7 @@ Ett värde eller en text som visas på flera ställen har en funktion, en rot, o
 | Provet | Vad det hittar | Hur det vet |
 |---|---|---|
 | Rötterna har prov | En funktion i tabellen nedan som inte finns, eller som planprovet inte prövar | Det läser tabellen här, letar efter funktionen i rötterna och efter ett prov av den, också i kanterna som nyår och en vecka som tas om |
-| Mönstren | En vecka, ett datum, en veckodag, ett klockslag, stor bokstav, HTML-skyddet, namnets första led, talen i ord eller datumordningen som en fil skriver på egen hand | `DRIFT` i `scripts/planprov.mjs`, med funktionen som ska användas |
+| Mönstren | En vecka, också med ordet före numret ("Vecka 3 igen"), ett pass med sitt nummer ("pass 4"), ett datum, en veckodag, ett klockslag, stor bokstav, HTML-skyddet, namnets första led, talen i ord eller datumordningen som en fil skriver på egen hand | `DRIFT` i `scripts/planprov.mjs`, med funktionen som ska användas |
 | Dubbletterna | Samma kod på två ställen, minst 25 tecken mellan två filer och 50 i samma fil; samma lilla funktion med andra namn; och samma lista av ord, också förkortad ("Mån" och "måndag") | Det jämför koden utan att veta vad den gör, så det hittar också det ingen har tänkt på |
 
 Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans prov följer en vecka genom planens lista och elevens diagram, pdf:ernas text prövas mot rötterna, och steg 8b följer samma sak genom alla vyer som läraren ser dem.
@@ -325,7 +325,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Sak | Roten |
 |---|---|
 | Kalenderveckan | `kalendervecka`, `kalenderveckor` och, för skärmläsare, `kalenderveckaUtskriven` |
-| Veckan i planen | `planveckan`, `planveckanKort`, `planveckansKort`, `gangen`, `veckansNamn` och `planveckansNamn` |
+| Veckan i planen, och veckan med ordet före numret, "vecka 3 igen" och "Vecka 3 igen", som står i namnets `vecka` och `Vecka` | `planveckan`, `planveckanKort`, `planveckansKort`, `gangen`, `veckansNamn` och `planveckansNamn` |
 | Metodens vecka, när en stege börjar högre upp | `metodveckan`, och i metodens texter `veckornaIPlanen` |
 | Stegets namn, med ledet först, stegets innehåll utan ledet i texten till åtgärdsprogrammet, stegens takt i Börja på, och beskedet om steget planen börjar på med veckorna som är kvar, efter Börja på och under Antal veckor | `stegetsNamnIPlanen`, `stegetsInnehall`, `stegensTakt` och `borjansText` |
 | Veckorna efter metodens progression, i veckan, i planens ruta och i veckans namn, och längderna som ryms i stegen som är kvar i en stege som börjar högre upp | `efterProgressionen`, `efterProgressionenText` och `langderFranSteget` |
@@ -361,7 +361,7 @@ Proven gäller filerna i `MODULENS_FILER`, också standardens `index.js`. Sidans
 | Nästa pass, och veckan läraren är i, som remsan, märket och räknediagrammet märker | `nastaPass`, `nastaObockade` för rutan med nästa pass, som hoppar över det som är bockat, och `veckanNu` |
 | Avslutet och utvärderingen, förlängningen efter dagen läraren förlänger och aldrig på veckor som har varit, och lärarens anledning i båda lagren, också efter ett nytt beslut och efter förlängningen, med uppehållets hela veckor | `avslutetText`, `utvarderingenText`, `forlangdaVal`, `uppehalletsText`, `uppehalletsVeckor`, `anledningen`, `AVSLUTETS_ANLEDNINGAR` och `ANLEDNINGENS_LANGD`, och varje avslut som ett annat beslut har kommit efter, i ordning, också ur en plan med ett enda (`avslutenFore` och `AVSLUTENS_LANGD`), och utvärderingen som den var före ett avslut, som Ångra avslutet lägger tillbaka med beslutet och anledningen (`avslutaUtvarderingen` och `angraUtvarderingen`, `Foljd.foreAvslutet`) |
 | Insatsen slut och avslutad, av läraren eller av sig själv två veckor efter planens sista dag, och insatsens läge ur värden som både planen och kopian av den har, som sidan, sammanställningen och listorna läser | `insatsenSlut`, `insatsenAvslutad`, `planensSistaDag`, `AVSLUTANDE` och `AVSLUTAS_EFTER`, och `insatsensLage` och `insatsensLageFor` |
-| Ett pass ur sitt nummer, och passens nummer i en text, när numren har en lucka efter ett avslut | `passetMedNr`, `hogstaPassnr` och `passnummerText` |
+| Ett pass ur sitt nummer, ett pass med sitt nummer i en text, "pass 4" och "Pass 4", och passens nummer i en text, när numren har en lucka efter ett avslut | `passetMedNr`, `hogstaPassnr`, `passetsNamn` och `passnummerText` |
 | Passet självt i det som sparas om ett pass, avslutet, passets egen tid, avsluten som planen minns och kalenderns id: passets plats i planen, veckan i planen och veckodagen före en flytt, passet som en plats eller ett nummer ur en äldre plan pekar på, och platserna när en plan från före 1.0 öppnas | `passetsPlats`, `arPlats`, `passetPa`, `arSlutet` och `medPassensPlatser` |
 | Omfattningen, passen med längden och perioden, och etiketten för det eleverna arbetar med | `omfattningen` och `arbetarMed` |
 | Dagarna, ett byte av dagar mitt i insatsen, och dagarna i planens namn | `bytDagar`, `passdagar`, `rentaFore`, `dagarText`, `dagarnasAvsnitt`, `planensDagar` och `passensMinuter` |

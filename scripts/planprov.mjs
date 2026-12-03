@@ -2055,6 +2055,13 @@ const DRIFT = [
   [/v\. \$\{/, 'en kalendervecka skrivs med kalendervecka() eller kalenderveckor()'],
   [/(?<!veckornaIPlanen\(`)[Vv]ecka \$\{[^}`]*\.vecka\b/, 'en kalendervecka skrivs med kalendervecka(), inte som "vecka"'],
   [/[Vv]ecka \$\{[^}`]*\.innehall\b|\? ' igen' : ''|'en tredje gång'/, 'veckan i planen skrivs med planveckan(), planveckanKort() eller veckansNamn()'],
+  // K-851, R21 och R22 (rotprovet inför 1.0, nr 21 och 22): en vecka och ett pass med sitt nummer skrivs aldrig med ordet för hand,
+  // varken i ett lager eller i standarden utanför rötterna (veckansNamn och passetsNamn). Undantagen är det som inte är ett namn i
+  // planen: en rad som läses med veckorI() eller veckornaI(), ett fel till riggen (fel.push), ett mönster som läser en text
+  // (String.raw), ett antal pass i ord (talText) och metodens saker, som heter som metoden skriver dem (metodsaker.ts, radens
+  // tredje led). En vecka som skrivs ur .innehall eller .vecka fångas av raderna ovanför, med sina råd.
+  [/(?<!veckor(?:na)?I\(`|fel\.push\(`[^`]*)\b[Vv]ecka \$\{(?![^}`]*\.(?:innehall|vecka)\b)/, 'en vecka med sitt nummer skrivs med veckansNamn() eller planveckansNamn(): vecka och Vecka ("Vecka 3 igen"), och text och Text med kalenderveckan', /metodsaker\.ts$/],
+  [/(?<!talText\(\w+\)\} |String\.raw`[^`]*)\b[Pp]ass \$\{/, 'ett pass med sitt nummer skrivs med passetsNamn(), "pass 4" och "Pass 4", och flera pass med passnummerText()'],
   [/'januari'|'jan', 'feb'|toLocaleDateString\(|month: '(long|short)'/, 'ett datum skrivs med datumText(), dagOchManad(), dagText(), dagKort(), spannKort() eller datumspann()'],
   [/\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\//, 'ett datum prövas med arDatum()'],
   [/['"](?:(?:mån|tis|ons|tors|fre|lör|sön)dag|[Mm]ån|[Tt]is|[Oo]ns|[Tt]or|[Ff]re)['"]/, 'veckodagarna står i VECKODAGAR och veckodagKort()'],
@@ -2101,7 +2108,7 @@ const DRIFT = [
   [/\$\{[^}]*\} pass om \$\{|datumspann\(\w+\.forstaPass/, 'passen med längden och perioden tas med omfattningen()'],
 ];
 // Raderna som är rötterna själva, i standardens plan.js; text.js är roten för texten och talen.
-const ROTRAD = /^(?:export )?const (?:omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
+const ROTRAD = /^(?:export )?const (?:passetsNamn|veckornasText|omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
 // Rötterna som är funktioner på flera rader, i standardens plan.js, från export function till klammern i första kolumnen.
 const ROTFUNKTION = /^export function (?:passetsBeskrivning|planensDagar|stegensTakt)\(/;
 const drift = (fil, text) => {
@@ -2117,10 +2124,23 @@ const drift = (fil, text) => {
     if (iRoten || (fil.endsWith('plan.js') && ROTRAD.test(r))) return;
     // En kommentar får beskriva en form, som "mån" i veckodagKort.
     if (/^\s*(?:\/\/|\/\*|\*)/.test(r)) return;
-    for (const [monster, varfor] of DRIFT) if (monster.test(r)) fynd.push(`${fil}:${i + 1}: ${varfor}`);
+    for (const [monster, varfor, utom] of DRIFT) if (!utom?.test(fil) && monster.test(r)) fynd.push(`${fil}:${i + 1}: ${varfor}`);
   });
   return fynd;
 };
+// K-851, R21 och R22: spärren stannar på en vecka och ett pass med sitt nummer som skrivs för hand, i ett lager och i standarden
+// utanför rötterna, och släpper rötternas anrop och undantagen. Rötterna ger formerna, också för en vecka som tas om.
+{
+  const hittar = ['const a = `Vecka ${planveckansNamn(plan, v).plan} tas en gång till`;', 'const b = `i vecka ${veckan(v)}`;', "const c = `Vecka ${v ? veckan(v) : '?'} i planen`;", 'const d = `Slutar med pass ${plan.sistaNr}`;', 'const e = `Pass ${p.nr} blev av`;', 'const f = passen.map((x) => `pass ${x.nr}`);', 'const g = `Vecka ${v.innehall}`;'];
+  const slapper = ['const a = `${planveckansNamn(plan, v).Vecka} tas en gång till, ${passetsNamn(p.nr).text}`;', 'const b = veckorI(`vecka ${m[1]}`);', 'const c = veckornaI(`vecka ${m[1]}`);', 'fel.push(`Tabellen "${t}" saknar en rad för vecka ${n}.`);', 'const d = new RegExp(String.raw`^sista passet efter pass ${TAL}$`);', 'const e = `${talText(n)} pass ${verb} på ${namn}`;', 'const f = `kalendervecka ${n}`;'];
+  const n = s.veckansNamn({ innehall: 3, gang: 1, vecka: 50 }), efter = s.larDigetsNamn({ innehall: 0, vecka: 2, efter: true });
+  ska('spärren mot drift hittar en vecka och ett pass med sitt nummer som skrivs för hand', hittar.every((r) => drift('x.ts', r).length === 1) && slapper.every((r) => drift('x.ts', r).length === 0)
+    && drift('src/lib/standard/plan.js', 'const t = `Insatsen slutar nu med pass ${inst.fore.nr}`;').length === 1 && drift('src/lib/standard/plan.js', 'export const passetsNamn = (nr) => ({ text: `pass ${nr}`, Text: `Pass ${nr}` });').length === 0
+    && drift('src/lib/metodsaker.ts', 'saker.push({ namn: `Vecka ${v}`, former: [`Vecka ${v}`, `vecka ${v}`], adress });').length === 0 && drift('src/lib/metodsaker.ts', 'const t = `Pass ${p.nr}`;').length === 1,
+    [...hittar.filter((r) => drift('x.ts', r).length !== 1), ...slapper.filter((r) => drift('x.ts', r).length)]);
+  ska('en vecka och ett pass med sitt nummer ur rötterna, med stor och liten bokstav', s.passetsNamn(4).text === 'pass 4' && s.passetsNamn(4).Text === 'Pass 4' && s.passnummerText([4, 6, 7]) === 'Pass 4 och 6–7' && s.passnummerText([]) === ''
+    && n.vecka === 'vecka 3 igen' && n.Vecka === 'Vecka 3 igen' && n.text === 'vecka 3 igen (v. 50)' && n.Text === 'Vecka 3 igen (v. 50)' && s.veckansNamn({ innehall: 6, vecka: 1 }).Vecka === 'Vecka 6' && efter.vecka === 'efter stegen' && efter.Vecka === 'Efter stegen', [s.passetsNamn(4), n, efter]);
+}
 ska('spärren mot drift hittar en vecka, ett datum, en veckodag, ett klockslag, stor bokstav och HTML-skyddet som skrivs ut för sig', drift('x.ts', 'const a = `v. ${n}`;').length === 1 && drift('x.ts', 'const b = `Vecka ${v.innehall}`;').length === 1 && drift('x.ts', "const m = ['januari', 'februari'];").length === 1 && drift('x.ts', 'const c = kalendervecka(n);').length === 0
   && drift('x.ts', "const d = ['Mån', 'Tis'];").length === 1 && drift('x.ts', "const t = String(m).padStart(2, '0');").length === 1 && drift('x.ts', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 1 && drift('x.ts', 'const e = s.replace(/[&<>"]/g, f);').length === 1 && drift('x.ts', "const k = r.split(':')[0];").length === 1 && drift('x.ts', 'const o = [...p].sort((a, b) => (a.datum < b.datum ? -1 : 1));').length === 1 && drift('src/lib/standard/text.js', "const s = x.charAt(0).toLocaleUpperCase('sv') + x.slice(1);").length === 0
   && drift('x.ts', 'const n = elev && e.narvaro !== null ? narvaronKort(e, s) : "";').length === 1 && drift('x.ts', 'const n = harNarvaro(s, e) ? narvaronKort(e, s) : "";').length === 0
