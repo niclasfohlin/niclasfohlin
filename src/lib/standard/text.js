@@ -48,18 +48,28 @@ export const kapaVidOrd = (t, max) => {
   const vid = kapad.lastIndexOf(' ');
   return `${(vid >= max / 2 ? kapad.slice(0, vid) : kapad).replace(/[\s,.;:!?–-]+$/u, '')}…`;
 };
-/**
- * Text som läraren har skrivit, på en rad: utan styrtecken, med ett blanksteg mellan orden och högst max tecken, kapad vid
- * ett ord (kapaVidOrd). Annat än text blir tom text.
- * @param {unknown} x
- * @param {number} max
- */
 /** En lista, eller en tom lista när värdet inte är en, som det läraren har fört in eller en metods fält (sajtens K-630: samma rad stod i rensaFoljd och i sajtens Lär dig metoden). @param {unknown} x @returns {unknown[]} */
 export const somLista = (x) => (Array.isArray(x) ? x : []);
 /** Text utan ordfogar och mjuka bindestreck, som riggen sätter i ett spann som "åk 4–5" och "2–12 min", så att ett namn kan
  * jämföras och ett spann läsas som tal (flyttad hit från plan.js 2026-11-08, så att faktans tolkare i index.js kan läsa den). */
 export const utanFogar = (s) => String(s ?? '').replace(/[\u2060\u00ad]/g, '');
-export const rentText = (x, max) => (typeof x === 'string' ? kapaVidOrd(x.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim(), max) : '');
+/**
+ * Text som läraren har skrivit: utan styrtecken, med ett blanksteg mellan orden och högst max tecken, kapad vid ett ord
+ * (kapaVidOrd). Annat än text blir tom text. Utan rader står texten på en rad. Med rader står raderna kvar som läraren skrev
+ * dem i ett fält med flera rader, som veckans kommentar, klassens rad och svaret Mitt i, med högst en tom rad mellan två
+ * stycken (sajtens K-851, stressprovet ST8: radbrytningarna blev blanksteg när planen lästes, så att texten i fältet bytte
+ * form efter en omladdning). Pdf:en bryter raden där läraren bröt den, och sidan gör det med white-space: pre-line.
+ * @param {unknown} x
+ * @param {number} max
+ * @param {boolean} [rader]
+ */
+export const rentText = (x, max, rader = false) => {
+  if (typeof x !== 'string') return '';
+  const t = rader
+    ? x.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').split('\n').map((r) => r.replace(/\s+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim()
+    : x.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  return kapaVidOrd(t, max);
+};
 /**
  * Etiketten som en rad i ett fält börjar med, som "Steg 2" i "Steg 2: …", ur metodens radetiketter, som den står i raden. Ett
  * hårt mellanslag i texten eller i etiketten är ett blanksteg (K-814: "Steg 1" fick husets blå och "Steg 2" inte).
