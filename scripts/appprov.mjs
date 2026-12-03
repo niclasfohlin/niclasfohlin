@@ -108,7 +108,7 @@ ska('service workern har ingen cache i netlify.toml', /for = "\/sw-stod\.js"\s+\
   const ADRESS = 'https://niclasfohlin.se/stodundervisning/til-i-grupp/planera#p=abc123';
   const besked = (ua, o = {}) => w.webblasarensBesked(ADRESS, PLANKNAPPAR, w.webblasaren(ua, o), !!o.iAppen);
   const safari = besked(IOS);
-  ska('beskedet: Safari i iPhone rekommenderar appen, med knappen till /app', safari?.slag === 'safari' && safari.text.startsWith('Gör planen i appen Metodbanken.') && safari.text.includes('sju dagar') && safari.text.includes(PLANKNAPPAR.laddaNer) && safari.till.href === '/app#lagg-till' && safari.till.text === 'Så lägger du till appen', safari);
+  ska('beskedet: Safari i iPhone rekommenderar appen, med knappen till /app', safari?.slag === 'safari' && safari.text.startsWith('Gör planen i appen Metodbanken, där den finns kvar.') && safari.text.includes('sju dagar') && safari.text.includes(PLANKNAPPAR.laddaNer) && safari.text.split('. ').length === 2 && safari.till.href === '/app#lagg-till' && safari.till.text === 'Så lägger du till appen', safari);
   ska('beskedet: Chrome, Edge och Firefox i iPhone har Safari i namnet men får inte Safaris besked', ['CriOS/130.0.6723.90', 'EdgiOS/130.0.2849.80', 'FxiOS/132.0'].every((m) => besked(IOS.replace('Version/18.0', m)) === null));
   ska('beskedet: en iPad som säger att den är en Mac får samma besked', besked('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15', { macMedPek: true })?.slag === 'safari');
   ska('beskedet: Facebooks webbläsare i iPhone får vägen ut och inte Safaris besked', besked(`${IOS.replace(' Safari/604.1', '')} [FBAN/FBIOS;FBAV/485.0]`)?.slag === 'appens');
@@ -303,8 +303,11 @@ try {
     // Beskedet i Planera insatsen, och knappen till /app med stegen utfällda.
     await f.oppna(`${bas}/stodundervisning/${planbara[0]}/planera`);
     const b = await f.besked('pl-besked');
-    const { LISTANS_KNAPPAR } = await import('../src/scripts/insatser-lagring.ts');
-    ska('iPhone i Safari: Planera insatsen rekommenderar appen, med knappen till /app och appens knapp för filen', b?.text.includes('Gör planen i appen Metodbanken.') && b.text.includes(`öppnar du filen med ${LISTANS_KNAPPAR.oppna}.`) && b.knapp === '/app#lagg-till', b);
+    ska('iPhone i Safari: Planera insatsen rekommenderar appen, med knappen till /app och planens knapp för filen', b?.text.includes('Gör planen i appen Metodbanken, där den finns kvar.') && b.text.includes(`skydda den med ${PLANKNAPPAR.laddaNer} tills du har appen.`) && b.knapp === '/app#lagg-till', b);
+    // Beskedet är två meningar, så att valen börjar på första skärmen i en iPhone i Safari, omkring 664 punkter med
+    // adressfältet framme (K-867; verifieringen av 1.0: När ni träffas började vid skärmens nederkant).
+    const valen = await f.kor(`Math.round(document.getElementById('pl-andra').getBoundingClientRect().top + scrollY)`);
+    ska('iPhone i Safari: valen i Planera insatsen börjar på första skärmen, under beskedet om appen', typeof valen === 'number' && valen < 664 - 60, valen);
     ska('iPhone: länken Appen Metodbanken syns i Planera insatsen', (await f.kor(`getComputedStyle(document.querySelector('.app-lank')).display`)) === 'block');
     // En ruta om var planen sparas i Safari: beskedet har Ladda ner planen när planen är sparad (användbarhetsprovet 2026-11-23).
     const fore = await f.kor(`!!document.querySelector('#pl-besked [data-gor="kopia-besked"]:not([hidden])')`);
@@ -316,8 +319,7 @@ try {
   if (larDiga.length) {
     await f.oppna(`${bas}/metoder/${larDiga[0]}/lar-dig`);
     const b = await f.besked('ld-notis');
-    const { LISTANS_KNAPPAR } = await import('../src/scripts/insatser-lagring.ts');
-    ska('iPhone i Safari: Lär dig metoden rekommenderar appen med samma besked, med knappen till /app och appens knapp för filen', b?.text.includes('Gör planen i appen Metodbanken.') && b.text.includes(`öppnar du filen med ${LISTANS_KNAPPAR.oppna}.`) && b.knapp === '/app#lagg-till', b);
+    ska('iPhone i Safari: Lär dig metoden rekommenderar appen med samma besked, med knappen till /app och planens knapp för filen', b?.text.includes('Gör planen i appen Metodbanken, där den finns kvar.') && b.text.includes(`skydda den med ${PLANKNAPPAR.laddaNer} tills du har appen.`) && b.knapp === '/app#lagg-till', b);
   }
   await f.oppna(`${bas}/app`);
   await f.kor(`document.querySelector('[data-app-stang]').click()`);

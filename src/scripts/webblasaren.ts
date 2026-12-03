@@ -125,8 +125,8 @@ export const GAMLA_APPEN = Object.freeze({
   ],
 });
 
-/** Varför planen görs i appen i iPhone och iPad, i beskedet och i påminnelsen om filen (WebKit 2020, överst i filen). */
-export const SAFARI_RADERAR = 'Safari kan radera det sidan har sparat efter sju dagar utan besök. I appen på hemskärmen finns planen kvar.';
+/** Varför planen görs i appen i iPhone och iPad, i beskedet (WebKit 2020, överst i filen). */
+export const SAFARI_RADERAR = 'Safari kan radera den efter sju dagar utan besök';
 
 /** Beskedet om webbläsaren i planens sidor: slaget, texten och vart knappen leder. */
 export type WebblasarensBesked = { slag: 'appens'; text: string; ut: { href: string; text: string } | null } | { slag: 'safari'; text: string; till: { href: string; text: string } };
@@ -140,6 +140,8 @@ export type WebblasarensBesked = { slag: 'appens'; text: string; ut: { href: str
 export function webblasarensBesked(adress: string, knappar: { laddaNer: string; oppna: string }, w = webblasaren(), app = iAppen()): WebblasarensBesked | null {
   if (app) return null;
   if (w.app) return { slag: 'appens', text: vagenUtText(w), ut: vagenUt(adress, w) };
-  if (w.safari) return { slag: 'safari', text: `Gör planen i appen ${APPEN.namn}. ${SAFARI_RADERAR} Tills du har appen skyddar du planen med ${knappar.laddaNer}, och i appen öppnar du filen med ${knappar.oppna}.`, till: { href: `${APPEN.adress}#lagg-till`, text: 'Så lägger du till appen' } };
+  // Två meningar, så att valen syns på första skärmen i en iPhone (K-867; Niclas 2026-12-03: "Safari antar jag du löst").
+  // Hur planen flyttas in i appen säger appens sida (src/scripts/appen.ts).
+  if (w.safari) return { slag: 'safari', text: `Gör planen i appen ${APPEN.namn}, där den finns kvar. ${SAFARI_RADERAR}, så skydda den med ${knappar.laddaNer} tills du har appen.`, till: { href: `${APPEN.adress}#lagg-till`, text: 'Så lägger du till appen' } };
   return null;
 }
