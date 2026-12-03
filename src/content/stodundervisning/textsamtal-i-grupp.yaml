@@ -29,7 +29,7 @@ material:
   - ledtrådsbladet
   - lyssningsbladet
   - kartläggningen
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 relaterade:
   - reciprok-undervisning
   - boksamtal-i-grupp
@@ -755,10 +755,27 @@ plan:
     - nar: veckans första pass i vecka 6–8
       del: Före passet
       text: "Varje nivå har fyra texter med slaget Ordet till pass 1 och 2 i vecka 6–8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer."
+    # Pass 1 med delens hela text för passet, ordagrant ur tidsschemat (sajtens K-851 och K-530: förberedelsen, Läs och
+    # tänk och Samtala om texten beskrev alla tre passen, så pass 2 visade ”I pass 1 läser du högt …”). Förberedelsen har
+    # inte ledtrådsbladet, som du fyller i på tavlan. Läs och tänk har passets fyra meningar i alla veckor, eftersom
+    # förberedelsen och Möt texten säger veckans samtalsdrag också i vecka 6–8.
+    - nar: veckans första
+      del: Före passet
+      istallet: true
+      text: "Välj veckans tankesteg och samtalsdrag ur Veckans cykel och en text vars slag passar. Läs texten och sidan om den under Lärarens sidor, bestäm var du stannar och öva på att tänka högt. Bestäm paren och vem som är A och B, och skriv startmeningen. Kopiera texten till varje elev och till dig."
+    - nar: veckans första
+      del: Läs och tänk
+      istallet: true
+      text: "I pass 1 läser du högt, stannar vid stoppet, sätter ett frågetecken i marginalen och tänker högt med tankestegen. Eleverna stryker under med dig, och du fyller i ledtrådsbladet på tavlan. Sedan frågar du ”Så tänkte jag. Vem tänker annorlunda?” Du visar veckans samtalsdrag med en elev, och eleverna säger sin tanke till en kamrat."
+    - nar: veckans första
+      del: Samtala om texten
+      istallet: true
+      text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Ta sedan frågorna på raderna, mellan raderna med ”Hur vet du det?” och bortom raderna. I pass 1 säger du före frågorna om svaret står i texten eller om ni listar ut det, och frågan du tänkte högt om tar ni kort, med frågan ”Vem tänker annorlunda?” Är ni fler än fyra samtalar paren först om mellan raderna-frågorna. Välkomna olika svar som texten stöder, och ställ sist alltid minst en av textens öppna frågor."
     # Stegen för veckans samtalsdrag i delen där du visar draget med en elev, ordagrant ur tabellen Samtalet: tänkandet
     # mellan er (K-596). I vecka 6–8 väljer eleverna själva sina drag.
     - nar: veckans första pass i vecka 1–5
       del: Läs och tänk
+      sist: true
       text: "Du visar ett drag i veckan. Ordningen står i tabellen Progression över insatsperioden, och stegen står i tabellen Så lär du gruppen att samtala."
     # Pass 2: från vecka 6 leder eleverna gruppens samtal, så kolumnen Du gäller vecka 1–5. Raden utan veckor har namnet och
     # Eleverna, så att pass 2 har en roll också i en förlängd plan. I vecka 6–8 står tabellen Eleverna leder samtalet i
@@ -766,6 +783,16 @@ plan:
     # tidsschemat (sajtens fråga 2026-10-26: delarna visade läraren som leder).
     - nar: veckans andra pass i vecka 1–5
       ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 2, kolumner: [Så läser ni, Du] }
+    # Pass 2 i vecka 1–5 med delens hela text för passet, ordagrant ur tidsschemat (K-851). Förberedelsen är tidsschemats,
+    # eftersom dess enda mening om ledtrådsbladet gäller pass 2 och 3. I vecka 6–8 har passet egna rader nedanför.
+    - nar: veckans andra pass i vecka 1–5
+      del: Läs och tänk
+      istallet: true
+      text: "I pass 2 läser du högt, eleverna sätter frågetecknet vid stoppet och lägger ett papper över texten nedanför, och paren samtalar vid stoppet innan gruppen tar det."
+    - nar: veckans andra pass i vecka 1–5
+      del: Samtala om texten
+      istallet: true
+      text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Ta sedan frågorna på raderna, mellan raderna med ”Hur vet du det?” och bortom raderna. I pass 2 och 3 frågar du eleverna vid den första frågan om svaret står i texten eller om ni listar ut det. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna. I pass 2 fyller paren i ledtrådsbladet medan de samtalar om en mellan raderna-fråga, och i pass 3 fyller varje elev i det medan du skriver det du hör på lyssningsbladet. Välkomna olika svar som texten stöder, och ställ sist alltid minst en av textens öppna frågor."
     # Lyssningsbladet i pass 2, ordagrant ur stegen Prova på, eftersom Gå vidare när bygger på bladet från pass 2 och 3 (den
     # stängda granskningen av K-572 2026-10-27: pass 2 sa inte att läraren skriver på bladet).
     - nar: veckans andra pass i vecka 1–5
@@ -831,17 +858,31 @@ plan:
     - nar: veckans tredje pass i vecka 1–5
       del: Samtala om texten
       text: "Lyssna på halva gruppen i pass 3 och på resten veckan efter."
+    # Pass 3 i vecka 1–5 med delens hela text för passet, ordagrant ur tidsschemat (K-851). I vecka 6–8 står Bänkboken.
+    - nar: veckans tredje pass i vecka 1–5
+      del: Läs och tänk
+      istallet: true
+      text: "I pass 3 läser ni först ledtrådsbladets fråga. Sedan läser eleverna själva eller i par, sätter ett frågetecken där något inte står och stryker under ledtrådar."
+    - nar: veckans tredje pass i vecka 1–5
+      del: Samtala om texten
+      istallet: true
+      text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Ta sedan frågorna på raderna, mellan raderna med ”Hur vet du det?” och bortom raderna. I pass 2 och 3 frågar du eleverna vid den första frågan om svaret står i texten eller om ni listar ut det. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna. I pass 2 fyller paren i ledtrådsbladet medan de samtalar om en mellan raderna-fråga, och i pass 3 fyller varje elev i det medan du skriver det du hör på lyssningsbladet. Välkomna olika svar som texten stöder, och ställ sist alltid minst en av textens öppna frågor."
     - nar: veckans tredje
       kort: "Eleverna läser själva"
       ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 3, kolumner: [Du] }
     # Återblicken på samtalsreglerna i Avsluta i varje pass, ordagrant ur steget Reflektera och ge återkoppling i tabellen
     # Så lär du gruppen att samtala, eftersom Före säger att ni tittar tillbaka på reglerna i Avsluta (Rimligheten efter
-    # omtaget, K-596: inget pass sa det).
+    # omtaget, K-596: inget pass sa det). Veckans övriga är passen mellan det första och det sista, så veckans sista har en
+    # egen rad (granskningen av K-851).
     - nar: veckans första
       del: Avsluta
       sist: true
       text: "I Avsluta frågar du: ”Vad sa din kamrat som fick dig att tänka nytt?” och ”Hur gick det att följa samtalsreglerna i dag?”"
     - nar: veckans övriga
+      del: Avsluta
+      sist: true
+      text: "I Avsluta frågar du: ”Vad sa din kamrat som fick dig att tänka nytt?” och ”Hur gick det att följa samtalsreglerna i dag?”"
+    - nar: veckans sista
       del: Avsluta
       sist: true
       text: "I Avsluta frågar du: ”Vad sa din kamrat som fick dig att tänka nytt?” och ”Hur gick det att följa samtalsreglerna i dag?”"

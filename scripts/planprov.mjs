@@ -1685,7 +1685,7 @@ if (tsMp) {
   const mpTs = s.metodplan(ts).plan;
   const pTs = s.planera(mpTs, { ...tom, start: '2026-11-02', dagar: [1, 3, 5], langd: 6 });
   const roll = (pl, mp, nr) => s.passetsRoller(pl, pl.pass[nr - 1], mp.passen).map((r) => mp.passen[r].nar);
-  ska('veckans tre pass har var sin roll', [1, 2, 3, 4].every((n, i) => roll(pTs, mpTs, n).length > 0 && roll(pTs, mpTs, n).filter((x) => x.typ === 'vecka').every((x) => x.plats === [1, 2, 3, 1][i] || (x.plats === 'ovriga' && [1, 2, 3, 1][i] !== 1))), [1, 2, 3, 4].map((n) => roll(pTs, mpTs, n)));
+  ska('veckans tre pass har var sin roll', [1, 2, 3, 4].every((n, i) => roll(pTs, mpTs, n).length > 0 && roll(pTs, mpTs, n).filter((x) => x.typ === 'vecka').every((x) => x.plats === [1, 2, 3, 1][i] || (x.plats === 'ovriga' && [1, 2, 3, 1][i] !== 1) || (x.plats === 'sista' && [1, 2, 3, 1][i] === 3))), [1, 2, 3, 4].map((n) => roll(pTs, mpTs, n)));
   const ss = metod('seriesamtal');
   const mpSs = s.metodplan(ss).plan;
   const pSs = s.planera(mpSs, { ...tom, start: '2026-10-27', dagar: [2, 4], langd: 6 });
