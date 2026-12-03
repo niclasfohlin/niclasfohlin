@@ -126,15 +126,15 @@ tabeller:
 passrutin:
   text: Varje pass följer samma rörelse, vilken lista ni än läser.
   steg:
-    - text: Läraren modellerar fyra till sex ord eller bokstäver ur veckans lista.
+    - text: Du modellerar fyra till sex ord eller bokstäver ur veckans lista.
       fas: Modellering
-    - text: Gruppen körläser dagens kolumn i lärarens tempo.
+    - text: Gruppen körläser dagens kolumn, och du styr tempot.
       fas: Körläsning
     - text: "Eleverna läser listan i par: en pekar, en läser, och efter en genomläsning byter de roller."
       fas: Parläsning
-    - text: Läraren cirkulerar och bekräftar, korrigerar och ger stöd.
+    - text: Du cirkulerar och bekräftar, korrigerar och ger stöd.
       fas: Parläsning
-    - text: Läraren modellerar det viktigaste. Från vecka 4 läser gruppen sedan en stund i en riktig bok.
+    - text: Du modellerar det som flera behövde stöd i. Från vecka 4 läser gruppen sedan en stund i en riktig bok.
       fas: Avslutning
   efterPasset: Efter passet skriver du kort i snabbmallen det du hörde och vilka ord och orddelar ni repeterar nästa gång. Sist i veckan läser du snabbmallen och avgör om ni byter lista.
 tidsschema:

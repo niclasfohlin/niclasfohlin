@@ -57,13 +57,13 @@ passrutin:
   steg:
     - text: En elev läser förra passets lärdom, och gruppen gör en uppgift som visar den. Sedan lägger eleverna ett tal med sifferkorten, bygger det och växlar, och sist ger du talfakta muntligt.
       fas: Uppvärmningen
-    - text: Läraren visar veckans räknesätt med passets första uppgift och tänker högt. Eleverna tittar och svarar på frågor.
+    - text: Du visar veckans räknesätt med passets första uppgift och tänker högt. Eleverna tittar och svarar på frågor.
       fas: Genomgången
     - text: Alla räknar samma tal åt andra hållet. I paret bygger den ena och den andra skriver, ett handgrepp i taget.
       fas: Åt andra hållet
-    - text: Eleven räknar vidare på veckans blad, och en uppgift på varje blad räknar eleven också åt andra hållet. Läraren går runt, lyssnar och ställer klargörande frågor.
+    - text: Eleven räknar vidare på veckans blad, och en uppgift på varje blad räknar eleven också åt andra hållet. Du går runt, lyssnar och ställer klargörande frågor.
       fas: Bladet
-    - text: Ni lägger de två uträkningarna bredvid varandra. Eleverna säger dagens lärdom, och alla skriver den i Mina lärdomar.
+    - text: Du lägger de två uträkningarna bredvid varandra. Eleverna säger dagens lärdom, och alla skriver den i Mina lärdomar.
       fas: Lärdomen
   efterPasset: Du antecknar vem som nådde veckans mål i kursplanen och kunde räkna åt andra hållet, och vad du ska visa igen nästa pass.
 

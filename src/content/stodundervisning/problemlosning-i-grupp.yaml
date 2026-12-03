@@ -179,15 +179,15 @@ tabeller:
 passrutin:
   text: Varje pass har fem delar och samma rutin. Det gör insatsen lätt att leda, och eleverna känner sig trygga när de vet vad som ska hända.
   steg:
-    - text: Läraren läser problemet högt. Paren berättar det för varandra, och en elev berättar för gruppen. Gruppen ringar in frågan, och läraren skriver det gruppen säger på tavlan, under Vi vet och Vi ska ta reda på.
+    - text: Du läser problemet högt. Paren berättar det för varandra, och en elev berättar för gruppen. Gruppen ringar in frågan, och du skriver det gruppen säger på tavlan, under Vi vet och Vi ska ta reda på.
       fas: Förstå
     - text: "Gruppen föreslår sätt att visa problemet, och paren får välja olika sätt. Varje par gissar ungefär vad svaret blir. Ingen räknar än."
       fas: Planera
-    - text: Eleverna prövar i par. Läraren går runt, frågar och väljer en eller två lösningar till Jämföra.
+    - text: Eleverna prövar i par. Du går runt, frågar och väljer en eller två lösningar till Jämföra.
       fas: Lösa
     - text: Gruppen pratar om bladet Två lösningar, och ett eller två par visar sina lösningar bredvid. Sist prövar gruppen ett fel svar mot problemet.
       fas: Jämföra
-    - text: Läraren sätter ord på sättet som fungerade, och gruppen bockar för det på kortet Våra sätt.
+    - text: Du sätter ord på sättet som fungerade, och gruppen bockar för det på kortet Våra sätt.
       fas: Avsluta
   efterPasset: Du skriver i snabbmallen det du såg och vem som behövde vilket stöd. Du sparar parens blad Vår lösning, eftersom bladen visar hur paren tänker.
   kallas: delar

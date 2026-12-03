@@ -624,11 +624,11 @@ progression:
 uppfoljning:
   text: "Du räknar eleverna i par utan ledtråd varje lektion och lapparna varje vecka."
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "Arbetslaget ses före första lektionen, väljer texter och tänker högt för varandra." }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Från lektion 3 stryker du under ledtråden på lappen när den stöder tanken, och skriver annars ”Var ser du det?” Lapparna avgör vem du går till först och var nästa lektion börjar." }
     - { id: klassen, nar: Klassens lappar varje vecka, tid: varje vecka, vad: "Räkna på veckans sista lappar hur många elever som har en egen tanke med en ledtråd som stöder den, på samma slags uppgift varje vecka." }
     - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Kryssa i planeringen vilka av kärnans fyra du fick med. Du väntar nog kortare än du tror. Spela in fem minuter i vecka 5, räkna hur ofta en elev talar efter en annan och radera ljudet. Talet är ditt." }
     - { id: observationerna, nar: Vecka 2 och 4, tid: vecka 2 och 4, vad: "Vecka 2 besöker specialläraren en lektion och läser lapparna. Vecka 4 gör en kollega eller rektor likadant." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "Arbetslaget ses före första lektionen, väljer texter och tänker högt för varandra." }
     - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "I slutet av vecka 5 ses arbetslaget igen för att berätta vad ni hörde och bestämma hur ni fortsätter." }
     - { id: stodet, nar: Efter de första veckorna, tid: efter, vad: "Fortsätt två lektioner i veckan till vecka 12. En kollega ser en lektion i månaden: vem tänker? Läs lapparna från vecka 4 och 5 med specialläraren. Den som behöver mer stöd får Textsamtal i grupp." }
     - { id: sexveckor, nar: Sex veckor senare, tid: efter 6 veckor, vad: "Räkna elever med en egen tanke och ledtråd. Spela in igen: hur ofta talar en elev efter en annan? Ta med talen och antalet lektioner till en halvtimme med laget: hur gör ni efter vecka 12?" }

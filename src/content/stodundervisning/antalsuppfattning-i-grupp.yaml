@@ -199,13 +199,13 @@ tabeller:
         - Ta bort med växling och skriv bredvid.
     not: Använd bara enkronor, tiokronor, hundralappar och tusenlappar. Femkronan är större än tiokronan och säger inget om talsorterna. I åk 4–5 handlar pass 3 i vecka 5 om negativa tal, på tallinjen och som skuld. Det står i paketet för åk 4–5.
 passrutin:
-  text: "Varje pass följer samma rutin i fem steg, oavsett material: läraren gör först, sedan gör ni det tillsammans, sedan i par, sedan var och en för sig och till sist alla gemensamt igen. Det gör passen lätta att leda och trygga för eleverna."
+  text: "Varje pass följer samma rutin i fem steg, oavsett material: du gör först, sedan gör ni det tillsammans, sedan i par, sedan var och en för sig och till sist alla gemensamt igen. Det gör passen lätta att leda och trygga för eleverna."
   steg:
-    - text: Läraren bygger ett tal som visar veckans fokus och säger allt hen gör. Eleverna tittar.
+    - text: Du bygger ett tal som visar veckans fokus och säger allt du gör. Eleverna tittar.
       fas: Första talet
-    - text: Läraren och eleverna bygger samma tal tillsammans, ett handgrepp i taget, och säger vad de gör.
+    - text: Du och eleverna bygger samma tal tillsammans, ett handgrepp i taget, och säger vad ni gör.
       fas: Samma tal
-    - text: Läraren läser ett kort och paren avgör vad som hände. Sedan läser paren korten för varandra, och läraren går runt.
+    - text: Du läser ett kort och paren avgör vad som hände. Sedan läser paren korten för varandra, och du går runt.
       fas: Korten
     - text: Varje elev bygger talen på sina två kort och säger vad hen gör.
       fas: Två kort

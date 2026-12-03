@@ -22,7 +22,7 @@ material:
   - parlistan
   - lektionskortet
   - namnpinnar
-uppdaterad: 2026-12-02
+uppdaterad: 2026-12-03
 publicerad: 2026-12-02
 relaterade: ["kooperativt-larande", "reciprok-undervisning", "explicit-undervisning", "hoglasning-i-par"]
 utkast: false
@@ -483,11 +483,11 @@ varianter:
 uppfoljning:
   text: Uppgifterna i Själv, parlistan och dina kryss visar om metoden fungerar.
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte bestämmer ni samma hjälpkort, samma ord för rollerna och samma signal, planerar första lektionen och bokar besöken." }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Uppgifterna från Själv och bokstäverna i parlistan visar vad var och en kan och vilket par du går till först nästa gång." }
     - { id: klassen, nar: Klassens arbete varje vecka, tid: varje vecka, vad: "Räkna hur många som klarar Själv, och hur många par som har V och G i parlistan." }
     - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Räkna hur ofta varje del av kärnan fanns i veckans lektioner. Kryss 2, att du lyssnar på hjälpen, faller lättast bort, och det märker du själv sist." }
     - { id: observationerna, nar: Vecka 3 och 5, tid: vecka 3 och 5, vad: "Specialläraren lyssnar på hjälpen i vecka 3 och läser uppgifterna i Själv hos dem som ofta har fel. En kollega eller rektor kommer i vecka 5." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte bestämmer ni samma hjälpkort, samma ord för rollerna och samma signal, planerar första lektionen och bokar besöken." }
     - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "Ni ses igen med parlistorna, reflekterar och bestämmer hur ni fortsätter." }
     - { id: stodet, nar: Efter perioden, tid: efter, vad: "Du lägger strukturkorten i ämnenas lektioner, och en kollega lyssnar på hjälpen varje månad. Elever som ofta har fel i Själv får stödundervisning, och du tar deras uppgifter till specialläraren." }
     - { id: sexveckor, nar: Sex skolveckor efter de första veckorna, tid: efter 6 veckor, vad: "Räkna samma saker som varje vecka och jämför med vecka 5. Hur många klarar Själv, väntar den som hjälper, och kan de lottade förklara?" }

@@ -30,7 +30,7 @@ material:
   - Mina drag och Kortet till skribenten
   - fotona eller kartan
   - diplom
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 relaterade:
   - skrivkurs-berattelseram
   - texttyper-i-grupp
@@ -219,9 +219,9 @@ passrutin:
       fas: Läs
     - text: "Paren stryker under svaret på den smala frågan, och gruppen namnger draget som gör något med läsaren."
       fas: Hitta draget
-    - text: "Läraren skriver på tavlan och bestämmer var draget ska in i texten, och eleverna tänker."
+    - text: "Du skriver på tavlan och bestämmer var draget ska in i texten, och eleverna tänker med."
       fas: Läraren skriver
-    - text: "Eleverna säger sin text för en kamrat och skriver, och läraren stödjer."
+    - text: "Eleverna säger sin text för en kamrat och skriver, och du ger stöd."
       fas: Eleverna skriver
     - text: "Läs tillbaka och jämför, dag 1 med läsarens streck, dag 2 med mentortexten."
       fas: Jämför
@@ -343,27 +343,27 @@ plan:
     # K-585: planen sa aldrig vad veckan handlar om eller vilket skrivdrag gruppen lånar). Fältet börjar med projektets märke,
     # "I Skattjakten vecka 1 …", så att raden bara står i sitt projekt.
     - nar: veckans första pass i vecka 1
-      text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är inbjudan på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta."
+      text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är inbjudan på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta."
     - nar: veckans första pass i vecka 1
-      text: "I Guideboken vecka 1 beskriver eleven sitt ställe med detaljer och lånar draget ”Det som bara finns här” ur mentortexten Torget. Skrivhandlingen är att beskriva. Uppgiften är texten om stället, på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren ser just det här stället."
+      text: "I Guideboken vecka 1 beskriver eleven sitt ställe med detaljer och lånar draget ”Det som bara finns här” ur mentortexten Torget. Skrivhandlingen är att beskriva. Uppgiften är texten om stället, på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren ser just det här stället."
     - nar: veckans första pass i vecka 2
-      text: "I Skattjakten vecka 2 beskriver eleven sin plats med det som bara finns där och lånar draget ”Säg allt utom namnet” ur mentortexten Gåtan. Skrivhandlingen är att beskriva. Uppgiften är ledtråden på tre eller fyra meningar, en per rad. Eleverna blir bättre på att beskriva sin plats utan att säga namnet."
+      text: "I Skattjakten vecka 2 beskriver eleven sin plats med det som bara finns där och lånar draget ”Säg allt utom namnet” ur mentortexten Gåtan. Skrivhandlingen är att beskriva. Uppgiften är ledtråden på tre eller fyra meningar, en per rad. Eleverna blir bättre på att beskriva sin plats utan att säga namnet."
     - nar: veckans första pass i vecka 2
-      text: "I Guideboken vecka 2 visar eleven vägen från skolans entré och lånar draget ”Något att se vid varje sväng” ur mentortexten Lekplatsen. Skrivhandlingen är att instruera. Uppgiften är vägbeskrivningen i fyra till sex steg. Eleverna blir bättre på att ge läsaren något att se vid varje sväng."
+      text: "I Guideboken vecka 2 visar eleven vägen från skolans entré och lånar draget ”Något att se vid varje sväng” ur mentortexten Lekplatsen. Skrivhandlingen är att instruera. Uppgiften är vägbeskrivningen i fyra till sex steg. Eleverna blir bättre på att ge läsaren något att se vid varje sväng."
     - nar: veckans första pass i vecka 3
-      text: "I Skattjakten vecka 3 lånar eleven draget ”Ett steg per rad” ur mentortexten Följa John och skriver uppdraget som laget gör på platsen. Stegen står i den ordning laget gör dem, med ett verb först. Skrivhandlingen är att instruera. Uppgiften är uppdraget i tre till fem steg. Eleverna blir bättre på att se var läsaren stannar och ändra där."
+      text: "I Skattjakten vecka 3 lånar eleven draget ”Ett steg per rad” ur mentortexten Följa John och skriver uppdraget som laget gör på platsen. Stegen står i den ordning laget gör dem, med ett verb först. Skrivhandlingen är att instruera. Uppgiften är uppdraget i tre till fem steg. Eleverna blir bättre på att se var läsaren stannar och ändra där."
     - nar: veckans första pass i vecka 3
-      text: "I Guideboken vecka 3 skriver eleven en sak om stället och lånar draget ”Förklara ett svårt ord” ur mentortexten Runstenen. Eleven förklarar ordet med en enklare mening. Skrivhandlingen är att förklara. Uppgiften är faktarutan på tre till fem meningar. Eleverna blir bättre på att se vilket ord som är svårt för läsaren."
+      text: "I Guideboken vecka 3 skriver eleven en sak om stället och lånar draget ”Förklara ett svårt ord” ur mentortexten Runstenen. Eleven förklarar ordet med en enklare mening. Skrivhandlingen är att förklara. Uppgiften är faktarutan på tre till fem meningar. Eleverna blir bättre på att se vilket ord som är svårt för läsaren."
     - nar: veckans första pass i vecka 4
-      text: "I Skattjakten vecka 4 skriver eleven en berättelse till sitt lag och lånar draget ”Börja mitt i” ur mentortexten Dörren. Laget är med i berättelsen, med sitt namn och skatten det gissade. Är läsarna blivande sjuor, skriver eleven i stället en sann berättelse om sin första dag här. Skrivhandlingen är att berätta. Uppgiften är berättelsen på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren vill läsa vidare."
+      text: "I Skattjakten vecka 4 skriver eleven en berättelse till sitt lag och lånar draget ”Börja mitt i” ur mentortexten Dörren. Laget är med i berättelsen, med sitt namn och skatten det gissade. Är läsarna blivande sjuor, skriver eleven i stället en sann berättelse om sin första dag här. Skrivhandlingen är att berätta. Uppgiften är berättelsen på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren vill läsa vidare."
     - nar: veckans första pass i vecka 4
-      text: "I Guideboken vecka 4 övertygar eleven den nya och lånar draget ”Börja med det läsaren ska göra” ur mentortexten Loppisen. Skrivhandlingen är att övertyga. Uppgiften är tipset på tre till fem meningar. Eleverna blir bättre på att se var läsaren stannar och ändra där."
+      text: "I Guideboken vecka 4 övertygar eleven den nya och lånar draget ”Börja med det läsaren ska göra” ur mentortexten Loppisen. Skrivhandlingen är att övertyga. Uppgiften är tipset på tre till fem meningar. Eleverna blir bättre på att se var läsaren stannar och ändra där."
     - nar: veckans första pass i vecka 5
-      text: "I Skattjakten vecka 5 möter texterna sina läsare, och eleven ser vad hen gör nu som hen inte gjorde i vecka 1. Eleverna blir bättre på att se var läsaren stannar och säga varför."
+      text: "I Skattjakten vecka 5 möter texterna sina läsare, och eleven ser vad hen gör nu som hen inte gjorde i vecka 1. Eleverna blir bättre på att se var läsaren stannar och säga varför."
     - nar: veckans första pass i vecka 5
-      text: "I Guideboken vecka 5 lånar gruppen draget ”Presentera er” ur mentortexten Kokboken och skriver guidens välkomsttext tillsammans. Texten säger vilka som har skrivit guiden och varför. Skrivhandlingen är att bjuda in. Uppgiften är först ett förslag på en eller två meningar och sedan gruppens text. Eleverna blir bättre på att bearbeta en text tills den är klar för läsaren."
+      text: "I Guideboken vecka 5 lånar gruppen draget ”Presentera er” ur mentortexten Kokboken och skriver guidens välkomsttext tillsammans. Texten säger vilka som har skrivit guiden och varför. Skrivhandlingen är att bjuda in. Uppgiften är först ett förslag på en eller två meningar och sedan gruppens text. Eleverna blir bättre på att bearbeta en text tills den är klar för läsaren."
     - nar: veckans första pass i vecka 6
-      text: "I Guideboken vecka 6 möter guiden de nya, och eleven ser vad hen gör nu som hen inte gjorde i vecka 1. Eleverna blir bättre på att se var läsaren stannar och säga varför."
+      text: "I Guideboken vecka 6 möter guiden de nya, och eleven ser vad hen gör nu som hen inte gjorde i vecka 1. Eleverna blir bättre på att se var läsaren stannar och säga varför."
     # Trion i Kommunicera när gruppen inte går jämnt upp, ur strukturernas Till läraren (K-585: en udda grupp).
     - nar: veckans första pass i vecka 2
       del: Före passet
@@ -411,7 +411,7 @@ plan:
         veckor: 5
         fore:
           # Med fler än åtta elever bokar läraren 70 minuter, ur Skattjaktsdagen, fältet Tiden (riggens K-596, K-605).
-          - "Bestäm i god tid jaktens dag, tid och lag med klassläraren i åk 2, och planera kursen så att jakten blir dag 2 i vecka 5. Med tio elever tar jakten omkring 50–70 minuter, med fyra eller fem minuter per plats. Är ni fler än åtta, kan jakten bli längre än passet. Boka då 70 minuter med klassläraren i åk 2 och med elevernas lärare, så att alla lag hinner till skattkistan."
+          - "Bestäm i god tid jaktens dag, tid och lag med klassläraren i åk 2, och planera kursen så att jakten blir dag 2 i vecka 5. Med tio elever tar jakten omkring 50–70 minuter, med fyra eller fem minuter per plats. Är ni fler än åtta, kan jakten bli längre än passet. Boka då 70 minuter med klassläraren i åk 2 och med elevernas lärare, så att alla lag hinner till skattkistan."
           - "På en skola utan åk 2 går jakten på besöksdagen, som tabellen Läsarna och tillfället säger."
           - "Boka provläsarna och en vuxen eller en äldre elev per lag, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger."
           # Platserna med när fotona används, ur Projekt 1, fältet Platserna (K-596).

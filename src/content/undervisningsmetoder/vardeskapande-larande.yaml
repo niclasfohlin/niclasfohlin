@@ -568,11 +568,11 @@ rutiner:
 uppfoljning:
   text: Så ser du att metoden fungerar, i klassen och hos dig.
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte prövar ni varandras uppdrag två och två: märker mottagaren om ämnet inte håller?" }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Räkna lapparna efter lektionen. Spara dem per elev, så att du ser vems svar två veckor i rad inte håller." }
     - { id: klassen, nar: Klassens arbete varje vecka, tid: varje vecka, vad: "Räkna hur många svar på Lappen som håller för mottagaren och hur många grupper som skriver vad de ändrar efter Provet." }
     - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Räkna i kryssen hur ofta varje del av kärnan fanns i veckans lektioner. Du följer dig själv, eftersom ämnet och reflektionen glider först." }
     - { id: observationerna, nar: Vecka 2 och 4, tid: vecka 2 och 4, vad: "I vecka 2 observerar specialläraren lektion 1 i uppdraget och läser svaren som inte höll. I vecka 4 observerar en kollega eller rektor en lektion utan mottagaren." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte prövar ni varandras uppdrag två och två: märker mottagaren om ämnet inte håller?" }
     - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "Efter klassernas möten ses arbetslaget med lapparna, Reflektionskorten och kryssen." }
     - { id: vardagen, nar: I vardagen, tid: efter, vad: "Ställ frågan För vem? när klassen börjar något nytt, och ställ Lappens värdeskapande fråga. Börja nästa uppdrag inom sex veckor och sedan ett per termin. Däremellan går flödet snabbt här och nu." }
     - { id: stodet, nar: Varje månad, tid: efter, vad: "En kollega ser en lektion i månaden tills metoden sitter. Arbetslaget ses varje månad och prövar nästa uppdrag mot ämnet. Den vars svar två veckor i rad inte håller får stödundervisning." }

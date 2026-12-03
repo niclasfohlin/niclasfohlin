@@ -21,7 +21,7 @@ material:
   - fraserna att låna
   - minitavlor och pennor
   - lappar till stödorden
-uppdaterad: 2026-11-04
+uppdaterad: 2026-12-03
 publicerad: 2026-10-30
 relaterade: ["gruppstarkande-aktiviteter", "hoglasning-i-par", "texttyper-i-grupp", "formativ-bedomning", "testbaserat-larande"]
 utkast: false
@@ -377,11 +377,11 @@ progression:
 uppfoljning:
   text: Du ser om metoden fungerar i elevernas egna uppgifter, i klassens samarbete och i dina kryss.
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte bestämmer ni signalen, planerar första hela lektionen och bokar besöken." }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Den egna uppgiften och dina anteckningar visar vad paren kunde förklara och vad du tar upp nästa lektion." }
     - { id: klassen, nar: Klassens arbete varje vecka, tid: varje vecka, vad: "Räkna hur många som klarar veckans sista egna uppgift och hur många par som använder färdigheterna på T-korten utan påminnelse." }
     - { id: lararen, nar: Dina kryss i planeringsmallen, tid: varje vecka, vad: "Räkna hur ofta varje princip fanns i veckans lektioner. Det som oftast faller bort är färdigheten, eget ansvar och reflektionen, och det du gör själv märker du sist." }
     - { id: observationerna, nar: "Vecka 2 eller 3, och vecka 4", tid: vecka 2 och 4, vad: "Specialläraren ser den första hela lektionen och de egna uppgifterna i vecka 2 eller 3, och en kollega eller rektor i vecka 4." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte bestämmer ni signalen, planerar första hela lektionen och bokar besöken." }
     - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "I slutet av de första veckorna ses ni igen, reflekterar och bestämmer hur ni fortsätter." }
     - { id: stodet, nar: Efter de första veckorna, tid: efter, vad: "En kollega besöker en lektion i månaden, fyra gånger. Du läser dina anteckningar om elevernas egna uppgifter med specialläraren, och de som inte lär sig innehållet får stödundervisning." }
     - { id: sexveckor, nar: Sex skolveckor efter de första veckorna, tid: efter 6 veckor, vad: "Räkna samma saker som varje vecka, så att du ser om metoden sitter kvar." }

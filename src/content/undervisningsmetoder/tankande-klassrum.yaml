@@ -24,7 +24,7 @@ material:
   - Fyrfältaren till varje grupp
   - Mina anteckningar
   - post-it-lappar
-uppdaterad: 2026-11-16
+uppdaterad: 2026-12-03
 publicerad: 2026-11-14
 relaterade: ["problemlosning-i-grupp", "kooperativt-larande", "explicit-undervisning"]
 utkast: false
@@ -520,11 +520,11 @@ rutiner:
 uppfoljning:
   text: Så ser du att metoden fungerar, i klassen och hos dig.
   rader:
+    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte löser ni en fyrfältare stående vid tavlor i lottade grupper och gör den första egna ur kapitlet." }
     - { id: lektionen, nar: Varje lektion, tid: varje lektion, vad: "Lapparna på dörren visar hur många som har fel, och vilket fel. Det avgör var nästa lektion börjar." }
     - { id: klassen, nar: Klassens arbete varje vecka, tid: varje vecka, vad: "Räkna hur många som löser lappens uppgift och skriver en anteckning med ett eget exempel, ur Så syns lärandet i klassen." }
     - { id: lararen, nar: Dina kryss varje vecka, tid: varje vecka, vad: "Hur ofta varje del av kärnan fanns i veckans lektioner, ur kryssen. Du följer dig själv, eftersom konsolideringen och dina svar glider först." }
     - { id: observationerna, nar: Vecka 2 och 4, tid: vecka 2 och 4, vad: "I vecka 2 observerar en kollega, gärna specialläraren, och läser lapparna med fel. I vecka 4 observerar en kollega eller rektor." }
-    - { id: arbetslaget-fore, nar: Före första lektionen, tid: före, vad: "På arbetslagets första möte löser ni en fyrfältare stående vid tavlor i lottade grupper och gör den första egna ur kapitlet." }
     - { id: arbetslaget-efter, nar: Vecka 5, tid: vecka 5, vad: "Arbetslaget ses i slutet av de första veckorna, med egna fyrfältare och lapparna." }
     - { id: vardagen, nar: I vardagen, tid: efter, vad: "Du växlar mellan metoden och dina vanliga lektioner. Ha minst en lektion i veckan med stegrande svårighetsgrad och konsolidering vid tavlorna, så att rutinerna sitter kvar." }
     - { id: stodet, nar: Efter de första veckorna, tid: efter, vad: "Arbetslaget ses varje månad läsåret ut och skivar nästa kapitels problem, och före mötet ser en kollega tio minuter av din konsolidering. Den som länge har fel på lapparna får stöd av specialläraren." }

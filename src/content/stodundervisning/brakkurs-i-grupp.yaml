@@ -122,13 +122,13 @@ tabeller:
       - - "Veckans mening\n55–60 min"
         - Gruppen säger veckans mening igen, med problemet som exempel.
 passrutin:
-  text: "Pass 1 och pass 2 följer samma rutin i fem delar. Läraren visar först, sedan gör alla samma sak tillsammans, sedan arbetar eleverna i par och var för sig, och till sist gör alla det gemensamt igen. Det som skiljer är materialet. I pass 1 arbetar eleverna med remsor och stavar, och med knappar i vecka 5. I pass 2 arbetar de med bild, tallinje och räkning. Pass 3 har egna delar (se Pass 3, när det går: spel och problem)."
+  text: "Pass 1 och pass 2 följer samma rutin i fem delar. Du visar först, sedan gör alla samma sak tillsammans, sedan arbetar eleverna i par och var för sig, och till sist gör alla det gemensamt igen. Det som skiljer är materialet. I pass 1 arbetar eleverna med remsor och stavar, och med knappar i vecka 5. I pass 2 arbetar de med bild, tallinje och räkning. Pass 3 har egna delar (se Pass 3, när det går: spel och problem)."
   steg:
-    - text: Läraren visar ett bråk som hör till veckans fokus och säger allt hen gör. Eleverna tittar och lyssnar.
+    - text: Du visar ett bråk som hör till veckans fokus och säger allt du gör. Eleverna tittar och lyssnar.
       fas: Första bråket
     - text: Alla gör samma bråk tillsammans, ett handgrepp i taget, och räknar delarna i kör.
       fas: Samma bråk
-    - text: Läraren läser ett kort och paren gör det. Sedan läser eleverna korten för varandra i paret, och läraren lyssnar.
+    - text: Du läser ett kort och paren gör det. Sedan läser eleverna korten för varandra i paret, och du lyssnar.
       fas: Korten
     - text: Varje elev får ett kort, visar bråket med material och på bladet Bråket på fyra sätt och berättar vad hen gör.
       fas: Fyra sätt
