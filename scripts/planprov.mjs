@@ -1668,6 +1668,23 @@ if (tsMp) {
     ska('1.0, K-580: passen som faller bort med färre dagar ur roten, och sidan läser roten',
       JSON.stringify(fall) === JSON.stringify({ ts2: [3], ts1: [2, 3], ts3: [], up2: [2], ll3: [], ll2: [2, 3], ks2: [], au2: [3] })
         && /const borta = veckansPassRaknas \? bortfallnaPlatser\(mp, data\.passen \?\? \[\], antal\)\.map\(veckansPassMedNamn\) : \[\];/.test(sidan) && !/harVeckansSista \? 0 : 1/.test(sidan), fall);
+  // Planera 1.0 (K-851, K-646 d1 och K-599 d4): metodens förval av pass i veckan och stödet under Dagar (plan.taktval).
+  // Gruppstärkande säger "gärna två de första sex veckorna", och förvalet var metodens minsta antal, en dag i veckan.
+  {
+    const gs = metod('gruppstarkande-aktiviteter');
+    const taktval = { text: 'Gör en eller två aktiviteter i veckan så länge gruppen behöver det, och gärna två de första sex veckorna.', mer: 'Gruppen över tid', forval: 2 };
+    const med = { ...gs, plan: { ...gs.plan, taktval } }, ut = (x) => ({ ...med, plan: { ...med.plan, taktval: { ...taktval, ...x } } });
+    const forvalet = (d) => s.forval(s.metodplan(d).plan, '2026-12-03').dagar;
+    // Sidans data bär stödet med länken som ett objekt, och sidans plan läser förvalet ur samma rot (planensMetodplan).
+    const sidans = s.planensMetodplan({ grupp: { text: gs.grupp }, tid: gs.tid, period: gs.period, progression: gs.progression, uppfoljning: gs.uppfoljning, passen: gs.plan.passen, taktval: { text: taktval.text, mer: { namn: taktval.mer, adress: '#x' }, forval: 2 } });
+    const sidan = readFileSync(join(rot, 'src/components/Planera.astro'), 'utf8'), data = readFileSync(join(rot, 'src/lib/insatsplan.ts'), 'utf8');
+    ska('1.0, K-646 d1: förvalet av pass i veckan ur plan.taktval, inom faktarutans spann, och stödet under Dagar',
+      forvalet(gs).length === 1 && JSON.stringify(forvalet(med)) === '[2,4]' && sidans.forvaldTakt === 2 && s.forval(sidans, '2026-12-03').dagar.length === 2
+        && !s.taktvaletsFel(med).length && !s.planFel(med).length && s.taktvaletsFel(ut({ forval: 3 })).length === 1
+        && s.taktvaletsFel({ ...med, tid: '30 minuter per pass, tre pass i veckan' }).length === 1 && s.planFel(ut({ text: 'Gör alltid tre aktiviteter i veckan.' })).length > 0
+        && s.planFel(ut({ mer: 'Finns inte' })).some((x) => x.startsWith('plan.taktval.mer'))
+        && /<StodForValet id="pl-taktstod" stod=\{data\.taktval\}/.test(sidan) && /const taktstod = stodet\(d\.plan\?\.taktval, d, m\.id\);/.test(data),
+      { utan: forvalet(gs), med: forvalet(med), fel: s.taktvaletsFel(med), planFel: s.planFel(med) });
   }
   // Det eleverna fyller i under ett pass, som gruppreflektionen, görs i veckans längsta pass efter lärarens tider, och i
   // veckans sista när passen är lika långa (K-562; verifieringen av K-559 2026-10-26).
@@ -2793,7 +2810,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   ska('metodens plan på sidan läser samma fält i plan som motorn', falt.length >= 3 && sidansMp.length > 200 && !saknas.length && rotSparr(sidKoden) && !rotSparr(`${sidKoden}\nconst mp2 = metodplan({ tid: d.tid }).plan;`), { falt, saknas });
   // Roten ger samma plan som motorn ur metodens fil, för varje metod som har planens fält, ur planens data som sidan bär den.
   {
-    const ur = (d) => ({ grupp: { text: d.grupp }, tid: d.tid, period: d.period, progression: d.progression, uppfoljning: d.uppfoljning, passen: d.plan?.passen, ...(d.plan?.extraPass ? { extraPass: {} } : {}), ...(d.plan?.veckoval ? { veckoval: { text: d.plan.veckoval.text, mer: { namn: d.plan.veckoval.mer }, forval: d.plan.veckoval.forval } } : {}), foreVeckor: d.plan?.foreVeckor, sistaRaden: d.plan?.sistaRaden, ...(d.plan?.versionsval?.versioner?.length ? { versionsval: d.plan.versionsval } : {}), skattningar: [] });
+    const ur = (d) => ({ grupp: { text: d.grupp }, tid: d.tid, period: d.period, progression: d.progression, uppfoljning: d.uppfoljning, passen: d.plan?.passen, ...(d.plan?.extraPass ? { extraPass: {} } : {}), ...(d.plan?.veckoval ? { veckoval: { text: d.plan.veckoval.text, mer: { namn: d.plan.veckoval.mer }, forval: d.plan.veckoval.forval } } : {}), ...(d.plan?.taktval ? { taktval: { text: d.plan.taktval.text, mer: { namn: d.plan.taktval.mer }, forval: d.plan.taktval.forval } } : {}), foreVeckor: d.plan?.foreVeckor, sistaRaden: d.plan?.sistaRaden, ...(d.plan?.versionsval?.versioner?.length ? { versionsval: d.plan.versionsval } : {}), skattningar: [] });
     const medPlan = readdirSync(join(rot, 'src/content/stodundervisning')).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).map((f) => ({ id: f.replace(/\.yaml$/, ''), d: metod(f.replace(/\.yaml$/, '')) })).filter((m) => m.d.uppfoljning?.rader?.length && m.d.uppfoljning.rader.every((r) => r.tid !== undefined) && s.metodplan(m.d).plan);
     const olika = medPlan.filter((m) => JSON.stringify({ ...s.metodplan(m.d).plan, skattningar: [] }) !== JSON.stringify(s.planensMetodplan(ur(m.d)))).map((m) => m.id);
     ska('1.0, rot nr 13: sidans plan ur planens data är motorns plan ur metodens fil, i varje metod med planen', medPlan.length >= 20 && !olika.length, [medPlan.length, olika]);

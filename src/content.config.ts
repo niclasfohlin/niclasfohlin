@@ -548,6 +548,9 @@ const metodensFalt = z.strictObject({
       // Stödet för passets längd när faktarutans tid är ett spann, som 10–40 minuter (K-564): samma form som nivaval, ett
       // citat ur metoden om vad längderna skiljer sig i och vad som avgör valet, och rubriken med resten.
       langdval: z.strictObject({ text, mer: text }).optional(),
+      // Stödet för antalet pass i veckan när metoden säger hur många den helst vill ha inom faktarutans spann, som
+      // Gruppstärkandes "gärna två de första sex veckorna", med planens förval av pass i veckan (K-851, K-646 d1).
+      taktval: z.strictObject({ text, mer: text, forval: z.number().int().min(1).max(5).optional() }).optional(),
       // Stödet för antalet veckor när längden beror på något metoden säger, som boken i Chambers boksamtal, med planens
       // förval i veckor inom metodens period (Rimligheten 2026-10-26: fem veckor räckte inte till någon bok).
       // langder: antalen veckor att välja, när metoden har bestämda, som Kortskrivnings omgångar om sex veckor (riggens

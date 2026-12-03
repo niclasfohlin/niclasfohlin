@@ -150,6 +150,8 @@ export interface PlanData {
   nivaval?: PlanStod;
   /** Stödet för passets längd (plan.langdval, K-564), när faktarutans tid är ett spann: under Passets längd. */
   langdval?: PlanStod;
+  /** Stödet för antalet pass i veckan (plan.taktval, K-646 d1), under Dagar, med förvalet. */
+  taktval?: PlanStod & { forval?: number };
   /** Stödet för antalet veckor (plan.veckoval), när längden beror på något metoden säger, som boken, med förvalet. */
   veckoval?: PlanStod & { forval?: number; langder?: number[] };
   /** Skolveckorna före första passet när det metoden gör före start tar mer än en vecka (plan.foreVeckor). */
@@ -522,6 +524,8 @@ export async function planensData(m: Metod, version?: string): Promise<PlanData>
   const forstaChecklista = !!d.checklista && /första|\b(?:pass|samtal|lektion)\s+1\b|(?:inför|före) (?:en )?(?:kurs|insats|start)(?:en)?\b/iu.test(d.checklista.rubrik);
   const nivaval = stodet(d.plan?.nivaval, d, m.id);
   const langdval = stodet(d.plan?.langdval, d, m.id);
+  const taktstod = stodet(d.plan?.taktval, d, m.id);
+  const taktval = taktstod && d.plan?.taktval?.forval ? { ...taktstod, forval: d.plan.taktval.forval } : taktstod;
   const veckostod = stodet(d.plan?.veckoval, d, m.id);
   const veckoval = veckostod ? { ...veckostod, ...(d.plan?.veckoval?.forval ? { forval: d.plan.veckoval.forval } : {}), ...(d.plan?.veckoval?.langder ? { langder: d.plan.veckoval.langder } : {}) } : veckostod;
   const skattningar = planensSkattningar(d, m.id);
@@ -581,6 +585,7 @@ export async function planensData(m: Metod, version?: string): Promise<PlanData>
     ...(nivaTabell ? { nivaTabell } : {}),
     ...(nivaval ? { nivaval } : {}),
     ...(langdval ? { langdval } : {}),
+    ...(taktval ? { taktval } : {}),
     ...(veckoval ? { veckoval } : {}),
     ...(d.plan?.foreVeckor ? { foreVeckor: d.plan.foreVeckor } : {}),
     ...(d.plan?.sistaRaden && { sistaRaden: d.plan.sistaRaden }),
