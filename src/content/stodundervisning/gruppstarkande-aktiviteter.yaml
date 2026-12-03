@@ -26,7 +26,7 @@ material:
   - Lärarens skattning
   - bladet Vår grupp
   - frågekort och meningar att avsluta
-uppdaterad: 2026-11-01
+uppdaterad: 2026-12-03
 publicerad: 2026-10-16
 centrala:
   - id: aktiviteter
@@ -402,6 +402,13 @@ plan:
   # Ingen knapp Upprepa veckan: veckorna är lika, och progressionen i veckor från riggens K-596 slår annars på den
   # (K-605).
   utanUpprepa: true
+  # Metodens egna sätt att justera vid avstämningen när linjen i Lärarens skattning inte stiger, ordagrant ur Gruppen över
+  # tid: kort ur en kategori som ni inte har använt på länge när linjen ligger still, kort utan beröring som gruppen redan
+  # kan när den går nedåt, och elevhälsan sist, som i Relationell vägledning (sajtens K-646 d6).
+  justera:
+    - "Välj kort ur en kategori som ni inte har använt på länge, och fråga i gruppreflektionen vad ni kan bli lite bättre på."
+    - "Välj kort utan beröring, gärna sådana som gruppen redan kan, och ta upp det du har sett i nästa gruppreflektion."
+    - "Har linjen inte stigit och ligger under 7, tar du upp gruppen med elevhälsan."
   # Att veckorna räknas vidare när ni fortsätter, och vad läraren säger i avslutningen och när den görs (K-596).
   utvardering:
     - "Har linjen legat på 7 eller mer de fyra sista veckorna, och ringar de flesta in 4 eller 5 på varje påstående i Vår grupp, avslutar ni insatsen."

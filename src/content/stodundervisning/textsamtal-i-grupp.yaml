@@ -505,7 +505,7 @@ passrutin:
   efterPasset: Efter varje pass skriver du på passets rad i Veckans cykel det eleverna sa och vad som händer nästa gång. I pass 2 och 3 fyller du i lyssningsbladet, och efter pass 3 skriver du vad du visar nästa vecka.
 tidsschema:
   rubrik: 30 minuter, del för del
-  text: Läs förra passets rad i Veckans cykel innan du förbereder passet, och före pass 1 det du skrev där förra veckan. Sedan följer du tidsschemat.
+  text: Läs förra passets rad i Veckans cykel innan du förbereder passet. Före pass 1 läser du också det du skrev där förra veckan. Sedan följer du tidsschemat.
   rader:
     - tid: Före passet
       fas: Förberedelse
@@ -676,7 +676,7 @@ progression:
   rader:
     - vecka: "1"
       fokus: Eleverna lär sig vad det är att läsa mellan raderna och övar Det står, Jag vet och Alltså tror jag med slagen Känsla och Vem. Samtalsdraget är samtalskortets två första rader, att säga ”Jag tror att” och en ledtråd och att fråga ”Vad tror du?” och ”Hur vet du det?”
-      roll: Ni säger samtalsreglerna i Starten i pass 1, och du förklarar frågornas tre grupper vid den första frågan. I pass 2 visar du parsamtalet med en elev vid stoppet. Du tänker högt länge i pass 1
+      roll: I pass 1 säger du och gruppen samtalsreglerna i Starten, du tänker högt länge och du förklarar frågornas tre grupper vid den första frågan. I pass 2 visar du parsamtalet med en elev vid stoppet.
       eleverna: Att säga ”Jag tror att” och visa ledtråden när kamraten frågar ”Hur vet du det?” De säger också om svaret står i texten eller om de listar ut det.
       vidare: lyssningsbladet från pass 2 och 3 visar att de flesta i gruppen säger ”Jag tror att” och en ledtråd
       taggar: [kansla, vem]
@@ -740,18 +740,39 @@ plan:
   fore:
     - "Eleven har sitt eget samtalskort bredvid tankekortet i varje pass. I vecka 1 använder ni de två första raderna, och sedan kommer en rad till i veckan. Blir bordet fullt, skriv ut samtalskortet med tankekortet på baksidan."
     - "Gruppen har fem samtalsregler på ett kort, Samtalsreglerna under Materialet: Vi säger vad vi tror. Vi visar var det står. Vi bygger vidare på varandra. Vi får tänka olika. Vi får ändra oss. Ni säger dem tillsammans i Starten i vecka 1 och tittar tillbaka på dem i Avsluta."
+  # Tidsschemats text står i passen där den gäller, med raderna i Före passet nedan: insatsens första pass har inget förra
+  # pass och ingen förra vecka (sajtens K-540). Planen visar passet del för del, så den sista meningen behövs inte där.
+  utan:
+    - "Läs förra passets rad i Veckans cykel innan du förbereder passet."
+    - "Före pass 1 läser du också det du skrev där förra veckan."
+    - "Sedan följer du tidsschemat."
   passen:
     - nar: veckans första
       kort: "Läraren tänker högt"
       ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 1, kolumner: [Så läser ni, Du, Eleverna] }
     - nar: veckans första
       text: "Varje vecka börjar i pass 1 med att du visar, och det du hörde i pass 3 bestämmer vad du visar. Veckornas fokus är ett förslag på ordning när du inte har hört något annat."
+    # Förra passets rad först i Före passet från pass 2, och det du skrev förra veckan i veckans första pass från vecka 2,
+    # ordagrant ur tidsschemats text (plan.utan ovan, sajtens K-540). Raderna står före raden för vecka 6–8, så att
+    # meningen om förra veckan kommer direkt efter meningen om Veckans cykel.
+    - nar: pass 2 till det sista
+      del: Före passet
+      text: "Läs förra passets rad i Veckans cykel innan du förbereder passet."
+    - nar: veckans första pass i vecka 2–8
+      del: Före passet
+      text: "Före pass 1 läser du också det du skrev där förra veckan."
     # Svårigheten och texterna med slaget Ordet där du väljer veckans text, ordagrant ur Lärarens sidor, delen Så väljer du
     # text (K-596): i vecka 8 är nivåns fyra texter med slaget Ordet slut. Svårigheten står i första passet, där insatsen
     # börjar, så att den inte säger svårighet 1 varje måndag (Rimligheten efter omtaget, K-596).
     - nar: första passet
       del: Före passet
       text: "Börja med svårighet 1, och ta 2 eller 3 när gruppen klarar slutsatsen med mindre stöd."
+    # Möt texten i insatsens första pass utan ”Knyt an till förra passet.”, eftersom det inte finns något förra pass, och
+    # med delens andra meningar ordagrant ur tidsschemat (riggens planprov efter sajtens K-540).
+    - nar: första passet
+      del: Möt texten
+      istallet: true
+      text: "Säg titeln och ställ frågan Före läsningen, som får eleverna att tänka på det de behöver veta. Förklara ett eller två ord som texten kräver, men aldrig ett ord som avslöjar svaret. Säg vilket tankesteg och vilket samtalsdrag ni ska öva."
     - nar: veckans första pass i vecka 6–8
       del: Före passet
       text: "Varje nivå har fyra texter med slaget Ordet till pass 1 och 2 i vecka 6–8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer."
