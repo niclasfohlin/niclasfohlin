@@ -4,6 +4,7 @@
 // ur nivåerna i arskurs (F-3 och 4-6 blir F–6). Schemat stannar på en arskursText som inte går att läsa och på ett spann
 // som inte stämmer med nivåerna, så att kartan och filtret aldrig säger olika (content.config.ts). Inga Node-beroenden.
 import type { MetodData } from './metod';
+import { tidensDelar } from './standard/index.js';
 
 type Arskurs = Pick<MetodData, 'arskurs' | 'arskursText'>;
 /** Årskurserna som tal: F är 0, nian är 9. */
@@ -68,11 +69,12 @@ const siffror = (s: string) => s
 const NASTA: Record<string, number> = { andra: 2, tredje: 3, fjärde: 4, femte: 5 };
 /** Passet och takten som delar: passets längd och hur ofta på en rad, och perioden för sig. */
 export function taktDelar(d: Pick<MetodData, 'tid' | 'period'>): { delar: string[]; period?: string } {
-  const [pass, ...rest] = (d.tid ?? '').split(/ per pass,?\s*/);
+  // Delarna ur standardens rot, som också läser "per samtal" (tidensDelar; riggens brev 2026-12-03).
+  const { langd: pass, ofta: oftaText } = tidensDelar(d.tid);
   const delar: string[] = [];
-  if (rest.length) {
+  if (oftaText !== undefined) {
     delar.push(siffror(pass).replace(/minuter/, 'min').replace(/^cirka /i, 'ca ').replace(/ i skolan och (\d+) hemma/, ' + $1 hemma'));
-    const ofta = siffror(rest.join(' '))
+    const ofta = siffror(oftaText)
       .replace(/^(\d+) (?:pass|gånger) i veckan och (?:ett|1) (andra|tredje|fjärde|femte) när det går\.?$/, (_, n, nasta) => `${n}–${NASTA[nasta]} pass/vecka`)
       .replace(/ (pass|gånger) i veckan\.?$/, ' pass/vecka').replace(/ dagar i veckan\.?$/, ' dagar/vecka').replace(/ samtal i veckan\.?$/, ' samtal/vecka').replace(/^(\d+(?:–\d+)?) pass i följd.*$/, '$1 pass');
     delar.push(ofta);

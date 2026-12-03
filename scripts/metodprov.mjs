@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import JSZip from 'jszip';
 import { wordPdfSync } from 'wordparitet';
+import { tidensDelar } from '../src/lib/standard/index.js';
 
 const rot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -42,7 +43,8 @@ if (metod.utkast) console.log('  obs  utkast: true, metoden byggs inte i produkt
 // 1b. Dagord där metoden räknar i pass: med färre än fyra pass i veckan är nästa pass inte nästa dag
 // (boksamtal och faktatextsamtal sa "nästa dag" till 2026-09-27). En varning, eftersom ordet kan stå i en elevtext.
 const talord = { ett: 1, en: 1, två: 2, tre: 3, fyra: 4, fem: 5, sex: 6 };
-const hurOfta = (metod.tid ?? '').split(/ per pass,?\s*/)[1] ?? '';
+// Delarna ur standardens rot, som också läser "per samtal" (tidensDelar; riggens brev 2026-12-03).
+const hurOfta = tidensDelar(metod.tid).ofta ?? '';
 const minstPass = Number(hurOfta.match(/\d+/)?.[0]) || talord[(hurOfta.match(/^[a-zåäö]+/i)?.[0] ?? '').toLowerCase()];
 if (minstPass && minstPass < 4) {
   const dagord = [];

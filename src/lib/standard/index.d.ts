@@ -81,6 +81,8 @@ export declare const ATERKOMMANDE_MINUTER: number;
 export declare const ATERKOMMANDE_DAGAR: number;
 /** Passets längd i minuter, det kortaste och det längsta, och det minsta antalet dagar i veckan, ur faktarutans tid. */
 export declare function tidensMatt(tid: string): { minst?: number; minuter?: number; perVecka?: number };
+/** Faktarutans tid i två delar, passets längd och hur ofta, också när passet heter samtal, lektion, gång eller träff. */
+export declare function tidensDelar(tid: string | undefined): { langd: string; ofta?: string };
 /** Är tiden intensivträning: pass på högst 30 minuter, tre till fem dagar i veckan? */
 export declare function arIntensiv(tid: string | undefined): boolean;
 /** Måste tiden vara ett lektionsupplägg: pass på minst 40 minuter? */

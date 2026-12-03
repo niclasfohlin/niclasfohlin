@@ -1751,6 +1751,9 @@ if (tsMp) {
       forvalet(utan).length === 1 && JSON.stringify(gs.plan.taktval) === JSON.stringify(taktval) && JSON.stringify(forvalet(gs)) === '[2,4]' && JSON.stringify(forvalet(med)) === '[2,4]' && sidans.forvaldTakt === 2 && s.forval(sidans, '2026-12-03').dagar.length === 2
         && !s.taktvaletsFel(med).length && !s.planFel(med).length && s.taktvaletsFel(ut({ forval: 3 })).length === 1
         && s.taktvaletsFel({ ...med, tid: '30 minuter per pass, tre pass i veckan' }).length === 1 && s.planFel(ut({ text: 'Gör alltid tre aktiviteter i veckan.' })).length > 0
+        // K-614 (Niclas 2026-12-03: "Det kan väl planeras med 1-5 dagar om så vills som med allt annat?"): en metod med ett fast
+        // antal pass kan också ha stödet under Dagar, med det antalet som förval eller utan förval, men inte med ett annat.
+        && !s.taktvaletsFel({ ...med, tid: '30 minuter per pass, två pass i veckan' }).length && !s.taktvaletsFel({ ...ut({ forval: undefined }), tid: '30 minuter per pass, tre pass i veckan' }).length
         && s.planFel(ut({ mer: 'Finns inte' })).some((x) => x.startsWith('plan.taktval.mer'))
         && /<StodForValet id="pl-taktstod" stod=\{data\.taktval\}/.test(sidan) && /const taktstod = stodet\(d\.plan\?\.taktval, d, m\.id\);/.test(data),
       { utan: forvalet(utan), med: forvalet(med), metoden: gs.plan.taktval, fel: s.taktvaletsFel(med), planFel: s.planFel(med) });
@@ -2791,6 +2794,14 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sidKodRes = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
     const resSparr = (k) => /const foreOchEfter = \(e: SammanstallningElev, plats: string\) => resultatensUrval\(plan, e\.resultat, plats\)\.visade/.test(k) && /flerResultatText\(resultatensUrval\(plan, e\.resultat, 'efter'\)\)/.test(k) && !/const fore = alla\.find\(\(x\) => x\.typ === 'fore'\)/.test(k);
     ska('slutrundan, P3: sidans urval av resultaten och raden med de andra resultaten är standardens', resSparr(sidKodRes) && !resSparr(sidKodRes.replace("flerResultatText(resultatensUrval(plan, e.resultat, 'efter'))", "''")));
+  }
+  // Faktarutans tid i två delar ur en rot, också när passet heter samtal (riggens brev 2026-12-03: Kompissamtals "Cirka 20
+  // minuter per samtal" blev hela passlängden på lathunden, eftersom tre ställen delade bara på "per pass").
+  {
+    const delar = ['Cirka 20 minuter per samtal, ett samtal i veckan', '30 minuter per pass, tre till fem pass i veckan', '45 minuter per lektion, två lektioner i veckan', 'Två lektioner i veckan'].map((x) => s.tidensDelar(x));
+    const koden = ['src/lib/metod.ts', 'src/lib/tackning.ts', 'scripts/metodprov.mjs'].map((f) => readFileSync(join(rot, f), 'utf8'));
+    const delSparr = (k) => k.every((x) => /tidensDelar\((d|metod)\.tid\)/.test(x) && !/split\(\/ per pass/.test(x));
+    ska('riggens brev 2026-12-03: faktarutans tid delas i längd och hur ofta ur en rot, också per samtal och per lektion', JSON.stringify(delar) === JSON.stringify([{ langd: 'Cirka 20 minuter', ofta: 'ett samtal i veckan' }, { langd: '30 minuter', ofta: 'tre till fem pass i veckan' }, { langd: '45 minuter', ofta: 'två lektioner i veckan' }, { langd: 'Två lektioner i veckan' }]) && delSparr(koden) && !delSparr([...koden.slice(0, 2), `${koden[2]}\nconst x = tid.split(/ per pass,?\\s*/);`]), delar);
   }
   // En årskurs som version, "Åk 1", står med liten bokstav mitt i meningen (slutrundan inför 1.0, Sonnet).
   {
@@ -4758,8 +4769,8 @@ try {
   sant('pennan gör målet skrivbart', await f.kor(`document.activeElement?.id === 'pl-malfalt' && document.activeElement.value.startsWith('kunna läsa')`));
   // Slutrundan inför 1.0, Fable P3: målet är ett fält på en rad. Enter, också med skift, ger ingen ny rad, och rader som klistras in
   // blir mellanslag, så att det läraren ser i fältet är det som sparas (rentMal), och värdet står som förut efteråt.
-  const enRadP = await f.kor(`(() => { const m = document.getElementById('pl-malfalt'); const e = new InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); m.dispatchEvent(e); const forut = m.value; m.setSelectionRange(forut.length, forut.length); const dt = new DataTransfer(); dt.setData('text/plain', ' Rad ett\\nRad två'); m.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); const efter = m.value; m.value = forut; return { stoppad: e.defaultPrevented, efter }; })()`);
-  sant('slutrundan, P3: målet tar ingen ny rad, och inklistrade rader blir mellanslag', enRadP?.stoppad === true && enRadP.efter.endsWith(' Rad ett Rad två') && !/[\r\n]/.test(enRadP.efter), enRadP);
+  const enRadP = await f.kor(`(() => { const m = document.getElementById('pl-malfalt'); const e = new InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); m.dispatchEvent(e); const forut = m.value; m.setSelectionRange(forut.length, forut.length); const dt = new DataTransfer(); dt.setData('text/plain', 'Rad ett\\nRad två'); m.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); const efter = m.value; m.value = forut; return { stoppad: e.defaultPrevented, efter }; })()`);
+  sant('slutrundan, P3: målet tar ingen ny rad, och inklistrade rader blir mellanslag', enRadP?.stoppad === true && enRadP.efter.endsWith('texten.Rad ett Rad två') && !/[\r\n]/.test(enRadP.efter), enRadP);
   await f.kor(`document.getElementById('pl-malfalt').value = 'läsa mellan raderna i faktatexter'`);
   await f.tryck('[data-mal-klar]');
   sant('det egna målet står i planen och i texten till åtgärdsprogrammet', (await f.text('#pl-summa-text .pl-maltext'))?.includes('Läsa mellan raderna i faktatexter.') && (await f.kor(`document.getElementById('pl-aptext').value`))?.includes('Mål: Läsa mellan raderna i faktatexter.'), await f.text('#pl-summa-text .pl-maltext'));
@@ -6246,7 +6257,9 @@ try {
     sant('under Öppna en nedladdad plan i Lär dig metoden står filernas slag', await slaget(false));
     // Slutrundan inför 1.0, Fable P3: två rader i Ditt mål blev en rad först när målet sparades. Fältet tar nu bara en rad, och
     // inklistrade rader blir mellanslag direkt i fältet; en textruta med flera rader, som veckans kommentar, tar Enter som förut.
-    // Lagringen töms strax efter, så målet som sparas här stör inget prov efter.
+    // Lagringen töms strax efter, så målet som sparas här stör inget prov efter. En tom webbläsare öppnar planen i Före, där målet står.
+    await zv.kor('localStorage.clear(); sessionStorage.clear()');
+    await zv.oppna(`${bas}/metoder/explicit-undervisning/lar-dig`);
     const enRadL = await zv.kor(`(() => { const m = document.getElementById('ld-mal'); if (!m) return null; const ny = () => new InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); const e = ny(); m.dispatchEvent(e); const k = document.createElement('textarea'); document.body.append(k); const e2 = ny(); k.dispatchEvent(e2); k.remove(); m.focus(); m.value = ''; const dt = new DataTransfer(); dt.setData('text/plain', 'Jag vill att båda lär sig.\\nRad två: alla förklarar.'); m.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return { stoppad: e.defaultPrevented, annan: e2.defaultPrevented, varde: m.value }; })()`);
     sant('slutrundan, P3: Ditt mål i Lär dig metoden tar ingen ny rad, och inklistrade rader blir mellanslag', enRadL?.stoppad === true && enRadL.annan === false && enRadL.varde === 'Jag vill att båda lär sig. Rad två: alla förklarar.', enRadL);
     // 2. En tom webbläsare på Metoder: Öppna planer med zip-filen lägger varje plan i sin lista.

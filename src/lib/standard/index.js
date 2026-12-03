@@ -300,6 +300,22 @@ const MINUTER = new RegExp(String.raw`${TIDFORE}(\d+)(?:\s*(?:[–—−-]|till)
 // undervisningsmetodernas pass (riggens standard för undervisningsmetoder, avsnitt 18).
 const GANGER = new RegExp(String.raw`${TIDFORE}${TIDORD}(?:\s+(?:till|eller)\s+${TIDORD})?\s+(?:pass|lektioner|lektion|gånger|gång|ggr|dagar|dag|samtal|träffar|träff)\s*(?:i|per|\/)\s*veckan?${TIDEFTER}`, 'gu');
 
+// Ordet för passet i faktarutans tid: "per pass", och "per samtal", "per lektion", "per gång" och "per träff", som riggens
+// renderare läser det (riggens a6f244c2: Kompissamtals "Cirka 20 minuter per samtal, ett samtal i veckan").
+const PER_PASS = / per (?:pass|samtal|lektion|gång|träff),?\s*/;
+/**
+ * Faktarutans tid i två delar, passets längd och hur ofta: "30 minuter" och "tre pass i veckan" ur "30 minuter per pass, tre
+ * pass i veckan". En rot för lathundens faktarutor, metodkortets remsa och metodprovet, som delade bara på "per pass", så att
+ * hela tiden blev passets längd på lathunden när passet hette samtal (riggens brev 2026-12-03). Utan ordet för passet är hela
+ * tiden längden, och hur ofta saknas.
+ * @param {string | undefined} tid
+ * @returns {{ langd: string, ofta?: string }}
+ */
+export function tidensDelar(tid) {
+  const [langd, ...rest] = String(tid ?? '').split(PER_PASS);
+  return rest.length ? { langd, ofta: rest.join(' ') } : { langd };
+}
+
 /**
  * Passets längd och hur ofta, ur faktarutans tid ("30 minuter per pass, tre till fem pass i veckan"): det kortaste och
  * det längsta passet i minuter, och det minsta antalet dagar i veckan som texten anger. "varje dag" och "dagligen" är

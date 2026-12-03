@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { tidensDelar } from './standard/index.js';
 
 // Metodens data som den ser ut i bygget och i webbläsaren. I metoder.json är datumet en sträng.
 export type MetodData = Omit<CollectionEntry<'stodundervisning'>['data'], 'uppdaterad'> & { uppdaterad?: Date | string };
@@ -118,9 +119,10 @@ const gemen = (s: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 // Lathundens fyra faktarutor. Passlängd och frekvens ur tid ("20 minuter per pass, två till tre pass
 // i veckan"), perioden ur period, gruppen ur grupp, innehållet ur lathunden.
 export function lathundFakta(d: MetodData): { rubrik: string; text: string }[] {
-  const [passlangd, ...rest] = (d.tid ?? '').split(/ per pass,?\s*/);
+  // Delarna ur standardens rot, som också läser "per samtal" (tidensDelar; riggens brev 2026-12-03).
+  const { langd: passlangd, ofta: oftaText } = tidensDelar(d.tid);
   // "Två pass i veckan och ett tredje när det går, i fem veckor": kommat hindrar läsningen "när det går i fem veckor".
-  const ofta = rest.join(' ').trim();
+  const ofta = (oftaText ?? '').trim();
   const frekvens = [ofta, d.period ? gemen(d.period) : ''].filter(Boolean).join(/ när /.test(ofta) ? ', i ' : ' i ');
   return [
     { rubrik: 'Passlängd', text: versal(passlangd.trim()) || '' },

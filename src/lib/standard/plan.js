@@ -786,7 +786,10 @@ export function langdvaletsFel(d) {
 /**
  * Stödet för antalet pass i veckan (K-851, K-646 d1 och K-599 d4): när metoden säger hur många pass den helst vill ha inom
  * faktarutans spann, som Gruppstärkandes "gärna två de första sex veckorna", har plan.taktval metodens text och rubriken med
- * mer, som planen visar under Dagar, och planens förval av pass i veckan (forval) inom faktarutans spann.
+ * mer, som planen visar under Dagar, och planens förval av pass i veckan (forval) inom faktarutans spann. Också en metod med ett
+ * fast antal pass kan ha stödet, eftersom läraren väljer dagarna måndag till fredag i varje plan, och stödet säger då vad som
+ * händer med färre eller fler pass, som Textsamtals tredje pass (Niclas 2026-12-03, K-614: "Det kan väl planeras med 1-5 dagar
+ * om så vills som med allt annat?"). Förvalet är då det antalet.
  * @param {MetodensTexter} d
  * @returns {string[]}
  */
@@ -795,11 +798,9 @@ export function taktvaletsFel(d) {
   if (!v) return [];
   const takt = tidensVeckotakt(d.tid);
   const utanfor = v.forval !== undefined && (!takt || v.forval < takt.min || v.forval > takt.max);
-  const utanSpann = !!takt && takt.min === takt.max;
   return [
     ...stodetsFel('taktval', v, ''),
-    ...(utanSpann ? [`plan.taktval gäller ett val av antalet pass i veckan, men faktarutans tid, "${d.tid}", har ${takt.min} pass i veckan och inget att välja. Ta bort plan.taktval.`] : []),
-    ...(utanfor && !utanSpann ? [`plan.taktval.forval är ${v.forval} pass i veckan, utanför faktarutans tid, "${d.tid ?? ''}".`] : []),
+    ...(utanfor ? [`plan.taktval.forval är ${v.forval} pass i veckan, utanför faktarutans tid, "${d.tid ?? ''}".`] : []),
   ];
 }
 /**
