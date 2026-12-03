@@ -651,11 +651,13 @@ export declare const dagOchManad: (s: string) => string;
 export declare const dagText: (s: string) => string;
 export declare function spannKort(fran: string, till: string): string;
 export declare const uppraknat: (ord: string[]) => string;
-/** Ett pass med sitt nummer, "pass 4" och "Pass 4" (K-851, R22). Flera pass skrivs med passnummerText. */
+/** Ett pass med sitt nummer, "pass 4" och "Pass 4" (K-851, R22). Flera pass skrivs med passensNamn. */
 export declare const passetsNamn: (nr: number | string) => { text: string; Text: string };
 /** Ett pass med sitt nummer av planens pass, "pass 4 av 12" och "Pass 4 av 12", och kort, "4 av 12" (K-851, NR2). Antalet är planens högsta passnummer (hogstaPassnr). */
 export declare const passetAvAlla: (plan: { pass: Pass[] }, nr: number) => { text: string; Text: string; kort: string };
-/** Passens nummer i en text, "Pass 4–6" eller "Pass 4 och 6" när ett pass är struket däremellan. */
+/** Flera pass med sina nummer, "pass 4–6" och "Pass 4–6", med luckan utskriven när ett pass är struket däremellan, "pass 4 och 6" (K-851, NR3). Utan pass är fälten tomma. */
+export declare const passensNamn: (nr: number[]) => { text: string; Text: string };
+/** Passens nummer i en text med stor bokstav, "Pass 4–6" eller "Pass 4 och 6": namnets Text i passensNamn. */
 export declare const passnummerText: (nr: number[]) => string;
 export declare function veckansDagar(plan: { pass: Pass[] }, v: PlanVecka): { fran: string; till: string };
 export declare function dokumentationstext(info: { titel: string; undertitel?: string; atgard?: string; adress: string; mal?: string; steg?: string[]; uppfoljning: { nar: string }[]; nivaNamn?: string; valet?: { varden: [string, string][] } }, plan: Plan, val: Val, o: { minuter: number; passen?: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean }; folj?: boolean; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; elever?: { namn: string }[]; pagar?: boolean; lektioner?: { namn: string; datum: string[] }[]; lektionerSedan?: boolean; extraPass?: { datum: string }; tidigareAvslut?: Avslutet[] | null; resultat?: string[] }): string;

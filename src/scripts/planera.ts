@@ -28,6 +28,8 @@ import { forlangningarna, passetsNamn } from '../lib/standard/index.js';
 import { passetAvAlla } from '../lib/standard/index.js';
 // Flera veckor i planen, "Vecka 4–6" och "vecka 4–6 (v. 48–50)", ur roten (K-851, NR1).
 import { planveckornasNamn } from '../lib/standard/index.js';
+// Flera pass, "pass 8–9" och "Pass 8–9", ur roten (K-851, NR3).
+import { passensNamn } from '../lib/standard/index.js';
 import { sparadeLov, friskaUppKopiorna, laggTillbaka, NYARE_SEDAN, taBortPlanen, flikensPlan, vidAndraFlikar, vidNyttDygn, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, type SparadPlan, oppnadUrFilen, PLANEN_SOM_FIL, BESKEDETS_NYCKEL, lamnatBesked, metodensPlaner, EJ_SPARAT_NYARE, forstaPassetsText } from './insatser-lagring';
 import { tidrad } from './tidrad';
 import { elevPdf, gruppPdf } from './planpdf';
@@ -1422,7 +1424,7 @@ const uppfText = (rad: number, utan?: Set<string>) => {
 const uppfRad = (x: { nyckel: string; rad: number; datum: string; vecka: number | null }, utanText = false, utan?: Set<string>) => `<li><span class="pl-etikett">${esc(uppfNamn(x.rad))} · ${uppfDagen(x)}</span>${utanText ? '' : `${uppfText(x.rad, utan)}${uppfPasset(x.rad)}`}${medResultat(x.rad, x.nyckel)}</li>`;
 const meningsfalt = (id: string, etikett: string, attr: string, varde: string) => `<label class="pl-etikett" for="${id}">${esc(etikett)}</label><input class="pl-falt pl-brett" type="text" id="${id}" maxlength="200" ${attr} value="${esc(varde)}" /><p class="pl-hjalp">${NAMNEN.mening}</p>`;
 // Det ett avslut stryker, ur planens struket: passen efter sista passet i veckan och veckorna efter, som ett spann (K-542):
-// "pass 15 samma vecka och vecka 6–8 (v. 45–47)". Veckorna heter som i planen utan avslutet, så att en upprepning räknas rätt.
+// "pass 14–15 samma vecka och vecka 6–8 (v. 45–47)". Veckorna heter som i planen utan avslutet, så att en upprepning räknas rätt.
 const helaVeckorna = (p: Plan) => ({ ...p, veckor: [...p.veckor, ...(p.struket?.veckor ?? [])] });
 const struketText = (p: Plan) => {
   const sista = p.veckor[p.veckor.length - 1];
@@ -1432,8 +1434,11 @@ const struketText = (p: Plan) => {
   // Veckorna heter som på raden i Hela planen, ur roten för flera veckor: "vecka 6–8 (v. 45–47)" (K-851, NR1). Förut stod två
   // veckor var för sig och fler som "vecka 6 till 8", så att samma veckor hette olika i meningen och på raden.
   const vText = planveckornasNamn(helaVeckorna(p), p.struket?.veckor ?? []).text;
+  // Passen heter som på raden i Hela planen, ur roten för flera pass: "pass 8–9 samma vecka" (K-851, NR3). Förut räknades de
+  // upp ett och ett, "pass 8 och pass 9 samma vecka", där raden säger "Pass 8–9".
+  const passText = passensNamn(passen.map((x) => x.nr)).text;
   // "samma vecka" och inte "i veckan", som kunde läsas som veckan som visas (K-851, K-652 d3).
-  return uppraknat([passen.length ? `${uppraknat(passen.map((x) => passetsNamn(x.nr).text))}${iVeckan ? ' samma vecka' : ''}` : '', vText].filter(Boolean));
+  return uppraknat([passen.length ? `${passText}${iVeckan ? ' samma vecka' : ''}` : '', vText].filter(Boolean));
 };
 // Passen i en vecka som kan bli insatsens sista: de före planens sista pass, efter datum, lika i formuläret och för knappen
 // under utvärderingen (Codex 2026-10-25: knappen ledde till en vecka utan formuläret).
@@ -2064,7 +2069,9 @@ function veckansInnehall(v: PlanVecka, oppna: Set<string>): string[] {
     // Ett pass som är bockat är gjort, så rutan visar nästa pass som inte är bockat och säger vilket som är bockat
     // (nastaObockade i standarden; användbarhetsprovet 2026-10-25: rutan stod kvar på dagens pass efter bocken).
     const { pass: nasta, bockade } = nastaObockade(plan, idag, (p) => gjort(passetsDag(p)));
-    if (bockade.length) bockatNot = bockade.length === 1 && bockade[0].datum === idag ? 'Dagens pass är bockat.' : `${stor(uppraknat(bockade.map((p) => passetsNamn(p.nr).text)))} ${bockade.length === 1 ? 'är bockat' : 'är bockade'}.`;
+    // Flera bockade pass heter som på raden för en vecka som har varit, ur roten för flera pass: "Pass 8–9 är bockade."
+    // (K-851, NR3; förut räknades de upp ett och ett, "Pass 8 och pass 9 är bockade.").
+    if (bockade.length) bockatNot = bockade.length === 1 && bockade[0].datum === idag ? 'Dagens pass är bockat.' : `${passensNamn(bockade.map((p) => p.nr)).Text} ${bockade.length === 1 ? 'är bockat' : 'är bockade'}.`;
     rutansPass = nasta ?? undefined;
     etikett = 'Nästa pass';
     text = !nasta ? (bockade.length ? 'Alla pass som är kvar är bockade.' : 'Insatsen är slut.')

@@ -2083,7 +2083,7 @@ ska(`versionen ${s.PLANERA.version} står i METODER.md under Versionerna`, readF
 // vecka som tas om, och sammanställningen och planen namnger varje vecka lika.
 ska('kalenderveckan', s.kalendervecka(50) === 'v. 50' && s.kalenderveckaUtskriven(50) === 'kalendervecka 50');
 // Spannet har en form (K-851, NR4): ett tredje argument, som förr gav "v. 45 till v. 50", gör ingen skillnad.
-ska('kalenderveckornas spann, också över nyår', s.kalenderveckor(45, 45) === 'v. 45' && s.kalenderveckor(45, 46) === 'v. 45–46' && s.kalenderveckor(52, 1) === 'v. 52 till v. 1' && s.kalenderveckor(45, 50) === 'v. 45–50' && s.kalenderveckor(45, 50, ' till ') === 'v. 45–50' && s.kalenderveckor.length === 2, [s.kalenderveckor(45, 46), s.kalenderveckor(52, 1), s.kalenderveckor(45, 50, ' till '), s.kalenderveckor.length]);
+ska('kalenderveckornas spann, också över nyår', s.kalenderveckor(45, 45) === 'v. 45' && s.kalenderveckor(45, 46) === 'v. 45–46' && s.kalenderveckor(52, 1) === 'v. 52 till v. 1' && s.kalenderveckor(45, 50) === 'v. 45–50' && s.kalenderveckor(45, 50, ' till ') === 'v. 45–50', [s.kalenderveckor(45, 46), s.kalenderveckor(52, 1), s.kalenderveckor(45, 50, ' till ')]);
 ska('veckan i planen, och en vecka som tas om', s.planveckan(6) === '6' && s.planveckan(3, 1) === '3 igen' && s.planveckan(3, 2) === '3 en tredje gång' && s.planveckan(3, 5) === '3 en sjätte gång' && s.planveckan(3, 11) === '3 för 12:e gången' && s.planveckanKort(3, 2).om === '3:e' && s.planveckanKort(3, 1).om === 'igen' && s.planveckanKort(3).om === '');
 ska('veckans namn i en text och i diagrammet', JSON.stringify(s.veckansNamn({ innehall: 6, vecka: 50 })) === JSON.stringify({ plan: '6', kort: '6', kalender: 'v. 50', vecka: 'vecka 6', Vecka: 'Vecka 6', text: 'vecka 6 (v. 50)', Text: 'Vecka 6 (v. 50)' }) && s.veckansNamn({ innehall: 3, gang: 1, vecka: 48 }).text === 'vecka 3 igen (v. 48)', s.veckansNamn({ innehall: 6, vecka: 50 }));
 {
@@ -2110,7 +2110,12 @@ const DRIFT = [
   // (String.raw), ett antal pass i ord (talText) och metodens saker, som heter som metoden skriver dem (metodsaker.ts, radens
   // tredje led). En vecka som skrivs ur .innehall eller .vecka fångas av raderna ovanför, med sina råd.
   [/(?<!veckor(?:na)?I\(`|fel\.push\(`[^`]*)\b[Vv]ecka \$\{(?![^}`]*\.(?:innehall|vecka)\b)/, 'en vecka med sitt nummer skrivs med veckansNamn() eller planveckansNamn(): vecka och Vecka ("Vecka 3 igen"), och text och Text med kalenderveckan', /metodsaker\.ts$/],
-  [/(?<!talText\(\w+\)\} |String\.raw`[^`]*)\b[Pp]ass \$\{/, 'ett pass med sitt nummer skrivs med passetsNamn(), "pass 4" och "Pass 4", och flera pass med passnummerText()'],
+  [/(?<!talText\(\w+\)\} |String\.raw`[^`]*)\b[Pp]ass \$\{/, 'ett pass med sitt nummer skrivs med passetsNamn(), "pass 4" och "Pass 4", och flera pass med passensNamn()'],
+  // K-851, NR3 (resten efter R22): flera pass räknas aldrig upp ett och ett, "pass 8 och pass 9", och passens nummer sätts
+  // aldrig ihop för hand, varken i ett lager eller i standarden utanför roten (passensNamn). Det fångas där en lista görs
+  // till passens namn ett i taget, och där passetsNamn får en uppräkning eller en sammanfogning av nummer. En lista med
+  // en rad per pass, där namnet står i radens text, räknar inte upp passen och står kvar.
+  [/map\(\([^)]*\) => passetsNamn\(|map\(passetsNamn\)|passetsNamn\((?:uppraknat\(|[^()`]*\.join\()/, 'flera pass skrivs med passensNamn(): text och Text, "pass 8–9" och "Pass 8–9", och med luckan utskriven, "pass 4 och 6"'],
   // K-851, NR2 (resten efter R22): ett pass av planens pass, "pass 4 av 12", sätts aldrig ihop för hand, varken i ett lager
   // eller i standarden utanför roten (passetAvAlla). Det fångas vid planens högsta passnummer och efter passets namn.
   // "Lektion 2 av 9" och "3 av 4 pass bockade" är inte ett pass av planens pass och står kvar.
@@ -2170,7 +2175,7 @@ const DRIFT = [
   [/\$\{[^}]*\} pass om \$\{|datumspann\(\w+\.forstaPass/, 'passen med längden och perioden tas med omfattningen()'],
 ];
 // Raderna som är rötterna själva, i standardens plan.js; text.js är roten för texten och talen.
-const ROTRAD = /^(?:export )?const (?:passetsNamn|passetAvAlla|omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
+const ROTRAD = /^(?:export )?const (?:passetsNamn|passensNamn|passetAvAlla|omfattningen|MANADER|MANAD_KORT|VECKODAGAR|veckodagKort|arDatum|minuterAv|klockslag|plusMinuter|minuterISpann|efterDatum|iDatumordning|veckansPass|delensTid|skolveckanHarVarit|stapelnsKant|riktningensOrd) = /;
 // Rötterna som är funktioner på flera rader, i standardens plan.js, från export function till klammern i första kolumnen.
 const ROTFUNKTION = /^export function (?:passetsBeskrivning|planensDagar|stegensTakt)\(/;
 const drift = (fil, text) => {
@@ -2251,6 +2256,30 @@ const drift = (fil, text) => {
   const slapper = ['const a = planveckornasNamn(hela, strukna).Vecka;', 'const b = `${stor(planveckornasNamn(hela, veckor).text)} stryks ur planen.`;', 'const c = `${esc(stor(data.bank.flera))} till ${esc(planveckansNamn(plan, annan).vecka)}`;', 'const d = `${planveckansNamn(plan, v).Text}: ${v.gjorda} av ${v.planerade} bockade`;'];
   ska('spärren mot drift hittar ett spann av veckor som sätts ihop för hand', hittar.every((r) => drift('x.ts', r).length === 1) && slapper.every((r) => drift('x.ts', r).length === 0)
     && drift('src/lib/standard/plan.js', 'const veckornasText = (plan, vs) => `vecka ${uppraknat(foljderna(vs, (a, b) => b.nr === a.nr + 1).map((f) => {').length === 1,
+    [...hittar.filter((r) => drift('x.ts', r).length !== 1), ...slapper.filter((r) => drift('x.ts', r).length)]);
+}
+// K-851, NR3 (resten efter R22): flera pass har en rot, passensNamn. Raden med de strukna veckorna i Hela planen, raden för en
+// vecka som har varit, meningen om det ett avslut stryker och raden om passen som är bockade säger samma pass på samma sätt,
+// och spärren stannar på pass som räknas upp ett och ett, i ett lager och i standarden utanför roten.
+{
+  const n = (...nr) => s.passensNamn(nr);
+  ska('flera pass ur roten, med stor och liten bokstav: pass i följd som ett spann, en lucka utskriven, ett ensamt pass och inga pass',
+    JSON.stringify(n(8, 9)) === JSON.stringify({ text: 'pass 8–9', Text: 'Pass 8–9' }) && n(10, 11, 12, 13, 14, 15, 16, 17, 18).Text === 'Pass 10–18' && n(6, 4).text === 'pass 4 och 6' && n(1, 2, 3, 4, 6).text === 'pass 1–4 och 6' && n(4, 6, 7, 9).Text === 'Pass 4, 6–7 och 9' && n(9, 8, 8).text === 'pass 8–9'
+    && [1, 4, 18].every((x) => n(x).text === s.passetsNamn(x).text && n(x).Text === s.passetsNamn(x).Text) && n().text === '' && n().Text === '',
+    [n(8, 9), n(6, 4), n(4, 6, 7, 9), n(3), n()]);
+  const listor = [[4, 5, 6], [6, 4], [1, 2, 3, 4, 6], [3], []];
+  ska('passens nummer med stor bokstav är namnets Text i roten för flera pass', listor.every((x) => s.passnummerText(x) === s.passensNamn(x).Text) && s.passnummerText([4, 5, 6]) === 'Pass 4–6', listor.map((x) => [s.passnummerText(x), s.passensNamn(x)]));
+  // Insatsen avslutas med måndagens pass i vecka 3: onsdagens och fredagens pass samma vecka stryks, och vecka 4 till 6 med sina
+  // pass. Meningen läser text för passen i veckan, och raden i Hela planen läser Text för de strukna veckornas pass.
+  const val = { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom };
+  const p = s.planera(tsMp, val), kort = s.planera(tsMp, { ...val, slut: s.passetsPlats(s.veckansPass(p, p.veckor[2])[0]) });
+  const iVeckan = s.passensNamn((kort.struket?.pass ?? []).filter((x) => x.vecka <= kort.veckor.at(-1).nr).map((x) => x.nr)), iVeckorna = s.passensNamn((kort.struket?.veckor ?? []).flatMap((v) => v.pass));
+  ska('de strukna passen heter lika i meningen om det ett avslut stryker och på raden i Hela planen', s.hogstaPassnr(kort) === 7 && iVeckan.text === 'pass 8–9' && iVeckorna.Text === 'Pass 10–18' && iVeckorna.Text === s.passnummerText((kort.struket?.veckor ?? []).flatMap((v) => v.pass)), [s.hogstaPassnr(kort), iVeckan, iVeckorna]);
+  const hittar = ["const a = `${uppraknat(passen.map((x) => passetsNamn(x.nr).text))}${iVeckan ? ' samma vecka' : ''}`;", "const b = `${stor(uppraknat(bockade.map((p) => passetsNamn(p.nr).text)))} är bockade.`;", 'const c = nr.map(passetsNamn).map((x) => x.text).join(", ");', "const d = passetsNamn(uppraknat(delar.map((x) => `${x[0]}–${x[1]}`))).text;", "const e = passetsNamn(nr.join(', ')).Text;"];
+  const slapper = ["const a = `${passensNamn(passen.map((x) => x.nr)).text}${iVeckan ? ' samma vecka' : ''}`;", 'const b = `${passensNamn(bockade.map((p) => p.nr)).Text} är bockade.`;', 'const c = passen.map((p) => `<li>${esc(passetsNamn(p.nr).Text)}: ${esc(dagText(p.datum))}</li>`).join("");', "const d = passnummerText(v.pass) || 'Inga pass';", "const e = passetsNamn(r.vecka.replace(/^pass\\s+/i, '')).Text;"];
+  ska('spärren mot drift hittar pass som räknas upp ett och ett', hittar.every((r) => drift('x.ts', r).length === 1) && slapper.every((r) => drift('x.ts', r).length === 0)
+    && drift('src/lib/standard/plan.js', "  return delar.length ? passetsNamn(uppraknat(delar.map((d) => (d.length === 1 ? `${d[0]}` : `${d[0]}–${d[d.length - 1]}`)))).Text : '';").length === 1
+    && drift('src/lib/standard/plan.js', "export const passensNamn = (nr) => { const delar = foljderna(nr); return delar.length ? passetsNamn(uppraknat(delar.map((d) => `${d[0]}–${d[1]}`))) : { text: '', Text: '' }; };").length === 0,
     [...hittar.filter((r) => drift('x.ts', r).length !== 1), ...slapper.filter((r) => drift('x.ts', r).length)]);
 }
 // K-851, NR4: ett spann av kalenderveckor har en form och en rot, kalenderveckor, och spärren stannar på ett spann som sätts

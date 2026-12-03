@@ -3433,7 +3433,7 @@ export const planveckansNamn = (plan, v) => veckansNamn({ innehall: planvecka(pl
  * Flera veckor i planen med sina namn, en rot för varje ställe som säger ett spann av planens veckor (K-851, NR1; rotprovet
  * inför 1.0: spannet skrevs på tre sätt, "Vecka 7–8" i Hela planen, "vecka 7 till 9 (v. 50–52)" i det ett avslut stryker och
  * "vecka 1–2 och 4" i Lär dig metoden). Veckor i följd i planen står som ett spann med streck, "vecka 7–9", som passen i
- * passnummerText och kalenderveckorna i kalenderveckor. Tas en vecka om i spannets början eller slut står till mellan namnen,
+ * passensNamn och kalenderveckorna i kalenderveckor. Tas en vecka om i spannets början eller slut står till mellan namnen,
  * "vecka 2 till 2 igen", och en lucka skrivs ut, "vecka 1–2 och 4". Fälten heter som i veckansNamn: plan utan ordet, kalender
  * med kalenderveckorna för alla veckorna (kalenderveckornaFor, där ett lov syns som en lucka), vecka och Vecka utan
  * kalenderveckorna, och text och Text med kalenderveckorna bredvid varje följd, "vecka 7–9 (v. 50–52)" och "vecka 1–2 (v.
@@ -4595,7 +4595,7 @@ export const passetBehoverText = (behover, langd, nr) => (nr
 /**
  * Ett pass med sitt nummer, "pass 4", och med stor bokstav först i en mening och som etikett, "Pass 4": en rot för sidan,
  * listorna med planerna, kalenderfilen och texterna, så att ingen skriver ordet före numret själv (K-851, R22; rotprovet inför
- * 1.0, nr 22: formen skrevs för hand på ett tjugotal ställen). Flera pass skrivs med passnummerText.
+ * 1.0, nr 22: formen skrevs för hand på ett tjugotal ställen). Flera pass skrivs med passensNamn.
  * @param {number | string} nr passets nummer, eller numren som de står i en text, som "4–6"
  */
 export const passetsNamn = (nr) => ({ text: `pass ${nr}`, Text: `Pass ${nr}` });
@@ -4610,14 +4610,17 @@ export const passetsNamn = (nr) => ({ text: `pass ${nr}`, Text: `Pass ${nr}` });
  */
 export const passetAvAlla = (plan, nr) => { const namn = passetsNamn(nr), av = ` av ${hogstaPassnr(plan)}`; return { text: `${namn.text}${av}`, Text: `${namn.Text}${av}`, kort: `${nr}${av}` }; };
 /**
- * Passens nummer i en text, "Pass 4–6", och med luckan när ett pass är struket före ett pass som står kvar: "Pass 4 och 6".
- * Passen behåller sina nummer när insatsen avslutas tidigare (Codex 2026-10-25), så numren läses aldrig som ett spann.
- * @param {number[]} nr
+ * Flera pass med sina nummer, "pass 4–6", och med stor bokstav först i en mening och som etikett, "Pass 4–6": pass i följd
+ * står som ett spann, och en lucka skrivs ut, "pass 4 och 6". Passen behåller sina nummer när insatsen avslutas tidigare
+ * (Codex 2026-10-25), så numren läses aldrig som ett spann från det första till det sista. Ett ensamt pass heter som i
+ * passetsNamn, och utan pass är fälten tomma. En rot för raderna i Hela planen, veckans ruta, meningen om det ett avslut
+ * stryker och raden om passen som är bockade, så att ingen räknar upp passen ett och ett (K-851, NR3: meningen om det ett
+ * avslut stryker sa "pass 8 och pass 9 samma vecka" där raden i Hela planen säger "Pass 8–9").
+ * @param {number[]} nr passens nummer, i vilken ordning som helst
  */
-export const passnummerText = (nr) => {
-  const delar = foljderna([...new Set(nr)].sort((a, b) => a - b), (a, b) => b === a + 1);
-  return delar.length ? passetsNamn(uppraknat(delar.map((d) => (d.length === 1 ? `${d[0]}` : `${d[0]}–${d[d.length - 1]}`)))).Text : '';
-};
+export const passensNamn = (nr) => { const delar = foljderna([...new Set(nr)].sort((a, b) => a - b), (a, b) => b === a + 1); return delar.length ? passetsNamn(uppraknat(delar.map((d) => (d.length === 1 ? `${d[0]}` : `${d[0]}–${d[d.length - 1]}`)))) : { text: '', Text: '' }; };
+/** Passens nummer i en text med stor bokstav, "Pass 4–6" och "Pass 4 och 6": namnets Text i passensNamn. @param {number[]} nr */
+export const passnummerText = (nr) => passensNamn(nr).Text;
 /** Veckans första och sista dag i planen: passens, eller måndag till fredag. @param {{ pass: Pass[] }} plan @param {PlanVecka} v */
 export function veckansDagar(plan, v) {
   const datum = veckansPass(plan, v).map((p) => p.datum).sort();
