@@ -298,7 +298,7 @@ export const KNAPPENS_KLASS = Object.freeze({ sida: 'knapp', fil: 'knapp sekunda
  */
 export const KNAPPARNAS_MENINGAR = Object.freeze({
   planera: 'Välj dagarna ni träffas, så räknar planen fram veckorna, passen och uppföljningen.',
-  larDig: 'Ett steg i veckan: klasserna övar en rutin, du övar ett drag och skattar hur det gick.',
+  larDig: 'Ett steg i taget: klasserna övar en rutin, du övar ett drag och skattar hur det gick.',
 });
 export const NY_TILL = '2027-03-01';
 /** Verktygens namn som också är vanliga ord: först i en mening är de ingen hänvisning till verktyget, och de har egna delar

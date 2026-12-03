@@ -232,8 +232,9 @@ export const notisen = (id: string) => (text: string, knappar = '') => {
 interface Webblasarensrad { forled: string; adress: () => string; goat: (vad: string, text: string) => string }
 /** Beskedet om webbläsaren med sina knappar, eller null där inget besked gäller. */
 export function webblasarensRad(o: Webblasarensrad): { slag: 'appens' | 'safari'; text: string; knappar: string } | null {
-  // Planen skyddas med planens knapp här, och i appen öppnas filen med knappen i appens lista (granskaren 2026-11-08, K-748).
-  const b = webblasarensBesked(o.adress(), { laddaNer: PLANKNAPPAR.laddaNer, oppna: LISTANS_KNAPPAR.oppna });
+  // Planen skyddas med planens knapp här (granskaren 2026-11-08, K-748). Hur filen öppnas i appen säger appens sida
+  // (src/scripts/appen.ts), dit beskedets knapp leder (K-867).
+  const b = webblasarensBesked(o.adress(), { laddaNer: PLANKNAPPAR.laddaNer });
   if (!b) return null;
   // Safari i iPhone och iPad: knappen till appens sida, där stegen står utfällda.
   if (b.slag === 'safari') return { slag: b.slag, text: b.text, knappar: `<a class="knapp liten" id="${o.forled}-till-appen" href="${esc(b.till.href)}" ${o.goat('till-appen', 'Så lägger du till appen, från Safari')}>${esc(b.till.text)}</a>` };

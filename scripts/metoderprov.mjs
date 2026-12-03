@@ -189,7 +189,7 @@ for (const samling of ['stodundervisning', 'metoder']) {
       const klass = k[1].match(/class="([^"]*)"/)?.[1] ?? '';
       const fil = /href="[^"]+\.(?:pdf|docx)(?:\?[^"]*)?"/.test(k[1]);
       // Den breda knappens mening och skylten Ny hör inte till namnet (src/components/Huvudknapp.astro).
-      const namn = k[2].replace(/<span class="visually-hidden">[\s\S]*?<\/span>/g, '').replace(/<span class="huvudknapp-text">[\s\S]*?<\/span>/g, '').replace(/<span class="ny"[^>]*>[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().replace(/ Beta$/, '');
+      const namn = k[2].replace(/<span class="visually-hidden">[\s\S]*?<\/span>/g, '').replace(/<span class="huvudknapp-text">[\s\S]*?<\/span>/g, '').replace(/<span class="ny-skylt"[^>]*>(?:[^<]|<span class="visually-hidden">[^<]*<\/span>)*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().replace(/ Beta$/, '');
       if (fil !== /\bsekundar\b/.test(klass)) fel.push(`/${samling}/${e.name}: knappen ${namn} överst ${fil ? 'öppnar en fil men är blå' : 'går till en sida men är vit'} (KNAPPENS_KLASS i standarden)`);
       if (![KNAPPARNAS_NAMN.larDig, KNAPPARNAS_NAMN.planera].includes(namn) && namn.split(' ').length > 2) fel.push(`/${samling}/${e.name}: knappen överst heter ${namn}, ska vara ett kort ord (KNAPPARNAS_NAMN, knapp i src/data/centrala.json)`);
     }
@@ -204,6 +204,10 @@ for (const samling of ['stodundervisning', 'metoder']) {
       if (i > 0 || !/\bhuvudknapp\b/.test(k[1].match(/class="([^"]*)"/)?.[1] ?? '')) fel.push(`/${samling}/${e.name}: ${KNAPPARNAS_NAMN[slag]} står inte först överst som den breda knappen (src/components/Huvudknapp.astro)`);
       else if (mening !== KNAPPARNAS_MENINGAR[slag]) fel.push(`/${samling}/${e.name}: den breda knappen ${KNAPPARNAS_NAMN[slag]} har meningen ”${mening ?? ''}”, ska vara standardens (KNAPPARNAS_MENINGAR)`);
     });
+    // Rutan för lärarens plan (id="pl-din") står på samma villkor som den breda knappen, så en sida med rutan och utan knappen
+    // har tappat den, och skylten är gömd i sidan tills skriptet har läst planerna (granskningen 2026-12-03, P3).
+    if (html.includes('id="pl-din"') && !knapparna.some((k) => /\bhuvudknapp\b/.test(k[1].match(/class="([^"]*)"/)?.[1] ?? ''))) fel.push(`/${samling}/${e.name}: sidan har rutan för lärarens plan men inte den breda knappen (src/components/Huvudknapp.astro)`);
+    for (const m of html.matchAll(/<span class="ny-skylt"([^>]*)>/g)) if (!/\bdata-ny\b/.test(m[1]) || !/\bhidden\b/.test(m[1])) fel.push(`/${samling}/${e.name}: skylten Ny är inte gömd i sidan tills skriptet har läst planerna (data-ny hidden)`);
   }
 }
 

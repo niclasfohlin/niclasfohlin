@@ -137,7 +137,7 @@ export type WebblasarensBesked = { slag: 'appens'; text: string; ut: { href: str
  * Knapparnas namn i planen kommer från sidan (PLANKNAPPAR i standarden), så att filen inte läser in standarden där bara
  * webbläsaren behövs.
  */
-export function webblasarensBesked(adress: string, knappar: { laddaNer: string; oppna: string }, w = webblasaren(), app = iAppen()): WebblasarensBesked | null {
+export function webblasarensBesked(adress: string, knappar: { laddaNer: string }, w = webblasaren(), app = iAppen()): WebblasarensBesked | null {
   if (app) return null;
   if (w.app) return { slag: 'appens', text: vagenUtText(w), ut: vagenUt(adress, w) };
   // Två meningar, så att valen syns på första skärmen i en iPhone (K-867; Niclas 2026-12-03: "Safari antar jag du löst").

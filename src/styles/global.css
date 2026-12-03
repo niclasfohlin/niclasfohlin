@@ -1415,8 +1415,9 @@ button.lank:hover { color: var(--farg-accent); }
 @media (min-width: 48rem) {
   .metod-huvud .metod-centrala > .huvudknapp { flex: 1 1 100%; }
 }
-/* Skylten Ny på den breda knappen: faktatexternas gula, med mörk text, kontrast omkring 9:1. */
-.ny { display: inline-block; vertical-align: 0.12em; margin-left: 0.5rem; padding: 0.12rem 0.45rem; border-radius: 6px; background: var(--fakta-gulkant); color: var(--farg-text); font-family: var(--typsnitt-ui); font-size: 0.8rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em; }
+/* Skylten Ny på den breda knappen: faktatexternas gula, med mörk text, kontrast omkring 9:1. Klassen är egen, eftersom modulen
+   sätter klassen ny på lägesraden och avslutsrutan (granskningen 2026-12-03, P1). */
+.ny-skylt { display: inline-block; vertical-align: 0.12em; margin-left: 0.5rem; padding: 0.12rem 0.45rem; border-radius: 6px; background: var(--fakta-gulkant); color: var(--farg-text); font-family: var(--typsnitt-ui); font-size: 0.8rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em; }
 .m-central-knapp { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .metodkort .central-lank { font-weight: 600; }
 .metod-modell section, .metod-modell .m-ruta[id], .metod-modell .m-ram h3[id] { scroll-margin-top: 1.5rem; }

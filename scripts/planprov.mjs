@@ -4885,6 +4885,25 @@ try {
   sant(`metodens sida utan plan: Planera insatsen först med meningen${nyNu ? ' och skylten Ny' : ' och utan skylten Ny'}`, knappenUtan.forst && knappenUtan.namn === 'Planera insatsen' && knappenUtan.mening === s.KNAPPARNAS_MENINGAR.planera && knappenUtan.ny === nyNu && knappenUtan.href === '/stodundervisning/textsamtal-i-grupp/planera', knappenUtan);
   for (const b of [320, 360]) { await f.bredd(b); await vanta(150); sant(`metodens sida med den breda knappen rullar inte i sidled i ${b} punkter`, !(await rullar(f))); }
   await f.bredd(390); await vanta(150); await f.bild('0-metodens-sida-bred-knapp-telefon'); await f.dator(); await vanta(150); await f.bild('0-metodens-sida-bred-knapp-dator');
+  // I Metoder står Lär dig metoden först på samma sätt, och en plan för en annan metod i samlingen tar bort skylten men inte
+  // knappen, som bara går undan för en plan för metoden själv (metoderprov, A9). Från dagen NY_TILL är skylten borta för alla,
+  // också på en sida som byggdes före dagen (granskningen 2026-12-03, P3).
+  await f.oppna(`${bas}/metoder/explicit-undervisning`);
+  await vanta(200);
+  const larUtan = JSON.parse((await f.kor(HUVUDKNAPPEN.replace('.metod-centrala > a', '.um-toppknappar > a'))) ?? '{}');
+  sant(`Metoder utan plan: Lär dig metoden först med meningen${nyNu ? ' och skylten Ny' : ' och utan skylten Ny'}`, larUtan.forst && larUtan.namn === 'Lär dig metoden' && larUtan.mening === s.KNAPPARNAS_MENINGAR.larDig && larUtan.ny === nyNu && larUtan.href === '/metoder/explicit-undervisning/lar-dig', larUtan);
+  await f.kor(`localStorage.setItem('insatser', ${JSON.stringify(JSON.stringify({ v: 1, planer: [{ id: 'ny0001', metod: 'formativ-bedomning', samling: 'metoder', titel: 'Formativ bedömning', namn: '', val: '', andrad: '2026-11-18T10:00:00', skapad: '2026-11-18', schema: { pass: [], veckor: [] } }] }))})`);
+  await f.oppna(`${bas}/metoder/explicit-undervisning`);
+  await vanta(200);
+  const larMed = JSON.parse((await f.kor(HUVUDKNAPPEN.replace('.metod-centrala > a', '.um-toppknappar > a'))) ?? '{}');
+  sant('Metoder med en plan för en annan metod: Lär dig metoden står kvar först, utan skylten Ny', larMed.forst && larMed.namn === 'Lär dig metoden' && larMed.ny === false && larMed.href === '/metoder/explicit-undervisning/lar-dig', larMed);
+  await f.kor('localStorage.clear()');
+  const efterDagen = await flik(false, Date.parse(`${s.NY_TILL}T10:00:00Z`) + 86400000);
+  await efterDagen.oppna(`${bas}/stodundervisning/textsamtal-i-grupp`);
+  await vanta(200);
+  const knappenSen = JSON.parse((await efterDagen.kor(HUVUDKNAPPEN)) ?? '{}');
+  sant('metodens sida dagen efter NY_TILL: den breda knappen först, utan skylten Ny', knappenSen.forst && knappenSen.namn === 'Planera insatsen' && knappenSen.ny === false, knappenSen);
+  efterDagen.stang();
   // ---- Bara planen ----
   await f.oppna(PLAN);
   for (const b of [320, 360, 390]) { await f.bredd(b); await vanta(150); sant(`förslaget rullar inte i sidled i ${b} punkter`, !(await rullar(f))); }

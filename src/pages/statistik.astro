@@ -21,11 +21,12 @@ const poster = await samlingarnasPoster();
 const namnen = Object.fromEntries(SAMLINGARNA.map((s) => [samlingen(s).led, Object.fromEntries((poster[s] as { id: string; data: { titel: string } }[]).map((p) => [p.id, p.data.titel]))]));
 // Planens ruta (K-504, K-628): besökarna på planens sida per metod, och under namnet planens händelser med orden här. Planera
 // insatsens andra knappar står bland Knapparna i verktygen och pagar under Pågående insatser, och alla Lär dig metodens
-// händelser står i dess ruta (Niclas 2026-10-31), med trycken på länkarna i planen ihop. Händelsernas förled är samlingens i
+// händelser står i dess ruta (Niclas 2026-10-31), med trycken på länkarna i planen ihop och den breda knappen på metodens
+// sida, metoden, på en egen rad (granskningen 2026-12-03, P2: den räknades annars som tryck inne i planen). Händelsernas förled är samlingens i
 // standarden (SAMLINGARNAS_LED). En samling med plan utan sin rad här stannar bygget.
 const PLANENS_RUTA: Record<string, { forklaring: string; ord: Record<string, [string, string]>; alltid?: string; ovriga?: string; utan?: string[] }> = {
   stodundervisning: { forklaring: 'Besökare på planens sida. Under namnet står hur många som sparade en plan.', ord: { spara: ['sparad', 'sparade'], folj: ['valde Följ insatsen', 'valde Följ insatsen'], kalender: ['hämtade kalenderfilen', 'hämtade kalenderfilen'] }, alltid: 'spara', utan: ['pagar'] },
-  metoder: { forklaring: 'Besökare på sidan Lär dig metoden. Under namnet står hur många som sparade en plan, och vad de gjorde i planen.', ord: { spara: ['sparad', 'sparade'], avsluta: ['avslutade planen', 'avslutade planen'], 'sammanstallning-pdf': ['hämtade sammanställningen', 'hämtade sammanställningen'] }, alltid: 'spara', ovriga: 'tryck på länkarna i planen' },
+  metoder: { forklaring: 'Besökare på sidan Lär dig metoden. Under namnet står hur många som sparade en plan, och vad de gjorde i planen.', ord: { metoden: ['kom med knappen på metodens sida', 'kom med knappen på metodens sida'], spara: ['sparad', 'sparade'], avsluta: ['avslutade planen', 'avslutade planen'], 'sammanstallning-pdf': ['hämtade sammanställningen', 'hämtade sammanställningen'] }, alltid: 'spara', ovriga: 'tryck på länkarna i planen' },
 };
 const delarna = SAMLINGARNA.map((s) => {
   const { led, namn, bestamd, plan } = samlingen(s);
