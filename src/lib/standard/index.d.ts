@@ -397,10 +397,14 @@ export declare function larDigetsLaget(p: { forsta: string | null; mandagar: str
 export declare const larDigetsLagetFor: (plan: Plan, idag: string, avslutad?: boolean) => ReturnType<typeof larDigetsLaget>;
 /** Steget som kommer efter en vecka utan steg, som ett lov, i en mening, för raden överst och listan med planerna. */
 export declare const nastaStegetsText: (o: { lov: boolean; nummer: number; antal?: number; namn?: string; mandag: string }) => string;
+/** Var läraren är i stegen, i en rad: "Steg 2", "Steg 2 av 5" och "Steg 2 av 5, Träningen, en vecka till" (K-851, R23b). */
+export declare const stegetsLage: (o: { nummer: number; antal?: number; namn?: string; igen?: boolean }) => string;
 /** Hur ofta läraren skattar efter stegen, i ord. */
 export declare const efterStegensTakt: () => string;
 /** Vad svaret Inte än gör med stegen, i en mening, för ingressen och Din plan; med metodens veckor fasta följer steget med in i nästa vecka. */
 export declare const stegensGang: (utanUpprepa?: boolean) => string;
+/** Hur reglerna räknar veckorna: villkoret för rådet och det läraren behöver veta när hen skattar (K-851, K-690 e). */
+export declare const RADET_I_FOLJD: { readonly regel: string; readonly stund: string };
 export declare const uppfoljningIDatumordning: <T extends { tillfallen: { datum: string }[] }>(lista: T[]) => T[];
 /** Stegen i Lär dig metoden: antalet, ett stegs nummer och om veckan har det sista steget. */
 export declare const larDigetsSteg: (plan: { veckor: { nr?: number; steg?: number | null }[] }) => { antal: number; rad: (v: { nr?: number; steg?: number | null }) => number | null; nummer: (v: { nr?: number; steg?: number | null }) => number; sista: (v: { nr?: number; steg?: number | null }) => boolean };
@@ -484,6 +488,8 @@ export declare const inlagdaFragan: (stallen: string[], val?: { grepp?: boolean 
 export declare const vaxlaInlagt: (inlagt: Record<string, Record<string, true>> | undefined, mandag: string, id: string) => Record<string, Record<string, true>>;
 /** Rubriken och meningen över tabellen med klasserna där veckans ställen kom in i lagret. */
 export declare const STALLENAS_TABELL: { readonly rubrik: string; readonly text: string; readonly tom: string };
+/** Kolumnerna i tabellerna vecka för vecka: klassen, snittet och veckorna, i en ordning för sidan och pdf:en (K-851, K-846 n1). */
+export declare const KLASSERNAS_TABELL: { readonly rubrik: string; readonly klassen: string; readonly snitt: string; readonly snittForst: boolean };
 export declare function larDigetsKlasser(f: Foljd): string;
 export declare function larDigetsSpann(plan: Plan, f: Foljd): { fran: string; till: string } | null;
 /** Veckan mitt i stegen i Lär dig metoden: floor(N/2) + 1 av planens N veckor med steg. */

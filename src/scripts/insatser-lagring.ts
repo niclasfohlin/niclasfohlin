@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt, LISTANS_KNAPPAR, PLANERNAS_NYCKEL } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, stegetsLage, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -606,7 +606,8 @@ function larDigetsLage(p: SparadPlan, idag: string): { text: string; vecka?: num
   const v = l.vecka ? veckor[l.vecka - 1] : undefined;
   // En vecka utan steg, som ett lov, säger steget som kommer, som raden överst i planen (nastaStegetsText; K-648).
   if (l.fas === 'under' && v && l.mellan) return { text: utanPunkt(nastaStegetsText({ lov: (lasVal(p.val)?.val.lov ?? []).includes(veckonyckel(mandagen(idag))), nummer: v[5] ?? v[1], mandag: varden.mandagar[l.vecka! - 1] })), vecka: v[0] };
-  return l.fas === 'under' && v ? { text: `Steg ${v[5] ?? v[1]}${v[2] ? ', en vecka till' : ''}`, vecka: v[0] } : { text: 'Efter stegen' };
+  // Läget ur stegetsLage, som raden överst och rubriken över veckan (K-851, R23b); kopian har numret men inte antalet.
+  return l.fas === 'under' && v ? { text: stegetsLage({ nummer: v[5] ?? v[1], igen: !!v[2] }), vecka: v[0] } : { text: 'Efter stegen' };
 }
 
 /** Dagen för planens nästa pass som inte är bockat, från och med i dag, eller INGET_PASS när planen är slut: planerna ordnas efter den. */
