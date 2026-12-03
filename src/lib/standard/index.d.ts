@@ -551,7 +551,8 @@ export declare const anledningen: (not: string | undefined) => string;
 /** Medelvärdet med en decimal, eller inget utan värden. */
 export declare const medel: (x: number[]) => number | null;
 export declare function utvarderingenText(plan: Plan, u: { beslut?: string; not?: string } | null | undefined, pagar?: boolean, tidigare?: Avslutet[] | Avslutet | null): string;
-export declare const kalenderveckor: (a: number, b: number, streck?: string) => string;
+/** Ett spann av kalenderveckor, med en form: "v. 45", "v. 45–50" och över nyår "v. 52 till v. 1" (K-851, NR4). */
+export declare const kalenderveckor: (a: number, b: number) => string;
 /** Kalenderveckorna för några datum, med veckor i följd ihop och ett lov som bryter följden: "v. 45 och v. 47". */
 export declare function kalenderveckornaFor(datum: string[]): string;
 /** Beskedet efter Upprepa veckan, med var den sista veckan och Efter insatsen hamnar när de flyttas mer än en vecka (K-581 d2). */
@@ -566,6 +567,8 @@ export declare const planveckanKort: (innehall: number, gang?: number) => { tal:
 export type Veckonamn = { plan: string; kort: string; kalender: string; vecka: string; Vecka: string; text: string; Text: string };
 export declare const veckansNamn: (v: { innehall: number; gang?: number; vecka: number }) => Veckonamn;
 export declare const planveckansNamn: (plan: Plan, v: PlanVecka) => Veckonamn;
+/** Flera veckor i planen med sina namn, veckor i följd som ett spann: vecka och Vecka, "vecka 7–9" och "vecka 1–2 och 4", kalender, "v. 50–52", och text och Text med kalenderveckorna, "vecka 7–9 (v. 50–52)" (K-851, NR1). Utan veckor är fälten tomma. */
+export declare const planveckornasNamn: (plan: Plan, veckor: PlanVecka[]) => Omit<Veckonamn, 'kort'>;
 export declare const larDigetsNamn: (v: { innehall: number; gang?: number; vecka: number; efter?: boolean }) => Veckonamn;
 /** Raderna i planens passen som gäller passet, den mest bestämda först. */
 export declare function passetsRoller(plan: Plan, p: Pass, passen: Metodplan['passen']): number[];
@@ -650,9 +653,13 @@ export declare const dagOchManad: (s: string) => string;
 export declare const dagText: (s: string) => string;
 export declare function spannKort(fran: string, till: string): string;
 export declare const uppraknat: (ord: string[]) => string;
-/** Ett pass med sitt nummer, "pass 4" och "Pass 4" (K-851, R22). Flera pass skrivs med passnummerText. */
+/** Ett pass med sitt nummer, "pass 4" och "Pass 4" (K-851, R22). Flera pass skrivs med passensNamn. */
 export declare const passetsNamn: (nr: number | string) => { text: string; Text: string };
-/** Passens nummer i en text, "Pass 4–6" eller "Pass 4 och 6" när ett pass är struket däremellan. */
+/** Ett pass med sitt nummer av planens pass, "pass 4 av 12" och "Pass 4 av 12", och kort, "4 av 12" (K-851, NR2). Antalet är planens högsta passnummer (hogstaPassnr). */
+export declare const passetAvAlla: (plan: { pass: Pass[] }, nr: number) => { text: string; Text: string; kort: string };
+/** Flera pass med sina nummer, "pass 4–6" och "Pass 4–6", med luckan utskriven när ett pass är struket däremellan, "pass 4 och 6" (K-851, NR3). Utan pass är fälten tomma. */
+export declare const passensNamn: (nr: number[]) => { text: string; Text: string };
+/** Passens nummer i en text med stor bokstav, "Pass 4–6" eller "Pass 4 och 6": namnets Text i passensNamn. */
 export declare const passnummerText: (nr: number[]) => string;
 export declare function veckansDagar(plan: { pass: Pass[] }, v: PlanVecka): { fran: string; till: string };
 export declare function dokumentationstext(info: { titel: string; undertitel?: string; atgard?: string; adress: string; mal?: string; steg?: string[]; uppfoljning: { nar: string }[]; nivaNamn?: string; valet?: { varden: [string, string][] } }, plan: Plan, val: Val, o: { minuter: number; passen?: { planerade: number; gjorda: number; varit: number; gjordaVarit: number; slut: boolean }; folj?: boolean; avstamning?: { beslut?: string; not?: string }; utvardering?: { beslut?: string; not?: string }; elever?: { namn: string }[]; pagar?: boolean; lektioner?: { namn: string; datum: string[] }[]; lektionerSedan?: boolean; extraPass?: { datum: string }; tidigareAvslut?: Avslutet[] | null; resultat?: string[] }): string;
