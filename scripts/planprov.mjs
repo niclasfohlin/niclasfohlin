@@ -3512,6 +3512,30 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const sk24 = s.faltetsSkillnader('Skrivpass.\nDär vi slutade: läs det du skrev.', ['Där vi slutade']);
     ska('K-593 d15: delens text med stor bokstav efter kolon', d24?.delar.map((x) => x.vad).join('|') === 'Läs mentortexten Kalaset högt.|Eleverna skriver.' && sk24?.iDelar[0]?.text === 'Läs det du skrev.', [d24, sk24]);
   }
+  // 25. K-599 d9 och K-600: kortet Ord för var och när leder till ramen med korten, och en titel som står i en ram per version,
+  // som "Åk 3: Läxa 1–5", leder i planen till den valda versionens ram och på metodens sida ingenstans. Metodens saker räknas
+  // i en egen process, där importen av src/lib/metodsaker.ts får .ts-ändelsen och json som i bygget.
+  {
+    const krok25 = String.raw`export async function resolve(s, c, n) { try { return await n(s, c); } catch (e) { if (e?.code === 'ERR_MODULE_NOT_FOUND' && /^\.{1,2}\//.test(s) && !/\.[a-z]+$/.test(s)) return n(s + '.ts', c); throw e; } } export async function load(u, c, n) { if (!u.endsWith('.json')) return n(u, c); const { readFileSync } = await import('node:fs'); const { fileURLToPath } = await import('node:url'); return { format: 'module', source: 'export default ' + readFileSync(fileURLToPath(u), 'utf8'), shortCircuit: true }; }`;
+    const barn25 = [
+      "import { register } from 'node:module';",
+      `register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(krok25)}`)});`,
+      `const { metodensSaker } = await import(${JSON.stringify(pathToFileURL(join(rot, 'src/lib/metodsaker.ts')).href)});`,
+      'const bitar = []; for await (const b of process.stdin) bitar.push(b);',
+      "const fragor = JSON.parse(Buffer.concat(bitar).toString('utf8'));",
+      'process.stdout.write(JSON.stringify(fragor.map((f) => metodensSaker(f.d, f.id, f.version ?? undefined))));',
+    ].join('\n');
+    const fragor25 = [['texttyp-instruerande-text'], ['antalsuppfattning-i-grupp', 'Åk 3'], ['antalsuppfattning-i-grupp']].map(([id, version]) => ({ id, d: metod(id), version: version ?? null }));
+    let svar25 = null;
+    try { svar25 = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', barn25], { cwd: rot, input: JSON.stringify(fragor25), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })); } catch (e) { svar25 = String(e?.message ?? e).slice(0, 400); }
+    const [instr25, ak3, utanVersion25] = Array.isArray(svar25) ? svar25 : [[], [], []];
+    const kortet25 = instr25.find((x) => x.namn === 'Ord för var och när');
+    const text25 = 'Den som ser på i Säg får kortet Ord för var och när.';
+    const lankat25 = (saker) => s.sakdelar(text25, saker).some((x) => x.sak !== undefined && saker[x.sak].namn === 'Ord för var och när');
+    ska('K-599 d9: kortet Ord för var och när leder till ramen Kortet Läsarens frågor, och bara med ordet kortet före', Array.isArray(svar25) && kortet25?.adress === '/stodundervisning/texttyp-instruerande-text#kortet-lasarens-fragor' && lankat25(instr25) && !lankat25(instr25.filter((x) => x !== kortet25))
+      && !s.sakdelar('Ord för var och när står på tavlan.', instr25).some((x) => x.sak !== undefined && instr25[x.sak] === kortet25), Array.isArray(svar25) ? kortet25 : svar25);
+    ska('K-600: Läxa 1–5 leder i planen till den valda årskursens ram, och på metodens sida ingenstans', ak3.find((x) => x.namn === 'Läxa 1–5')?.adress === '/stodundervisning/antalsuppfattning-i-grupp#ak-3-2' && !utanVersion25.some((x) => x.namn === 'Läxa 1–5'), ak3.find((x) => x.namn === 'Läxa 1–5'));
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
