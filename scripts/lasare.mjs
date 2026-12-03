@@ -65,9 +65,11 @@ async function serve(port, bildmapp) {
   let nr = 0;
   const vantande = new Map();
   let laddad = () => {};
-  // En sida som laddar: från det att ramen börjar ladda tills sidan har laddat klart.
+  // En sida som laddar: från det att ramen börjar ladda tills sidan har laddat klart, eller tills ramen har slutat ladda utan
+  // en ny sida, som när planen byter adressen inom sidan (provet 2026-12-03: varje svar väntade då 15 sekunder, och ett
+  // besked utan knapp, som står i 8 sekunder, hann försvinna innan verktyget läste det).
   let laddar = false;
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && vantande.has(d.id)) { vantande.get(d.id)(d); vantande.delete(d.id); } else if (d.method === 'Page.frameStartedLoading') laddar = true; else if (d.method === 'Page.loadEventFired') { laddar = false; laddad(); } };
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && vantande.has(d.id)) { vantande.get(d.id)(d); vantande.delete(d.id); } else if (d.method === 'Page.frameStartedLoading') laddar = true; else if (d.method === 'Page.loadEventFired') { laddar = false; laddad(); } else if (d.method === 'Page.frameStoppedLoading' || d.method === 'Page.navigatedWithinDocument') laddar = false; };
   const skicka = (method, params = {}) => new Promise((r) => { const id = ++nr; vantande.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
   const kor = async (expression) => { const r = await skicka('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.result?.exceptionDetails) return `FEL: ${r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text}`; return r.result?.result?.value; };
   await skicka('Page.enable');
