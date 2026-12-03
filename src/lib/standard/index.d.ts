@@ -743,7 +743,7 @@ export declare const flyttatHit: (val: Val, datum: string) => string | undefined
 export declare function installtPass(plan: Plan, val: Val, dag: string): { val: Val; fore?: Pass; avslutet?: boolean } | null;
 /** Beskedet när läraren ställer in ett pass, ur installtPass: passet insatsen nu slutar med, och efter ett avslut att det som avslutet strök inte kommer tillbaka. */
 export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }, o?: { efter: Plan; stegEnhet?: string; dag: string; varSittInnehall?: boolean }) => string;
-export declare const varSittInnehallText: (nastaFinns: boolean) => string;
+export declare const varSittInnehallText: (nastaFinns: boolean, o?: { angra?: boolean }) => string;
 export declare const justeraMedFlerPass: (rad: string) => boolean;
 export declare const FLER_PASS_I_JUSTERA: string;
 /** Ett avslut som ett annat beslut har kommit efter: platsen för passet insatsen slutade med, eller passets nummer ur en plan från före Planera 1.0, och lärarens anledning (Foljd.tidigareAvslut). */

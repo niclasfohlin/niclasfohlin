@@ -5101,9 +5101,8 @@ export const installtBesked = (inst, o) => {
   if (o.stegEnhet === 'pass') return 'Passet är inställt. Passens innehåll flyttas fram ett pass, och planen slutar som förut, med ett pass mindre.';
   const v = o.efter.veckor.find((w) => w.bortfall.some((b) => b.datum === o.dag && b.varfor === 'installt'));
   if (v && !v.pass.length) return 'Passet är inställt, och veckan har inga pass kvar. Veckan säger vart veckans innehåll går.';
-  const flytta = 'Vill ni hålla passet en annan dag i veckan, tryck Ångra och flytta det.';
-  if (o.varSittInnehall) return `Passet är inställt. ${varSittInnehallText(o.efter.pass.some((x) => x.datum > o.dag))} ${flytta}`;
-  return `Passet är inställt. Veckans innehåll står kvar i de andra passen i veckan, och planen slutar som förut. ${flytta}`;
+  if (o.varSittInnehall) return `Passet är inställt. ${varSittInnehallText(o.efter.pass.some((x) => x.datum > o.dag), { angra: true })}`;
+  return `Passet är inställt. Veckans innehåll står kvar i de andra passen i veckan, och planen slutar som förut. ${FLYTTA_MED_ANGRA}.`;
 };
 /**
  * Säger en av metodens rader under Justera att läraren lägger in fler pass i veckan, som Bråkkursens "lägger du in pass 3 i
@@ -5118,10 +5117,16 @@ export const FLER_PASS_I_JUSTERA = 'Det gör du under Dagar i Ändra planen, och
 /**
  * Meningen när ett pass faller bort i en metod där veckans pass har var sitt innehåll, på en röd dag eller inställt, så att
  * veckan och beskedet efter Ställ in säger samma (K-855; Rimligheten 2026-10-26: Faktatextsamtals sista modellpass föll på
- * julafton utan ett ord).
+ * julafton utan ett ord). I beskedet efter Ställ in, med `o.angra`, säger meningen hur passet hålls en annan dag, med Ångra,
+ * i stället för att säga det två gånger (genomgången i telefonen inför 1.0).
  * @param {boolean} nastaFinns finns det ett pass efter i planen
+ * @param {{ angra?: boolean }} [o]
  */
-export const varSittInnehallText = (nastaFinns) => `Veckans pass har var sitt innehåll, och planen lägger inget pass i stället, så håll det en annan dag i veckan om ni kan${nastaFinns ? ', eller ta det som föll bort i nästa pass' : ''}.`;
+export const varSittInnehallText = (nastaFinns, o) => (o?.angra
+  ? `${VAR_SITT_INNEHALL}. ${FLYTTA_MED_ANGRA}${nastaFinns ? '. Annars tar ni det som föll bort i nästa pass' : ''}.`
+  : `${VAR_SITT_INNEHALL}, så håll det en annan dag i veckan om ni kan${nastaFinns ? ', eller ta det som föll bort i nästa pass' : ''}.`);
+const VAR_SITT_INNEHALL = 'Veckans pass har var sitt innehåll, och planen lägger inget pass i stället';
+const FLYTTA_MED_ANGRA = 'Vill ni hålla passet en annan dag i veckan, tryck Ångra och flytta det';
 
 /**
  * Skalan när läraren följer insatsen (Niclas 2026-10-24: "skatta enkelt 1-5 hur väl den nu klarar av metodens centrala
