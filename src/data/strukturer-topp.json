@@ -1,53 +1,41 @@
 {
-  "datum": "2026-12-02T07:08:29.677Z",
+  "datum": "2026-12-03T03:52:41.485Z",
   "strukturer": [
     {
       "id": "turas-om",
-      "antal": 120,
-      "besok": 60,
-      "utskrifter": 12
+      "antal": 76,
+      "besok": 46,
+      "utskrifter": 6
     },
     {
       "id": "visa",
-      "antal": 69,
-      "besok": 29,
-      "utskrifter": 8
-    },
-    {
-      "id": "byt-och-sortera",
-      "antal": 50,
-      "besok": 20,
+      "antal": 55,
+      "besok": 25,
       "utskrifter": 6
     },
     {
       "id": "kloka-pennan",
-      "antal": 49,
-      "besok": 29,
+      "antal": 45,
+      "besok": 25,
       "utskrifter": 4
     },
     {
       "id": "beratta-mera",
-      "antal": 47,
-      "besok": 22,
-      "utskrifter": 5
-    },
-    {
-      "id": "5-3-1",
-      "antal": 46,
-      "besok": 21,
-      "utskrifter": 5
-    },
-    {
-      "id": "ping-pong-prat",
-      "antal": 36,
-      "besok": 16,
+      "antal": 38,
+      "besok": 18,
       "utskrifter": 4
     },
     {
-      "id": "anteckningspar",
+      "id": "5-3-1",
+      "antal": 33,
+      "besok": 18,
+      "utskrifter": 3
+    },
+    {
+      "id": "byt-och-sortera",
       "antal": 31,
-      "besok": 21,
-      "utskrifter": 2
+      "besok": 16,
+      "utskrifter": 3
     },
     {
       "id": "epa",
@@ -56,28 +44,28 @@
       "utskrifter": 4
     },
     {
-      "id": "fraga-fraga-byt",
+      "id": "ping-pong-prat",
+      "antal": 30,
+      "besok": 10,
+      "utskrifter": 4
+    },
+    {
+      "id": "anteckningspar",
       "antal": 29,
-      "besok": 14,
-      "utskrifter": 3
-    },
-    {
-      "id": "tva-loser-problem",
-      "antal": 28,
-      "besok": 13,
-      "utskrifter": 3
-    },
-    {
-      "id": "flashcardlek",
-      "antal": 23,
-      "besok": 13,
+      "besok": 19,
       "utskrifter": 2
     },
     {
-      "id": "hitta-min-regel",
-      "antal": 18,
-      "besok": 13,
-      "utskrifter": 1
+      "id": "fraga-fraga-byt",
+      "antal": 24,
+      "besok": 14,
+      "utskrifter": 2
+    },
+    {
+      "id": "tva-loser-problem",
+      "antal": 20,
+      "besok": 10,
+      "utskrifter": 2
     },
     {
       "id": "lasa-och-forklara-i-par",
@@ -86,33 +74,27 @@
       "utskrifter": 2
     },
     {
-      "id": "ova-och-kontrollera-i-par",
-      "antal": 16,
-      "besok": 6,
-      "utskrifter": 2
-    },
-    {
-      "id": "provet-tva-ganger",
-      "antal": 16,
-      "besok": 6,
-      "utskrifter": 2
-    },
-    {
-      "id": "sanningsjakten",
-      "antal": 16,
-      "besok": 6,
-      "utskrifter": 2
-    },
-    {
-      "id": "lika-och-olika",
+      "id": "flashcardlek",
       "antal": 15,
       "besok": 10,
       "utskrifter": 1
     },
     {
-      "id": "motas-pa-mitten",
+      "id": "ljuda-och-lasa-ord",
       "antal": 14,
-      "besok": 9,
+      "besok": 4,
+      "utskrifter": 2
+    },
+    {
+      "id": "provet-tva-ganger",
+      "antal": 14,
+      "besok": 4,
+      "utskrifter": 2
+    },
+    {
+      "id": "motas-pa-mitten",
+      "antal": 13,
+      "besok": 8,
       "utskrifter": 1
     },
     {
@@ -122,61 +104,25 @@
       "utskrifter": 2
     },
     {
-      "id": "kooperativ-fyrfaltare",
+      "id": "lika-och-olika",
       "antal": 12,
       "besok": 7,
       "utskrifter": 1
     },
     {
-      "id": "rita-byt-och-skriv",
-      "antal": 12,
-      "besok": 7,
-      "utskrifter": 1
-    },
-    {
-      "id": "ape",
-      "antal": 11,
-      "besok": 11,
+      "id": "hitta-min-regel",
+      "antal": 9,
+      "besok": 9,
       "utskrifter": 0
     },
     {
-      "id": "formulera-dela-lyssna-skapa",
-      "antal": 11,
-      "besok": 6,
-      "utskrifter": 1
-    },
-    {
-      "id": "hornsamtal",
-      "antal": 11,
-      "besok": 6,
-      "utskrifter": 1
-    },
-    {
       "id": "kims-prov",
-      "antal": 11,
-      "besok": 6,
-      "utskrifter": 1
-    },
-    {
-      "id": "skriv-byt-matcha",
-      "antal": 11,
-      "besok": 6,
-      "utskrifter": 1
-    },
-    {
-      "id": "en-for-alla",
-      "antal": 10,
-      "besok": 5,
-      "utskrifter": 1
-    },
-    {
-      "id": "brainstorm",
       "antal": 9,
       "besok": 4,
       "utskrifter": 1
     },
     {
-      "id": "karusellen",
+      "id": "kooperativ-fyrfaltare",
       "antal": 9,
       "besok": 4,
       "utskrifter": 1
@@ -188,25 +134,19 @@
       "utskrifter": 1
     },
     {
-      "id": "bygga-en-triangel",
-      "antal": 8,
-      "besok": 3,
+      "id": "rita-byt-och-skriv",
+      "antal": 9,
+      "besok": 4,
       "utskrifter": 1
     },
     {
-      "id": "hor-vi-ihop",
+      "id": "ape",
       "antal": 8,
-      "besok": 3,
-      "utskrifter": 1
+      "besok": 8,
+      "utskrifter": 0
     },
     {
-      "id": "kommunicera",
-      "antal": 8,
-      "besok": 3,
-      "utskrifter": 1
-    },
-    {
-      "id": "lar-klassen",
+      "id": "formulera-dela-lyssna-skapa",
       "antal": 8,
       "besok": 3,
       "utskrifter": 1
@@ -218,22 +158,70 @@
       "utskrifter": 1
     },
     {
-      "id": "samtalspromenad",
+      "id": "ova-och-kontrollera-i-par",
+      "antal": 8,
+      "besok": 3,
+      "utskrifter": 1
+    },
+    {
+      "id": "hor-vi-ihop",
       "antal": 7,
       "besok": 2,
       "utskrifter": 1
     },
     {
-      "id": "sekvenser",
+      "id": "karusellen",
       "antal": 7,
       "besok": 2,
       "utskrifter": 1
     },
     {
-      "id": "tarningsquiz",
+      "id": "krympa-stycket",
       "antal": 7,
-      "besok": 7,
-      "utskrifter": 0
+      "besok": 2,
+      "utskrifter": 1
+    },
+    {
+      "id": "sanningsjakten",
+      "antal": 7,
+      "besok": 2,
+      "utskrifter": 1
+    },
+    {
+      "id": "en-gor-en-coachar",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
+    },
+    {
+      "id": "folja-en-instruktion",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
+    },
+    {
+      "id": "ga-igenom-laxan-i-par",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
+    },
+    {
+      "id": "gora-provfragor-at-varandra",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
+    },
+    {
+      "id": "kommunicera",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
+    },
+    {
+      "id": "lar-klassen",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
     },
     {
       "id": "par-pussel",
@@ -242,22 +230,10 @@
       "utskrifter": 1
     },
     {
-      "id": "inspireras",
-      "antal": 5,
-      "besok": 5,
-      "utskrifter": 0
-    },
-    {
-      "id": "pa-rad",
-      "antal": 5,
-      "besok": 5,
-      "utskrifter": 0
-    },
-    {
-      "id": "skicka-ett-problem",
-      "antal": 5,
-      "besok": 5,
-      "utskrifter": 0
+      "id": "samtalspromenad",
+      "antal": 6,
+      "besok": 1,
+      "utskrifter": 1
     },
     {
       "id": "snobollen",
@@ -266,37 +242,13 @@
       "utskrifter": 0
     },
     {
-      "id": "sortering",
-      "antal": 5,
-      "besok": 0,
-      "utskrifter": 1
-    },
-    {
       "id": "talkort",
       "antal": 5,
       "besok": 0,
       "utskrifter": 1
     },
     {
-      "id": "kooperativ-redovisning",
-      "antal": 4,
-      "besok": 4,
-      "utskrifter": 0
-    },
-    {
-      "id": "laxkontroll-i-grupp",
-      "antal": 4,
-      "besok": 4,
-      "utskrifter": 0
-    },
-    {
-      "id": "parrespons",
-      "antal": 4,
-      "besok": 4,
-      "utskrifter": 0
-    },
-    {
-      "id": "rondellen",
+      "id": "hornsamtal",
       "antal": 4,
       "besok": 4,
       "utskrifter": 0
@@ -308,13 +260,19 @@
       "utskrifter": 0
     },
     {
+      "id": "skicka-ett-problem",
+      "antal": 4,
+      "besok": 4,
+      "utskrifter": 0
+    },
+    {
       "id": "stationssamtal",
       "antal": 4,
       "besok": 4,
       "utskrifter": 0
     },
     {
-      "id": "vem-ar-jag",
+      "id": "tarningsquiz",
       "antal": 4,
       "besok": 4,
       "utskrifter": 0
@@ -326,7 +284,13 @@
       "utskrifter": 0
     },
     {
-      "id": "en-far-ga",
+      "id": "brainstorm",
+      "antal": 3,
+      "besok": 3,
+      "utskrifter": 0
+    },
+    {
+      "id": "bygga-och-skriva-tal",
       "antal": 3,
       "besok": 3,
       "utskrifter": 0
@@ -338,13 +302,13 @@
       "utskrifter": 0
     },
     {
-      "id": "inre-yttre-cirkel",
+      "id": "kontraster",
       "antal": 3,
       "besok": 3,
       "utskrifter": 0
     },
     {
-      "id": "kontraster",
+      "id": "laxkontroll-i-grupp",
       "antal": 3,
       "besok": 3,
       "utskrifter": 0
@@ -356,7 +320,25 @@
       "utskrifter": 0
     },
     {
-      "id": "mina-ord-dina-ord",
+      "id": "pa-rad",
+      "antal": 3,
+      "besok": 3,
+      "utskrifter": 0
+    },
+    {
+      "id": "parrespons",
+      "antal": 3,
+      "besok": 3,
+      "utskrifter": 0
+    },
+    {
+      "id": "rondellen",
+      "antal": 3,
+      "besok": 3,
+      "utskrifter": 0
+    },
+    {
+      "id": "skriv-byt-matcha",
       "antal": 3,
       "besok": 3,
       "utskrifter": 0
@@ -374,7 +356,31 @@
       "utskrifter": 0
     },
     {
-      "id": "epk",
+      "id": "vem-ar-jag",
+      "antal": 3,
+      "besok": 3,
+      "utskrifter": 0
+    },
+    {
+      "id": "bygga-en-triangel",
+      "antal": 2,
+      "besok": 2,
+      "utskrifter": 0
+    },
+    {
+      "id": "en-far-ga",
+      "antal": 2,
+      "besok": 2,
+      "utskrifter": 0
+    },
+    {
+      "id": "en-for-alla",
+      "antal": 2,
+      "besok": 2,
+      "utskrifter": 0
+    },
+    {
+      "id": "inre-yttre-cirkel",
       "antal": 2,
       "besok": 2,
       "utskrifter": 0
@@ -386,19 +392,7 @@
       "utskrifter": 0
     },
     {
-      "id": "las-rita-redovisa",
-      "antal": 2,
-      "besok": 2,
-      "utskrifter": 0
-    },
-    {
-      "id": "speed-dating",
-      "antal": 2,
-      "besok": 2,
-      "utskrifter": 0
-    },
-    {
-      "id": "trestegsintervju",
+      "id": "mina-ord-dina-ord",
       "antal": 2,
       "besok": 2,
       "utskrifter": 0
@@ -410,7 +404,31 @@
       "utskrifter": 0
     },
     {
+      "id": "epk",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
+      "id": "forhora-varandra-infor-provet",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
+      "id": "ge-respons-pa-en-text",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
       "id": "hitta-en-kompis",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
+      "id": "inspireras",
       "antal": 1,
       "besok": 1,
       "utskrifter": 0
@@ -422,7 +440,7 @@
       "utskrifter": 0
     },
     {
-      "id": "kunskapskedjan",
+      "id": "kooperativ-redovisning",
       "antal": 1,
       "besok": 1,
       "utskrifter": 0
@@ -434,7 +452,25 @@
       "utskrifter": 0
     },
     {
-      "id": "sant-eller-falskt",
+      "id": "las-rita-redovisa",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
+      "id": "lasa-tillsammans",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
+      "id": "losa-problem-och-forklara",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
+      "id": "rakna-med-stodfragor",
       "antal": 1,
       "besok": 1,
       "utskrifter": 0
@@ -446,19 +482,19 @@
       "utskrifter": 0
     },
     {
-      "id": "skriva-och-redigera-i-par",
-      "antal": 1,
-      "besok": 1,
-      "utskrifter": 0
-    },
-    {
-      "id": "solfjader",
+      "id": "skriva-ord-tillsammans",
       "antal": 1,
       "besok": 1,
       "utskrifter": 0
     },
     {
       "id": "stall-en-fraga",
+      "antal": 1,
+      "besok": 1,
+      "utskrifter": 0
+    },
+    {
+      "id": "trestegsintervju",
       "antal": 1,
       "besok": 1,
       "utskrifter": 0
