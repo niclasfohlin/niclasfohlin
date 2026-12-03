@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt, LISTANS_KNAPPAR, PLANERNAS_NYCKEL } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { uppraknat, passetAvAlla, PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, flyttatHit, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, stegetsLage, passetsTid, planvecka, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val, LANGSTA, veckansNamn, isoVecka } from '../lib/standard/index.js';
+import { uppraknat, passetAvAlla, PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, flyttatHit, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, stegetsLage, passetsTid, planvecka, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val, LANGSTA, veckansNamn, isoVecka, medForstaVeckanSomFore } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -155,18 +155,24 @@ export const PLANFILENS_TYP = 'planera-insatsen';
  * så att en flik med 0.13.0 eller äldre, som står öppen när 1.0 laddas upp, ser lagringen som nyare och inte skriver över det
  * som 1.0 har sparat (Niclas 2026-12-02: insatserna som pågår "kommer de som finns funka och inte bli trasiga"). Det som 1.0
  * ändrar i hur något sparas konverteras här, från 5 till 6, och provfilerna i scripts/planera/filer/ prövar varje version.
+ * Från 5 till 6 behåller en plan sin första vecka när regeln i 1.0 skulle börja den en annan vecka (medForstaVeckanSomFore,
+ * Codex C3, raden CC3), så att det läraren har fört in står kvar vid samma innehåll vilken dag 1.0 än laddas upp.
  */
 export const KONVERTERINGAR: Record<number, (plan: Record<string, unknown>) => { plan: Record<string, unknown>; varningar: string[] }> = {
   1: (plan) => ({ plan, varningar: [] }),
   2: (plan) => ({ plan, varningar: [] }),
   3: (plan) => ({ plan, varningar: [] }),
   4: (plan) => ({ plan, varningar: [] }),
-  5: (plan) => ({ plan, varningar: [] }),
+  5: (plan) => {
+    const v = typeof plan.val === 'string' ? lasVal(plan.val)?.val : undefined, fast = v ? medForstaVeckanSomFore(v) : v;
+    return { plan: fast && fast !== v ? { ...plan, val: kodaVal(fast) } : plan, varningar: [] };
+  },
 };
 /**
  * Det en äldre version av formatet tappar när den läser en plan i versionen efter: DET_ALDRE_TAPPAR[5] är planen som Planera
  * 0.12.0 och 0.13.0 (format 5) läser en plan som 1.0 har sparat. Den läsaren kastar avslutet och passets egen tid när de
- * pekar på passets plats, de tidigare avsluten som gör det och utvärderingen före ett avslut (foreAvslutet). En flik med en
+ * pekar på passets plats, de tidigare avsluten som gör det och utvärderingen före ett avslut (foreAvslutet), och planens
+ * första vecka som förut (forsta i valen). En flik med en
  * äldre version kan inte spara i en nyare lagring (lagringenArNyare), men den laddar ner planen som den visar den, i sitt
  * format, och medDetAldreTappade lägger tillbaka det filen saknar (K-851, Codex fynd 2, raden CC2). Ett fält som en ny
  * version av formatet lägger till och som en äldre läsare tappar får en rad här.
@@ -174,7 +180,7 @@ export const KONVERTERINGAR: Record<number, (plan: Record<string, unknown>) => {
 export const DET_ALDRE_TAPPAR: Record<number, (p: SparadPlan) => SparadPlan> = {
   5: (p) => {
     const v = lasVal(p.val)?.val;
-    const val = v ? kodaVal({ ...v, slut: arPlats(v.slut) ? undefined : v.slut, passtider: Object.fromEntries(Object.entries(v.passtider ?? {}).filter(([, t]) => !arPlats(t[2]))) }) : p.val;
+    const val = v ? kodaVal({ ...v, forsta: undefined, slut: arPlats(v.slut) ? undefined : v.slut, passtider: Object.fromEntries(Object.entries(v.passtider ?? {}).filter(([, t]) => !arPlats(t[2]))) }) : p.val;
     const { foreAvslutet: _fore, tidigareAvslut, ...ovrigt } = (p.foljd ?? {}) as Foljd;
     const kvar = (tidigareAvslut ?? []).filter((t) => !arPlats(t.pass));
     return { ...p, val, foljd: rensaFoljd({ ...ovrigt, ...(kvar.length ? { tidigareAvslut: kvar } : {}) }) };

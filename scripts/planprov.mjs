@@ -143,6 +143,16 @@ if (tsMp) {
     const efterLov = { ...val, start: '2026-12-21', dagar: [3], langd: 2, lov: ['2026-52', '2026-53'] }, pl = s.planera(tsMp, efterLov);
     ska('M4: planens första vecka är den första med ett pass, också efter två röda fredagar och efter ett lov', s.forstaMandagen(jul) === '2027-01-04' && pj.veckor.length === 2 && pj.veckor[0].mandag === '2027-01-04' && pj.veckor[0].innehall === 1 && pj.veckor[0].steg === 0 && pj.pass.map((x) => x.datum).join() === '2027-01-08,2027-01-15' && pj.veckor.every((v) => v.pass.length === 1) && pj.fore.mandag === '2026-12-28'
       && pl.veckor[0].mandag === '2027-01-11' && pl.veckor[0].innehall === 1 && pl.pass.map((x) => x.datum).join() === '2027-01-13,2027-01-20' && pl.lovveckor.join() === '2026-12-21,2026-12-28' && s.forstaMandagen({ ...val, dagar: [] }) === '2026-11-02' && s.forstaMandagen({ ...val, start: '2026-10-24' }) === '2026-10-26', [s.forstaMandagen(jul), pj.veckor.map((v) => [v.mandag, v.innehall, v.pass.length]), pl.veckor.map((v) => [v.mandag, v.innehall, v.pass.length]), pl.lovveckor]);
+    // Raden CC3 (Codex C3): en plan som en version före 1.0 har sparat börjar som förut, vilken dag 1.0 än laddas upp, så att det
+    // läraren har fört in står kvar vid samma innehåll. Regeln före gav juldagens plan veckan med nyårsdagen som vecka 1, och
+    // lovets plan veckan efter lovet med trettondagen, båda utan pass. En ny start, och en plan som reglerna börjar lika, får 1.0.
+    const jf = s.medForstaVeckanSomFore(jul), lf = s.medForstaVeckanSomFore(efterLov), pjf = s.planera(tsMp, jf), plf = s.planera(tsMp, lf);
+    const vanlig = { ...val, start: '2026-11-02' }, nyStart = { ...jf, start: '2027-02-05' }, lankad = s.lasVal(s.kodaVal(jf))?.val;
+    ska('raden CC3: en plan från före 1.0 som 1.0 skulle börja en annan vecka börjar som förut, i motorn, länken och en ny start', jf.forsta === '2026-12-28' && s.forstaMandagen(jf) === '2026-12-28' && pjf.veckor.map((v) => `${v.mandag}:${v.innehall}:${v.pass.length}`).join() === '2026-12-28:1:0,2027-01-04:2:1' && pjf.pass.map((x) => x.datum).join() === '2027-01-08'
+      && lf.forsta === '2027-01-04' && plf.veckor[0].mandag === '2027-01-04' && plf.veckor[0].pass.length === 0 && plf.lovveckor.join() === '2026-12-21,2026-12-28' && plf.pass.map((x) => x.datum).join() === '2027-01-13'
+      && s.medForstaVeckanSomFore(vanlig) === vanlig && !s.kodaVal(vanlig).includes('fv=') && lankad?.forsta === '2026-12-28' && JSON.stringify(s.planera(tsMp, lankad)) === JSON.stringify(pjf)
+      && JSON.stringify(s.planera(tsMp, nyStart)) === JSON.stringify(s.planera(tsMp, { ...jul, start: '2027-02-05' })) && s.forstaMandagen(jul) === '2027-01-04' && JSON.stringify(s.planera(tsMp, jul)) === JSON.stringify(pj),
+      [jf.forsta, lf.forsta, pjf.veckor.map((v) => [v.mandag, v.innehall, v.pass.length]), plf.veckor.map((v) => [v.mandag, v.pass.length]), plf.lovveckor, lankad?.forsta]);
   }
   // Start mitt i veckan: veckan har bara passen från start.
   p = s.planera(tsMp, { ...val, start: '2026-11-04' });
@@ -2770,6 +2780,14 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   // Format 6 kom med Planera 1.0 (K-851) för flikarnas sammanslagning post för post och dagen före en flytt i kopian av passen: en
   // plan i format 5 är en plan i format 6 som den är, och en äldre flik ser lagringen som nyare och skriver inte i den.
   ska('planens format: en plan i format 5 öppnas i format 6 som den är', lagring.PLANFORMAT === 6 && JSON.stringify(lagring.konverteraPlan({ a: 1 }, 5)) === '{"plan":{"a":1},"varningar":[]}' && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.ovat?.length === 3);
+  // Raden CC3: en plan i format 5 som 1.0 skulle börja en annan vecka behåller sin första vecka, ur lagringen och ur en fil, och
+  // bara då. Det en flik med en äldre version tappar är första veckan som förut, som den versionen själv räknar den.
+  {
+    const p012 = lasProvfil('plan-0.12.0.json'), jul = s.kodaVal({ start: '2026-12-25', dagar: [5], langd: 2 });
+    const k = (val, v) => lagring.konverteraPlan({ ...p012.plan, val }, v).plan.val, ur = (v) => lagring.lasPlanfil({ ...p012, v, plan: { ...p012.plan, val: jul } })?.plan.val;
+    ska('raden CC3: en plan från före 1.0 behåller sin första vecka i lagringen och i filen, och en plan från 1.0 och en vanlig plan står som de är', s.lasVal(k(jul, 5))?.val.forsta === '2026-12-28' && k(jul, 2) === k(jul, 5) && k(jul, 6) === jul && k(p012.plan.val, 5) === p012.plan.val
+      && s.lasVal(ur(5) ?? '')?.val.forsta === '2026-12-28' && ur(6) === jul && lagring.DET_ALDRE_TAPPAR[5]({ ...p012.plan, val: k(jul, 5) }).val === jul, [k(jul, 5), ur(5), ur(6)]);
+  }
   // Planera 1.0 sparar det som pekar på ett pass med passets plats i planen (passetsPlats; M1 till M3): filerna som 1.0.0 skrev
   // dem har avslutet, ett flyttat pass med egen tid och avsluten som planen minns så, och motorn ger planen ur dem. En plan från
   // före 1.0 bär passens nummer i samma delar och läses som förut (provet en plan från före 1.0 i motorn).

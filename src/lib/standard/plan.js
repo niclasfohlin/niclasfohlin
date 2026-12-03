@@ -2752,9 +2752,14 @@ const veckanHarPassdag = (val, arPassdag, mandag) => [1, 2, 3, 4, 5].some((d) =>
  * när ingen av de valda dagarna är kvar den veckan, som när planen börjar på en lördag (buggjakten 2026-10-24: en start på
  * lördag gav en tom första vecka som tog metodens vecka 1). Veckorna utan pass kan vara flera i rad, som när planen börjar på
  * juldagen med pass bara på fredagar (Planera 1.0, M4, Codex A8: nästa vecka, med nyårsdagen, tog metodens vecka 1 utan pass).
+ * En plan som en version före 1.0 har sparat, och som 1.0 skulle börja en annan vecka, börjar som förut (foreRegeln).
  * @param {Val} val
  */
 export function forstaMandagen(val) {
+  return foreRegeln(val) ? forstaMandagenFore(val) : forstaMandagenNu(val);
+}
+/** Planens första måndag efter regeln i Planera 1.0 (forstaMandagen). @param {Val} val */
+function forstaMandagenNu(val) {
   const m = mandagen(val.start);
   if (!val.dagar.length) return m;
   // Passdagarna, också före och på ett byte av dagar och dit ett pass har flyttats (Codex 2026-10-25: ett byte på startdagen
@@ -2764,6 +2769,59 @@ export function forstaMandagen(val) {
   const arPassdag = passdagar(val);
   for (let i = 0, v = m; i < 53; i++, v = plusDagar(v, 7)) if (veckanHarPassdag(val, arPassdag, v)) return v;
   return plusDagar(m, 7);
+}
+/**
+ * Planens första måndag efter regeln före Planera 1.0: startveckan, eller veckan efter när startveckan inte har något pass,
+ * också när den veckan inte heller har något (före M4). @param {Val} val
+ */
+function forstaMandagenFore(val) {
+  const m = mandagen(val.start);
+  return !val.dagar.length || veckanHarPassdag(val, passdagar(val), m) ? m : plusDagar(m, 7);
+}
+/**
+ * Planens början: måndagen för metodens första vecka och lärarens lov före den, en rot för planera och för
+ * medForstaVeckanSomFore. Regeln i Planera 1.0 tar den första veckan med ett pass, också efter lovet: en vecka efter lovet där
+ * varje pass faller på en röd dag, som trettondagen efter ett jullov, tar inte metodens vecka 1 (M4). Loven före den står kvar
+ * som lovveckor. Regeln före 1.0, med fore, tog den första veckan efter lovet, med eller utan pass.
+ * @param {Val} val @param {boolean} fore @returns {{ mandag: string, lovveckor: string[] }}
+ */
+function planensBorjan(val, fore) {
+  const lov = new Set(val.lov ?? []);
+  /** @type {string[]} */
+  const lovveckor = [];
+  let mandag = fore ? forstaMandagenFore(val) : forstaMandagenNu(val);
+  if (fore) {
+    while (lov.has(veckonyckel(mandag))) { lovveckor.push(mandag); mandag = plusDagar(mandag, 7); }
+    return { mandag, lovveckor };
+  }
+  const arPassdag = passdagar(val);
+  for (let i = 0, m = mandag, forbi = /** @type {string[]} */ ([]); i < 53; i++, m = plusDagar(m, 7)) {
+    if (lov.has(veckonyckel(m))) { forbi.push(m); continue; }
+    if (!veckanHarPassdag(val, arPassdag, m)) continue;
+    lovveckor.push(...forbi);
+    mandag = m;
+    break;
+  }
+  return { mandag, lovveckor };
+}
+/**
+ * Börjar planen efter regeln före Planera 1.0? Det gör en plan som en version före 1.0 har sparat och som 1.0 skulle börja en
+ * annan vecka (medForstaVeckanSomFore), så länge regeln före ger måndagen i forsta. Byter läraren start, dagar eller lov så att
+ * den inte gör det, gäller regeln i 1.0. @param {Val} val
+ */
+const foreRegeln = (val) => arDatum(val.forsta) && planensBorjan(val, true).mandag === val.forsta;
+/**
+ * Valen för en plan som en version före Planera 1.0 har sparat (KONVERTERINGAR[5] i insatser-lagring.ts). När regeln i 1.0
+ * skulle börja planen en annan vecka eller med andra lovveckor (M4), står måndagen för metodens första vecka kvar som förut i
+ * forsta. Då står det läraren har fört in kvar vid samma innehåll, som bockarna och veckans skattning, och valen som räknar
+ * planens veckor och pass pekar dit de pekade, som en upprepad vecka, veckornas lektioner och avslutet (Codex C3, raden CC3:
+ * en anteckning och en bock om vecka 2 hamnade på vecka 1, och skälet att ingen sådan plan hade haft ett pass höll bara till
+ * 21 december 2026). Valen är desamma när reglerna ger samma början.
+ * @param {Val} val @returns {Val}
+ */
+export function medForstaVeckanSomFore(val) {
+  const nu = planensBorjan(val, false), fore = planensBorjan(val, true);
+  return nu.mandag === fore.mandag && nu.lovveckor.join() === fore.lovveckor.join() ? val : { ...val, forsta: fore.mandag };
 }
 
 /**
@@ -2831,17 +2889,11 @@ function planen(mp, val, upptagna, helPlan) {
   const pass = [];
   /** @type {string[]} */
   const lovveckor = [];
-  let mandag = forstaMandagen(val);
-  // Planens första vecka är den första med ett pass, också efter lärarens lov: en vecka efter lovet där varje pass faller på en
-  // röd dag, som trettondagen efter ett jullov, tar inte metodens vecka 1 (samma rot som forstaMandagen; M4). Loven före den
-  // står kvar som lovveckor.
-  for (let i = 0, m = mandag, forbi = /** @type {string[]} */ ([]); i < 53; i++, m = plusDagar(m, 7)) {
-    if (lov.has(veckonyckel(m))) { forbi.push(m); continue; }
-    if (!veckanHarPassdag(val, arPassdag, m)) continue;
-    lovveckor.push(...forbi);
-    mandag = m;
-    break;
-  }
+  // Planens första vecka och lärarens lov före den (planensBorjan; M4), och som förut i en plan som en version före 1.0 har
+  // sparat (foreRegeln; raden CC3).
+  const borjan = planensBorjan(val, foreRegeln(val));
+  let mandag = borjan.mandag;
+  lovveckor.push(...borjan.lovveckor);
   const nastaMandag = () => { while (lov.has(veckonyckel(mandag))) { lovveckor.push(mandag); mandag = plusDagar(mandag, 7); } const m = mandag; mandag = plusDagar(mandag, 7); return m; };
   // En insats som avslutas tidigare slutar med passet på platsen val.slut: passen efter dess dag, i veckan och i veckorna
   // efter, finns inte i planen (Niclas 2026-10-25: "Avsluta insatsen denna vecka ... då skrivs alla sammaställningar om med
@@ -4158,6 +4210,8 @@ export const lektionsbytetsBesked = (veckan, lektionen, skattad) => `${veckan} t
  */
 export function kodaVal(val, extra = {}) {
   const delar = [`s=${val.start}`, `d=${[...val.dagar].sort().join('')}`, `l=${val.langd}`];
+  // Planens första vecka efter regeln före Planera 1.0, i en plan som en äldre version har sparat (medForstaVeckanSomFore).
+  if (arDatum(val.forsta)) delar.push(`fv=${val.forsta}`);
   if (val.niva) delar.push(`n=${val.niva}`);
   if (val.version) delar.push(`ver=${val.version}`);
   const lektioner = rentaLektioner(val.lektioner);
@@ -4208,6 +4262,8 @@ export function lasVal(hash) {
   const visa = p.get('v') === 'fore' || p.get('v') === 'efter' ? /** @type {'fore' | 'efter'} */ (p.get('v')) : Number(p.get('v'));
   const mal = rentMal(p.get('mal'));
   const mitt = Number(p.get('a'));
+  // Planens första vecka efter regeln före Planera 1.0 (medForstaVeckanSomFore).
+  const forsta = p.get('fv') ?? '';
   // Slutet är platsen för insatsens sista pass, "v3d3", och i en länk från före Planera 1.0 passets nummer (passetsPlats).
   const slut = arPlats(p.get('e')) ? /** @type {string} */ (p.get('e')) : Number(p.get('e'));
   // Veckodagarnas tider och ett enskilt pass tid: dagen eller passets dag, början och slut (tiderUrLanken).
@@ -4236,6 +4292,7 @@ export function lasVal(hash) {
     ...(Number.isInteger(mitt) && mitt >= 1 && mitt <= LANGSTA ? { mitt } : {}),
     ...(arPlats(slut) || (Number.isInteger(slut) && /** @type {number} */ (slut) >= 1 && /** @type {number} */ (slut) <= 999) ? { slut } : {}),
     ...(fore.length ? { fore } : {}),
+    ...(arDatum(forsta) ? { forsta } : {}),
   };
   return { val, ...(/^[a-z0-9]{4,12}$/.test(id) ? { id } : {}), ...(visa === 'fore' || visa === 'efter' || (Number.isInteger(visa) && /** @type {number} */ (visa) >= 1 && /** @type {number} */ (visa) <= 2 * LANGSTA) ? { visa } : {}) };
 }
@@ -6185,7 +6242,7 @@ export function kalenderfil(info, plan, o) {
  * @typedef {{ typ: 'vecka', plats: number | 'sista' | 'ovriga' } | { typ: 'pass', fran: number, till?: number } | { typ: 'sista', efter?: number } | { typ: 'nastSista', efter?: number } | { typ: 'veckor', fran: number, till: number }} PassensNar
  * @typedef {PassensNar | { typ: 'minuter', minuter: number } | { typ: 'vecka', plats: number | 'sista' | 'ovriga', veckor: { fran: number, till: number } } | { typ: 'sista', veckor: { fran: number, till: number } }} VariantensNar
  * @typedef {{ nr?: number, sista?: boolean, nastSista?: boolean, vecka?: number, plats?: number, sistIVeckan?: boolean, minuter?: number }} PassetsLage
- * @typedef {{ start: string, dagar: number[], langd: number, lektioner?: number[], niva?: string, borja?: number, minuter?: number, lov?: string[], upprepa?: number[], flytta?: Record<string, string>, stryk?: string[], uppehall?: string[], tider?: Record<string, [string, string]>, passtider?: Record<string, [string, string] | [string, string, number | string]>, mal?: string, mitt?: number, slut?: string | number, fore?: { till: string, dagar: number[], fasta?: Record<string, number> }[] }} Val
+ * @typedef {{ start: string, dagar: number[], langd: number, lektioner?: number[], niva?: string, borja?: number, minuter?: number, lov?: string[], upprepa?: number[], flytta?: Record<string, string>, stryk?: string[], uppehall?: string[], tider?: Record<string, [string, string]>, passtider?: Record<string, [string, string] | [string, string, number | string]>, mal?: string, mitt?: number, slut?: string | number, fore?: { till: string, dagar: number[], fasta?: Record<string, number> }[], forsta?: string }} Val
  * @typedef {{ nr: number, datum: string, vecka: number, steg?: number | null, flyttatFran?: string }} Pass
  * @typedef {{ nr: number, innehall: number, igen: boolean, mandag: string, vecka: { ar: number, vecka: number }, pass: number[], bortfall: { datum: string, varfor: 'helgdag' | 'installt' | 'uppehall', namn?: string }[], steg?: number | null }} PlanVecka
  * @typedef {{ typ: 'nedat' | 'uppat', veckor: number } | { typ: 'under', grans: number, veckor: number } | { typ: 'underIRad', grans: number, veckor: number } | { typ: 'minst', grans: number, veckor: number }} Regel
