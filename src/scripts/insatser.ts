@@ -121,7 +121,10 @@ function knapparna(block: HTMLElement) {
       besked.append(' ', angra);
     }
   }
-  block.querySelector('[data-alla-oppna]')?.addEventListener('change', (e) => { const filer = valdaFiler(e); if (filer.length) void oppnaPlanerna(filer, nyckel, samling, (text) => { if (besked) { besked.textContent = text; besked.hidden = false; } }); });
+  // Beskedet säger "och under sin metod" bara när metoden har en sida med planen, efter listan i samlingen (harSida; Fable i
+  // slutrundan inför 1.0, P3: en plan för en metod som inte finns sades stå under sin metod).
+  const harSidan = (p: SparadPlan) => { const l = document.querySelector<HTMLElement>(`.pl-insatser[data-samling="${samlingen(p)}"]`); return !l || harSida(l, p); };
+  block.querySelector('[data-alla-oppna]')?.addEventListener('change', (e) => { const filer = valdaFiler(e); if (filer.length) void oppnaPlanerna(filer, nyckel, samling, (text) => { if (besked) { besked.textContent = text; besked.hidden = false; } }, harSidan); });
   ner.addEventListener('click', () => {
     const fil = allaPlanerna(PLANERA.version, idag, samling);
     if (!fil) return;

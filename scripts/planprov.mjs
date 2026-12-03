@@ -3349,8 +3349,32 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       const text = (p) => lager.planfilen(p, s.PLANERA.version);
       const last = await lager.lasPlanfilerna([new File([text(mer)], 'a.json'), new File([text(senare)], 'b.json'), new File([text(mer).slice(0, 400)], 'halv.json'), new File(['inte en plan'], 'x.json'), new File([''], 'tom.json')]);
       const forsta = lager.oppnadePlaner(last, 'stodundervisning').text, igen = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([text(senare)], 'b.json')]), 'stodundervisning').text;
-      ska('1.0, planfilerna: en plan sägs i ental, en äldre fil bland filerna, en skadad fil och en fil som inte är en plan sägs var för sig, och en plan som redan stod här är oförändrad', last.planer.length === 1 && last.aldre === 1 && last.skadade === 1 && last.inte === 2 && forsta === 'Planen är öppnad ur filen, med allt som förts in. Den står under Dina insatser och under sin metod. En fil hade en äldre version av en plan, och den nyaste står kvar. Ladda ner planer igen, så har filen det senaste. En fil är skadad eller inte hel. Ladda ner den igen. Två filer var inte en nedladdad plan.' && igen === 'En plan fanns redan här och är oförändrad.' && lager.SKADAD_FIL.startsWith('Filen är skadad eller inte hel.') && /visa\(nyare \? NYARE_FIL : skadade \? SKADAD_FIL : INTE_EN_PLAN\);/.test(lagringKod) && !/'Filen är inte en nedladdad plan\.'/.test(`${sidKod}${ldKod}`), [last.aldre, last.skadade, last.inte, forsta, igen]);
+      ska('1.0, planfilerna: en plan sägs i ental, en äldre fil bland filerna, en skadad fil och en fil som inte är en plan sägs var för sig, och en plan som redan stod här är oförändrad', last.planer.length === 1 && last.aldre === 1 && last.skadade === 2 && last.inte === 1 && forsta === 'Planen är öppnad ur filen, med allt som förts in. Den står under Dina insatser och under sin metod. En fil hade en äldre version av en plan, och den nyaste står kvar. Ladda ner planer igen, så har filen det senaste. Två filer är skadade eller inte hela: halv.json och tom.json. Ladda ner dem igen. Filen x.json var inte en nedladdad plan.' && igen === 'En plan fanns redan här och är oförändrad.' && lager.SKADAD_FIL.startsWith('Filen är skadad eller inte hel.') && /visa\(nyare \? NYARE_FIL : skadade \? SKADAD_FIL : INTE_EN_PLAN\);/.test(lagringKod) && !/'Filen är inte en nedladdad plan\.'/.test(`${sidKod}${ldKod}`), [last.aldre, last.skadade, last.inte, forsta, igen]);
       ska('1.0, planfilerna: en ändring som inte sparades, eftersom en nyare version har sparat planerna, sägs i båda lagren', lager.EJ_SPARAT_NYARE === 'Planen är sparad i en nyare version av Planera insatsen, så det du gjorde nu sparades inte. Ladda om sidan, så kommer allt med.' && /if \(lagringenArNyare\(\)\) nyareBesked\(EJ_SPARAT_NYARE\);/.test(sidKod) && /if \(!ok\) visaBesked\(lagringenArNyare\(\) \? EJ_SPARAT_NYARE :/.test(ldKod));
+      // Fable i slutrundan inför 1.0, P3: en plan för en annan metod med samma id byter inte ut planen här. Den får ett eget id,
+      // samma varje gång filen öppnas, och två filer med samma id i olika metoder står båda kvar. Beskedet säger filernas namn, och
+      // "och under sin metod" bara när metoden har en sida med planen.
+      minnet();
+      const fb = { ...sparadMed(v6, { gjorda: ['2026-11-04'] }), metod: 'formativ-bedomning', samling: 'metoder' };
+      localStorage.setItem('insatser', JSON.stringify({ v: lager.PLANFORMAT, planer: [fb] }));
+      const annanMetod = await lager.lasPlanfilerna([new File([text(mer)], 'textsamtal.json')]);
+      const nyttIdet = annanMetod.planer[0]?.plan.id;
+      const forstaGang = lager.oppnadePlaner(annanMetod, null);
+      const andraGang = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([text(mer)], 'textsamtal.json')]), null);
+      const efterBada = lager.lasPlaner().planer;
+      minnet();
+      const tvaFiler = await lager.lasPlanfilerna([new File([text(fb)], 'fb.json'), new File([text(mer)], 'ts.json')]);
+      ska('slutrundan, P3: samma id i en annan metod är en annan plan, med ett eget id som är detsamma nästa gång, och två filer med samma id i olika metoder står båda kvar', nyttIdet && nyttIdet !== mer.id && forstaGang.sparade === 1 && andraGang.text === 'En plan fanns redan här och är oförändrad.'
+        && efterBada.length === 2 && efterBada.some((x) => x.metod === 'formativ-bedomning' && x.id === mer.id) && efterBada.some((x) => x.metod === mer.metod && x.id === nyttIdet)
+        && tvaFiler.planer.length === 2 && tvaFiler.aldre === 0 && new Set(tvaFiler.planer.map((x) => x.plan.id)).size === 2 && lager.medEgetId(mer, [mer]) === mer, { nyttIdet, forstaGang: forstaGang.text, andraGang: andraGang.text, efterBada: efterBada.map((x) => `${x.metod}:${x.id}`), tva: tvaFiler.planer.map((x) => x.plan.id) });
+      minnet();
+      const utanSidan = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([text(mer)], 'a.json')]), 'stodundervisning', () => false).text;
+      minnet();
+      const medSidan = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([text(mer)], 'a.json')]), 'stodundervisning', () => true).text;
+      minnet();
+      const enTrasig = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([text(mer)], 'a.json'), new File([text(mer).slice(0, 300)], 'plan-halv.json')]), 'stodundervisning').text;
+      ska('slutrundan, P3: beskedet säger "och under sin metod" bara när metoden har en sida, och den skadade filens namn', utanSidan === 'Planen är öppnad ur filen, med allt som förts in. Den står under Dina insatser.' && medSidan === 'Planen är öppnad ur filen, med allt som förts in. Den står under Dina insatser och under sin metod.'
+        && enTrasig.endsWith('Filen plan-halv.json är skadad eller inte hel. Ladda ner den igen.') && /void oppnaPlanerna\(filer, nyckel, samling, \(text\) => \{[^\n]*\}, harSidan\)/.test(readFileSync(join(rot, 'src/scripts/insatser.ts'), 'utf8')), { utanSidan, medSidan, enTrasig });
       delete globalThis.localStorage;
     }
     // Stressprovet och Codex fynd inför 1.0 i lagringen (K-851, underlag/prov/planera-1-0/rest/svar-lagring.md): en zip från en

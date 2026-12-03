@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt, LISTANS_KNAPPAR, PLANERNAS_NYCKEL } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { passetAvAlla, PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, flyttatHit, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, stegetsLage, passetsTid, planvecka, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val, LANGSTA, veckansNamn, isoVecka } from '../lib/standard/index.js';
+import { uppraknat, passetAvAlla, PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, flyttatHit, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, stegetsLage, passetsTid, planvecka, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val, LANGSTA, veckansNamn, isoVecka } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -514,6 +514,23 @@ export const sparadeLov = (idag: string): string[] => lovenUrPlanerna(lasPlaner(
 
 /** Ett nytt id för en plan, sex tecken. Det står i länken, så att samma plan känns igen på en annan enhet. */
 export const nyttId = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
+/**
+ * Planen med ett eget id när en plan för en annan metod har samma id, bland planerna i webbläsaren och i filerna före den, så
+ * att den läggs till och inte byter ut den andra metodens plan (Fable i slutrundan inför 1.0, P3: Formativ bedömning försvann
+ * när en plan för Textsamtal med samma id öppnades). Id:t räknas ur metoden och det gamla id:t, så att samma fil får samma id
+ * varje gång den öppnas och inte blir en plan till.
+ */
+export function medEgetId<P extends { id: string; metod: string }>(p: P, andra: { id: string; metod: string }[]): P {
+  const upptaget = (id: string) => andra.some((x) => x.id === id && x.metod !== p.metod);
+  if (!upptaget(p.id)) return p;
+  for (let n = 1; ; n++) {
+    let h = 2166136261;
+    for (const c of `${p.metod}:${p.id}:${n}`) h = Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0;
+    const id = h.toString(36).slice(0, 6).padEnd(6, '0');
+    // Samma metod med samma id är samma plan, som när filen öppnas en gång till.
+    if (!upptaget(id)) return { ...p, id };
+  }
+}
 
 // Dagens datum i läsarens egen tid och GoatCounter står i src/scripts/raknare.ts, som appens skript läser utan standarden.
 export { goatcounter, idagLokalt, LISTANS_KNAPPAR };
@@ -879,17 +896,20 @@ export async function packaUpp(b: Uint8Array): Promise<{ namn: string; text: str
  * Öppna nedladdade planer på Stödundervisning. Varje plan läses med lasPlanfil och valen kodas om, som när en fil öppnas
  * för sig. En fil som inte är en plan räknas, så att beskedet kan säga det.
  */
-export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: SparadPlan; varningar: string[] }[]; inte: number; nyare: number; aldre: number; skadade: number }> {
-  const texter: { text: string; urZip?: true }[] = [];
+export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: SparadPlan; varningar: string[] }[]; inte: number; nyare: number; aldre: number; skadade: number; namnen: { inte: string[]; skadade: string[] } }> {
+  const texter: { text: string; namn: string; urZip?: true }[] = [];
   let inte = 0, nyare = 0, skadade = 0;
+  // Filernas namn, så att beskedet säger vilken fil som är skadad eller inte är en plan (Fable i slutrundan inför 1.0, P3).
+  const namnen: { inte: string[]; skadade: string[] } = { inte: [], skadade: [] };
+  const ejPlan = (namn: string) => { inte++; namnen.inte.push(namn); };
   for (const fil of filer) {
     let b: Uint8Array;
-    try { b = new Uint8Array(await fil.arrayBuffer()); } catch { inte++; continue; }
+    try { b = new Uint8Array(await fil.arrayBuffer()); } catch { ejPlan(fil.name); continue; }
     if (b[0] === 0x50 && b[1] === 0x4b) {
       const i = await packaUpp(b);
-      if (!i.length) inte++;
-      texter.push(...i.filter((x) => /\.json$/i.test(x.namn) && !macensFil(x.namn)).map((x) => ({ text: x.text, urZip: true as const })));
-    } else texter.push({ text: new TextDecoder().decode(b) });
+      if (!i.length) ejPlan(fil.name);
+      texter.push(...i.filter((x) => /\.json$/i.test(x.namn) && !macensFil(x.namn)).map((x) => ({ text: x.text, namn: x.namn.split('/').pop() || x.namn, urZip: true as const })));
+    } else texter.push({ text: new TextDecoder().decode(b), namn: fil.name });
   }
   const planer: { plan: SparadPlan; varningar: string[] }[] = [];
   const iWebblasaren = lasPlaner().planer;
@@ -898,11 +918,13 @@ export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: S
     // En fil som börjar som en plan men inte går att läsa, som en avklippt fil eller en fil i en zip med fel kontrollsumma
     // (packaUpp), är skadad och räknas för sig, så att beskedet säger det (planfilerna inför 1.0: en halv planfil fick samma
     // besked som en fil som inte är en plan).
-    try { innehall = JSON.parse(t.text); } catch { if (t.text.includes(`"${PLANFILENS_TYP}"`) || (t.urZip && !t.text.trim())) skadade++; else inte++; continue; }
+    // En tom fil är också skadad: den är en nedladdning som inte blev klar (Fable i slutrundan inför 1.0, P3).
+    try { innehall = JSON.parse(t.text); } catch { if (t.text.includes(`"${PLANFILENS_TYP}"`) || !t.text.trim()) { skadade++; namnen.skadade.push(t.namn); } else ejPlan(t.namn); continue; }
     // En fil ur en nyare version räknas för sig, så att beskedet säger att sidan ska laddas om (arNyareFil).
     if (arNyareFil(innehall)) { nyare++; continue; }
     const last = lasPlanfil(innehall);
-    if (!last) { inte++; continue; }
+    if (!last) { ejPlan(t.namn); continue; }
+    last.plan = medEgetId(last.plan, [...iWebblasaren, ...planer.map((x) => x.plan)]);
     const valen = lasVal(last.plan.val);
     if (valen) last.plan.val = kodaVal(valen.val);
     else {
@@ -924,7 +946,7 @@ export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: S
   // plan väljs som har flera filer ska uppladdningen ladda upp den nyaste versionen av en metods insats"), ur rotens val
   // (nyasteAvVarje), som också räknar de äldre filerna, så att beskedet säger dem.
   const { valda, aldre } = nyasteAvVarje(planer, (x) => x.plan);
-  return { planer: valda, inte, nyare, aldre, skadade };
+  return { planer: valda, inte, nyare, aldre, skadade, namnen };
 }
 /**
  * Filerna som en Mac lägger i en zip vid sidan av de riktiga, mappen __MACOSX och filer vars namn börjar med ._, med filens
@@ -996,8 +1018,8 @@ export async function planenUrFaltet(e: Event, nyckel: string, samling: Samling,
  * också när ingen plan behövde sparas, som när filernas planer redan stod här likadana: sidan har då inget nytt att visa
  * (Codex 2026-12-03, C6: en anteckning som inte gick att spara försvann när sidan laddades om ändå).
  */
-export async function oppnaPlanerna(filer: File[], nyckel: string, samling: Samling | null = 'stodundervisning', visa: (text: string) => void = () => {}) {
-  const { text, ok, sparade, ersatta } = oppnadePlaner(await lasPlanfilerna(filer), samling);
+export async function oppnaPlanerna(filer: File[], nyckel: string, samling: Samling | null = 'stodundervisning', visa: (text: string) => void = () => {}, harSida?: (p: SparadPlan) => boolean) {
+  const { text, ok, sparade, ersatta } = oppnadePlaner(await lasPlanfilerna(filer), samling, harSida);
   if (!ok || !sparade) { visa(text); return; }
   try { sessionStorage.setItem(nyckel, text); if (ersatta.length) sessionStorage.setItem(ERSATTA(nyckel), JSON.stringify(ersatta)); } catch { /* utan lagring */ }
   location.reload();
@@ -1068,11 +1090,11 @@ export async function oppnaPaSinSida(p: SparadPlan, varningar: string[]): Promis
  * formatet, så att samma fil ger samma besked oavsett om den öppnas för sig eller med flera (rotprovet 2026-10-31, Codex fynd 4:
  * zip-vägen tappade varningen och sa bara "med allt som förts in").
  */
-export function oppnadePlaner(l: { planer: { plan: SparadPlan; varningar: string[] }[]; inte: number; nyare?: number; aldre?: number; skadade?: number }, samling: Samling | null = 'stodundervisning'): { text: string; ok: boolean; sparade: number; ersatta: SparadPlan[] } {
+export function oppnadePlaner(l: { planer: { plan: SparadPlan; varningar: string[] }[]; inte: number; nyare?: number; aldre?: number; skadade?: number; namnen?: { inte: string[]; skadade: string[] } }, samling: Samling | null = 'stodundervisning', harSida?: (p: SparadPlan) => boolean): { text: string; ok: boolean; sparade: number; ersatta: SparadPlan[] } {
   const samlingarna = SAMLINGAR.filter((s) => l.planer.some((x) => samlingen(x.plan) === s));
   const r = sparaPlanerna(l.planer.map((x) => x.plan));
   // De äldre är filerna som var äldre än planen här och filerna som var äldre än en annan fil med samma plan (lasPlanfilerna).
-  return { text: planernasBesked({ ...r, aldre: r.aldre + (l.aldre ?? 0), ersatta: r.ersatta.length }, l.inte, samlingarna.length ? samlingarna : samling ?? 'stodundervisning', [...new Set(l.planer.flatMap((x) => x.varningar))], l.nyare ?? 0, l.skadade ?? 0), ok: r.ok, sparade: r.sparade , ersatta: r.ersatta };
+  return { text: planernasBesked({ ...r, aldre: r.aldre + (l.aldre ?? 0), ersatta: r.ersatta.length }, l.inte, samlingarna.length ? samlingarna : samling ?? 'stodundervisning', [...new Set(l.planer.flatMap((x) => x.varningar))], l.nyare ?? 0, l.skadade ?? 0, { ...(l.namnen ?? { inte: [], skadade: [] }), utanSida: !!harSida && l.planer.some((x) => !harSida(x.plan)) }), ok: r.ok, sparade: r.sparade , ersatta: r.ersatta };
 }
 
 /**
@@ -1081,14 +1103,15 @@ export function oppnadePlaner(l: { planer: { plan: SparadPlan; varningar: string
  * är planer, och filernas varningar sist (oppnadePlaner). En plan sägs i ental, med samma mening som när en fil öppnas på planens
  * sida (planfilerna inför 1.0: "En plan är öppnad ur filerna ... De står", och samma besked när inget ändrades).
  */
-export const planernasBesked = (r: { ok: boolean; sparade: number; aldre: number; lika?: number; ersatta?: number }, inte: number, samling: Samling | readonly Samling[] = 'stodundervisning', varningar: string[] = [], nyare = 0, skadade = 0) => (!r.ok ? (lagringenArNyare() ? `Planerna i filerna är inte öppnade. ${NYARE_VERSION}` : 'Planerna gick inte att spara i den här webbläsaren. Det som stod här står kvar.')
-  : [r.sparade ? `${r.sparade === 1 ? `${OPPNAD_UR_FILEN} Den` : `${stor(talText(r.sparade))} planer är öppnade ur filerna, med allt som förts in. De`} står under ${(typeof samling === 'string' ? [samling] : samling).map((s) => SAMLINGENS_ORD[s].listan).join(' och ')}${typeof samling !== 'string' && samling.length > 1 ? ',' : ''} och under sin metod.` : '',
+export const planernasBesked = (r: { ok: boolean; sparade: number; aldre: number; lika?: number; ersatta?: number }, inte: number, samling: Samling | readonly Samling[] = 'stodundervisning', varningar: string[] = [], nyare = 0, skadade = 0, o: { inte?: string[]; skadade?: string[]; utanSida?: boolean } = {}) => (!r.ok ? (lagringenArNyare() ? `Planerna i filerna är inte öppnade. ${NYARE_VERSION}` : 'Planerna gick inte att spara i den här webbläsaren. Det som stod här står kvar.')
+  : [r.sparade ? `${r.sparade === 1 ? `${OPPNAD_UR_FILEN} Den` : `${stor(talText(r.sparade))} planer är öppnade ur filerna, med allt som förts in. De`} står under ${(typeof samling === 'string' ? [samling] : samling).map((s) => SAMLINGENS_ORD[s].listan).join(' och ')}${o.utanSida ? '' : `${typeof samling !== 'string' && samling.length > 1 ? ',' : ''} och under sin metod`}.` : '',
     r.ersatta ? `${r.ersatta === 1 ? 'En plan som stod här är bytt mot den nyare i filen' : `${stor(talText(r.ersatta))} planer som stod här är bytta mot de nyare i filerna`}. Tryck på Ångra, så kommer ${r.ersatta === 1 ? 'den' : 'de'} tillbaka.` : '',
     r.lika ? `${r.lika === 1 ? 'En plan fanns redan här och är oförändrad' : `${stor(talText(r.lika))} planer fanns redan här och är oförändrade`}.` : '',
     r.aldre ? `${r.aldre === 1 ? 'En fil' : `${stor(talText(r.aldre))} filer`} hade en äldre version av en plan, och den nyaste står kvar. ${LISTANS_KNAPPAR.laddaNer} igen, så har filen det senaste.` : '',
     nyare ? `${nyare === 1 ? 'En fil' : `${stor(talText(nyare))} filer`} kommer ur en nyare version av Planera. Ladda om sidan och öppna ${nyare === 1 ? 'den' : 'dem'} igen, så kommer allt med.` : '',
-    skadade ? `${skadade === 1 ? 'En fil är skadad eller inte hel. Ladda ner den igen' : `${stor(talText(skadade))} filer är skadade eller inte hela. Ladda ner dem igen`}.` : '',
-    inte ? `${inte === 1 ? 'En fil' : `${stor(talText(inte))} filer`} var inte en nedladdad plan.` : '', ...varningar].filter(Boolean).join(' ') || 'Filerna hade ingen plan.');
+    // Filernas namn när de är kända, så att läraren vet vilken fil som ska laddas ner igen (Fable i slutrundan inför 1.0, P3).
+    skadade ? `${skadade === 1 ? `${o.skadade?.length === 1 ? `Filen ${o.skadade[0]}` : 'En fil'} är skadad eller inte hel. Ladda ner den igen` : `${stor(talText(skadade))} filer är skadade eller inte hela${o.skadade?.length === skadade ? `: ${uppraknat(o.skadade)}` : ''}. Ladda ner dem igen`}.` : '',
+    inte ? `${inte === 1 ? (o.inte?.length === 1 ? `Filen ${o.inte[0]}` : 'En fil') : `${stor(talText(inte))} filer`} var inte en nedladdad plan${inte > 1 && o.inte?.length === inte ? `: ${uppraknat(o.inte)}` : ''}.` : '', ...varningar].filter(Boolean).join(' ') || 'Filerna hade ingen plan.');
 
 /**
  * Zip-filen med alla sparade planer i samlingen, en plans fil i taget ur planfilen, och filens namn med dagens datum. Utan
