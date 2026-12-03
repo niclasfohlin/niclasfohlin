@@ -3449,6 +3449,23 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('Före-raden, Före i en skolvecka som är slut och vägen tillbaka från elevlistan', spar16(sidKod) && !spar16(sidKod.replace(".filter((m) => m !== 'Uppföljning'))]", '))]')) && !spar16(sidKod.replace(', vars skolvecka är slut.', ', som redan har varit.')) && !spar16(sidKod.replace("text: 'Tillbaka till veckan'", "text: 'Ångra'")));
   }
   // 17–26. Resten för sidan inför 1.0 (K-851, underlag/prov/planera-1-0/rest/uppdrag-sidan.md), med radens nummer i provets namn.
+  // 17. UT2: frågan om samma elev står också i beskedet längst ned, med svaren, när läraren lämnar listan, och beskedet säger
+  // att det som förts in om den borttagna eleven finns kvar. Beskedet har flera knappar, och rutan under listan och beskedet
+  // har frågan och svaren ur en rot.
+  {
+    const bygg17 = readFileSync(join(rot, 'src/scripts/byggstenar.ts'), 'utf8');
+    const del17 = (kod, namn) => (kod.split(new RegExp(`(?:function ${namn}[(]|const ${namn} = )`))[1] ?? '').split(/\n\}\n|\n\};\n/)[0];
+    const spar17 = (k, b) => k.includes("const oppen = elevFraga.plan === r.plan ? elevFraga.par.find((p) => elever.some((e) => e.id === p.ny.id)) : undefined;")
+      && k.includes("const svar = fragansSvar(oppen).map((s) => ({ text: s.text, kvar: true, gor: () => svaraElevFraga(oppen.ny.id, s.forut) }));")
+      && k.includes("visaBesked([ovrigt, `${fragansText(oppen, ny)}${kvarText}${fler}`].filter(Boolean).join(' '), ovrigt ? [...svar, angra] : svar);")
+      && k.includes(' finns kvar${oppen.kandidater.length === 1 ? ` och följer med ${ny} om du svarar Samma elev`')
+      && del17(k, 'visaElevFraga').includes('<p>${esc(fragansText(x, namnPa(x.ny.id)!))}</p>') && del17(k, 'visaElevFraga').includes('fragansSvar(x).map(')
+      && del17(b, 'beskedet').includes('data-toast-gor="${i}"') && del17(b, 'beskedet').includes('gor[Number(b.dataset.toastGor) || 0]');
+    ska('UT2: frågan om samma elev står i beskedet med sina svar och säger att det som förts in finns kvar, ur samma rot som rutan under listan', spar17(sidKod, bygg17)
+      && !spar17(sidKod.replace("visaBesked([ovrigt, `${fragansText(oppen, ny)}${kvarText}${fler}`].filter(Boolean).join(' '), ovrigt ? [...svar, angra] : svar);", ''), bygg17)
+      && !spar17(sidKod.replace('<p>${esc(fragansText(x, namnPa(x.ny.id)!))}</p>', '<p>${fraga}</p>'), bygg17)
+      && !spar17(sidKod, bygg17.replace('gor[Number(b.dataset.toastGor) || 0]', 'gor[0]')));
+  }
   // 18. K-646 d2: ett pass på 30 minuter med delar på 20 säger längden också när läraren inte har satt någon tid, och rutan
   // ger delarnasTider passets minuter i planen.
   {
@@ -4564,8 +4581,10 @@ try {
   await vanta(200);
   sant('ett nytt efternamn sparar det tidigare namnet', (await h.kor(`JSON.parse(localStorage.getItem('insatser')).planer.find((p) => p.id === 'slut01').foljd.borttagna ?? []`))?.includes('Sebastian Ek'), await h.kor(`JSON.parse(localStorage.getItem('insatser')).planer.find((p) => p.id === 'slut01').foljd`));
   // Frågan är beskedet (verifieringen 4, fynd 1): Sebastian Berg på Sebastian Eks rad ger frågan och inget besked om Sebastian Ek.
-  // Svaret Ny elev ger beskedet med Ångra, som lägger tillbaka Sebastian Ek, och Sebastian Berg står kvar.
+  // Svaret Ny elev ger beskedet med Ångra, som lägger tillbaka Sebastian Ek, och Sebastian Berg står kvar. Frågan står också i
+  // beskedet längst ned, med svaren, där läraren är när hen lämnar listan (K-851, UT2).
   const hFoljd = () => h.kor(`JSON.parse(localStorage.getItem('insatser')).planer.find((p) => p.id === 'slut01').foljd`);
+  const bergKnappar = await h.kor(`[...document.querySelectorAll('#pl-toast [data-toast-gor]')].map((b) => b.textContent).join('|')`);
   const bergBesked = await synligtBesked(h), ekId = (await hFoljd()).lamnade?.find((e) => e.namn === 'Sebastian Ek')?.id;
   await h.tryck('#pl-elever-fraga [data-ny-elev]');
   await vanta(150);
@@ -4573,7 +4592,8 @@ try {
   await h.tryck('#pl-toast [data-toast-gor]');
   await vanta(150);
   const efterEk = await hFoljd();
-  sant('verifieringen 4, fynd 1: ett nytt efternamn ger frågan utan besked, och Ny elev ger beskedet med Ångra, som lägger tillbaka eleven och låter den nya stå kvar',!bergBesked.includes('Sebastian Ek är borttagen') && ekBesked.startsWith('Sebastian Ek är borttagen ur elevlistan.') && !!ekId && efterEk.elever.map((e) => e.namn).join() === 'Ali,Bea,Sebastian Ek,Sebastian Berg' && efterEk.elever.find((e) => e.namn === 'Sebastian Ek')?.id === ekId && !efterEk.lamnade?.some((e) => e.id === ekId), { bergBesked, ekBesked, ekId, elever: efterEk.elever });
+  // Namnet är scenariot S28 i PLANERA.md; frågan i beskedet med svaren är K-851, UT2.
+  sant('verifieringen 4, fynd 1: ett nytt efternamn ger frågan utan besked, och Ny elev ger beskedet med Ångra, som lägger tillbaka eleven och låter den nya stå kvar',!bergBesked.includes('Sebastian Ek är borttagen ur elevlistan') && bergBesked.startsWith('Sebastian Ek är borttagen och Sebastian Berg är ny i listan. Är Sebastian Berg samma elev som Sebastian Ek, med rättat namn?') && bergKnappar === 'Samma elev|Ny elev' && ekBesked.startsWith('Sebastian Ek är borttagen ur elevlistan.') && !!ekId && efterEk.elever.map((e) => e.namn).join() === 'Ali,Bea,Sebastian Ek,Sebastian Berg' && efterEk.elever.find((e) => e.namn === 'Sebastian Ek')?.id === ekId && !efterEk.lamnade?.some((e) => e.id === ekId), { bergBesked, ekBesked, ekId, elever: efterEk.elever });
   // Ångra som lägger tillbaka listan sparar namnet som lämnar den, så att det inte följer med texten som kopieras (Codex
   // 2026-10-25): Bea tas bort och Noa skrivs sist, och Ångra tar bort Noa ur listan och sparar namnet.
   await h.kor(`(() => { const t = document.getElementById('pl-elever'); t.focus(); t.value = 'Ali\\nSebastian Ek\\nSebastian Berg\\nNoa'; t.dispatchEvent(new Event('input')); t.blur(); return true; })()`);

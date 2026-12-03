@@ -728,9 +728,20 @@ function uppdateraElevlistan(lage: 'skriver' | 'tyst' | 'klar' | 'slut') {
   // En elev som kommer tillbaka sägs alltid, också när en annan togs bort i samma ändring, så att en namne som fick en tidigare
   // elevs skattningar syns och går att ångra (Codex 2026-10-26).
   const tillbakaText = tillbaka.length ? ` ${tillbakaMening(tillbaka)}` : '';
-  if (bara.length) visaBesked(`${bortasBesked(bara)}${tillbakaText}`, angra);
-  else if (rattade.length) visaBesked(`${uppraknat(rattade)}${r.fore.some((e) => elever.some((x) => x.id === e.id && x.namn !== e.namn) && elevenHarInfort(aktiv.foljd, e.id)) ? ', med det som förts in' : ''}.${tillbakaText}`, angra);
-  else if (tillbaka.length) visaBesked(tillbakaText.trim(), angra);
+  const ovrigt = bara.length ? `${bortasBesked(bara)}${tillbakaText}`
+    : rattade.length ? `${uppraknat(rattade)}${r.fore.some((e) => elever.some((x) => x.id === e.id && x.namn !== e.namn) && elevenHarInfort(aktiv.foljd, e.id)) ? ', med det som förts in' : ''}.${tillbakaText}`
+    : tillbaka.length ? tillbakaText.trim() : '';
+  // K-851, UT2: en öppen fråga står också i beskedet längst ned, med sina svar, så att läraren ser den där hen är när hen har
+  // lämnat listan, och beskedet säger att det som förts in om den borttagna eleven finns kvar (testaren: "skattningarna och
+  // passen ser borta ut, utan besked"). Det som annars hade stått i beskedet står först, och Ångra sist när det fanns.
+  const oppen = elevFraga.plan === r.plan ? elevFraga.par.find((p) => elever.some((e) => e.id === p.ny.id)) : undefined;
+  if (oppen) {
+    const ny = elever.find((e) => e.id === oppen.ny.id)!.namn, infort = oppen.kandidater.filter((k) => elevenHarInfort(aktiv.foljd, k.id));
+    const kvarText = !infort.length ? '' : ` Det som har förts in om ${uppraknat(infort.map((k) => k.namn))} finns kvar${oppen.kandidater.length === 1 ? ` och följer med ${ny} om du svarar Samma elev` : `, och det som förts in om den du väljer följer med ${ny}`}.`;
+    const fler = elevFraga.par.filter((p) => elever.some((e) => e.id === p.ny.id)).length > 1 ? ' Fler frågor står under elevlistan.' : '';
+    const svar = fragansSvar(oppen).map((s) => ({ text: s.text, kvar: true, gor: () => svaraElevFraga(oppen.ny.id, s.forut) }));
+    visaBesked([ovrigt, `${fragansText(oppen, ny)}${kvarText}${fler}`].filter(Boolean).join(' '), ovrigt ? [...svar, angra] : svar);
+  } else if (ovrigt) visaBesked(ovrigt, angra);
   else if (gruppSkattad && elever.length) visaBesked('Gruppens skattningar finns kvar i sammanställningen, under Gruppen.');
 }
 // Gruppens storlek mot metodens (faktarutans grupp), så att en grupp som metoden inte är skriven för syns (de kalla
@@ -745,16 +756,25 @@ const visaElevNot = () => { const t = [elevNot.plan === aktiv.id ? elevNot.text 
 // förts in om den nya eleven efter ändringen är det senaste och gäller, också där den borttagna hade ett värde samma vecka,
 // och Ångra tar tillbaka listan som den var (Codex 2026-10-25: det äldre värdet vann och gick inte att ångra). Ny elev
 // låter listan vara.
+// Frågan och svaren ur en rot, i rutan under listan och i beskedet längst ned, där läraren är när hen lämnar listan (K-851,
+// UT2: frågan syntes bara under listan). forut är den borttagna elevens id, och tomt för Ny elev.
+type ElevFragan = { ny: Elev; kandidater: Elev[] };
+function fragansText(x: ElevFragan, ny: string) {
+  return x.kandidater.length === 1
+    ? `${x.kandidater[0].namn} är borttagen och ${ny} är ny i listan. Är ${ny} samma elev som ${x.kandidater[0].namn}, med rättat namn?`
+    : `${uppraknat(x.kandidater.map((k) => k.namn))} är borttagna och ${ny} är ny i listan. Är ${ny} samma elev som någon av dem?`;
+}
+function fragansSvar(x: ElevFragan) {
+  return [...x.kandidater.map((k) => ({ text: x.kandidater.length === 1 ? 'Samma elev' : `Samma som ${k.namn}`, forut: k.id })), { text: 'Ny elev', forut: '' }];
+}
 function visaElevFraga() {
   const ruta = $('pl-elever-fraga');
   const namnPa = (id: string) => aktiv.foljd.elever.find((e) => e.id === id)?.namn;
   const par = elevFraga.plan === aktiv.id ? elevFraga.par.filter((x) => namnPa(x.ny.id)) : [];
   ruta.hidden = !par.length;
   ruta.innerHTML = par.map((x) => {
-    const ny = esc(namnPa(x.ny.id)!), en = x.kandidater.length === 1;
-    const fraga = en ? `${esc(x.kandidater[0].namn)} är borttagen och ${ny} är ny i listan. Är ${ny} samma elev som ${esc(x.kandidater[0].namn)}, med rättat namn?` : `${esc(uppraknat(x.kandidater.map((k) => k.namn)))} är borttagna och ${ny} är ny i listan. Är ${ny} samma elev som någon av dem?`;
-    const knappar = x.kandidater.map((k) => `<button type="button" class="knapp sekundar liten" data-samma-elev="${esc(x.ny.id)}|${esc(k.id)}">${en ? 'Samma elev' : `Samma som ${esc(k.namn)}`}</button>`).join('');
-    return `<p>${fraga}</p><p class="pl-andra-knappar">${knappar}<button type="button" class="knapp sekundar liten" data-ny-elev="${esc(x.ny.id)}">Ny elev</button></p>`;
+    const knappar = fragansSvar(x).map((s) => `<button type="button" class="knapp sekundar liten" ${s.forut ? `data-samma-elev="${esc(x.ny.id)}|${esc(s.forut)}"` : `data-ny-elev="${esc(x.ny.id)}"`}>${esc(s.text)}</button>`).join('');
+    return `<p>${esc(fragansText(x, namnPa(x.ny.id)!))}</p><p class="pl-andra-knappar">${knappar}</p>`;
   }).join('');
 }
 // De borttagna i en besvarad fråga som inte står i listan och som ingen annan öppen fråga gäller: deras besked kommer med svaret,
@@ -794,15 +814,20 @@ function sammaElevSom(ny: Elev, forut: Elev) {
 $('pl-elever-fraga').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button');
   const [nyId, forutId] = (b?.dataset.sammaElev ?? b?.dataset.nyElev ?? '').split('|');
+  if (b && nyId) svaraElevFraga(nyId, b.dataset.sammaElev ? forutId ?? '' : '');
+});
+// Svaret på frågan, från rutan under listan eller från beskedet (K-851, UT2): forutId är den borttagna eleven, och tomt för
+// Ny elev. Frågan måste vara öppen i den plan som visas.
+function svaraElevFraga(nyId: string, forutId: string) {
   const x = elevFraga.par.find((p) => p.ny.id === nyId);
-  if (!b || !x || elevFraga.plan !== aktiv.id) return;
+  if (!x || elevFraga.plan !== aktiv.id) return;
   const fragorFore = { plan: elevFraga.plan, par: elevFraga.par.map((p) => ({ ny: p.ny, kandidater: [...p.kandidater] })) };
   elevFraga.par = elevFraga.par.filter((p) => p !== x);
   const forut = x.kandidater.find((k) => k.id === forutId);
   const ny = aktiv.foljd.elever.find((el) => el.id === x.ny.id);
-  if (!b.dataset.sammaElev || !forut || !ny) {
+  if (!forutId || !forut || !ny) {
     visaElevFraga();
-    if (!b.dataset.nyElev) return;
+    if (forutId) return;
     nyaBesvarade.set(aktiv.id, new Set([...(nyaBesvarade.get(aktiv.id) ?? []), x.ny.id]));
     // Ny elev: frågan var beskedet om de borttagna, och nu kommer beskedet om dem, med Ångra som tar tillbaka dem.
     const plan = aktiv.id, ut = sagdaMedSvaret(x.kandidater);
@@ -821,7 +846,7 @@ $('pl-elever-fraga').addEventListener('click', (e) => {
   // gäller nu, sägs i samma besked (frågan är beskedet).
   const ut = sagdaMedSvaret(x.kandidater.filter((k) => k.id !== forut.id));
   visaBesked(`${ny.namn} är samma elev som ${forut.namn}, med det som förts in.${ut.length ? ` ${bortasBesked(ut)}` : ''}`, { text: 'Ångra', kvar: true, gor: () => { elevFraga = fragorFore; sagdaBorta.delete(aktiv.id); aterstall(fore, 'Elevlistan är som före.'); visaElevFraga(); } });
-});
+}
 elevfalt.addEventListener('focus', startaRedigering);
 // Listan är klar när fältet inte längre har fokus, också när blur inte kommer, som när ett annat fält får fokus medan sidan
 // själv saknar fokus (verifieringen 3 inför lanseringen: en skattad elev som togs bort gav inget besked och ingen Ångra, och
