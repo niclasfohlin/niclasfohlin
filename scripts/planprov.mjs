@@ -3569,7 +3569,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   const ramen = kurs.ramar.ramar.find((r) => r.lektioner);
   const veckorna = (version) => s.versionensDelar(kurs, ramen, version).flatMap(({ led }) => s.veckorI(led) ?? []);
   const saker = lasa('src/lib/metodsaker.ts');
-  ska('K-788 d3: veckorna i en kurs med versioner räknas ur versionens delar, och sidan läser dem så', s.versionernasNamn(kurs).length === 2 && s.versionernasNamn(kurs).every((v) => veckorna(v).length >= 5) && ramen.delar.every((del) => s.veckorI(s.forstaLed(del.rubrik)) === null) && /for \(const \{ del, di, led \} of versionensDelar\(d, r, version\)\) for \(const v of veckornaI\(led\)/.test(saker) && !/veckornaI\(forstaLed\(del\.rubrik\)\)/.test(saker), s.versionernasNamn(kurs).map((v) => veckorna(v).length));
+  ska('K-788 d3: veckorna i en kurs med versioner räknas ur versionens delar, och sidan läser dem så', s.versionernasNamn(kurs).length === 2 && s.versionernasNamn(kurs).every((v) => veckorna(v).length >= 5) && ramen.delar.every((del) => s.veckorI(s.forstaLed(del.rubrik)) === null) && /for \(const \{ di, led \} of versionensDelar\(d, r, version\)\) for \(const v of veckornaI\(led\)/.test(saker) && !/veckornaI\(forstaLed\(del\.rubrik\)\)/.test(saker), s.versionernasNamn(kurs).map((v) => veckorna(v).length));
 }
 
 

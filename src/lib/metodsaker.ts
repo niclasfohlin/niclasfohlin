@@ -139,7 +139,7 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
     // Ett spann, som "Vecka 1–2 · Gemensam start", leder från var och en av sina veckor (Codex 2026-10-27). En del som gäller en
     // version, som "Skattjakten vecka 3", räknas som veckan 3 för den versionen (versionensDelar, som kursens veckor och planen;
     // K-851, K-788 d3: veckorna i en kurs med versioner räknades utan versionernas delar).
-    for (const { del, di, led } of versionensDelar(d, r, version)) for (const v of veckornaI(led) ?? []) if (!veckor[v]) veckor[v] = `${sida}#${delAnkare[ri][di]}`;
+    for (const { di, led } of versionensDelar(d, r, version)) for (const v of veckornaI(led) ?? []) if (!veckor[v]) veckor[v] = `${sida}#${delAnkare[ri][di]}`;
     if (Object.keys(veckor).length) lektionsveckor.set(`${sida}#${ramAnkare[ri]}`, veckor);
   });
   for (const [namn, platser] of perNamn) {

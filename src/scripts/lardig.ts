@@ -567,7 +567,7 @@ function renderaVecka(nr: number, s: LarDigSammanstallning, o: Set<string>): str
   // En vecka med lektioner vid jul och nyår säger det i veckan, med samma mening som Din plan under Före (julveckorna och
   // julensText; K-752 och buggjakten 2026-12-02: varningen stod bara under Före, långt från veckan).
   const julen = aktiv.foljd.avslut ? '' : julensText(julveckorna(veckansPass(plan, v).map((p) => p.datum), idag), 'lektioner', 'under När du börjar i Före');
-  const huvud = `<p class="ld-stegnr">${esc(stegetsLage({ nummer: steg().nummer(v), antal: steg().antal, igen }))}</p><h2 id="ld-vy-rubrik" tabindex="-1">${esc(stegNamn(v) || namn.Text)}</h2><p class="ld-veckans-tid">${esc(`${stor(namn.text)}, ${skolveckansDagar(v.mandag)}.`)}</p>${julen ? `<p class="pl-varning">${esc(julen)}</p>` : ''}${tillSamman(s)}`;
+  const huvud = `<p class="ld-stegnr">${esc(stegetsLage({ nummer: steg().nummer(v), antal: steg().antal, igen: !!igen }))}</p><h2 id="ld-vy-rubrik" tabindex="-1">${esc(stegNamn(v) || namn.Text)}</h2><p class="ld-veckans-tid">${esc(`${stor(namn.text)}, ${skolveckansDagar(v.mandag)}.`)}</p>${julen ? `<p class="pl-varning">${esc(julen)}</p>` : ''}${tillSamman(s)}`;
   // Veckan med ett steg utan svar står överst i veckan läraren är i, tills den har svar.
   const o2 = obesvarad();
   const iVeckan = s.fas === 'under' && s.nu === v.nr;
