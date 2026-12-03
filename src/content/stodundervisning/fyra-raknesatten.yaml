@@ -27,7 +27,7 @@ material:
   - multilink
   - räknemattan och talrutan
   - övningsblad
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 publicerad: 2026-10-04
 relaterade:
   - antalsuppfattning-i-grupp
@@ -65,7 +65,7 @@ passrutin:
       fas: Bladet
     - text: Ni lägger de två uträkningarna bredvid varandra. Eleverna säger dagens lärdom, och alla skriver den i Mina lärdomar.
       fas: Lärdomen
-  efterPasset: Läraren antecknar vem som nådde veckans mål i kursplanen och kunde räkna åt andra hållet, och vad läraren ska visa igen nästa pass.
+  efterPasset: Du antecknar vem som nådde veckans mål i kursplanen och kunde räkna åt andra hållet, och vad du ska visa igen nästa pass.
 
 tidsschema:
   rubrik: Ett pass på 60 minuter

@@ -15,7 +15,7 @@ material:
   - post-it-lappar
   - affischen med strategierna
   - bilderböcker till de yngre
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 publicerad: 2026-10-20
 relaterade: [upprepad-lasning, til-i-grupp, textsamtal-i-grupp, kamratlarande]
 utkast: false
@@ -674,8 +674,10 @@ lathund:
         - { tid: 3–⁠6, fas: 2 · Visa, vad: "Skriv ordet i marginalen, sätt tecknet, läs utan och med strategin. Alla läser efter dig.", fraser: ["Lät det som att Lisa var rädd?"] }
         - { tid: 6–⁠18, fas: 3 · Läs för en lyssnare, vad: "Paren läser vidare, ett stycke var, svarar varandra och sätter en lapp där de slutar. Du lyssnar på dagens par.", fraser: ["Hur känns det för honom här?"] }
         - { tid: 18–⁠20, fas: 4 · Återkoppling, vad: "En sak om texten och en om rösten.", fraser: ["Många läste replikerna med personens känsla, och då förstod lyssnaren hur det kändes."] }
+  # Lathundens sida 3 heter efter det den har, strategin, tecknet och frågan, så att tabellen De fem strategierna, med Så
+  # visar du och Lyssna efter, är den enda saken med det namnet och länkarna till tabellen leder dit (sajtens K-599 d1).
   mall:
-    rubrik: De fem strategierna
+    rubrik: Strategierna och tecknen
     underrad: Läs så att lyssnaren förstår och känner det texten säger
     block:
       - typ: tabell

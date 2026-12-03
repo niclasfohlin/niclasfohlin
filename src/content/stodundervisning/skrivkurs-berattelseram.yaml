@@ -28,7 +28,7 @@ material:
   - blädderblock
   - skylt och diplom
   - häftapparat
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 relaterade:
   - skrivkurs-vardeskapande
   - skrivkurs-sagoboken
@@ -706,6 +706,13 @@ plan:
         # extra passet”, 2026-10-27 natt).
         tider:
           "Den korta berättelsen i början": "i det extra passet"
+  # Metodens sätt att justera vid avstämningen mitt i kursen, ordagrant ur Stödet att komma igång: mer stöd ett steg i
+  # taget, första meningen med elevens ord och skrivstödet. Elevhälsan lägger sajten till sist (sajtens K-646 d6 och
+  # riggens svep 2026-12-03).
+  justera:
+    - "Den som inte kommer igång efter Berätta har oftast idén men inte första meningen. Börja med att fråga, och ge mer stöd ett steg i taget."
+    - "Du skriver första meningen åt eleven, med elevens ord, och eleven skriver nästa."
+    - "Den som har skrivstöd, som tal till text eller tangentbord, använder det i hela kursen."
   # Beslutet efter den korta berättelsen i pass 14, ordagrant ur uppföljningen (UPPDRAG-6, 2026-10-26).
   utvardering:
     - "Har den korta berättelsen i pass 14 början, problem och slut, avslutar du insatsen för eleven."

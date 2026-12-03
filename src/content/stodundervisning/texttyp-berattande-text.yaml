@@ -33,7 +33,7 @@ material:
   - "veckans texter"
   - "ett lakan och två ficklampor"
 
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 publicerad: 2026-10-09
 relaterade: []
 utkast: false
@@ -712,6 +712,13 @@ plan:
       istallet: true
   # Veckorna har bokade besök och mätningar, så planen har ingen knapp Upprepa veckan (sajtens K-586).
   utanUpprepa: true
+  # Metodens sätt att justera vid avstämningen mitt i kursen, ordagrant ur tidsschemats Skriv och tabellen Det du ser, och
+  # det du gör: hjälpen med första meningen, och var stödtrappan och skrivstödet står. Elevhälsan lägger sajten till sist
+  # (sajtens K-646 d6 och riggens svep 2026-12-03).
+  justera:
+    - "Den som inte kommer i gång får hjälp med första meningen."
+    - "Stödtrappan för när en elev fastnar, och det du gör och undviker som lärare, står i Texttyper i grupp."
+    - "Där står också det du gör under Skriv, i tabellerna Skrivstödet och Eleven som har svårt att få ned texten."
   # Beslutet efter kursen väntar på den nya texten 4–6 veckor efter kursen (sajtens K-586).
   utvarderasEfter: "Uppgift 1"
   utvardering:

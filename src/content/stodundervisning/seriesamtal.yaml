@@ -32,7 +32,7 @@ material:
   - pärmar
   - whiteboardpennor
   - pinnar och tejp
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 publicerad: 2026-10-04
 relaterade: [kompissamtal]
 utkast: false
@@ -693,8 +693,12 @@ uppfoljning:
       tabell: Påfyllningspasset
       vad: "Fråga de vuxna runt eleven hur planen går. Håll sedan ett påfyllningspass på 30 minuter som i tabellen Påfyllningspasset, där ni läser planerna på bladet Min plan."
 plan:
+  # Meningen om förra passets rad och lärarens sida för dagens serie står i planen bara i pass 2–6, med raden i Före
+  # passet nedan, eftersom tidsschemat gäller de passen och insatsens första pass inte har något förra pass (sajtens
+  # K-540 och riggens svep 2026-12-03).
   utan:
     - "Tabellen gäller ett pass med en bildserie, pass 2–⁠6."
+    - "Läs förra passets rad i snabbmallen och lärarens sida för dagens serie, och skriv vad eleverna ska få syn på i dag under Före i snabbmallen."
     - "Det du kan säga står under Passets sex delar."
     - "De andra passen har egna tabeller, som står efter Samtalsteknikerna."
   # Rimligheten 2026-10-26 (sajtens K-567): samtalet före pass 1 med målet på pärmen och klasslärarens siffra, och
@@ -707,6 +711,24 @@ plan:
       kort: "Fönsterplatsen"
       text: "Pass 1 börjar med att du säger varför ni ses och vad som gäller i gruppen, och sedan gör ni en övning som visar att tankar inte syns. Till sist tar ni bildserien Fönsterplatsen, med kortare tid för de flesta delarna än i ett vanligt pass. Under Material att skriva ut står lärarens sida före varje serie, med berättelsen, var ni stannar och vad personerna vill."
       tabell: "Pass 1: syftet, reglerna och tankebubblan"
+    # Förra passets rad, lärarens sida och snabbmallens Före i pass 2–6, ordagrant ur tidsschemats text (plan.utan ovan).
+    # En rad per pass, eftersom planen av raderna om passets nummer bara visar den mest bestämda, här pass 2 till pass 6
+    # nedan, och raderna med samma när (passetsVisadeRoller i sajtens standard).
+    - nar: pass 2
+      del: Före passet
+      text: "Läs förra passets rad i snabbmallen och lärarens sida för dagens serie, och skriv vad eleverna ska få syn på i dag under Före i snabbmallen."
+    - nar: pass 3
+      del: Före passet
+      text: "Läs förra passets rad i snabbmallen och lärarens sida för dagens serie, och skriv vad eleverna ska få syn på i dag under Före i snabbmallen."
+    - nar: pass 4
+      del: Före passet
+      text: "Läs förra passets rad i snabbmallen och lärarens sida för dagens serie, och skriv vad eleverna ska få syn på i dag under Före i snabbmallen."
+    - nar: pass 5
+      del: Före passet
+      text: "Läs förra passets rad i snabbmallen och lärarens sida för dagens serie, och skriv vad eleverna ska få syn på i dag under Före i snabbmallen."
+    - nar: pass 6
+      del: Före passet
+      text: "Läs förra passets rad i snabbmallen och lärarens sida för dagens serie, och skriv vad eleverna ska få syn på i dag under Före i snabbmallen."
     - nar: pass 2
       kort: "Spelet"
       text: "Bildserie 2: Spelet. Under Material att skriva ut står lärarens sida före varje serie, med berättelsen, var ni stannar och vad personerna vill."
