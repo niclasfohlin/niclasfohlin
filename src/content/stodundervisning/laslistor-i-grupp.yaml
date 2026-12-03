@@ -372,7 +372,7 @@ plan:
       del: Före passet
       istallet: true
       text: "I veckans första pass väljer du bara fyra till sex ord att modellera, eftersom gruppen körläser hela listan. Kopiera listan till varje par. Från vecka 4 tar du också fram dagens bok."
-    - nar: vecka 1–3
+    - nar: vecka 2–⁠3
       del: Avslutning
       istallet: true
       text: "Välj det som flera behövde stöd i: ett ljud, en lång vokal som blev kort, en ändelse. Visa det en gång, låt gruppen körläsa ordet efter dig och säg vad de ska tänka på nästa gång."
@@ -382,12 +382,24 @@ plan:
       del: Före passet
       istallet: true
       text: "I vecka 1 är listan Läslista start, som har bokstäver, och då väljer du fyra till sex bokstäver i stället för ord. Från veckans andra pass väljer du också dagens kolumn. Kopiera listan till varje par."
-    # I vecka 1 modellerar du bokstäverna och ljuden, inte ord som ljudas ihop, ordagrant ur Så gör ni i Läslista start
-    # (sajtens granskning av cb82beee, P2, 2026-12-03 kväll). Raden står i stället för tidsschemats modellering.
+    # I vecka 1 är listan bokstäver, så alla fyra delarna står ordagrant ur Så gör ni i Läslista start, i stället för
+    # tidsschemats delar och exempelfraser om ord (sajtens granskning av cb82beee, P2, och P3 före 1.0, 2026-12-03 kväll).
     - nar: vecka 1
       del: Modellering
       istallet: true
-      text: "Sitt så att alla ser listan. Peka och läs uppifrån och ned, kolumn för kolumn. Modellera fyra till sex bokstäver först, läs sedan i kör och till sist i par. Dra ut hållkonsonanterna: sss, lll, mmm."
+      text: "Sitt så att alla ser listan. Modellera först fyra till sex bokstäver. Peka och säg ljudet, och dra ut hållkonsonanterna: sss, lll, mmm."
+    - nar: vecka 1
+      del: Körläsning
+      istallet: true
+      text: "Sedan körläser gruppen dagens kolumn uppifrån och ned, och i veckans första pass hela listan i stället."
+    - nar: vecka 1
+      del: Parläsning
+      istallet: true
+      text: "Paren sitter med listan mellan sig. I parläsningen pekar den ena eleven på bokstaven, och den andra säger ljudet. Säger hen bokstavens namn, säger kamraten ljudet och hen säger det efter. Läs listan flera gånger. Cirkulera mellan paren hela tiden och bekräfta, korrigera och ge stöd direkt."
+    - nar: vecka 1
+      del: Avslutning
+      istallet: true
+      text: "I avslutningen visar du ett ljud som flera tog fel på, gruppen säger det efter dig, och du säger vad de ska tänka på nästa gång."
     # Listans eget sätt att modellera, ur fältet Så gör ni i veckans läslista (K-596). En rad som börjar med ett kort
     # namn och kolon blir passets namn för hela veckan, så att Hela listan, Dagens kolumn och Varje elev läser listan
     # försvinner. Därför börjar vecka 5 med Fokus första mening, och vecka 6 och 7 har delens hela text (Rimligheten
@@ -537,7 +549,7 @@ ramar:
             - rubrik: Fokus
               text: "Säker grafem-fonemkoppling. Eleven ser bokstaven och säger ljudet direkt, inte bokstavsnamnet. Bokstäverna kommer i inlärningsordning: först hållkonsonanter och tydliga vokaler, sedan klusiler och övriga vokaler."
             - rubrik: Så gör ni
-              text: "Peka och läs uppifrån och ned, kolumn för kolumn. Modellera fyra till sex bokstäver först, läs sedan i kör och till sist i par. Dra ut hållkonsonanterna: sss, lll, mmm."
+              text: "Modellera först fyra till sex bokstäver. Peka och säg ljudet, och dra ut hållkonsonanterna: sss, lll, mmm. Sedan körläser gruppen dagens kolumn uppifrån och ned, och i veckans första pass hela listan i stället. I parläsningen pekar den ena eleven på bokstaven, och den andra säger ljudet. Säger hen bokstavens namn, säger kamraten ljudet och hen säger det efter. I avslutningen visar du ett ljud som flera tog fel på, gruppen säger det efter dig, och du säger vad de ska tänka på nästa gång."
             - rubrik: Lyssna efter
               text: "Att eleven säger ljudet /m/ och inte namnet em. Ge artikulationsstöd: känn läpparna vid /m/, tungan bakom tänderna vid /l/."
     - rubrik: "Läslista 1: KV och VK"

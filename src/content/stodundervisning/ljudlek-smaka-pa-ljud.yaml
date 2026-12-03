@@ -305,7 +305,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven bara ljudet, och skriver eller visar hen rätt bokstav i rätt ruta?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven bara ljudet, och skriver eller visar hen rätt bokstav i rätt ruta? På skalan från 1 till 5 är det en trea när eleven, i par i steg 3 eller med din hjälp, säger det sista ljudet eller ljudet i mitten och skriver eller visar rätt bokstav i rätt ruta. Gör hen det oftast själv i steg 4, är det en fyra."
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade."
     - nar: "Var tredje vecka"

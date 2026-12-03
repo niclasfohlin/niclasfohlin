@@ -250,7 +250,7 @@ tabeller:
       - - "Pass 3\nSkrivpasset"
         - "Paret skriver klart, läser texten högt och tar de långa orden med stegen. Varje par läser sin text för gruppen, och du lägger sidan i tidningens mapp."
         - "Samma som i pass 2, med parets skrivplan och sida från pass 2"
-    not: "Alla tre passen börjar med Ordstarten, och från vecka 5 skriver var och en sin egen text. Har gruppen bara två pass en vecka, tar ni ordpasset och ett skrivpass. Då skriver både du och eleverna en eller två meningar i början, mitten och slutet. I skrivpasset tar Förlagan fem minuter och Din text tio, så att Skriva får 30 minuter. I Skriva gör paret planen, berättar texten för ett annat par, skriver och kontrollerar texten och ritar bilden om de hinner. I Läsa upp läser varje par, från vecka 5 varje elev, sin text för gruppen. I vecka 8 är pass 3 tidningens pass. Med tre pass i vecka 8 säger du sist i ordpasset vem som ska läsa texten och vad eleverna ska skriva, och var och en tänker ut vad texten ska handla om. Med två pass i vecka 8 tar ni ordpasset och tidningens pass, och tidningen får sju avdelningar. Då skriver eleverna ingen ny text, och varje elev väljer i stället vilken av sina texter hen ska läsa för den inbjudna läsaren."
+    not: "Alla tre passen börjar med Ordstarten, och från vecka 5 skriver var och en sin egen text. Har gruppen bara två pass en vecka, tar ni ordpasset och ett skrivpass. Då skriver både du och eleverna en eller två meningar i början, mitten och slutet. I skrivpasset tar Förlagan fem minuter och Din text tio, så att Skriva får 30 minuter. I Skriva gör paret planen, berättar texten för ett annat par, skriver och kontrollerar texten och ritar bilden om de hinner. I Läsa upp läser varje par, från vecka 5 varje elev, sin text för gruppen. I vecka 8 är pass 3 tidningens pass. Med tre pass i vecka 8 säger du sist i ordpasset vem som ska läsa texten och vad eleverna ska skriva, och var och en tänker ut vad texten ska handla om. Har gruppen tre pass i vecka 8, byter du också ett av Ordstartens ord i skrivpasset mot ett ord som flera elever inte kunde läsa. Med två pass i vecka 8 tar ni ordpasset och tidningens pass, och tidningen får sju avdelningar. Då skriver eleverna ingen ny text, och varje elev väljer i stället vilken av sina texter hen ska läsa för den inbjudna läsaren."
   - rubrik: De fyra stegen för ett långt ord
     plats: efter-steg
     meny: true
@@ -583,11 +583,12 @@ plan:
   veckansPass: "Till läraren: veckorna"
   passen:
     # Ordpasset i vecka 8 har inget skrivpass efter sig med två pass i veckan, och tidningens pass har fasta ord i
-    # Ordstarten, så Efter passet säger bara protokollet och diktamen (sajtens granskning av 806ab247, 2026-12-03 kväll).
+    # Ordstarten, så Efter passet säger protokollet och diktamen, och bytet av ett ord med villkoret tre pass ur noten
+    # under Veckans tre pass (sajtens granskning av 806ab247 och P3 före 1.0, 2026-12-03 kväll).
     - nar: veckans första pass i vecka 8
       del: Efter passet
       istallet: true
-      text: "Skriv i protokollet vad varje elev läste och förklarade, och skriv felen från diktamen innan eleverna suddar sina miniwhiteboards."
+      text: "Skriv i protokollet vad varje elev läste och förklarade, och skriv felen från diktamen innan eleverna suddar sina miniwhiteboards. Har gruppen tre pass i vecka 8, byter du också ett av Ordstartens ord i skrivpasset mot ett ord som flera elever inte kunde läsa."
     # Tidningens pass har sin egen rad Efter passet i fältet Pass 24, och passrutinens rad, ordpassets med diktamen, gäller
     # inte där (sajtens K-585).
     - nar: sista passet

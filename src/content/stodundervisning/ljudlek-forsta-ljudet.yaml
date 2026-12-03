@@ -294,7 +294,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven bara det första ljudet och inte bokstavens namn, och visar hen rätt bokstav?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven bara det första ljudet och inte bokstavens namn, och visar hen rätt bokstav? På skalan från 1 till 5 är det en trea när eleven i par i steg 3 säger det första ljudet, inte bokstavens namn, och lägger kortet i rätt hög, eller med din hjälp visar rätt bokstav. Gör hen båda oftast själv i steg 4, är det en fyra."
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade."
     - nar: "Var tredje vecka"

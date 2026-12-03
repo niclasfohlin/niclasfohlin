@@ -2025,12 +2025,12 @@
     ]
   },
   "textsamtal-i-grupp-texter-alla-med-lararens-sida": {
-    "word": "9d2c866161178705cdd3d55281d0b67a8235902c2e452081fc33a07970f83963",
+    "word": "0a402ad35053e066218332506367140189b3e833f7bde6c24db08bbb19641dff",
     "packare": "da4966c04520cb79",
-    "pdf": "187d09fc736374aaaffa7fce3014d390a567a9c36146f916b1ee72ce8e3b597a",
+    "pdf": "4f66d364f394e614bbb77567df3e14d793b6f723d39fd95eb4cb7a0522e9a8a5",
     "sidor": 173,
-    "kB": 1466,
-    "datum": "2026-11-10",
+    "kB": 1469,
+    "datum": "2026-12-03",
     "karta": [
       {
         "ram": 4,
@@ -3010,12 +3010,12 @@
     ]
   },
   "textsamtal-i-grupp-texter-lattlast-med-lararens-sida": {
-    "word": "5ef5e61dcc03b1e77117b44faac803915fcc9ec64cac7bfe9033282ed3425ba2",
+    "word": "0759ded324112ef3f167741ba9c6d75ae78a517e1bb7c0649042ac75f14fc262",
     "packare": "da4966c04520cb79",
-    "pdf": "d4f2c0512074f7f2596a7fb4c693aa4bde8685044dd6c7bac44c5ad1d714dca9",
+    "pdf": "0650c427f533a8a0e2c078f6659725a6320ad7d3abc30e3014c5489b32589b2e",
     "sidor": 57,
-    "kB": 661,
-    "datum": "2026-11-10",
+    "kB": 659,
+    "datum": "2026-12-03",
     "karta": [
       {
         "ram": 5,
@@ -3440,12 +3440,12 @@
     ]
   },
   "textsamtal-i-grupp-texter-mellan-med-lararens-sida": {
-    "word": "16d9296b86b982b32d64885b00819aedb8bcf5ecd71cab82e68accb67d69f153",
+    "word": "23f3bade88aef328988f74779c9d7f16f7122ba9c7eedf3a9ef19cc019eff30a",
     "packare": "da4966c04520cb79",
-    "pdf": "a756dbc758e33c05ee67893a7f0885a2464e0024368c8ff9c8b9d8e5be21ec28",
+    "pdf": "3c70def08dc0b2c75c14b5404fc73bcefe4a25047e4c0cd7c75919ee77fc4230",
     "sidor": 57,
-    "kB": 701,
-    "datum": "2026-11-10",
+    "kB": 698,
+    "datum": "2026-12-03",
     "karta": [
       {
         "ram": 60,
@@ -3870,12 +3870,12 @@
     ]
   },
   "textsamtal-i-grupp-texter-avancerad-med-lararens-sida": {
-    "word": "19ad88c3e5087d1d51e903758c6b3d0772886199d37c66ad19d9c6ee8af33e96",
+    "word": "17362d1791c155897e7d1f3a23aa835205637930ad6b8d1682f53579f1a614e9",
     "packare": "da4966c04520cb79",
-    "pdf": "457fd82e976d946a366bbd198e15eac4b13367f23d6a43e45d99c3ac77dae117",
+    "pdf": "8fa0bc370592b6a4a55ad2f950a9eff6e45ebe7462ec4495718a25d85245ea4f",
     "sidor": 57,
-    "kB": 730,
-    "datum": "2026-11-10",
+    "kB": 729,
+    "datum": "2026-12-03",
     "karta": [
       {
         "ram": 115,
@@ -5006,11 +5006,11 @@
     "datum": "2026-12-03"
   },
   "laslistor-i-grupp": {
-    "word": "f36a6526e4bb7a03aec7b55b29c86f237cab09f370f82d473a0389aed5c24b88",
+    "word": "f42f467ddd783d2e543ca87e3ec9eba4a102d8f71da2e4fc16b751b378068035",
     "packare": "da4966c04520cb79",
-    "pdf": "c4ced4f57b126033f4f55e8eb2b4c3cef8f647031545892e6524830d0bd2f8b9",
+    "pdf": "b9ec1a90be8d71b026a261d6cccf293099284e418799aeca14e4298683bd4041",
     "sidor": 36,
-    "kB": 998,
+    "kB": 997,
     "datum": "2026-12-03"
   },
   "laslistor-i-grupp-metoden": {
@@ -5022,35 +5022,35 @@
     "datum": "2026-12-03"
   },
   "ljudlek-bokstavsgympa": {
-    "word": "dd3bbb5adc7ab352bd79c772b881cfe3931d5ddf1c0a0b7fa97c83b976a84721",
+    "word": "8d7a6ff18d6cd83c51a99517728572049faee83fd06fea7e5cc4fc98ea5539c0",
     "packare": "da4966c04520cb79",
-    "pdf": "b206d5413f098d2488ffe00a2f95894b37b988cf3cec917c0533010f711e6fb5",
+    "pdf": "d25935af9fa8c519afc49fce232caca637c277619cbce329ee57012b5bd4ad97",
     "sidor": 41,
     "kB": 527,
     "datum": "2026-12-03"
   },
   "ljudlek-bokstavsgympa-metoden": {
-    "word": "5352e670567d197e75ba634769c12eac486d70bfb7a860f120afb469408d97fe",
+    "word": "818a255e915d151cb77320d502d9cbc64009776eec157652e303f08299627fe0",
     "packare": "da4966c04520cb79",
-    "pdf": "9fa472cbf15de9eeca08e7547a679fab1be34abbf52abd080a90f60d77797413",
+    "pdf": "ef429c250b8fd201e65e2f867be9797c4d28be9677fe330c3fa5682fa662d070",
     "sidor": 10,
     "kB": 395,
     "datum": "2026-12-03"
   },
   "ljudlek-forsta-ljudet": {
-    "word": "96b435e4f88ddc773ee6824c260a39456dc7a31f2bd9d5b11d969cf4950e365b",
+    "word": "38623f27165c5777fc36b9a8be6b2110bc51b1406dfcda6ee0eb5b57138b4d7b",
     "packare": "da4966c04520cb79",
-    "pdf": "3a3ebe5612575bc92cf2b8a64d60a5bcf636f1ee864a2a47f3beff0fb3895601",
+    "pdf": "cc38db4403695574dae4acaf3b19702f19ed52e56b8cf7d0e943da182c1489d3",
     "sidor": 22,
-    "kB": 627,
+    "kB": 626,
     "datum": "2026-12-03"
   },
   "ljudlek-forsta-ljudet-metoden": {
-    "word": "72c1fd78c947f157a250728fb57e108bf1dc74842aafe9e904258fcdf94ce02e",
+    "word": "6f390f2206d4e523c82867e59f86a6f8bcf8f2a4e9aeccb33c91967e1939dfa0",
     "packare": "da4966c04520cb79",
-    "pdf": "78267fb91faac4753f830322972de9ddc05ff6e3c2b733cdb9a02dcfb90ba483",
+    "pdf": "06d492912d44ed5366e459e958f6ddc0dd8a3ffa3e20e1cb6d075b8571256d9d",
     "sidor": 10,
-    "kB": 388,
+    "kB": 389,
     "datum": "2026-12-03"
   },
   "ljudlek-i-grupp": {
@@ -5070,99 +5070,99 @@
     "datum": "2026-12-03"
   },
   "ljudlek-ord-och-stavelser": {
-    "word": "ad008629e1f575f3b44852cfe4e54454b205626e0ae1ce9a158342ca314f054a",
+    "word": "b14e410dbd0ec68b339bdd6dec9d6036903393a1bd622e4b7b3014c67b781a12",
     "packare": "da4966c04520cb79",
-    "pdf": "b9230bd6e481b9080c41379029f16fc1047df88f76b5a09def717191f844a881",
+    "pdf": "21974ab4efcca4d5143eaaaee8babfc5eb56b153eab6c67193acfd45b5a7b2b3",
     "sidor": 21,
     "kB": 581,
     "datum": "2026-12-03"
   },
   "ljudlek-ord-och-stavelser-metoden": {
-    "word": "6f0bdb7faab199792477343bd8e43acd9a18d58a6f49cd56efd5caa3f423e496",
+    "word": "23872e3ff6d1bc1f24a5b6be81d703f41f10ffe3da03c06270779a60e072cbd1",
     "packare": "da4966c04520cb79",
-    "pdf": "1e9b809d7d596b33da4c8ee899a34ab477e2f344403dac72601a091d13fce367",
+    "pdf": "eefd84a194141e5983ac4ef5999de6d8a9d94eefb6e7763670a916556a96e16d",
     "sidor": 10,
-    "kB": 393,
+    "kB": 394,
     "datum": "2026-12-03"
   },
   "ljudlek-rakna-ljud": {
-    "word": "6eb3f70e833a9bf43c54003c0b50a9158ebd4c244c1c968b38e74cccc2152f24",
+    "word": "a71be7892bae5570129c3b404b88cf54cfa3d61ad6238e9fb301886f507b7a8a",
     "packare": "da4966c04520cb79",
-    "pdf": "34663e26723cf6ade5d9b8c6d8ef5e578e8aea78f2d2c6d7b1ba141d70f2e2f8",
+    "pdf": "ee4e1dee1649e5c16d4cd609d933e8b0f7953528fa2f8d75b0455c5f43de5f0e",
     "sidor": 23,
     "kB": 601,
     "datum": "2026-12-03"
   },
   "ljudlek-rakna-ljud-metoden": {
-    "word": "5b667363e4021335d47fc992c51e0b0ff2a163b7caff9486f333eb7db19d4c16",
+    "word": "3563ffe175c8d1ad331068b8503c5f2f32f35a72e5e2c1c8b7cc7ada27a14b50",
     "packare": "da4966c04520cb79",
-    "pdf": "7c3ec948a362216f06012b2c383b37c04fec975a0467e739ee960e34a3d06630",
+    "pdf": "2967c8cc0d7782db59ad700fda317ed4f482d669f4671b0486d690038702e553",
     "sidor": 10,
     "kB": 393,
     "datum": "2026-12-03"
   },
   "ljudlek-rim": {
-    "word": "9db682e110802e0e4f6a1440244a90e90fa4be6d7ec8ede4adcc7da57e0c762f",
+    "word": "760d2435f363fd5eb43a2513dbb461351b5f11157d3ead00097271dd4ae49407",
     "packare": "da4966c04520cb79",
-    "pdf": "260b48b3d0c75e4d551bdb77d5b501a0a107b39d9435cde0485db1158bb51532",
+    "pdf": "76dbbfd109fa6eae0eedbc6796910b8ff0b2fdfb66fa1a5711ec9dadb050a81f",
     "sidor": 20,
     "kB": 536,
     "datum": "2026-12-03"
   },
   "ljudlek-rim-metoden": {
-    "word": "e18216e2f130f5197446f8730a8e6244802aad8cdf6a1cf9f3d95400165abcd2",
+    "word": "12b5cd1ae56a99f459f14594bffd30ec4bf24d9a8ab72d995525eaa084c3afef",
     "packare": "da4966c04520cb79",
-    "pdf": "d56b8f4b5383b175d801bf0fa0acc05467e16ebc71a109ed848dcad0821a7200",
+    "pdf": "96105d6a28b6eafe38763f2368f15148f0879627ce290f3b26c7eb38a36422e0",
     "sidor": 10,
     "kB": 393,
     "datum": "2026-12-03"
   },
   "ljudlek-skriv-ord-tillsammans": {
-    "word": "265633ffe13335b92f3ceb5e87d66574f0f042f4bb72b1b7cdd374ab53ab08d3",
+    "word": "fe94c77b8a4f1ba6c14890fa8a57c590ef651ce99d67c857c75c13578bd48fa6",
     "packare": "da4966c04520cb79",
-    "pdf": "df8932c1efaa414b8ab0581b57cf0fea3455bb5f2182db79025f8810a8967eb6",
+    "pdf": "ddb166fe847e8e06f8f96f8929ef7443db2fee3f1b78eb92b4389e2123882e26",
     "sidor": 18,
-    "kB": 516,
+    "kB": 517,
     "datum": "2026-12-03"
   },
   "ljudlek-skriv-ord-tillsammans-metoden": {
-    "word": "47694f252fc024af28cc71d5af57dfe9a50d2084708423c9f8ee9b2caa8a5bee",
+    "word": "0aa67cb30da3df0fe770d5646842da0d07f0e65f2a8b0df8abdfb13ff0c3763b",
     "packare": "da4966c04520cb79",
-    "pdf": "cab8ebfb9f7075b808717df2367de211c09fbc0f9eedfbda05ff565a42934a90",
+    "pdf": "843383724689699cb8415b0e6b0b9e3139feb5ee98a5fe8c2706d9dfe5ec7148",
     "sidor": 11,
-    "kB": 401,
+    "kB": 402,
     "datum": "2026-12-03"
   },
   "ljudlek-smaka-pa-ljud": {
-    "word": "46b052dbf7e84fa7cccad8c37d7f056a79c4583ae0092dac66bd14389788c269",
+    "word": "6cb28fecb6ec9e30023ce4e3d0e6d11f8baeab91b422dbbf4b4fd37ef5dca266",
     "packare": "da4966c04520cb79",
-    "pdf": "190110fd96fcfc6cdf691a34fc78705f1578b73225f24166c16ab6e78df38feb",
+    "pdf": "e34937dd6cedda7762a4174e1af1b3627e0bd07611bd50798ce5edcb2fd353b2",
     "sidor": 21,
     "kB": 582,
     "datum": "2026-12-03"
   },
   "ljudlek-smaka-pa-ljud-metoden": {
-    "word": "8c8a0bbe91ac2d7ecbb3c5c709d0d2e1a61c0c8a72ea4372548c32dc8951783a",
+    "word": "ffc8316309330a895e402d7043f83c9e4b3025175e5279ea4564c4545e9bcaa5",
     "packare": "da4966c04520cb79",
-    "pdf": "cb4d02abc1a361226a927536df64220b64119d221e3be768181dfa08032a37a1",
+    "pdf": "05ae07de0a4c8206f360c80595cd747c240f144ab3ab775c58a524ea6ae40029",
     "sidor": 10,
     "kB": 399,
     "datum": "2026-12-03"
   },
   "ordverkstad-i-grupp": {
-    "word": "ce219491cc25e13cc80fdd700c8d1684aab2e3d60e2b501d300624b8003031bc",
+    "word": "3a3175847005006282c040657092ec23f141c6d7140a9d693ce1531dd396688a",
     "packare": "da4966c04520cb79",
-    "pdf": "9c989dc391fd6efbf99c2def5710034610b82b92f149a0222542b991ce73afb3",
+    "pdf": "bc2be2fc1db31b9eda6b2862e4b6448ec805c4fab5f43cdef2be9c3b62efbdb9",
     "sidor": 76,
     "kB": 1418,
     "datum": "2026-12-03"
   },
   "ordverkstad-i-grupp-metoden": {
-    "word": "3938f0afed5139bc3793e350018f7945606423d22313e143a8867149720c5539",
+    "word": "e2185276bd15faa07badd839ca60ad609e538994e496dabca0a073eff72bc2ad",
     "packare": "da4966c04520cb79",
-    "pdf": "9f0c3cf79266138508859cfaa20128c756a5650ea389c22cc54986453ad81f7e",
+    "pdf": "63416b8e224693bd6c4c0d913e62ef74cdafd32acea31e828db243aaf677bd09",
     "sidor": 18,
-    "kB": 563,
+    "kB": 564,
     "datum": "2026-12-03"
   },
   "problemlosning-i-grupp": {
@@ -5246,19 +5246,19 @@
     "datum": "2026-11-10"
   },
   "textsamtal-i-grupp": {
-    "word": "47157c7177f692218d75459c5ff36a3beef5818b869578c5ac0e4dd3c6d4b096",
+    "word": "e46173b52c09a65b471a64e73d8c7fbe16b5565bf50890974d92229f59db6a3d",
     "packare": "da4966c04520cb79",
-    "pdf": "3fab920baaff829bf858dd60769ead161f90325d6154a518f3361edd754459db",
+    "pdf": "37fed38c82050b1f3bcc3894348f71b61b8daa0a05cf73a6dd0bc70ac8ac3a5d",
     "sidor": 223,
-    "kB": 2356,
+    "kB": 2363,
     "datum": "2026-12-03"
   },
   "textsamtal-i-grupp-metoden": {
-    "word": "786b5c88e1a550c190db1402cea3f419619f49b02fd6075b0d3341e44442b58a",
+    "word": "0c54ea80e28abde5d87bec3400553fd44aa99d2801caa1a9c95309380952e3af",
     "packare": "da4966c04520cb79",
-    "pdf": "84f4b2c2fcd6307a7e447a8a5923ebdbb6fee9b8ddf6e9e404b7114e28bee07b",
+    "pdf": "48a711cb7bb0b0ad2190bc30451f10208b31a98b935a0a90f8122f64f6039f90",
     "sidor": 24,
-    "kB": 810,
+    "kB": 811,
     "datum": "2026-12-03"
   },
   "texttyp-argumenterande-text": {
@@ -5414,19 +5414,19 @@
     "datum": "2026-11-10"
   },
   "ljudlek-fran-ljud-till-ord": {
-    "word": "37269c12141d6292a69d13dc0dc6076f08efc44d122cd2c0a0f35f8c62ba19e4",
+    "word": "26c45a6a554f2ac6ea0f6b8ee89ec9c082505f1e9aedfb0f24fc1610aaead5b1",
     "packare": "da4966c04520cb79",
-    "pdf": "0d9f65a565fd701ad2ed404adb1a11a30ea7c609af7b5b45321ff8b142cda41c",
+    "pdf": "f0e09756181c28749a15fcea99e70f7640691572a2006bb0a8a28fd2ec6b3602",
     "sidor": 17,
     "kB": 519,
     "datum": "2026-12-03"
   },
   "ljudlek-fran-ljud-till-ord-metoden": {
-    "word": "12c29743f71190cc0f9df7be0418a452ce08eaa4d631144f4db51a839b340186",
+    "word": "c2e4c16754426e7a3a2c7d18f172323ad91c7af2bbc5f88f9ff6b2a4cdb005de",
     "packare": "da4966c04520cb79",
-    "pdf": "af9c5853be71ed95bb59f5c3618fef5b617f49dfe1e3bc8de4141a9d69e6cc03",
+    "pdf": "14b77f9c7dc9dac3737bcaf2e4287120cd9379463f19afb653a033053baa843f",
     "sidor": 10,
-    "kB": 402,
+    "kB": 403,
     "datum": "2026-12-03"
   },
   "ljudlek-i-grupp-lathund-text": {
@@ -5662,17 +5662,17 @@
     "datum": "2026-11-10"
   },
   "ljudlek-fran-ord-till-mening": {
-    "word": "eb6609338707593c64ac71f387a5b7361e74407fae0a13893e2d5ee47142691a",
+    "word": "c13393efbeea12194f18b0b23306b978b444a5b498c319b29ded1e91461f3d6f",
     "packare": "da4966c04520cb79",
-    "pdf": "2c9cedf7fba000d15a9e3a232c27fa2405d51a92485eebae5b87a63fdcf847c5",
+    "pdf": "d2a672bc1cb3e83529fbe4a7d058ae44ad3ebc4f600a95ef1980491533c38050",
     "sidor": 20,
     "kB": 559,
     "datum": "2026-12-03"
   },
   "ljudlek-fran-ord-till-mening-metoden": {
-    "word": "745a02d0dd2d43df23ec9a7badc8c4323a110a8c42fbc9aec89a3c06cbd7499c",
+    "word": "9cd8667356b7a2fe4b547d59b3e1dea44a56f12df7bfd250133ceb33a16f8a53",
     "packare": "da4966c04520cb79",
-    "pdf": "570533417d9ff81284945159f1c55ca83f7dd4d949bf0daa5a3092eb8f7d2d6c",
+    "pdf": "3f4e16a905fc063fac8987dce988246efeed81165b6a5d1be7cb46f941720047",
     "sidor": 10,
     "kB": 416,
     "datum": "2026-12-03"

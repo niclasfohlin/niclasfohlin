@@ -100,7 +100,7 @@ tabeller:
         - Ni läser ledtrådsbladets fråga, och sedan läser eleverna själva eller i par
         - Frågar, lyssnar, ger respons på hur eleverna tänkte och skriver på lyssningsbladet
         - Sätter frågetecken där något inte står, stryker under, fyller i ledtrådsbladet och samtalar om frågorna
-    not: Efter veckans sista pass bestämmer du vad du visar i nästa veckas pass 1, med tabellen Från det du hör till det du visar. Har gruppen två pass i veckan, faller det tredje passet bort, där eleverna läser själva, och du fyller i lyssningsbladet i pass 2. Med två pass i veckan läser eleverna i vecka 6–⁠8 sin bänkbok i pass 2, som i det tredje passet. Med fler än tre pass i veckan tar gruppen det tredje passet igen med en ny text.
+    not: Efter veckans sista pass bestämmer du vad du visar i nästa veckas pass 1, med tabellen Från det du hör till det du visar. Har gruppen två pass i veckan, faller det tredje passet bort, där eleverna läser själva, och du fyller i lyssningsbladet i pass 2. Med två pass i veckan läser eleverna i vecka 6–⁠8 sin bänkbok i pass 2, som då är veckans sista pass. Med fler än tre pass i veckan tar gruppen i vecka 1–⁠5 det tredje passet igen med en ny text, och i vecka 6–⁠8 leder eleverna samtalet i alla pass mellan pass 1 och bänkboken.
   - rubrik: "Samtalet: tänkandet mellan er"
     plats: efter-inledning
     meny: true
@@ -395,9 +395,9 @@ tabeller:
       - - Reflektera och ge återkoppling
         - "I Avsluta frågar du: ”Vad sa din kamrat som fick dig att tänka nytt?” och ”Hur gick det att följa samtalsreglerna i dag?” Säg sedan vad du hörde, till exempel ”Mustafa byggde vidare på Livs tanke om garaget, och då förstod ni varför Pricken kom hem i dag.”"
     not: Beröm det eleverna gör i samtalet, med deras egna ord, och säg vad det gav, till paret eller till hela gruppen.
-  - rubrik: "Eleverna leder samtalet: pass 2 i vecka 6–8"
+  - rubrik: "Eleverna leder samtalet i vecka 6–⁠8"
     plats: efter-arbetsform
-    text: "I vecka 6–8 leder eleverna gruppens samtal i pass 2. Passet har samma delar och tider som förut, och du läser fortfarande texten högt. Eleverna turas om att leda samtalet, så att en ny elev leder varje fråga. Den som leder har frågorna på samtalskortet som stöd, och du lyssnar. Bestäm före passet vem som tänker högt vid stoppet och vem som leder vilken fråga, och skriv namnen vid frågornas nummer på tavlan."
+    text: "I vecka 6–⁠8 leder eleverna gruppens samtal i passen mellan pass 1 och bänkboken. Passen har samma delar och tider som förut. Du läser fortfarande texten högt. Vid stoppet sätter eleverna ett frågetecken i marginalen och lägger ett papper över texten nedanför, och paren samtalar innan gruppen gör det. Eleverna turas om att leda samtalet, så att en ny elev leder varje fråga. Den som leder har frågorna på samtalskortet som stöd, och du lyssnar. Bestäm före passet vem som tänker högt vid stoppet och vem som leder vilken fråga, och skriv namnen vid frågornas nummer på tavlan."
     kolumner:
       - Delen
       - Eleverna
@@ -676,14 +676,14 @@ progression:
   rader:
     - vecka: "1"
       fokus: Eleverna lär sig vad det är att läsa mellan raderna och övar Det står, Jag vet och Alltså tror jag med slagen Känsla och Vem. Samtalsdraget är samtalskortets två första rader, att säga ”Jag tror att” och en ledtråd och att fråga ”Vad tror du?” och ”Hur vet du det?”
-      roll: I pass 1 säger du och gruppen samtalsreglerna i Starten, du tänker högt länge och du förklarar frågornas tre grupper vid den första frågan. I pass 2 visar du parsamtalet med en elev vid stoppet.
+      roll: I veckans första pass säger du och gruppen samtalsreglerna i Starten, du tänker högt länge och du förklarar frågornas tre grupper vid den första frågan. Innan paren samtalar första gången, visar du parsamtalet med en elev vid stoppet.
       eleverna: Att säga ”Jag tror att” och visa ledtråden när kamraten frågar ”Hur vet du det?” De säger också om svaret står i texten eller om de listar ut det.
       vidare: veckans lyssningsblad visar att de flesta i gruppen säger ”Jag tror att” och en ledtråd
       taggar: [kansla, vem]
       rubrik: Det står, Jag vet och Alltså tror jag
     - vecka: "2"
       fokus: Ni övar Stanna och Se det framför dig med slagen Var och när och Varför. Samtalsdraget är att ta med det man har varit med om och att fråga ”Kan du säga mer?”
-      roll: Du visar var och varför du stannar. I pass 2 säger du vad paren ska samtala om vid stoppet
+      roll: Du visar var och varför du stannar. Innan paren samtalar vid stoppet, säger du vad de ska prata om
       eleverna: Att stanna där något inte står och att knyta det de har varit med om till en ledtråd när de drar en slutsats.
       vidare: veckans lyssningsblad visar att de flesta i gruppen knyter något de har varit med om till en ledtråd
       taggar: [var-och-nar, varfor]
@@ -697,14 +697,14 @@ progression:
       rubrik: Slå ihop flera ledtrådar
     - vecka: "4"
       fokus: Ni övar Stämmer det? och slaget Det som menas. Samtalsdraget är att säga ”Jag tänker annorlunda” och att fråga ”Kan det vara något annat?”
-      roll: Du tänker högt kortare. I pass 2 säger en elev varför ni stannar, innan paren samtalar
+      roll: Du tänker högt kortare. Vid stoppet säger en elev varför ni stannar, innan paren samtalar
       eleverna: Att säga ”Jag tänker annorlunda” och visa sin ledtråd, och att pröva om en tanke stämmer med resten av texten.
       vidare: veckans lyssningsblad har ordet annorlunda och en kamrats namn hos de flesta i gruppen
       taggar: [det-som-menas]
       rubrik: "Stämmer det? och Det som menas"
     - vecka: "5"
       fokus: Ni övar Stämmer det? och slaget Det som menas. Samtalsdraget är att pröva en ny riktning med ”Tänk om” och att fråga ”Stämmer det med texten?”
-      roll: Du tänker högt kortare. I pass 2 säger en elev varför ni stannar, innan paren samtalar
+      roll: Du tänker högt kortare. Vid stoppet säger en elev varför ni stannar, innan paren samtalar
       eleverna: Att pröva en ny riktning med ”Tänk om” och visa en ledtråd som talar för eller emot den.
       vidare: veckans lyssningsblad visar att de flesta i gruppen säger ”Tänk om” och prövar tanken mot en ledtråd
       taggar: [det-som-menas]
@@ -777,7 +777,7 @@ plan:
     # väljer en text vars slag passar, och raden sa nästan samma sak en gång till (sajtens fynd före 1.0, 2026-12-03).
     - nar: veckans första pass i vecka 8
       del: Före passet
-      text: "Varje nivå har fyra texter med slaget Ordet till pass 1 och 2 i vecka 6–8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer."
+      text: "Varje nivå har fyra texter med slaget Ordet till passen före bänkboken i vecka 6–⁠8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer."
     # Pass 1 med delens hela text för passet, ordagrant ur tidsschemat (sajtens K-851 och K-530: förberedelsen, Läs och
     # tänk och Samtala om texten beskrev alla tre passen, så pass 2 visade ”I pass 1 läser du högt …”). Förberedelsen har
     # inte ledtrådsbladet, som du fyller i på tavlan. Läs och tänk har passets fyra meningar i alla veckor, eftersom
@@ -837,17 +837,17 @@ plan:
       del: Möt texten
       istallet: true
       text: "Knyt an till förra passet. Säg titeln och ställ frågan Före läsningen, som får eleverna att tänka på det de behöver veta. Förklara ett eller två ord som texten kräver, men aldrig ett ord som avslöjar svaret."
-      ur: { tabell: "Eleverna leder samtalet: pass 2 i vecka 6–8", rad: Möt texten }
+      ur: { tabell: "Eleverna leder samtalet i vecka 6–⁠8", rad: Möt texten }
     - nar: veckans övriga pass i vecka 6–8
       del: Läs och tänk
       istallet: true
-      text: "I pass 2 läser du högt, eleverna sätter frågetecknet vid stoppet och lägger ett papper över texten nedanför, och paren samtalar vid stoppet innan gruppen tar det."
-      ur: { tabell: "Eleverna leder samtalet: pass 2 i vecka 6–8", rad: Läs och tänk }
+      text: "Du läser fortfarande texten högt. Vid stoppet sätter eleverna ett frågetecken i marginalen och lägger ett papper över texten nedanför, och paren samtalar innan gruppen gör det."
+      ur: { tabell: "Eleverna leder samtalet i vecka 6–⁠8", rad: Läs och tänk }
     - nar: veckans övriga pass i vecka 6–8
       del: Samtala om texten
       istallet: true
       text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna."
-      ur: { tabell: "Eleverna leder samtalet: pass 2 i vecka 6–8", rad: Samtala om texten }
+      ur: { tabell: "Eleverna leder samtalet i vecka 6–⁠8", rad: Samtala om texten }
     # Namnet och Eleverna för pass 2 i vecka 1–5 och i en förlängd plan, inte i vecka 6–8, där samtalspassen och
     # bänkbokspasset har egna rader. Med två pass i veckan är pass 2 i vecka 6–8 bänkbokspasset (sajtens sista
     # verifiering före 1.0, 2026-12-03).
@@ -925,7 +925,7 @@ plan:
   # förmarkerade. Men när man planerar ska dagarna kunna checkas i och ur av den som planerar”). Tiden står kvar, och
   # planen förmarkerar tre dagar. Meningarna står ordagrant i noten under tabellen Veckans tre pass: vem som tänker.
   taktval:
-    text: "Har gruppen två pass i veckan, faller det tredje passet bort, där eleverna läser själva, och du fyller i lyssningsbladet i pass 2. Med två pass i veckan läser eleverna i vecka 6–⁠8 sin bänkbok i pass 2, som i det tredje passet."
+    text: "Har gruppen två pass i veckan, faller det tredje passet bort, där eleverna läser själva, och du fyller i lyssningsbladet i pass 2. Med två pass i veckan läser eleverna i vecka 6–⁠8 sin bänkbok i pass 2, som då är veckans sista pass."
     mer: "Veckans tre pass: vem som tänker"
     forval: 3
   veckoval:
@@ -1264,7 +1264,7 @@ ramar:
       delar:
         - rubrik: Så väljer du text
           falt:
-            - { rubrik: "Veckans slag", text: "Välj en text med frågor av veckans slag, som progressionen visar: Känsla och Vem i vecka 1, Var och när och Varför i vecka 2, Före och efter i vecka 3, Det som menas i vecka 4–5 och Ordet i vecka 6–8. Metodens texter räcker till ungefär åtta veckors pass. Varje nivå har fyra texter med slaget Ordet till pass 1 och 2 i vecka 6–8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer. I pass 3 läser eleverna i sin egen bänkbok. Vill du ha fler texter, tar du dem ur serien Mellan raderna eller skriver egna." }
+            - { rubrik: "Veckans slag", text: "Välj en text med frågor av veckans slag, som progressionen visar: Känsla och Vem i vecka 1, Var och när och Varför i vecka 2, Före och efter i vecka 3, Det som menas i vecka 4–⁠5 och Ordet i vecka 6–⁠8. Metodens texter räcker till ungefär åtta veckors pass. Varje nivå har fyra texter med slaget Ordet till passen före bänkboken i vecka 6–⁠8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer. I veckans sista pass i vecka 6–⁠8 läser eleverna i sin egen bänkbok. Vill du ha fler texter, tar du dem ur serien Mellan raderna eller skriver egna." }
             - { rubrik: "Svårigheten", text: "Börja med svårighet 1, och ta 2 eller 3 när gruppen klarar slutsatsen med mindre stöd. En text med vändning får eleverna att tänka om mot slutet. En känslig text har en rad om det på sin sida. Läs raden före passet, och ta inte två texter om samma slags svåra sak samma vecka." }
             - { rubrik: "Nivåerna", text: "Välj nivå efter gruppen, och blanda gärna, till exempel en text på Lättläst när ni övar ett nytt tankesteg och en på Mellan när det sitter. Läser äldre elever på Lättläst, börja med Handskarna i vecka 1, fast den har svårighet 2, och ta Den nya luggen och Högst upp när veckans slag passar. Av texterna 16–25 passar fyra också äldre elever: Skeden, Längst in i frysen, Över häcken och Ingen såg. Ta gärna en text från Mellan i pass 1 och 2, när du läser högt." }
     - rubrik: "Lärarens sida: Lättläst, text 1, Staketet"
@@ -2178,7 +2178,7 @@ ramar:
       delar:
         - rubrik: Så väljer du text
           falt:
-            - { rubrik: "Veckans slag", text: "Välj en text med frågor av veckans slag, som progressionen visar: Känsla och Vem i vecka 1, Var och när och Varför i vecka 2, Före och efter i vecka 3, Det som menas i vecka 4–5 och Ordet i vecka 6–8. Metodens texter räcker till ungefär åtta veckors pass. Varje nivå har fyra texter med slaget Ordet till pass 1 och 2 i vecka 6–8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer. I pass 3 läser eleverna i sin egen bänkbok. Vill du ha fler texter, tar du dem ur serien Mellan raderna eller skriver egna." }
+            - { rubrik: "Veckans slag", text: "Välj en text med frågor av veckans slag, som progressionen visar: Känsla och Vem i vecka 1, Var och när och Varför i vecka 2, Före och efter i vecka 3, Det som menas i vecka 4–⁠5 och Ordet i vecka 6–⁠8. Metodens texter räcker till ungefär åtta veckors pass. Varje nivå har fyra texter med slaget Ordet till passen före bänkboken i vecka 6–⁠8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer. I veckans sista pass i vecka 6–⁠8 läser eleverna i sin egen bänkbok. Vill du ha fler texter, tar du dem ur serien Mellan raderna eller skriver egna." }
             - { rubrik: "Svårigheten", text: "Börja med svårighet 1, och ta 2 eller 3 när gruppen klarar slutsatsen med mindre stöd. En text med vändning får eleverna att tänka om mot slutet. En känslig text har en rad om det på sin sida. Läs raden före passet, och ta inte två texter om samma slags svåra sak samma vecka." }
             - { rubrik: "Nivåerna", text: "Välj nivå efter gruppen, och blanda gärna, till exempel en text på Lättläst när ni övar ett nytt tankesteg och en på Mellan när det sitter." }
     - rubrik: "Lärarens sida: Mellan, text 1, Längst bak"
@@ -3169,7 +3169,7 @@ ramar:
       delar:
         - rubrik: Så väljer du text
           falt:
-            - { rubrik: "Veckans slag", text: "Välj en text med frågor av veckans slag, som progressionen visar: Känsla och Vem i vecka 1, Var och när och Varför i vecka 2, Före och efter i vecka 3, Det som menas i vecka 4–5 och Ordet i vecka 6–8. Metodens texter räcker till ungefär åtta veckors pass. Varje nivå har fyra texter med slaget Ordet till pass 1 och 2 i vecka 6–8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer. I pass 3 läser eleverna i sin egen bänkbok. Vill du ha fler texter, tar du dem ur serien Mellan raderna eller skriver egna." }
+            - { rubrik: "Veckans slag", text: "Välj en text med frågor av veckans slag, som progressionen visar: Känsla och Vem i vecka 1, Var och när och Varför i vecka 2, Före och efter i vecka 3, Det som menas i vecka 4–⁠5 och Ordet i vecka 6–⁠8. Metodens texter räcker till ungefär åtta veckors pass. Varje nivå har fyra texter med slaget Ordet till passen före bänkboken i vecka 6–⁠8. Är de slut, tar du en text med ett slag som gruppen behöver öva mer. I veckans sista pass i vecka 6–⁠8 läser eleverna i sin egen bänkbok. Vill du ha fler texter, tar du dem ur serien Mellan raderna eller skriver egna." }
             - { rubrik: "Svårigheten", text: "Börja med svårighet 1, och ta 2 eller 3 när gruppen klarar slutsatsen med mindre stöd. En text med vändning får eleverna att tänka om mot slutet. En känslig text har en rad om det på sin sida. Läs raden före passet, och ta inte två texter om samma slags svåra sak samma vecka." }
             - { rubrik: "Nivåerna", text: "Välj nivå efter gruppen, och blanda gärna, till exempel en text på Mellan när ni övar ett nytt tankesteg och en på Avancerad när det sitter." }
     - rubrik: "Lärarens sida: Avancerad, text 1, Kassan"
