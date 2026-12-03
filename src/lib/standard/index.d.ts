@@ -556,6 +556,8 @@ export declare const larDigetsNamn: (v: { innehall: number; gang?: number; vecka
 export declare function passetsRoller(plan: Plan, p: Pass, passen: Metodplan['passen']): number[];
 /** Raderna som passet visar: den mest bestämda raden om passets plats i insatsen, med raderna som har samma när, och raderna om veckorna. */
 export declare function passetsVisadeRoller(plan: Plan, p: Pass, passen: Metodplan['passen'], varianter?: { nar: string }[]): number[];
+/** Platserna i veckan vars pass faller bort med färre dagar än metodens minsta antal pass i veckan (K-580, K-851). */
+export declare function bortfallnaPlatser(mp: Metodplan, rader: { del?: string }[], antal: number): number[];
 /** Var ett pass står i planen: numret, sista och näst sista, metodens vecka, platsen i veckan och minuterna. */
 export declare function passetsLage(plan: Plan, p: Pass, minuter?: number): PassetsLage;
 /** Gäller en rad i planens passen eller en variant för passet? */

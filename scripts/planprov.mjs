@@ -1657,6 +1657,18 @@ if (tsMp) {
     const fyra = s.planera(kmpMp, { start: '2026-11-02', dagar: [3], langd: 4, lov: [], upprepa: [], flytta: {}, stryk: [] });
     ska('ingen avstämning i en plan på färre än fyra veckor', s.mittVeckan(tre) === null && s.mittVeckan(fyra) !== null, [s.mittVeckan(tre), s.mittVeckan(fyra)]);
   }
+  // Planera 1.0 (K-851, K-580): passen som faller bort med färre dagar räknas av standarden ur samma regel som planen visar
+  // passen med. En rad om veckans sista pass i en del, som Textsamtals fråga i Avsluta, säger inte vilket pass det sista är,
+  // och sidan sa att det andra passet föll bort fast det tredje aldrig kom. Med lika pass, som i Kortskrivning, faller inget
+  // namngivet pass bort.
+  {
+    const platser = (id, antal) => { const d = metod(id); return s.bortfallnaPlatser(s.metodplan(d).plan, d.plan.passen, antal); };
+    const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    const fall = { ts2: platser('textsamtal-i-grupp', 2), ts1: platser('textsamtal-i-grupp', 1), ts3: platser('textsamtal-i-grupp', 3), up2: platser('upprepad-lasning', 2), ll3: platser('laslistor-i-grupp', 3), ll2: platser('laslistor-i-grupp', 2), ks2: platser('kortskrivning-skriv-varje-dag', 2), au2: platser('antalsuppfattning-i-grupp', 2) };
+    ska('1.0, K-580: passen som faller bort med färre dagar ur roten, och sidan läser roten',
+      JSON.stringify(fall) === JSON.stringify({ ts2: [3], ts1: [2, 3], ts3: [], up2: [2], ll3: [], ll2: [2, 3], ks2: [], au2: [3] })
+        && /const borta = veckansPassRaknas \? bortfallnaPlatser\(mp, data\.passen \?\? \[\], antal\)\.map\(veckansPassMedNamn\) : \[\];/.test(sidan) && !/harVeckansSista \? 0 : 1/.test(sidan), fall);
+  }
   // Det eleverna fyller i under ett pass, som gruppreflektionen, görs i veckans längsta pass efter lärarens tider, och i
   // veckans sista när passen är lika långa (K-562; verifieringen av K-559 2026-10-26).
   {

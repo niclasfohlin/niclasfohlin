@@ -3437,6 +3437,31 @@ export function passetsVisadeRoller(plan, p, passen, varianter) {
   const horHit = (r) => !varianternas.includes(JSON.stringify(nar(r))) || (!!passets && JSON.stringify(variantensNar(passets.nar)) === JSON.stringify(nar(r)));
   return [...plats.filter((r) => JSON.stringify(nar(r)) === forsta), ...rader.filter((r) => narensVikt(nar(r)) >= 2 && horHit(r))];
 }
+/**
+ * Platserna i veckan vars pass faller bort när planen har färre dagar än metodens minsta antal pass i veckan (K-580): en
+ * plats faller bort när någon av metodens egna rader för den, en rad om platsen i veckan utan del, inte når något av veckans
+ * pass med planens antal dagar, i någon av metodens veckor. Raderna avgörs av passetTraffas, som planen själv, så att det
+ * som sägs falla bort är det som planen inte visar (Planera 1.0, K-851: med en rad om veckans sista pass i Avsluta sa sidan
+ * att Textsamtals andra pass föll bort, fast det andra passet stod kvar och det tredje, Eleverna läser själva, aldrig kom).
+ * En rad med del är ett tillägg i en del och säger inte vilket pass det är.
+ * @param {Metodplan} mp
+ * @param {{ del?: string }[]} rader metodens rader i plan.passen, i samma ordning som mp.passen
+ * @param {number} antal planens pass i veckan
+ * @returns {number[]} platserna, 1 för veckans första
+ */
+export function bortfallnaPlatser(mp, rader, antal) {
+  const full = mp.takt.min;
+  if (!(antal >= 1) || antal >= full) return [];
+  const egna = (mp.passen ?? []).filter((x) => x.nar.typ === 'vecka' && 'plats' in x.nar && !rader[x.rad]?.del);
+  const veckor = mp.period.enhet === 'veckor' ? mp.period.max ?? mp.period.min : Math.ceil(mp.period.min / Math.max(1, full));
+  const lage = (plats, n, vecka) => ({ plats, vecka, sistIVeckan: n >= 2 && plats === n });
+  const ut = new Set();
+  for (let vecka = 1; vecka <= Math.max(1, veckor); vecka++) {
+    const nas = (x) => Array.from({ length: antal }, (_, i) => i + 1).some((k) => passetTraffas(x.nar, lage(k, antal, vecka)));
+    for (let plats = 1; plats <= full; plats++) if (egna.some((x) => passetTraffas(x.nar, lage(plats, full, vecka)) && !nas(x))) ut.add(plats);
+  }
+  return [...ut].sort((a, b) => a - b);
+}
 
 // ---------- Passet ----------
 // Passet är metodens tidsschema, och de veckor då passet har andra delar eller tider står de som en variant i tidsschemat

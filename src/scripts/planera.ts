@@ -19,7 +19,7 @@ import {
 } from '../lib/standard/index.js';
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
-import { ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD, infort } from '../lib/standard/index.js';
+import { bortfallnaPlatser, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, taBortFragan, VALETS_LANGD, infort } from '../lib/standard/index.js';
 import { bockadePass, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
 import { sparadeLov, friskaUppKopiorna, laggTillbaka, NYARE_SEDAN, taBortPlanen, flikensPlan, vidAndraFlikar, vidNyttDygn, idagLokalt, KOPIANS_GRANS, kopiansAlder, kopiansText, SAMLINGENS_ORD, sparadPlan, skrivPlanen, statusAv, iTurOrdning, lagringenArNyare, lasPlaner, narText, NYARE_VERSION, nyttId, planensNamn, planfilen, raknaPagaende, schemaAv, skiljNamnen, type SparadPlan, oppnadUrFilen, PLANEN_SOM_FIL, BESKEDETS_NYCKEL, lamnatBesked, metodensPlaner, EJ_SPARAT_NYARE, forstaPassetsText } from './insatser-lagring';
@@ -1091,8 +1091,9 @@ function renderaSumma() {
   const antal = aktiv.val.dagar.length;
   // Med färre dagar än metodens pass säger planen vilket av veckans pass som faller bort, i en metod där veckans pass har var
   // sitt innehåll (K-580; de kalla testarna 2026-10-27: Textsamtals tredje pass föll bort, och texterna hänvisade till det).
-  // Har metoden en rad för veckans sista pass, tar den det sista av planens pass, och det som faller bort ligger före det.
-  const borta = antal < mp.takt.min && veckansPassRaknas ? Array.from({ length: mp.takt.min - antal }, (_, i) => veckansPassMedNamn(antal + i + (harVeckansSista ? 0 : 1))) : [];
+  // Vilka platser som faller bort räknar standarden ur samma regel som planen visar passen med (bortfallnaPlatser; Planera 1.0,
+  // K-851: en rad om veckans sista pass i Avsluta fick sidan att säga att Textsamtals andra pass föll bort).
+  const borta = veckansPassRaknas ? bortfallnaPlatser(mp, data.passen ?? [], antal).map(veckansPassMedNamn) : [];
   const farre = antal < mp.takt.min || antal > mp.takt.max ? `Metoden har ${spannIOrd(mp.takt)} pass i veckan, och planen har ${antal}.${borta.length ? ` ${stor(borta.join(' och '))} faller då bort varje vecka.` : ''}` : '';
   // Pass mellan jul och trettondagen: loven skiljer sig mellan skolor, så planen föreslår inget, men säger till.
   // Bara det som kommer (verifieringen 2026-10-25: varningen stod kvar efter insatsen). Dagarna, veckorna och meningen är
