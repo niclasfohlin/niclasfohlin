@@ -98,6 +98,9 @@ const nyAktiv = (val: Val = forval(mp, idag, sparadeLov(idag)), franLank = false
 const fran = lasVal(location.hash);
 // Märket ny i adressen: en ny plan som läraren tog med ur en apps webbläsare (medValen).
 const harMarketNy = () => new URLSearchParams(location.hash.slice(1)).get('ny') === '1';
+// Planens id i adressen också när valen inte går att läsa, som listans länk till en plan ur en fil vars val inte gick att läsa
+// (lagringens VALEN_OLASTA, ST10), så att den planen öppnas och inte metodens första (K-851, samordnaren 2026-12-03).
+const idIAdressen = () => (lasVal(location.hash) ? '' : new URLSearchParams(location.hash.slice(1)).get('p') ?? '');
 const { planer, ok: lagringOk, varningar: lagringensVarningar } = lasPlaner();
 // Planerna för metoden, med nästa pass först och en plan som är slut sist (granskningen 2026-10-24: "Öppna den plan som har
 // nästa pass").
@@ -146,7 +149,8 @@ const lamnat = lamnatBesked(BESKEDETS_NYCKEL.stodundervisning);
     aktiv = nyAktiv(fran.val, true, fran.id ?? nyttId());
     notis = 'Planen kommer från en länk. Spara den, så finns den i den här webbläsaren. Det som förts in när insatsen följs finns bara i den webbläsare där det skrevs.';
     notisOmLanken = true;
-  } else if (egna.length) aktiv = oppnaSparad(egna[0]);
+  } else if (egna.some((p) => p.id === idIAdressen())) aktiv = oppnaSparad(egna.find((p) => p.id === idIAdressen())!);
+  else if (egna.length) aktiv = oppnaSparad(egna[0]);
   else aktiv = nyAktiv();
 }
 tillVersionen();
@@ -3573,7 +3577,8 @@ vidNyttDygn((ny) => {
 // alltid om, så att den blir en ny plan med valen (Codex 2026-10-28).
 addEventListener('hashchange', () => {
   const ny = lasVal(location.hash);
-  if (!ny) return;
+  // En länk till en annan sparad plan vars val inte går att läsa öppnar den planen (idIAdressen).
+  if (!ny) { if (idIAdressen() && idIAdressen() !== aktiv.id) location.reload(); return; }
   if (harMarketNy() || kodaVal(ny.val, { id: ny.id }) !== kodaVal(aktiv.val, { id: aktiv.id })) { location.reload(); return; }
   if (ny.visa) tillVy(ny.visa);
   uppdateraAdressen();

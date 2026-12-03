@@ -3553,6 +3553,17 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       && !s.sakdelar('Ord för var och när står på tavlan.', instr25).some((x) => x.sak !== undefined && instr25[x.sak] === kortet25), Array.isArray(svar25) ? kortet25 : svar25);
     ska('K-600: Läxa 1–5 leder i planen till den valda årskursens ram, och på metodens sida ingenstans', ak3.find((x) => x.namn === 'Läxa 1–5')?.adress === '/stodundervisning/antalsuppfattning-i-grupp#ak-3-2' && !utanVersion25.some((x) => x.namn === 'Läxa 1–5'), ak3.find((x) => x.namn === 'Läxa 1–5'));
   }
+  // 26. Samordnaren 2026-12-03, efter ST10: listans länk till en plan vars val inte går att läsa har planens id, och sidan öppnar
+  // den planen och inte metodens första, också när länken kommer medan sidan är öppen.
+  {
+    const spar26 = (k) => k.includes("const idIAdressen = () => (lasVal(location.hash) ? '' : new URLSearchParams(location.hash.slice(1)).get('p') ?? '');")
+      && k.includes('} else if (egna.some((p) => p.id === idIAdressen())) aktiv = oppnaSparad(egna.find((p) => p.id === idIAdressen())!);\n  else if (egna.length) aktiv = oppnaSparad(egna[0]);')
+      && k.includes('if (!ny) { if (idIAdressen() && idIAdressen() !== aktiv.id) location.reload(); return; }');
+    const lagret26 = await import('../src/scripts/insatser-lagring.ts');
+    const adress26 = lagret26.planensAdress({ metod: 'textsamtal-i-grupp', val: 's=trasig', id: 'abc1' });
+    ska('ST10 och sidan: en plan vars val inte går att läsa öppnas ur id:t i adressen', s.lasVal(adress26.split('#')[1]) === null && new URLSearchParams(adress26.split('#')[1]).get('p') === 'abc1'
+      && spar26(sidKod) && !spar26(sidKod.replace('} else if (egna.some((p) => p.id === idIAdressen())) aktiv = oppnaSparad(egna.find((p) => p.id === idIAdressen())!);\n', '}\n')), adress26);
+  }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
