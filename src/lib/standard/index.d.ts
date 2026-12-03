@@ -218,6 +218,8 @@ export declare function versionensVecka(led: string, namn: string | undefined, a
 export declare function faltetIVersionen(rubrik: string, namn: string | undefined): { rubrik: string; egen: boolean } | null;
 export declare function iVersionensKolumner<T extends { kolumn: string; text: string }>(celler: T[], namn: string | undefined, alla: string[]): T[];
 export declare const passetsDelnamn: (d: { tidsschema?: unknown; tabeller?: unknown; plan?: unknown }) => string[];
+/** Delarna som veckans fält Pass N har själva, som en rad i plan.passen kan stå i. */
+export declare const faltetsDelnamn: (d: MetodensTexter) => string[];
 /** Veckans rad i en tabell med en rad per vecka och en kolumn per pass: cellerna för varje vecka, eller null. */
 export declare function rollensVeckor(d: MetodensTexter, ur: { tabell: string; rad: string; kolumner?: string[] }): Record<string, { kolumn: string; text: string }[]> | null;
 /** Planens egna texter citerar metoden ordagrant. */
@@ -774,6 +776,8 @@ export declare const elevenHarNagot: (s: { gjorda: number }, e: SammanstallningE
 /** Eleverna som sammanställningen visar med planens skattning mot målet: om de visas, de med något infört och de utan. */
 export declare function sammanstallningensElever(s: Sammanstallning): { planens: boolean; visas: SammanstallningElev[]; utan: SammanstallningElev[] };
 export declare const riktning: (e: SammanstallningElev) => 'upp' | 'samma' | 'ned' | null;
+/** Veckorna i en serie som skattades utan vald lektion, med planens eget ord för dem. */
+export declare const UTAN_VALD_LEKTION: string;
 /** Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". */
 export declare const riktningText: (e: SammanstallningElev) => string;
 export declare const BESLUT: Readonly<Record<'fortsatt' | 'justera' | 'avsluta' | 'forlang' | 'byt', string>>;

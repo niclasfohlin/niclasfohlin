@@ -462,11 +462,11 @@ export function planensRamFel(d) {
   for (const p of d.plan?.passen ?? []) if (p.text && tiderILoptext(p.text)) fel.push(`Planens pass "${p.nar}" säger passets tider. Tiderna står i metodens tidsschema, och tider som gäller vissa veckor som en variant (tidsschema.varianter), så att metodens sida, Word och planen läser samma rot (METODER.md under Tidsschemats varianter).`);
   // En rad med del står i en del som passet har: tidsschemats, en variants eller passets tabells, eller Före passet
   // (passetsBeskrivning; Rimligheten 2026-10-26: veckans rad stod överst i passet, och delen under sa emot den).
-  const delnamn = new Set(passetsDelnamn(d).map(delnyckel));
+  const delnamn = new Set([...passetsDelnamn(d), ...faltetsDelnamn(d)].map(delnyckel));
   for (const p of d.plan?.passen ?? []) {
     if (p.istallet && !p.del) fel.push(`Planens pass "${p.nar}" har istallet utan del. istallet säger att raden står i stället för delens vanliga text, så raden behöver delens namn i del.`);
     if (p.del && p.utanTidsschema) fel.push(`Planens pass "${p.nar}" har både del och utanTidsschema. Ett pass utan tidsschemats delar har ingen del att stå i.`);
-    else if (p.del && !delnamn.has(delnyckel(p.del))) fel.push(`Planens pass "${p.nar}" hör till delen "${p.del}", som passet inte har. Skriv delens namn som i tidsschemat eller passets tabell, eller Före passet.`);
+    else if (p.del && !delnamn.has(delnyckel(p.del))) fel.push(`Planens pass "${p.nar}" hör till delen "${p.del}", som passet inte har. Skriv delens namn som i tidsschemat, passets tabell eller veckans fält Pass N, eller Före passet.`);
   }
   const meningar = meningarna(d.tidsschema?.text);
   for (const u of d.plan?.utan ?? []) if (!meningar.includes(u.trim())) fel.push(`plan.utan nämner "${u}", som inte är en mening i tidsschemats text. Skriv meningen som den står där, eller ta bort den ur plan.utan.`);
@@ -523,6 +523,16 @@ export const passetsDelnamn = (d) => {
   const tabellensFaser = (namn) => { const t = d.tabeller?.find((x) => x.rubrik === namn); return (t && tabellensDelar(t)?.delar.map((x) => x.fas)) || []; };
   return [FORE_PASSET, EFTER_PASSET, ...(d.tidsschema?.rader ?? []).filter((r) => arDelensTid(r.tid)).map((r) => r.fas), ...(d.tidsschema?.varianter ?? []).flatMap((v) => v.delar.map((x) => x.fas)), ...(d.plan?.passen ?? []).flatMap((p) => (p.tabell ? tabellensFaser(p.tabell) : []))];
 };
+/**
+ * Delarna som veckans fält "Pass N" har själva (plan.veckansPass): en rad per del, "5–20 min Skriv: …" (faltetsDelar). En rad i
+ * plan.passen kan stå i en sådan del, i passet vars fält har den, eftersom fältets delar är passets (passetsBeskrivning), så
+ * spärren i planensRamFel räknar dem med passets delar (K-851, K-593 d1: en rad med en del som bara finns i ett fält stoppades
+ * som en del som passet inte har). De ligger inte i passetsDelnamn, som fält utan minuter läser för att veta vilka rader som
+ * står i en del i tidsschemat (faltetsSkillnader): en rad i ett sådant fält är en mening i ett pass och ingen del.
+ * @param {MetodensTexter} d
+ * @returns {string[]}
+ */
+export const faltetsDelnamn = (d) => veckansPassFalt(d).flatMap(({ f }) => faltetsDelar(f.text)?.delar.map((x) => x.fas) ?? []);
 // En dels namn som nyckel: Visa och visa är samma del.
 const delnyckel = (s) => String(s).trim().toLocaleLowerCase('sv');
 /**
@@ -5406,17 +5416,31 @@ export function sammanstallningensElever(s) {
 export const riktning = (e) => (e.skattningar.length < 2 || !e.forsta || e.forsta === e.senaste ? null : e.senaste.varde > e.forsta.varde ? 'upp' : e.senaste.varde < e.forsta.varde ? 'ned' : 'samma');
 const RIKTNING = { upp: 'framåt', samma: 'som förut', ned: 'bakåt' };
 /**
+ * Veckorna i en serie som skattades utan vald lektion, med planens eget ord för dem (K-851, NS1): sammanställningen kallar dem
+ * Veckor utan vald lektion, mot målet ovan, och riktningen "4 i veckor utan vald lektion, en skattning", så att delen som
+ * inte har en lektions namn ändå säger vad den gäller.
+ */
+export const UTAN_VALD_LEKTION = 'veckor utan vald lektion';
+/**
  * Riktningen i ord, lika på sidan och i pdf:en: "2 till 3, framåt", "3, en skattning" eller "Inte skattad än". I en serie där
  * eleven är skattad i flera lektioner står varje lektion för sig, i den ordning de skattades, så att också de tidigare
  * lektionernas skattningar syns: "3 till 5 i Rim, framåt; 1 i Räkna ljud, en skattning" (K-851, K-807 d a och K-805 d2:
- * "4 i Första ljudet, en skattning" visade bara den senaste lektionen, och stapeln sa inte vilken lektion).
+ * "4 i Första ljudet, en skattning" visade bara den senaste lektionen, och stapeln sa inte vilken lektion). Veckorna utan vald
+ * lektion står med sitt namn, "4 i veckor utan vald lektion, en skattning; 2 till 3 i Rim, framåt" (K-851, NS1: delen stod
+ * först utan namn, och läraren såg inte vad den gällde).
  * @param {{ forsta: { varde: number, lektion?: string } | null, senaste: { varde: number, lektion?: string } | null, skattningar: { varde: number, lektion?: string }[] }} e
  * @returns {string}
  */
 export const riktningText = (e) => {
   const lektionerna = [...new Set(e.skattningar.map((x) => x.lektion ?? ''))];
-  if (lektionerna.length > 1) return lektionerna.map((l) => { const x = e.skattningar.filter((y) => (y.lektion ?? '') === l); return riktningText({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }); }).join('; ');
-  const r = riktning(e); const i = e.senaste?.lektion ? ` i ${e.senaste.lektion}` : ''; return r ? `${e.forsta?.varde} till ${e.senaste?.varde}${i}, ${RIKTNING[r]}` : e.senaste ? `${e.senaste.varde}${i}, en skattning` : 'Inte skattad än'; };
+  if (lektionerna.length > 1) return lektionerna.map((l) => { const x = e.skattningar.filter((y) => (y.lektion ?? '') === l); return riktningenIDelen({ skattningar: x, forsta: x[0], senaste: x[x.length - 1] }, l || UTAN_VALD_LEKTION); }).join('; ');
+  return riktningenIDelen(e, e.senaste?.lektion);
+};
+/** En lektions del av riktningen, med lektionens namn efter "i" när det finns ett. */
+const riktningenIDelen = (e, namn) => {
+  const r = riktning(e); const i = namn ? ` i ${namn}` : '';
+  return r ? `${e.forsta?.varde} till ${e.senaste?.varde}${i}, ${RIKTNING[r]}` : e.senaste ? `${e.senaste.varde}${i}, en skattning` : 'Inte skattad än';
+};
 /**
  * Lektionernas mål i en serie, som veckorna skattades mot, till sidan, texterna och pdf:erna (K-551; Codex 2026-10-27): bara
  * lektionerna med en skattning, och med eleven bara de där eleven har en.
@@ -5853,7 +5877,7 @@ export function sammanstallningstext(info, plan, s) {
       for (const l of [...s.lektioner, { namn: undefined }]) {
         const iL = skattade.map((e) => e.skattningar.filter((x) => x.lektion === l.namn)).filter((x) => x.length);
         if (!iL.length) continue;
-        const namn = l.namn ?? 'Veckor utan vald lektion, mot målet ovan';
+        const namn = l.namn ?? `${stor(UTAN_VALD_LEKTION)}, mot målet ovan`;
         const jamforda = iL.filter((x) => x.length > 1);
         const upp = jamforda.filter((x) => x[x.length - 1].varde > x[0].varde).length;
         rader.push(jamforda.length ? `${namn}: medel ${decimal(medel(iL.map((x) => x[0].varde)))} vid första skattningen och ${decimal(medel(iL.map((x) => x[x.length - 1].varde)))} vid den senaste. ${upp} av ${jamforda.length} ${jamforda.length === 1 ? 'elev' : 'elever'} med två skattningar eller fler har gått framåt.` : `${namn}: medel ${decimal(medel(iL.map((x) => x[0].varde)))}, en skattning.`);
