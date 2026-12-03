@@ -3686,6 +3686,37 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('K-851, NS1: ordet för veckorna utan lektion står på ett ställe, i en konstant som riktningen och sammanställningen läser, och provet stannar på kopierad text', spar22(motor22)
       && !spar22(motor22.replace('`${stor(UTAN_VALD_LEKTION)}, mot målet ovan`', "'Veckor utan vald lektion, mot målet ovan'")) && !spar22(motor22.replace('l || UTAN_VALD_LEKTION', "l || 'veckor utan lektion'")));
   }
+  // 22c. K-851, K-807 d c: uppföljningens rader är desamma i planens rad, texten till åtgärdsprogrammet, sammanställningen och pdf:en
+  // i Textsamtal i grupp, med den löpande raden Varje vecka. Kalenderfilen har en händelse för varje tillfälle med datum, med radens
+  // namn och veckor ur samma rot, och ingen för en löpande rad som inte har något datum: passen i kalendern är tillfällena där den görs.
+  {
+    const val22c = { ...s.forval(tsMp, '2026-10-26'), start: '2026-11-02' }, pl22c = s.planera(tsMp, val22c);
+    const info22c = { titel: ts.titel, adress: 'niclasfohlin.se/stodundervisning/textsamtal-i-grupp', mal: ts.mal.overgripande, steg: ts.progression.rader.map((r) => r.kort ?? r.fokus), uppfoljning: ts.uppfoljning.rader };
+    const rot22c = s.uppfoljningensRader(pl22c, info22c).join('. ');
+    const ap22c = s.dokumentationsrader(info22c, pl22c, val22c, { minuter: 30 }).find((r) => r.etikett === 'Uppföljning')?.text;
+    const sam22c = s.sammanstallningstext(info22c, pl22c, s.sammanstallning(pl22c, s.rensaFoljd({}), '2026-11-18')).split('\n').find((r) => r.startsWith('Uppföljning: '));
+    const kod22c = (f) => readFileSync(join(rot, f), 'utf8');
+    ska('K-851, K-807 d c: Textsamtal i grupp har raden Varje vecka i planens rad, åtgärdstexten och sammanställningen, ur en rot', rot22c.includes('. Varje vecka. ') && ap22c === `${rot22c}.` && sam22c === `Uppföljning: ${rot22c}.`
+      && /uppfoljningensRader\(plan, info\(\), resultatensNycklar/.test(kod22c('src/scripts/planera.ts')) && !/uppfoljning\.rader\.map|\.uppfoljning\.filter\(/.test(kod22c('src/scripts/planpdf.ts').replace(/\/\/.*$/gm, '')), [rot22c, ap22c, sam22c]);
+    // Kalenderfilen i varje metod med plan: händelserna per uppföljningsrad är raden i roten.
+    const fel22c = []; let antal22c = 0, lopande22c = 0;
+    for (const f of readdirSync(join(rot, 'src/content/stodundervisning')).filter((x) => x.endsWith('.yaml') && !x.startsWith('_'))) {
+      const d = metod(f.replace(/\.yaml$/, '')), mp = s.metodplan(d).plan;
+      if (!mp || !d.uppfoljning?.rader?.length) continue;
+      const pl = s.planera(mp, { ...s.forval(mp, '2026-10-26'), start: '2026-11-02' }), info = { titel: d.titel, uppfoljning: d.uppfoljning.rader, fokus: [] };
+      const ics = s.kalenderfil(info, pl, { id: 'ab12cd', lank: () => 'https://niclasfohlin.se/x', nu: new Date(Date.UTC(2026, 9, 24, 12)) }).replace(/\r\n /g, '').split('\r\n');
+      const handelser = ics.flatMap((r, i) => { const m = /^UID:ab12cd-u(\d+)-\d+@/.exec(r); return m ? [{ rad: Number(m[1]), start: ics.slice(i).find((x) => x.startsWith('DTSTART')).slice(-8).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), titel: ics.slice(i).find((x) => x.startsWith('SUMMARY')).toLowerCase() }] : []; });
+      antal22c++;
+      for (const u of pl.uppfoljning.filter((x) => !x.period)) {
+        const dem = handelser.filter((h) => h.rad === u.rad), namn = s.uppfoljningensNamn(pl, info, u.rad);
+        if (u.typ === 'lopande') lopande22c++;
+        const veckor = s.uppraknat([...new Set(dem.map((h) => s.kalendervecka(s.isoVecka(h.start).vecka)))]);
+        const stammer = u.tillfallen.length ? dem.length === u.tillfallen.length && dem.every((h) => h.titel.includes(namn.toLowerCase())) && s.uppfoljningensRad(pl, info, u) === `${namn}, ${veckor}` : dem.length === 0;
+        if (!stammer) fel22c.push(`${f}: ${s.uppfoljningensRad(pl, info, u)} mot ${dem.length} händelser ${veckor}`);
+      }
+    }
+    ska('K-851, K-807 d c: kalenderns uppföljning har radens namn och veckor ur roten i varje metod, och ingen händelse för en löpande rad utan datum', antal22c >= 25 && lopande22c >= 15 && !fel22c.length, [antal22c, lopande22c, fel22c.slice(0, 4)]);
+  }
   // 23. K-833 d1: texten som kopieras säger passens längd på raden Pass, som pdf:ens Omfattning.
   {
     const p23 = s.planera(tsMp, { start: '2026-11-02', dagar: [1, 3, 5], langd: 6, ...tom });
