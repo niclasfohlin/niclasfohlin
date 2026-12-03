@@ -4899,6 +4899,8 @@ button.pl-passroll { min-height: 2.75rem; }
 .ld-klassnoter { list-style: none; padding: 0; margin: 0.4rem 0 0; }
 .ld-klassnoter li { margin: 0.25rem 0; overflow-wrap: anywhere; white-space: pre-line; }
 .ld-klassnoter .ld-klassnamn::after { content: ":"; }
+/* Svaret Mitt i i sammanställningen står också med raderna som läraren skrev det (K-851, ST8). */
+.ld-mittsvar { overflow-wrap: anywhere; white-space: pre-line; }
 /* Klassernas skattning i veckans stund: fem knappar i samma form som de tio, i en rad, med skalans ändar under (K-631). */
 .ld-klass > .pl-etikett { margin-top: 0.5rem; }
 .ld-klass .pl-skala { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 22rem; margin: 0.3rem 0 0.6rem; }

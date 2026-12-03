@@ -651,7 +651,7 @@ function stallentabellen(s: LarDigSammanstallning): string {
   return veckotabellen(s, { rubrik: STALLENAS_TABELL.rubrik, not: STALLENAS_TABELL.text, veckor: t.veckor, rader: t.rader.map((r) => ({ etikett: r.etikett, celler: r.ja.map((x) => (x ? 'Ja' : `<span class="visually-hidden">${esc(STALLENAS_TABELL.tom)}</span>`)) })) });
 }
 // Svaren Mitt i, under en rubrik med klassen, med vad klassen hade i veckorna före.
-const mittSvaren = (s: LarDigSammanstallning) => s.mittSvar.map((x) => `<section class="pl-block"><h3>${esc(`Mitt i: ${x.namn}`)}</h3>${x.hittills ? `<p class="pl-not">${esc(x.hittills)}</p>` : ''}<p class="pl-etikett">${esc(mittIFragan(x.namn))}</p><p>${esc(x.text)}</p></section>`).join('');
+const mittSvaren = (s: LarDigSammanstallning) => s.mittSvar.map((x) => `<section class="pl-block"><h3>${esc(`Mitt i: ${x.namn}`)}</h3>${x.hittills ? `<p class="pl-not">${esc(x.hittills)}</p>` : ''}<p class="pl-etikett">${esc(mittIFragan(x.namn))}</p><p class="ld-mittsvar">${esc(x.text)}</p></section>`).join('');
 
 // ---------- Planen som fil ----------
 function renderaKopia() {
