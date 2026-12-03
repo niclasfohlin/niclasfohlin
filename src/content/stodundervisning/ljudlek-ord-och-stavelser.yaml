@@ -23,12 +23,12 @@ material:
   - bokstavskorten
   - speglar
   - snabbmallen
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 2
 tranar: "dela meningar i ord och ord i stavelser"
-vidare: "du har hört fler än hälften av eleverna själva räkna delarna i sina ord, också den svaga delen, i steg 4 i raden Stavelser"
+vidare: "du har hört fler än hälften av eleverna räkna delarna i sina ord, också den svaga delen, i steg 4, när var och en gör själv, i raden Stavelser"
 veckor: { min: 2, max: 2 }
 centrala:
   - id: ljudstartens-ord
@@ -39,7 +39,7 @@ inledning:
   - "Gruppen tar Ord och stavelser efter Rim. Lektionen tränar det som ljudkollens uppgift 2 prövar, ord och stavelser. Ljudkollen är den korta kartläggningen med nio uppgifter som du gör med varje elev före insatsen och var tredje vecka. Den står i Ljudlek i grupp, och lektionen hör till förmåga 2 i lektionsbanken där."
 upplagg:
   rubrik: "Så används lektionen"
-  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. På omkring två veckor går ni igenom de tre raderna i Så blir lektionen svårare. Ta nästa rad när nästan alla gör rätt i andra halvan av steg 2, två pass i följd. Når ni sista raden inom två veckor, stannar ni där med nya ord."
+  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. På omkring två veckor går ni igenom de tre raderna i Så blir lektionen svårare. Ta nästa rad när nästan alla gör rätt i andra halvan av steg 2, när gruppen lägger klossarna själv, två pass i följd. Når ni sista raden inom två veckor, stannar ni där med nya ord."
 tabeller:
   - rubrik: "Så blir lektionen svårare"
     plats: "efter-inledning"
@@ -57,7 +57,7 @@ tabeller:
       - - "Stavelser"
         - "ka-⁠ka: två delar. a-⁠na-⁠nas: tre."
         - "Klappa och lägg en kloss för varje del. Klappa också den svaga delen: to-⁠mat. Har gruppen haft bokstäverna, läser ni sist två stavelsekort: so och la blir sola."
-    not: "Gruppen börjar i raden Orden i meningen. Där tar ni korten i steg 3 och 4 från arket Stavelser. Bildkorten är vikta, med bilden på framsidan, ordet i delar på baksidan och en båge under varje del. Den som klappade banan eller krokodil med en del för lite i ljudkollen får to-⁠mat, ka-⁠nin och po-⁠ta-⁠tis i steg 4."
+    not: "Gruppen börjar i raden Orden i meningen. Där tar ni korten från arket Stavelser i steg 3, i par, och i steg 4, när var och en gör själv. Bildkorten är vikta, med bilden på framsidan, ordet i delar på baksidan och en båge under varje del. Den som klappade banan eller krokodil med en del för lite i ljudkollen får to-⁠mat, ka-⁠nin och po-⁠ta-⁠tis i steg 4."
   - rubrik: "Ljudstarten: samma fem minuter varje pass"
     plats: "efter-tidsschema"
     text: "Alla svarar samtidigt. Vänd ansiktet mot eleverna, så att de ser din mun. Ljudstartens ord är ett A4 med fram- och baksida, att ha i handen under ljudstarten: för varje bokstav ord som börjar på ljudet och ord som har ljudet i sig."
@@ -170,7 +170,7 @@ tidsschema:
   rader:
     - tid: "Före passet"
       fas: "Förberedelse"
-      vad: "Ta fram klossarna, stavelsekorten, bokstavskorten, speglarna och bildkorten för gruppens rad, ett ark per par och ett till dig. Välj meningarna eller orden till steg 1 och 2, och orden till ljudstarten ur Ordbanken eller Ljudstartens ord. Skriv raden, dagens ljud och dagens elever i snabbmallen."
+      vad: "Ta fram klossarna, stavelsekorten, bokstavskorten, speglarna och bildkorten för gruppens rad, ett ark per par och ett till dig. Välj orden till ljudstarten ur Ordbanken eller Ljudstartens ord, och meningarna eller orden till steg 1 och 2, när du visar och ni gör det tillsammans. Skriv raden, dagens ljud och dagens elever i snabbmallen."
     - tid: "0–5 min"
       fas: "Ljudstart"
       vad: "Visa dagens ljud, sätt ihop fem ord och dela upp fyra, som i Ljudstarten. Alla svarar samtidigt."
@@ -301,7 +301,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever: lägger eleven en kloss för varje ord, tar hen bort ett ord, och klappar hen varje del samtidigt som hen säger den?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: lägger eleven en kloss för varje ord, tar hen bort ett ord, och klappar hen varje del samtidigt som hen säger den?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade."
     - nar: "Var tredje vecka"
@@ -329,7 +329,7 @@ snabbmall:
   sist:
     - Det här gör eleverna själva nu som de inte gjorde förut
     - Jag tar med mig in i nästa vecka
-  not: Ta nästa rad när nästan alla gör rätt i andra halvan av steg 2, två pass i följd. Når ni sista raden inom två veckor, stannar ni där med nya ord. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
+  not: Ta nästa rad när nästan alla gör rätt i andra halvan av steg 2, när gruppen lägger klossarna själv, två pass i följd. Når ni sista raden inom två veckor, stannar ni där med nya ord. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
 grund:
   text: "Stavelser hörs lättare än ljud (Liberman m.fl., 1974), och International Literacy Association (2019) och Wolff (2017) rekommenderar en kort period med ord och stavelser för barn som behöver stöd i att höra delarna i orden. Lekar med stavelser gav ändå liten effekt på den senare läsningen, och 2007 tog Bornholmsmodellen bort de flesta av dem (Lundberg och Strid, 2009). Därför slutar lektionen med skrivna delar som eleven ljudar och läser."
   kallor: "Bygger på International Literacy Association (2019), Liberman m.fl. (1974), Lundberg och Strid (2009) och Wolff (2017)."

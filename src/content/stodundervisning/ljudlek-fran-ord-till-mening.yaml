@@ -27,7 +27,7 @@ material:
   - "klossar"
   - "whiteboardtavlor och lappar"
   - "snabbmallen"
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 publicerad: "2026-10-17"
 relaterade:
   - "ljudlek-i-grupp"
@@ -37,7 +37,7 @@ utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 9
 tranar: "säga korta meningar, bygga och skriva dem med mellanrum, stor bokstav och punkt, och läsa dem"
-vidare: "du har sett fler än hälften av eleverna själva skriva en mening med alla ord, mellanrum, stor bokstav och punkt i steg 4 i raden Egen mening, och fler än hälften sedan har läst alla fyra orden i ljudkollens uppgift 9"
+vidare: "du har sett fler än hälften av eleverna skriva en mening med alla ord, mellanrum, stor bokstav och punkt i steg 4, när var och en gör själv, i raden Egen mening, och fler än hälften sedan har läst alla fyra orden i ljudkollens uppgift 9"
 # Planen föreslår nästa lektion först efter min gånger tre pass. Med två pass i följd i varje rad tar raderna från den
 # första omkring tio pass. Min 3 ger nio pass, två veckor med fem pass i veckan, och min 4 hade hållit kvar en grupp med
 # fem pass i veckan en tredje vecka (sajtens återkoppling och logikläsaren 2026-10-27).
@@ -316,7 +316,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever. Säger de meningen igen själva, och får de med alla ord, mellanrum, stor bokstav och punkt? Läser de det som står?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever. Säger de meningen igen själva, och får de med alla ord, mellanrum, stor bokstav och punkt? Läser de det som står?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du det dagens elever skrev och var de fastnade."
     - nar: "Efter raden Egen mening"

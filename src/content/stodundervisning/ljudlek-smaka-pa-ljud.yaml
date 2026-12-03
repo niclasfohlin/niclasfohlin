@@ -24,12 +24,12 @@ material:
   - magneter
   - bokstavskorten
   - bokstavskartan
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 5
 tranar: "höra det sista ljudet och ljudet i mitten, och var ett ljud hörs"
-vidare: "du har hört fler än hälften av eleverna själva säga rätt ljud och skriva eller visa rätt bokstav i rätt ruta för minst två av sina kort i steg 4 i raden Var ljudet hörs"
+vidare: "du har hört fler än hälften av eleverna säga rätt ljud och skriva eller visa rätt bokstav i rätt ruta för minst två av sina kort i raden Var ljudet hörs, i steg 4, när var och en gör själv"
 veckor: { min: 2, max: 2 }
 centrala:
   - id: ljudstartens-ord
@@ -40,7 +40,7 @@ inledning:
   - "Gruppen tar Smaka på ljud efter Bokstavsgympa. Lektionen tränar det som ljudkollens uppgift 5 prövar, sist och i mitten. Ljudkollen är den korta kartläggningen med nio uppgifter som du gör med varje elev före insatsen och var tredje vecka. Den står i Ljudlek i grupp, och Smaka på ljud hör till förmåga 5, Sist och i mitten, i lektionsbanken där."
 upplagg:
   rubrik: "Så används lektionen"
-  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. På omkring två veckor går ni igenom raderna i Så blir lektionen svårare. Med tre pass i veckan tar ni en ny rad varje pass. Med fler pass tar ni nästa rad när dagens elever säger rätt ljud och skriver eller visar rätt bokstav i rätt ruta för minst två av sina kort i steg 4, två pass i följd."
+  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. På omkring två veckor går ni igenom raderna i Så blir lektionen svårare. Med tre pass i veckan tar ni en ny rad varje pass. Med fler pass tar ni nästa rad när dagens elever två pass i följd säger rätt ljud och skriver eller visar rätt bokstav i rätt ruta för minst två av sina kort i steg 4, när var och en gör själv."
 tabeller:
   - rubrik: "Så blir lektionen svårare"
     plats: "efter-inledning"
@@ -57,7 +57,7 @@ tabeller:
         - "L, r och n flyter ihop med vokalen före. Dra ut dem: sooolll, lll."
       - - "I mitten"
         - "sol: ljudet i mitten är /o/"
-        - "Orden har tre ljud och lång vokal. Dra ut vokalen: sooo. I steg 1 och 2 säger ni också ordpar ur Ordparen."
+        - "Orden har tre ljud och lång vokal. Dra ut vokalen: sooo. Säg också ordpar ur Ordparen i steg 1 och 2, när du visar och när ni gör det tillsammans."
       - - "Var ljudet hörs"
         - "/s/ i hus: sist. /s/ i sol: först."
         - "Säg ett ljud och ett ord. Eleven lägger markören där ljudet hörs och skriver bokstaven."
@@ -305,7 +305,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever: säger eleven bara ljudet, och skriver eller visar hen rätt bokstav i rätt ruta?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven bara ljudet, och skriver eller visar hen rätt bokstav i rätt ruta?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade."
     - nar: "Var tredje vecka"

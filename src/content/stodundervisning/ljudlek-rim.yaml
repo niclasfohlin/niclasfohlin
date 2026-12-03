@@ -22,12 +22,12 @@ material:
   - bokstavskorten
   - speglar
   - snabbmallen
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 1
 tranar: "höra och hitta rim, och byta början av ordet"
-vidare: "du har hört fler än hälften av eleverna själva byta bara början och säga det nya ordet i steg 4 i raden Byt början"
+vidare: "du har hört fler än hälften av eleverna byta bara början och säga det nya ordet i raden Byt början, i steg 4, när var och en gör själv"
 veckor: { min: 2, max: 2 }
 centrala:
   - id: ljudstartens-ord
@@ -38,7 +38,7 @@ inledning:
   - "Rim är ingången för helt nybörjare. Lektionen tränar det som ljudkollens uppgift 1 prövar, rim. Ljudkollen är den korta kartläggningen med nio uppgifter som du gör med varje elev före insatsen och var tredje vecka. Den står i Ljudlek i grupp, som också säger vilken ingång gruppen börjar i. Lektionen hör till förmåga 1 i lektionsbanken där."
 upplagg:
   rubrik: "Så används lektionen"
-  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. På omkring två veckor går ni igenom de tre raderna i Så blir lektionen svårare. Ta nästa rad när dagens elever klarar steg 4 själva, två pass i följd. Når ni sista raden inom två veckor, stannar ni där med nya ord."
+  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. På omkring två veckor går ni igenom de tre raderna i Så blir lektionen svårare. Ta nästa rad när dagens elever två pass i följd klarar steg 4, när var och en gör själv. Når ni sista raden inom två veckor, stannar ni där med nya ord."
 tabeller:
   - rubrik: "Så blir lektionen svårare"
     plats: "efter-inledning"
@@ -49,14 +49,14 @@ tabeller:
     rader:
       - - "Rim eller inte"
         - "hus och mus: ja. hus och hand: nej."
-        - "Alla visar tummen upp eller ned på ditt tecken. I steg 4 säger eleven ett ord som rimmar på varje kort."
+        - "Alla visar tummen upp eller ned på ditt tecken. I steg 4 säger var och en själv ett ord som rimmar på varje kort."
       - - "Början och resten"
         - "hus: /h/ och us. stol: /st/ och ol."
-        - "Dela två ord där vokalen börjar, och säg resten i båda. I steg 4 säger eleven början och resten."
+        - "Dela två ord där vokalen börjar, och säg resten i båda. I steg 4 säger var och en själv början och resten."
       - - "Byt början"
         - "hus: byt /h/ mot /m/, mus."
         - "Behåll resten och sätt en ny början, i kör och sedan själv. Har gruppen haft bokstäverna, läser ni sist ord med restkorten."
-    not: "Gruppen börjar i raden Rim eller inte. Om nästan alla bara missade att säga ett eget rim i ljudkollen, börjar gruppen i raden Början och resten. I alla rader tar ni rimkorten, sex i steg 3 och de sex andra i steg 4. Den som ännu inte hör rim när ni går vidare får ett rimpar sist i ljudstarten. Orden i ljudkollen och i screeningens version B är inte övningsord. Föreslå dem inte, men säger eleven ett av dem, räknas det."
+    not: "Gruppen börjar i raden Rim eller inte. Om nästan alla bara missade att säga ett eget rim i ljudkollen, börjar gruppen i raden Början och resten. I alla rader tar ni rimkorten: sex i steg 3, i par, och de sex andra i steg 4, när var och en gör själv. Den som ännu inte hör rim när ni går vidare får ett rimpar sist i ljudstarten. Orden i ljudkollen och i screeningens version B är inte övningsord. Föreslå dem inte, men säger eleven ett av dem, räknas det."
   - rubrik: "Ljudstarten: samma fem minuter varje pass"
     plats: "efter-tidsschema"
     text: "Alla svarar samtidigt. Vänd ansiktet mot eleverna, så att de ser din mun. Ljudstartens ord är ett A4 med fram- och baksida, att ha i handen under ljudstarten: för varje bokstav ord som börjar på ljudet och ord som har ljudet i sig."
@@ -304,7 +304,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever: säger eleven ett rim, delar hen ordet i början och resten, byter hen bara början, och läser hen ord med restkorten?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven ett rim, delar hen ordet i början och resten, byter hen bara början, och läser hen ord med restkorten?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade."
     - nar: "Var tredje vecka"
@@ -333,7 +333,7 @@ snabbmall:
   sist:
     - Det här gör eleverna själva nu som de inte gjorde förut
     - Jag tar med mig in i nästa vecka
-  not: Ta nästa rad när dagens elever klarar steg 4 själva, två pass i följd. Når ni sista raden inom två veckor, stannar ni där med nya ord. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
+  not: Ta nästa rad när dagens elever två pass i följd klarar steg 4, när var och en gör själv. Når ni sista raden inom två veckor, stannar ni där med nya ord. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
 grund:
   text: "Barn hör rim före enskilda ljud (Carroll m.fl., 2003), men att höra och hantera ljuden förutsäger läsningen bäst (Muter m.fl., 1997; Hulme m.fl., 2002; Melby-⁠Lervåg m.fl., 2012). Därför kommer rim först, och lektionen slutar med att eleverna byter början. Den amerikanska lärarguiden från IES rekommenderar att eleverna delar enstaviga ord i början och resten och byter början (Foorman m.fl., 2016). Att avgöra om ord rimmar är lättare än att hitta rim (Phillips m.fl., 2008), och träningen ger mest när bokstäverna finns med (Bradley och Bryant, 1983, i Wolff, 2017)."
   kallor: "Bygger på Bradley och Bryant (1983), Carroll m.fl. (2003), Foorman m.fl. (2016), Hulme m.fl. (2002), Melby-⁠Lervåg m.fl. (2012), Muter m.fl. (1997), Phillips m.fl. (2008) och Wolff (2017)."

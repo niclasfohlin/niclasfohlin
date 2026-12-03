@@ -24,12 +24,12 @@ material:
   - speglar
   - bokstavskartan
   - snabbmallen
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 4
 tranar: "koppla ljud till bokstav med kroppen, och gå ordet från vänster till höger"
-vidare: "du har hört fler än hälften av eleverna själva läsa orden utan paus i steg 4 i den sista rad som gruppens bokstäver räcker till, men tidigast i raden Två stavelser"
+vidare: "du har hört fler än hälften av eleverna läsa orden utan paus i steg 4, när var och en gör själv, i den sista rad som gruppens bokstäver räcker till, men tidigast i raden Två stavelser"
 veckor: { min: 2, max: 2 }
 centrala:
   - id: ljudstartens-ord
@@ -312,7 +312,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever: säger eleven ljudet och inte namnet, och håller hen ljuden utan paus?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven ljudet och inte namnet, och håller hen ljuden utan paus?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade. Stryk ringen på elevens blad från ljudkollen när hen kan ljudet."
     - nar: "Var tredje vecka"

@@ -26,14 +26,14 @@ material:
   - whiteboardtavlor
   - magneter
   - snabbmallen
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 relaterade:
   - sag-skriv-och-las
 utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 7
 tranar: "bygga, läsa och skriva ord med bokstavskort, och byta en bokstav i taget"
-vidare: "du har sett fler än hälften av eleverna själva skriva ordet efter bytet och minst ett av de två andra orden rätt i steg 4 i raden Ord med två stavelser"
+vidare: "du har sett fler än hälften av eleverna skriva rätt både ordet efter bytet och minst ett av de två andra orden i raden Ord med två stavelser, i steg 4, när var och en gör själv"
 # Planen föreslår nästa lektion först efter min gånger tre pass. Med två pass i följd i varje rad tar raderna från den
 # första omkring tio pass. Min 3 ger nio pass, två veckor med fem pass i veckan, och min 4 hade hållit kvar en grupp med
 # fem pass i veckan en tredje vecka (sajtens återkoppling och logikläsaren 2026-10-27).
@@ -47,7 +47,7 @@ inledning:
   - "Gruppen tar Skriv ord tillsammans efter Räkna ljud. Lektionen tränar det som ljudkollens uppgift 7 prövar, skriva ord. Ljudkollen är den korta kartläggningen med nio uppgifter som du gör med varje elev före insatsen och var tredje vecka. Den står i Ljudlek i grupp, och Skriv ord tillsammans hör till förmåga 7, Skriva ord, i lektionsbanken där."
 upplagg:
   rubrik: "Så används lektionen"
-  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. I Skriv ord tillsammans går ni igenom raderna i Så blir lektionen svårare på två veckor med fem pass i veckan eller tre till fyra veckor med tre pass. Ta nästa rad när dagens elever skriver ordet efter bytet och minst ett av de två andra orden rätt i steg 4, två pass i följd."
+  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. I Skriv ord tillsammans går ni igenom raderna i Så blir lektionen svårare på två veckor med fem pass i veckan eller tre till fyra veckor med tre pass. Ta nästa rad när dagens elever två pass i följd skriver ordet efter bytet och minst ett av de två andra orden rätt i steg 4, när var och en gör själv."
 tabeller:
   - rubrik: "Så blir lektionen svårare"
     plats: "efter-inledning"
@@ -330,7 +330,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever. Har varje ljud en bokstav, i rätt ordning? Byter eleven rätt bokstav? Läser hen det som står?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever. Har varje ljud en bokstav, i rätt ordning? Byter eleven rätt bokstav? Läser hen det som står?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du det dagens elever skrev och var de fastnade."
     - nar: "Var tredje vecka"
@@ -357,7 +357,7 @@ snabbmall:
   sist:
     - Det här gör eleverna själva nu som de inte gjorde förut
     - Jag tar med mig in i nästa vecka
-  not: Ta nästa rad när dagens elever skriver ordet efter bytet och minst ett av de två andra orden rätt i steg 4, två pass i följd. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
+  not: Ta nästa rad när dagens elever två pass i följd skriver ordet efter bytet och minst ett av de två andra orden rätt i steg 4, när var och en gör själv. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
 grund:
   text: "Att bygga ord med bokstavskort och byta en bokstav i taget gav bättre avkodning hos elever som behövde stöd (McCandliss m.fl., 2003). Barn som skrev de ljud de hörde och fick återkoppling lärde sig läsa fler nya ord än barn som bara övade ljuden (Ouellette och Sénéchal, 2008; Sénéchal m.fl., 2012). Att öva ljuden och bokstäverna tillsammans har starkt stöd (Foorman m.fl., 2016)."
   kallor: "Bygger på Foorman m.fl. (2016), McCandliss m.fl. (2003), Ouellette och Sénéchal (2008) och Sénéchal m.fl. (2012)."

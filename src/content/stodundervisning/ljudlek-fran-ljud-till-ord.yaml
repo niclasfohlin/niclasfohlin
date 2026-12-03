@@ -25,12 +25,12 @@ material:
   - speglar
   - whiteboardtavlor
   - snabbmallen
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 8
 tranar: "sätta ihop ljud till ord, och ta bort, lägga till och byta ljud"
-vidare: "du har hört fler än hälften av eleverna själva läsa minst två av de tre nya orden utan att stanna, och säga vilket ljud som ändrades, i steg 4 i raden Byt ett ljud"
+vidare: "du har hört fler än hälften av eleverna läsa minst två av de tre nya orden utan att stanna, och säga vilket ljud som ändrades, i steg 4, när var och en gör själv, i raden Byt ett ljud"
 # Planen föreslår nästa lektion först efter min gånger tre pass. Med två pass i följd i varje rad tar raderna från den
 # första omkring tio pass. Min 3 ger nio pass, två veckor med fem pass i veckan, och min 4 hade hållit kvar en grupp med
 # fem pass i veckan en tredje vecka (sajtens återkoppling och logikläsaren 2026-10-27).
@@ -44,7 +44,7 @@ inledning:
   - "Gruppen tar Från ljud till ord efter Skriv ord tillsammans. Lektionen tränar det som ljudkollens uppgift 8 prövar, sätta ihop och byta. Ljudkollen är den korta kartläggningen med nio uppgifter som du gör med varje elev före insatsen och var tredje vecka. Den står i Ljudlek i grupp, och Från ljud till ord hör till förmåga 8, Sätta ihop och byta, i lektionsbanken där."
 upplagg:
   rubrik: "Så används lektionen"
-  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. I Från ljud till ord går ni igenom raderna i Så blir lektionen svårare på två veckor med fem pass i veckan eller tre till fyra veckor med tre pass. I raderna Sätt ihop tar ni nästa rad när dagens elever läser minst två av de tre orden i steg 4 utan att stanna, två pass i följd. I raderna där ni ändrar ett ljud gäller samma sak för de tre nya orden, och dagens elever säger också vilket ljud som ändrades."
+  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. I Från ljud till ord går ni igenom raderna i Så blir lektionen svårare på två veckor med fem pass i veckan eller tre till fyra veckor med tre pass. I raderna Sätt ihop tar ni nästa rad när var och en av dagens elever läser minst två av de tre orden utan att stanna, två pass i följd. I raderna där ni ändrar ett ljud gäller samma sak för de tre nya orden, och dagens elever säger också vilket ljud som ändrades."
 tabeller:
   - rubrik: "Så blir lektionen svårare"
     plats: "efter-inledning"
@@ -322,7 +322,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever: läser eleven ordet utan att stanna, och säger hen vilket ljud som ändrades?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: läser eleven ordet utan att stanna, och säger hen vilket ljud som ändrades?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade."
     - nar: "Var tredje vecka"

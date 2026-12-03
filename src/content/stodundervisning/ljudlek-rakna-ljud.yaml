@@ -23,12 +23,12 @@ material:
   - magneter
   - bokstavskorten
   - speglar
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 utkast: false
 serie: "ljudlek-i-grupp"
 formaga: 6
 tranar: "dela upp ord i ljud, med en markör för varje ljud"
-vidare: "du har hört fler än hälften av eleverna själva säga ljuden och lägga rätt antal markörer i minst två av sina ord i steg 4 i raden Konsonantmöte sist"
+vidare: "du har hört fler än hälften av eleverna säga ljuden och lägga rätt antal markörer i minst två av sina ord i raden Konsonantmöte sist, i steg 4, när var och en gör själv"
 # Planen föreslår nästa lektion först efter min gånger tre pass. Med två pass i följd i varje rad tar raderna från den
 # första omkring tio pass. Min 3 ger nio pass, två veckor med fem pass i veckan, och min 4 hade hållit kvar en grupp med
 # fem pass i veckan en tredje vecka (sajtens återkoppling och logikläsaren 2026-10-27).
@@ -42,7 +42,7 @@ inledning:
   - "Räkna ljud är ingången för elever som kan ljuda. En grupp som har börjat i Rim eller Första ljudet tar lektionen efter Smaka på ljud. Lektionen tränar det som ljudkollens uppgift 6 prövar, dela upp. Ljudkollen är den korta kartläggningen med nio uppgifter som du gör med varje elev före insatsen och var tredje vecka. Den står i Ljudlek i grupp, som också säger vilken ingång gruppen börjar i. Räkna ljud hör till förmåga 6, Dela upp, i lektionsbanken där."
 upplagg:
   rubrik: "Så används lektionen"
-  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. I Räkna ljud går ni igenom raderna i Så blir lektionen svårare på två veckor med fem pass i veckan eller tre till fyra veckor med tre pass. Ta nästa rad när dagens elever lägger rätt antal markörer och säger ljuden i minst två av sina ord i steg 4, två pass i följd."
+  text: "Passet har samma ram i alla lektioner: fem minuter ljudstart, 20 minuter lektion i fyra steg och fem minuter avslut. Ljudlek i grupp beskriver gruppen, dagens elever och ljudkollen. I Räkna ljud går ni igenom raderna i Så blir lektionen svårare på två veckor med fem pass i veckan eller tre till fyra veckor med tre pass. Ta nästa rad när dagens elever två pass i följd lägger rätt antal markörer och säger ljuden i minst två av sina ord i steg 4, när var och en gör själv."
 tabeller:
   - rubrik: "Så blir lektionen svårare"
     plats: "efter-inledning"
@@ -296,7 +296,7 @@ uppfoljning:
   text: "Du ser i steg 4 vad eleverna klarar, och ljudkollen var tredje vecka visar samma sak för varje elev. Berätta konkret för eleven vad hen har lärt sig."
   rader:
     - nar: "Under passet"
-      vad: "I steg 4 lyssnar du på dagens elever: säger eleven ljuden i ordning, och flyttar hen en markör medan hen säger varje ljud?"
+      vad: "I steg 4, när var och en gör själv, lyssnar du på dagens elever: säger eleven ljuden i ordning, och flyttar hen en markör medan hen säger varje ljud?"
     - nar: "Efter varje pass"
       vad: "I snabbmallen noterar du dagens elever och var de fastnade."
     - nar: "Var tredje vecka"
@@ -324,7 +324,7 @@ snabbmall:
   sist:
     - Det här gör eleverna själva nu som de inte gjorde förut
     - Jag tar med mig in i nästa vecka
-  not: Ta nästa rad när dagens elever lägger rätt antal markörer och säger ljuden i minst två av sina ord i steg 4, två pass i följd. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
+  not: Ta nästa rad när dagens elever två pass i följd lägger rätt antal markörer och säger ljuden i minst två av sina ord i steg 4, när var och en gör själv. I sista raden går gruppen vidare när fler än hälften av eleverna har klarat steg 4.
 grund:
   text: "Att dela upp ord i ljud och sätta ihop ljud till ord är kärnan i fonemmedvetenheten, och undervisningen ger mest i små grupper och med bokstäver (Ehri m.fl., 2001; National Reading Panel, 2000). Barn som flyttade en markör för varje ljud medan de sa det, och samtidigt lärde sig bokstävernas ljud, läste och stavade bättre (Ball och Blachman, 1991). Barn hör stavelser långt före ljuden (Liberman m.fl., 1974), och med bokstäver i rutorna kopplar eleven ljuden till bokstäverna (Foorman m.fl., 2016)."
   kallor: "Bygger på Ball och Blachman (1991), Ehri m.fl. (2001), Foorman m.fl. (2016), Liberman m.fl. (1974) och National Reading Panel (2000)."
