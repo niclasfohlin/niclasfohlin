@@ -91,6 +91,16 @@ function platsernaILanken(a, b, o = {}) {
 }
 const AVSEDDA = [
   {
+    namn: 'kopians slut',
+    varfor: 'K-851: kopian av planens datum bär motorns svar på om planen har ett slut i förtid (schema.slut, schemaAv), så att listan säger samma läge som sidan utan att räkna fram slutet ur kopian. Att värdet är motorns prövar planprovet (K-851: kopian bär motorns slut).',
+    gor: (g, n) => {
+      const a = g.lagring?.schema, b = n.lagring?.schema;
+      if (!a || !b || typeof b !== 'object' || 'slut' in a || typeof b.slut !== 'boolean') return 0;
+      delete b.slut;
+      return 1;
+    },
+  },
+  {
     namn: 'kopians femte värde',
     varfor: 'K-851: kopian av ett flyttat pass har dagen före flytten sist (schemaAv), så att listorna vet vilka pass som är bockade. Raden är annars densamma, med en tom tid när passet inte har någon.',
     gor: (g, n) => {
