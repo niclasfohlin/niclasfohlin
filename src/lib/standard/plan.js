@@ -5048,8 +5048,10 @@ export function rensaFoljd(f) {
   const klasser = lista(g.klasser).flatMap((k) => (id(k?.id) && text(k?.namn, KLASSENS_NAMN) ? [{ id: k.id, namn: text(k.namn, KLASSENS_NAMN), ...(k.borta === true ? { borta: true } : {}) }] : [])).filter((k, i, alla) => alla.findIndex((x) => x.id === k.id) === i);
   const aktiva = klasser.filter((k) => !k.borta).slice(0, KLASSLISTANS_LANGD);
   const allaKlasser = [...aktiva, ...klasser.filter((k) => k.borta).slice(-2 * KLASSLISTANS_LANGD)];
-  const kommentar = per(g.kommentar, (d, x) => (arDatum(d) && text(x, KOMMENTARENS_LANGD) ? text(x, KOMMENTARENS_LANGD) : undefined));
-  const noter = per(g.noter, (d, v) => { const n = arDatum(d) ? per(v, (k, x) => (id(k) && text(x, KLASSNOTENS_LANGD) ? text(x, KLASSNOTENS_LANGD) : undefined)) : {}; return Object.keys(n).length ? n : undefined; });
+  // Kommentaren, klassens rad och svaret Mitt i skrivs i fält med flera rader, och raderna står kvar som läraren skrev dem (sajtens
+  // K-851, stressprovet ST8: de blev blanksteg när planen lästes).
+  const kommentar = per(g.kommentar, (d, x) => (arDatum(d) && text(x, KOMMENTARENS_LANGD, true) ? text(x, KOMMENTARENS_LANGD, true) : undefined));
+  const noter = per(g.noter, (d, v) => { const n = arDatum(d) ? per(v, (k, x) => (id(k) && text(x, KLASSNOTENS_LANGD, true) ? text(x, KLASSNOTENS_LANGD, true) : undefined)) : {}; return Object.keys(n).length ? n : undefined; });
   const gick = per(g.gick, (d, x) => (arDatum(d) && GICK_DET.includes(x) ? x : undefined));
   const bockat = [...new Set(lista(g.bockat).filter((x) => Number.isInteger(x) && x >= 0 && x < 100))].sort((a, b) => a - b);
   // Klassernas skattning på klassernas skala, lärarens svar Mitt i för en klass och avslutet med dagen och anledningen
@@ -5057,7 +5059,7 @@ export function rensaFoljd(f) {
   const klassvarden = per(g.klassvarden, (d, v) => { const n = arDatum(d) ? per(v, (k, x) => (id(k) && iSkalan(x, KLASSERNAS_SKALA) ? x : undefined)) : {}; return Object.keys(n).length ? n : undefined; });
   // I ett lager: klasserna, eller Mina lektioner, där läraren lade in veckans ställen (sajtens K-741). En äldre plan har inget.
   const inlagt = per(g.inlagt, (d, v) => { const n = arDatum(d) ? per(v, (k, x) => ((id(k) || k === MINA_LEKTIONER.id) && x === true ? true : undefined)) : {}; return Object.keys(n).length ? n : undefined; });
-  const mittI = per(g.mittI, (k, x) => (id(k) && text(x, MITT_I_LANGD) ? text(x, MITT_I_LANGD) : undefined));
+  const mittI = per(g.mittI, (k, x) => (id(k) && text(x, MITT_I_LANGD, true) ? text(x, MITT_I_LANGD, true) : undefined));
   const avslut = obj(g.avslut), anledning = text(avslut.not, ANLEDNINGENS_LANGD);
   // Avsluten i Planera insatsen som ett annat beslut har kommit efter, i ordning, med passet och lärarens anledning, så att varje
   // anledning står kvar efter förlängningarna (verifieringen 3 inför lanseringen, och rotprovet 2026-10-31, B1: planen minns

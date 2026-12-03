@@ -175,13 +175,13 @@ const metoderText = (n: number) => (n === 1 ? '1 metod' : `${n} metoder`);
 
 <script>
   // De valda metodernas Word-filer med allt (src/lib/undervisningsmetodfiler.ts): en metod laddas ner som sin fil, och
-  // flera som en zip med varje metods fil, gjord i webbläsaren med JSZip, som hämtas först när läraren laddar ner. Word-
-  // filerna är redan packade, så zip-filen lagrar dem utan att packa om. Drive sparar varje metods fil som eget dokument,
-  // eftersom Drive inte öppnar en zip-fil som dokument, med Stödundervisnings Drive (driveIUrvalet). Urvalet, rutan och
-  // Drive står i src/scripts/urval.ts.
+  // flera som en zip med varje metods fil, gjord i webbläsaren med zipa, sajtens enda rot för zip-filer i webbläsaren, som
+  // planerna också packas med (K-851, raden K-643). Word-filerna är redan packade, så zip-filen lagrar dem utan att packa
+  // om. Drive sparar varje metods fil som eget dokument, eftersom Drive inte öppnar en zip-fil som dokument, med
+  // Stödundervisnings Drive (driveIUrvalet). Urvalet, rutan och Drive står i src/scripts/urval.ts.
   import { urvalet, driveIUrvalet, kortetsNamn } from '../../scripts/urval';
   import { laddaNer } from '../../scripts/skattning';
-  import { idagLokalt } from '../../scripts/insatser-lagring';
+  import { idagLokalt, zipa } from '../../scripts/insatser-lagring';
   const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const samla = document.getElementById('samla') as HTMLFormElement | null;
   if (samla) {
@@ -204,10 +204,7 @@ const metoderText = (n: number) => (n === 1 ? '1 metod' : `${n} metoder`);
             laddaNer(new Blob([filerna[0].data], { type: DOCX }), filerna[0].namn);
             visaStatus('Filen är nedladdad.', true);
           } else {
-            const { default: JSZip } = await import('jszip');
-            const zip = new JSZip();
-            for (const f of filerna) zip.file(f.namn, f.data);
-            laddaNer(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), `metoder-valda-${idagLokalt()}.zip`);
+            laddaNer(zipa(filerna), `metoder-valda-${idagLokalt()}.zip`);
             visaStatus(`Zip-filen med ${filerna.length} metoder är nedladdad.`, true);
           }
         } catch (fel) {

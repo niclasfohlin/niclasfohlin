@@ -4894,9 +4894,10 @@ button.pl-passroll { min-height: 2.75rem; }
 .ld-tabell th:last-child, .ld-tabell td:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
 .ld-kommentarer { list-style: none; padding: 0; margin: 0; }
 .ld-kommentarer > li { border-left: 3px solid var(--farg-accent); padding: 0.1rem 0 0.1rem 0.8rem; margin: 0 0 1rem; }
-.ld-kommentarer p { margin: 0.2rem 0 0; overflow-wrap: anywhere; }
+/* Lärarens kommentar och klassens rad står med raderna som läraren skrev dem (K-851, stressprovet ST8). */
+.ld-kommentarer p { margin: 0.2rem 0 0; overflow-wrap: anywhere; white-space: pre-line; }
 .ld-klassnoter { list-style: none; padding: 0; margin: 0.4rem 0 0; }
-.ld-klassnoter li { margin: 0.25rem 0; overflow-wrap: anywhere; }
+.ld-klassnoter li { margin: 0.25rem 0; overflow-wrap: anywhere; white-space: pre-line; }
 .ld-klassnoter .ld-klassnamn::after { content: ":"; }
 /* Klassernas skattning i veckans stund: fem knappar i samma form som de tio, i en rad, med skalans ändar under (K-631). */
 .ld-klass > .pl-etikett { margin-top: 0.5rem; }

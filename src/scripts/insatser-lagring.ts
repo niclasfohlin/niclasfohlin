@@ -6,7 +6,7 @@
 // länken till planen är kopian som håller.
 import { goatcounter, idagLokalt, LISTANS_KNAPPAR, PLANERNAS_NYCKEL } from './raknare.ts';
 import { begarVaraktigLagring } from './webblasaren.ts';
-import { PLANKNAPPAR, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, passetsTid, planvecka, veckansNamn, passetsNamn, isoVecka, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val } from '../lib/standard/index.js';
+import { PLANKNAPPAR, LANGSTA, lovenUrPlanerna, arPlats, passetPa, platsensDag, iDatumordning, nastaObockade, passetsDag, larDigetsSteg, liten, arDatum, talText, filnamnet, forstaLektionensDag, forstaSkolveckanEfter, SAMLINGARNAS_LED, skolveckan, kodaVal, dagarMellan, larDigetsLaget, datumText, dagText, gangen, insatsensLage, lasVal, planensSistaDag, mandagen, nastaStegetsText, passetsTid, planvecka, planveckan, plusDagar, rensaFoljd, planensDagar, rentText, stor, tidText, tvasiffrigt, utanPunkt, veckansDagar, veckanFor, veckonyckel, type Foljd, type Plan, type Val, veckansNamn, passetsNamn, isoVecka } from '../lib/standard/index.js';
 
 export interface SparadPlan {
   id: string;
@@ -88,7 +88,21 @@ export const metodensPlaner = (samling: Samling, metod: string, planer: SparadPl
 const lika = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const tidpunkt = (x: unknown) =>(typeof x === 'string' && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/.test(x) ? x : undefined);
-const heltal = (x: unknown) => Number.isInteger(x) && (x as number) >= 0;
+/**
+ * Det största nummer som en vecka eller ett pass i kopian kan ha: fem pass i var och en av planens veckor, och metodens vecka
+ * när planen börjar högre upp, ryms med marginal (K-851, stressprovet ST14: "pass 1e+21 i dag" godtogs som ett heltal).
+ */
+const STORSTA_NUMRET = 10 * LANGSTA;
+const heltal = (x: unknown) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= STORSTA_NUMRET;
+/**
+ * Så långt valen i länkens form får vara: plats för fem pass i varje vecka med flytt, inställt pass och egen tid, och veckans
+ * lov, uppehåll, lektion och dagbyte, i planens högst LANGSTA veckor. Med varje del fylld så långt länken tar den blir valen
+ * omkring 87 000 tecken, så det kodaVal ger ryms, och en längre text är ändrad för hand. Den kapas efter en hel del, så att det
+ * som står först, start, dagar och längd, går att läsa (K-851, stressprovet ST9: valen kapades vid 20 000 tecken mitt i, och den
+ * sista passtiden, målet, avstämningen och slutet föll bort).
+ */
+export const VALENS_LANGD = 500 * LANGSTA;
+const rentaValen = (x: unknown) => { if (typeof x !== 'string') return ''; if (x.length <= VALENS_LANGD) return x; const i = x.lastIndexOf('&', VALENS_LANGD); return i > 0 ? x.slice(0, i) : ''; };
 /**
  * En plan ur lagringen eller ur en kopia som fil, rensad till det sidorna kan visa, så att ett fält som har ändrats för hand
  * aldrig får sidorna att stanna (Codex 2026-10-24). En plan utan id eller metod är ingen plan.
@@ -103,7 +117,7 @@ export function rensaPlan(x: unknown): SparadPlan | null {
   const kopia = tidpunkt(p.kopia), uppdaterad = tidpunkt(p.uppdaterad);
   return {
     id: p.id, metod: p.metod, samling: samlingen(p), titel: rentText(p.titel, 160), ...(typeof p.omrade === 'string' ? { omrade: rentText(p.omrade, 40) } : {}),
-    namn: rentText(p.namn, 40), val: typeof p.val === 'string' ? p.val.slice(0, 20000) : '', folj: p.folj === true, foljd: rensaFoljd(p.foljd),
+    namn: rentText(p.namn, 40), val: rentaValen(p.val), folj: p.folj === true, foljd: rensaFoljd(p.foljd),
     ...(kopia ? { kopia } : {}), andrad: tidpunkt(p.andrad) ?? '', ...(arDatum(p.skapad) ? { skapad: p.skapad } : {}), ...(uppdaterad ? { uppdaterad } : {}), schema: { pass, veckor, ...(arDatum(schema.sista) ? { sista: schema.sista } : {}), ...(arDatum(schema.efter) ? { efter: schema.efter } : {}), ...(typeof schema.slut === 'boolean' ? { slut: schema.slut } : {}) },
     ...(heltal(p.bockade) ? { bockade: p.bockade } : {}),
   };
@@ -149,6 +163,38 @@ export const KONVERTERINGAR: Record<number, (plan: Record<string, unknown>) => {
   4: (plan) => ({ plan, varningar: [] }),
   5: (plan) => ({ plan, varningar: [] }),
 };
+/**
+ * Det en äldre version av formatet tappar när den läser en plan i versionen efter: DET_ALDRE_TAPPAR[5] är planen som Planera
+ * 0.12.0 och 0.13.0 (format 5) läser en plan som 1.0 har sparat. Den läsaren kastar avslutet och passets egen tid när de
+ * pekar på passets plats, de tidigare avsluten som gör det och utvärderingen före ett avslut (foreAvslutet). En flik med en
+ * äldre version kan inte spara i en nyare lagring (lagringenArNyare), men den laddar ner planen som den visar den, i sitt
+ * format, och medDetAldreTappade lägger tillbaka det filen saknar (K-851, Codex fynd 2, raden CC2). Ett fält som en ny
+ * version av formatet lägger till och som en äldre läsare tappar får en rad här.
+ */
+export const DET_ALDRE_TAPPAR: Record<number, (p: SparadPlan) => SparadPlan> = {
+  5: (p) => {
+    const v = lasVal(p.val)?.val;
+    const val = v ? kodaVal({ ...v, slut: arPlats(v.slut) ? undefined : v.slut, passtider: Object.fromEntries(Object.entries(v.passtider ?? {}).filter(([, t]) => !arPlats(t[2]))) }) : p.val;
+    const { foreAvslutet: _fore, tidigareAvslut, ...ovrigt } = (p.foljd ?? {}) as Foljd;
+    const kvar = (tidigareAvslut ?? []).filter((t) => !arPlats(t.pass));
+    return { ...p, val, foljd: rensaFoljd({ ...ovrigt, ...(kvar.length ? { tidigareAvslut: kvar } : {}) }) };
+  },
+};
+/**
+ * En plan ur en fil i ett äldre format, när samma plan står i webbläsaren och filen inte är äldre än den: det som det äldre
+ * formatet tappar läggs tillbaka ur planen i webbläsaren, och det som filen har ändrat gäller. Basen för sammanslagningen
+ * (slaSamman) är planen i webbläsaren som det äldre formatet läser den (K-851, Codex fynd 2, raden CC2: en flik med den
+ * utlagda koden, som stod öppen när 1.0 laddades upp, laddade ner planen utan avslutet och passets egen tid, och filen
+ * ersatte planen i webbläsaren, så att insatsen slutade den 19 februari i stället för den 27 januari). En fil från en annan
+ * dator är ändrad där, och det den har ändrat står kvar.
+ * @param fil planen ur filen @param v filens version av formatet @param finns planen med samma id i webbläsaren
+ */
+export function medDetAldreTappade(fil: SparadPlan, v: number, finns: SparadPlan | undefined): SparadPlan {
+  if (!finns || v >= PLANFORMAT || (fil.andrad ?? '') < (finns.andrad ?? '')) return fil;
+  let bas = finns;
+  for (let x = PLANFORMAT - 1; x >= v; x--) bas = DET_ALDRE_TAPPAR[x]?.(bas) ?? bas;
+  return planensInnehall(bas) === planensInnehall(finns) ? fil : slaSamman(bas, finns, fil);
+}
 /**
  * Formatets version ur lagringen eller en fil, en tolkning för alla som läser den (stressprovet inför 1.0: versionen som text
  * eller decimal lästes på tre sätt, så att lagringen räknades som nyare utan att sidan sa det): ett tal från 1, avrundat uppåt,
@@ -733,18 +779,27 @@ export function raknaPagaende(planer: SparadPlan[], idag = idagLokalt()) {
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = (b: Uint8Array) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 
-/** En zip med filerna, utan komprimering. */
-export function zipa(filer: { namn: string; text: string }[]): Blob {
+/** En fil i en zip: text, som en plans fil, eller filens bytes, som en Word-fil. */
+export type ZipFil = { namn: string; text: string } | { namn: string; data: ArrayBuffer | Uint8Array };
+
+/**
+ * En zip med filerna, utan komprimering. En rot för sajtens zip-filer i webbläsaren: planerna här och de valda metodernas
+ * Word-filer i Metoder, som förut gjordes med JSZip (K-851, raden K-643). Varje fil bär tiden då zip:en gjordes, i datorns
+ * egen tid som zip-formatet vill, så att filerna som packas upp har dagens datum och inte 1980.
+ */
+export function zipa(filer: ZipFil[], nu = new Date()): Blob {
   const kod = new TextEncoder();
   const delar: Uint8Array[] = [], katalog: Uint8Array[] = [];
+  const tid = (nu.getHours() << 11) | (nu.getMinutes() << 5) | Math.floor(nu.getSeconds() / 2);
+  const datum = (Math.max(0, nu.getFullYear() - 1980) << 9) | ((nu.getMonth() + 1) << 5) | nu.getDate();
   let plats = 0;
   for (const fil of filer) {
-    const namn = kod.encode(fil.namn), data = kod.encode(fil.text), crc = crc32(data);
+    const namn = kod.encode(fil.namn), data = 'text' in fil ? kod.encode(fil.text) : new Uint8Array(fil.data), crc = crc32(data);
     const lokal = new DataView(new ArrayBuffer(30));
-    // Lokalt huvud: signatur, version 20, flagga 0x0800 (namnet i UTF-8), metod 0, tid och datum 0, crc, storlekarna, namnets längd.
-    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, namn.length, 2]].forEach(([o, v, n]) => (n === 4 ? lokal.setUint32(o, v, true) : lokal.setUint16(o, v, true)));
+    // Lokalt huvud: signatur, version 20, flagga 0x0800 (namnet i UTF-8), metod 0, tid och datum, crc, storlekarna, namnets längd.
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [10, tid, 2], [12, datum, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, namn.length, 2]].forEach(([o, v, n]) => (n === 4 ? lokal.setUint32(o, v, true) : lokal.setUint16(o, v, true)));
     const central = new DataView(new ArrayBuffer(46));
-    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, namn.length, 2], [42, plats, 4]].forEach(([o, v, n]) => (n === 4 ? central.setUint32(o, v, true) : central.setUint16(o, v, true)));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [12, tid, 2], [14, datum, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, namn.length, 2], [42, plats, 4]].forEach(([o, v, n]) => (n === 4 ? central.setUint32(o, v, true) : central.setUint16(o, v, true)));
     delar.push(new Uint8Array(lokal.buffer), namn, data);
     katalog.push(new Uint8Array(central.buffer), namn);
     plats += 30 + namn.length + data.length;
@@ -803,10 +858,11 @@ export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: S
     if (b[0] === 0x50 && b[1] === 0x4b) {
       const i = await packaUpp(b);
       if (!i.length) inte++;
-      texter.push(...i.filter((x) => /\.json$/i.test(x.namn)).map((x) => ({ text: x.text, urZip: true as const })));
+      texter.push(...i.filter((x) => /\.json$/i.test(x.namn) && !macensFil(x.namn)).map((x) => ({ text: x.text, urZip: true as const })));
     } else texter.push({ text: new TextDecoder().decode(b) });
   }
   const planer: { plan: SparadPlan; varningar: string[] }[] = [];
+  const iWebblasaren = lasPlaner().planer;
   for (const t of texter) {
     let innehall: unknown;
     // En fil som börjar som en plan men inte går att läsa, som en avklippt fil eller en fil i en zip med fel kontrollsumma
@@ -816,9 +872,19 @@ export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: S
     // En fil ur en nyare version räknas för sig, så att beskedet säger att sidan ska laddas om (arNyareFil).
     if (arNyareFil(innehall)) { nyare++; continue; }
     const last = lasPlanfil(innehall);
-    const valen = last ? lasVal(last.plan.val) : null;
-    if (!last || !valen) { inte++; continue; }
-    last.plan.val = kodaVal(valen.val);
+    if (!last) { inte++; continue; }
+    const valen = lasVal(last.plan.val);
+    if (valen) last.plan.val = kodaVal(valen.val);
+    else {
+      // Valen går inte att läsa, men det som förts in är helt: planen öppnas med det, som en plan i lagringen gör, och med valen
+      // som står i webbläsaren när planen finns där, annars med sidans förval, och beskedet säger det (K-851, stressprovet ST10:
+      // filen räknades som en fil som inte är en plan, och det som förts in gick förlorat).
+      const har = iWebblasaren.find((x) => x.id === last.plan.id && lasVal(x.val));
+      if (har) last.plan.val = har.val;
+      last.varningar.push(VALEN_OLASTA);
+    }
+    // En fil i ett äldre format får tillbaka det formatet tappar ur planen i webbläsaren (medDetAldreTappade; K-851, raden CC2).
+    last.plan = medDetAldreTappade(last.plan, formatetsVersion((innehall as Record<string, unknown>).v), iWebblasaren.find((x) => x.id === last.plan.id));
     planer.push(last);
   }
   // Samma plan i flera filer: den nyaste versionen, efter när planen senast ändrades (Niclas 2026-10-28: "Om en och samma
@@ -827,6 +893,13 @@ export async function lasPlanfilerna(filer: File[]): Promise<{ planer: { plan: S
   const { valda, aldre } = nyasteAvVarje(planer, (x) => x.plan);
   return { planer: valda, inte, nyare, aldre, skadade };
 }
+/**
+ * Filerna som en Mac lägger i en zip vid sidan av de riktiga, mappen __MACOSX och filer vars namn börjar med ._, med filens
+ * egenskaper och inget annat: de hoppas över, så att beskedet inte säger att en fil inte var en plan (K-851, stressprovet ST7).
+ */
+const macensFil = (namn: string) => /(^|\/)__MACOSX\//.test(namn) || /(^|\/)\._[^/]*$/.test(namn);
+/** Beskedet när valen i en plans fil inte går att läsa, men det som förts in går att öppna (lasPlanfilerna; stressprovet ST10). */
+export const VALEN_OLASTA = 'Valen i filen gick inte att läsa. Planen öppnas med allt som förts in. Se över valen.';
 /** Beskeden när en fil inte är en plan, och när den är skadad eller inte hel, i båda lagren (lasPlanfilerna). */
 export const INTE_EN_PLAN = 'Filen är inte en nedladdad plan.';
 export const SKADAD_FIL = 'Filen är skadad eller inte hel. Ladda ner planen igen.';

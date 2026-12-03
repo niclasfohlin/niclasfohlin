@@ -940,7 +940,7 @@ export declare const antalText: (n: number, en: string, flera: string) => string
 export declare const veckorText: (n: number) => string;
 /** En lista, eller en tom lista när värdet inte är en. */
 export declare const somLista: (x: unknown) => unknown[];
-export declare const rentText: (x: unknown, max: number) => string;
+export declare const rentText: (x: unknown, max: number, rader?: boolean) => string;
 /** En text som är längre än gränsen, kapad vid ett ord och med tre punkter sist. */
 export declare const kapaVidOrd: (t: string, max: number) => string;
 export declare const forstaLedet: (s: string) => string;

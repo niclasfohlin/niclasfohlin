@@ -3101,6 +3101,91 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       ska('1.0, planfilerna: en ändring som inte sparades, eftersom en nyare version har sparat planerna, sägs i båda lagren', lager.EJ_SPARAT_NYARE === 'Planen är sparad i en nyare version av Planera insatsen, så det du gjorde nu sparades inte. Ladda om sidan, så kommer allt med.' && /if \(lagringenArNyare\(\)\) nyareBesked\(EJ_SPARAT_NYARE\);/.test(sidKod) && /if \(!ok\) visaBesked\(lagringenArNyare\(\) \? EJ_SPARAT_NYARE :/.test(ldKod));
       delete globalThis.localStorage;
     }
+    // Stressprovet och Codex fynd inför 1.0 i lagringen (K-851, underlag/prov/planera-1-0/rest/svar-lagring.md): en zip från en
+    // Mac, radbrytningarna i det läraren skriver, ett långt val, en fil med val som inte går att läsa, ett passnummer utan gräns,
+    // en fil från en flik med den utlagda versionen, zip-filerna ur en rot och en sparad sida utan lagringens spärr. Varje prov
+    // är prövat åt andra hållet med felet inlagt.
+    {
+      minnet();
+      const text = (p) => lager.planfilen(p, s.PLANERA.version);
+      const har = sparadMed(v6, { gjorda: ['2026-11-02'] });
+      // ST7: en zip som en Mac har packat har en dold fil __MACOSX/._plan.json för varje plan, som inte är en plan.
+      const apple = String.fromCharCode(0, 5, 22, 7, 0, 2, 0, 0) + 'Mac OS X        ' + '\u0000'.repeat(40);
+      const macZip = new Uint8Array(await lager.zipa([{ namn: 'planer/a.json', text: text(har) }, { namn: '__MACOSX/planer/._a.json', text: apple }, { namn: '._b.json', text: apple }]).arrayBuffer());
+      const ensam = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([text(har)], 'a.json')]), 'stodundervisning').text;
+      minnet();
+      const mac = await lager.lasPlanfilerna([new File([macZip], 'planer.zip')]), macText = lager.oppnadePlaner(mac, 'stodundervisning').text;
+      ska('1.0, stressprovet ST7: en zip från en Mac öppnas utan en fil som inte är en plan', mac.planer.length === 1 && mac.inte === 0 && mac.skadade === 0 && macText === ensam, { inte: mac.inte, skadade: mac.skadade, macText, ensam });
+      // ST8: raderna i kommentaren, klassens rad och svaret Mitt i står kvar genom lagringen och filen, och sidan visar dem.
+      const skrivet = 'Gick bra.\r\nNästa gång:\n\n\n\n  läsa högt\u0007 i par  ';
+      const raderna = s.rensaFoljd({ kommentar: { '2026-11-02': skrivet }, noter: { '2026-11-02': { k1: skrivet } }, mittI: { k1: skrivet } });
+      const urFilen = (await lager.lasPlanfilerna([new File([text({ ...har, foljd: { ...har.foljd, ...raderna } })], 'a.json')])).planer[0]?.plan.foljd;
+      const vantat = 'Gick bra.\nNästa gång:\n\nläsa högt i par';
+      const css = readFileSync(join(rot, 'src/styles/global.css'), 'utf8');
+      ska('1.0, stressprovet ST8: radbrytningarna som läraren skrev står kvar i kommentaren, klassens rad och svaret Mitt i, genom filen, och på sidan', [raderna.kommentar['2026-11-02'], raderna.noter['2026-11-02'].k1, raderna.mittI.k1, urFilen?.kommentar?.['2026-11-02'], urFilen?.noter?.['2026-11-02']?.k1, urFilen?.mittI?.k1].every((x) => x === vantat) && s.rentText(skrivet, 600) === 'Gick bra. Nästa gång: läsa högt i par' && /\.ld-kommentarer p \{[^}]*white-space: pre-line/.test(css) && /\.ld-klassnoter li \{[^}]*white-space: pre-line/.test(css), raderna);
+      // ST9: det längsta valet som länken kan ha står kvar, med målet, avstämningen och slutet sist, och ett val som är längre
+      // än gränsen kapas efter ett helt led.
+      const passtider = {};
+      for (let i = 0, d = '2026-01-05'; i < 1000; d = s.plusDagar(d, 1)) { const w = new Date(d).getUTCDay(); if (w === 0 || w === 6) continue; passtider[d] = ['09:15', '09:45', `v${Math.floor(i / 5) + 1}d${w}`]; i++; }
+      const stortVal = s.kodaVal({ start: '2026-01-05', dagar: [1, 2, 3, 4, 5], langd: 200, passtider, mal: 'Eleverna läser med flyt', mitt: 100, slut: 'v199d5' });
+      const stort = s.lasVal(lager.rensaPlan({ ...har, val: stortVal }).val)?.val;
+      const forLangt = lager.rensaPlan({ ...har, val: `${stortVal}&${'x'.repeat(lager.VALENS_LANGD)}` }).val;
+      ska('1.0, stressprovet ST9: ett långt val står kvar helt, och ett för långt kapas efter ett helt led', stortVal.length > 20000 && stortVal.length < lager.VALENS_LANGD && stort?.mal === 'Eleverna läser med flyt' && stort?.mitt === 100 && stort?.slut === 'v199d5' && Object.keys(stort?.passtider ?? {}).length === 1000 && forLangt === stortVal, { langd: stortVal.length, kapat: forLangt.length });
+      // ST10: en fil vars val inte går att läsa öppnas med allt som förts in, med valen ur planen här när den finns, och säger det.
+      const trasig = JSON.parse(text(har)); trasig.plan.val = trasig.plan.val.replace(/^s=[^&]*&/, '');
+      const utan = await lager.lasPlanfilerna([new File([JSON.stringify(trasig)], 'a.json')]);
+      lager.skrivPlaner([har]);
+      const med = await lager.lasPlanfilerna([new File([JSON.stringify(trasig)], 'a.json')]);
+      ska('1.0, stressprovet ST10: en fil med val som inte går att läsa öppnas, med valen här när planen finns, och säger det', utan.planer.length === 1 && utan.inte === 0 && utan.planer[0].varningar.includes(lager.VALEN_OLASTA) && med.planer[0]?.plan.val === har.val && med.planer[0].plan.foljd.gjorda?.[0] === '2026-11-02', { utan: utan.inte, varningar: utan.planer[0]?.varningar });
+      // ST14: ett passnummer eller antal bockar utan gräns läses inte.
+      const jatte = lager.rensaPlan({ ...har, schema: { pass: [['2026-12-02', 5, 1e21]], veckor: [[5, 5, 0, '2026-11-30', '2026-12-04']] }, bockade: 1e21 });
+      ska('1.0, stressprovet ST14: ett passnummer och bockarna har en gräns', jatte.schema.pass.length === 0 && jatte.bockade === undefined && lager.rensaPlan({ ...har, bockade: 12 }).bockade === 12, jatte.schema);
+      // CC2, Codex fynd 2: en flik med den utlagda versionen (format 5) ser inte platserna som 1.0 sparar, och dess Ladda ner
+      // planen ger en nyare fil utan dem. Filen öppnas i webbläsaren där planen står, och det som filen inte kunde bära står kvar,
+      // med flikens ändring.
+      minnet();
+      const iWebblasaren = sparadMed({ ...v6, slut: 'v3d3', passtider: { '2026-11-18': ['09:00', '10:00', 'v3d3'] } }, { gjorda: ['2026-11-02'], tidigareAvslut: [{ pass: 'v2d5', not: 'Gruppen var klar' }], foreAvslutet: { beslut: 'forlang' }, utvardering: { beslut: 'forlang' } }, '2026-11-18T10:00:00');
+      lager.skrivPlaner([iWebblasaren]);
+      const { tidigareAvslut: _t, foreAvslutet: _f, ...ovrigt } = iWebblasaren.foljd;
+      const femman = JSON.parse(text({ ...iWebblasaren, val: s.kodaVal(v6), foljd: { ...ovrigt, gjorda: ['2026-11-02', '2026-11-04'] }, andrad: '2026-11-18T10:05:00' }));
+      femman.v = 5;
+      const oppnad = (await lager.lasPlanfilerna([new File([JSON.stringify(femman)], 'plan.json')])).planer[0]?.plan;
+      const oppnadVal = oppnad ? s.lasVal(oppnad.val)?.val : undefined;
+      minnet();
+      const annanDator = (await lager.lasPlanfilerna([new File([JSON.stringify(femman)], 'plan.json')])).planer[0]?.plan;
+      const sexan = JSON.parse(text({ ...iWebblasaren, val: s.kodaVal(v6), andrad: '2026-11-18T10:05:00' }));
+      minnet(); lager.skrivPlaner([iWebblasaren]);
+      const avSexan = (await lager.lasPlanfilerna([new File([JSON.stringify(sexan)], 'plan.json')])).planer[0]?.plan;
+      ska('1.0, Codex fynd 2 (CC2): en fil från den utlagda versionen tar inte bort slutet, passets tid och de tidigare avsluten som bara 1.0 kan spara, och flikens ändring står kvar', oppnadVal?.slut === 'v3d3' && oppnadVal?.passtider?.['2026-11-18']?.[2] === 'v3d3' && oppnad?.foljd?.tidigareAvslut?.[0]?.pass === 'v2d5' && oppnad?.foljd?.foreAvslutet?.beslut === 'forlang' && JSON.stringify(oppnad?.foljd?.gjorda) === JSON.stringify(['2026-11-02', '2026-11-04']) && s.lasVal(annanDator?.val)?.val.slut === undefined && s.lasVal(avSexan?.val)?.val.slut === undefined, { val: oppnadVal, foljd: oppnad?.foljd });
+      // K-643: zip-filerna ur en rot, för planerna och för de valda metodernas Word-filer, med filens bytes orörda och dagens tid.
+      const bytes = Uint8Array.from({ length: 70000 }, (_, i) => (i * 7919) % 256);
+      const nu = new Date(2026, 11, 3, 14, 37, 21);
+      const zip = new Uint8Array(await lager.zipa([{ namn: 'Läsförståelse.docx', data: bytes.buffer }], nu).arrayBuffer());
+      const huvud = new DataView(zip.buffer), namnLangd = huvud.getUint16(26, true);
+      const tid = huvud.getUint16(10, true), dag = huvud.getUint16(12, true);
+      const metodsidan = readFileSync(join(rot, 'src/pages/metoder/index.astro'), 'utf8');
+      ska('1.0, K-643: en zip-fil med Word-filernas bytes orörda, med dagens datum och tid, och Metoder packar med samma rot', zip.slice(30 + namnLangd, 30 + namnLangd + bytes.length).every((b, i) => b === bytes[i]) && huvud.getUint32(18, true) === bytes.length && (await lager.packaUpp(zip))[0]?.text !== '' && tid === ((14 << 11) | (37 << 5) | 10) && dag === (((2026 - 1980) << 9) | (12 << 5) | 3) && /zipa\(filerna\)/.test(metodsidan) && !/jszip/i.test(metodsidan.replace(/^\s*\/\/.*$/gm, '')), { tid, dag });
+      delete globalThis.localStorage;
+    }
+    // ST3: en sparad Planera insatsen från före lagringens spärr (0.2.3 till 0.2.8) tas bort ur service workerns viktiga låda när
+    // en ny version tar över, med skriptet, och sidorna med spärren står kvar. Service workern körs med lådor i minnet.
+    {
+      const ORIGIN = 'https://niclasfohlin.se', lador = new Map();
+      const adress = (k) => (typeof k === 'string' ? new URL(k, ORIGIN).href : k.url);
+      const svar = (t, typ = 'text/html') => ({ ok: true, status: 200, headers: { get: () => typ }, text: async () => t, clone() { return svar(t, typ); } });
+      const lada = (n) => { if (!lador.has(n)) lador.set(n, new Map()); const m = lador.get(n); return { keys: async () => [...m.keys()].map((url) => ({ url })), match: async (k) => m.get(adress(k)), put: async (k, v) => void m.set(adress(k), v), delete: async (k) => m.delete(adress(k)) }; };
+      const cachen = { open: async (n) => lada(n), keys: async () => [...lador.keys()], delete: async (n) => lador.delete(n), match: async (k) => { for (const m of lador.values()) if (m.has(adress(k))) return m.get(adress(k)); return undefined; } };
+      const handelser = {};
+      const sw = { location: { origin: ORIGIN }, addEventListener: (t, f) => (handelser[t] = f), skipWaiting: () => {}, clients: { claim: async () => {} } };
+      const sida = (version, skript) => `<!doctype html><script type="module" src="/_astro/${skript}"></script><footer class="pl-version"><p class="pl-version-namn"><span class="beta">Beta</span> Planera ${version}</p></footer>`;
+      const sidorna = { 'textsamtal-i-grupp': ['0.2.7', 'a.js'], kompissamtal: ['0.2.8', 'b.js'], 'brakkurs-i-grupp': ['0.2.10', 'c.js'], boksamtal: [s.PLANERA.version, 'd.js'] };
+      for (const [id, [version, skript]] of Object.entries(sidorna)) { await lada('stod-planer').put(`/stodundervisning/${id}/planera`, svar(sida(version, skript))); await lada('stod-0-filer').put(`/_astro/${skript}`, svar('export {}', 'text/javascript')); }
+      new Function('self', 'caches', 'fetch', 'Response', readFileSync(join(rot, 'public/sw-stod.js'), 'utf8'))(sw, cachen, async () => { throw new Error('utan nät'); }, class {});
+      let klar; handelser.activate({ waitUntil: (p) => { klar = p; } }); await klar;
+      const kvar = (n) => [...(lador.get(n)?.keys() ?? [])].map((u) => new URL(u).pathname).sort();
+      const version = readFileSync(join(rot, 'public/sw-stod.js'), 'utf8').match(/const VERSION = '([^']+)'/)?.[1];
+      ska('1.0, stressprovet ST3: en sparad sida utan lagringens spärr tas bort med sitt skript när service workern byter version, och de andra står kvar', JSON.stringify(kvar('stod-planer')) === JSON.stringify(['/stodundervisning/boksamtal/planera', '/stodundervisning/brakkurs-i-grupp/planera']) && JSON.stringify(kvar(`${version}-filer`)) === JSON.stringify(['/_astro/c.js', '/_astro/d.js']) && !lador.has('stod-0-filer'), { planer: kvar('stod-planer'), filer: kvar(`${version}-filer`) });
+    }
     // Rotprovet nr 11, 20, 30 och 31, Codex B7 och B10, planfilerna och konsistensen: planen som fil i en uppsättning, metodens
     // planer ur en rot, lagringens nyckel och knapparnas namn på ett ställe, listorna som ritas om när planerna ändras, en plan
     // vars metod inte har någon sida, och raden om länken som går bort.
