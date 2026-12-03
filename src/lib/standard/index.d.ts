@@ -527,6 +527,8 @@ export declare function skattningensText(s: Sammanstallning, sk: Sammanstallning
 export declare function planera(mp: Metodplan, val: Val): Plan;
 /** Valen efter en förlängning med n veckor, genom planens egna veckor när insatsen avslutades tidigare, och med dagen läraren förlänger efter den dagen, aldrig på veckor som har varit. */
 export declare function forlangdaVal(mp: Metodplan, val: Val, n: number, idag?: string): Val;
+/** Förlängningarna som Förläng insatsen erbjuder, och om en hel period till är en ny plan (K-851, KS15). */
+export declare function forlangningarna(mp: Metodplan, val: Val, idag?: string): { kan: number[]; nyPlan: boolean };
 /** Veckans nummer i planen, räknat från veckan planen börjar på. */
 export declare const planvecka: (plan: Plan, v: PlanVecka) => number;
 /** Ordningen efter datum, och efter numret när två har samma datum. */

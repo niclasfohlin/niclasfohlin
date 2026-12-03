@@ -3102,6 +3102,23 @@ export function forlangdaVal(mp, val, n, idag) {
   }
   return ny;
 }
+/**
+ * Förlängningarna som Förläng insatsen erbjuder: en till fyra veckor, eller pass i en period i pass, så länge planen ryms i
+ * LANGSTA. En metod vars period är öppen, "Tolv veckor eller mer, så länge gruppen behöver det", fortsätter en hel period till i
+ * samma plan med veckorna räknade vidare, som metodens beslut säger, så där erbjuds också en hel period. I de andra är en hel
+ * period till en ny plan, och nyPlan säger att sidan ska säga det (K-851, KS15: Gruppstärkande sa "vecka 13 och framåt", och
+ * knappen sa en ny plan).
+ * @param {Metodplan} mp
+ * @param {Val} val
+ * @param {string} [idag]
+ * @returns {{ kan: number[], nyPlan: boolean }}
+ */
+export function forlangningarna(mp, val, idag) {
+  const lang = mp.period.enhet === 'veckor' && mp.period.min > 4;
+  const oppen = lang && !!mp.period.mer;
+  const kan = [...new Set([1, 2, 3, 4, ...(oppen ? [mp.period.min] : [])])].filter((n) => forlangdaVal(mp, val, n, idag).langd <= LANGSTA);
+  return { kan, nyPlan: lang && !oppen };
+}
 /** Förlängningen utan dagen, i planens egna veckor (forlangdaVal). @param {Metodplan} mp @param {Val} val @param {number} n @returns {Val} */
 function forlangdaValen(mp, val, n) {
   const steg = (x) => (mp.period.enhet === 'pass' ? x * val.dagar.length : x);

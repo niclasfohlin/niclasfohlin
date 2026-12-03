@@ -1763,6 +1763,16 @@ if (tsMp) {
   ska('TIL: steget vid behov räknas för sig', s.stegUtanfor(s.metodplan(metod('til-i-grupp')).plan, s.planera(s.metodplan(metod('til-i-grupp')).plan, { ...tom, start: '2026-11-02', dagar: [1, 2, 3, 4], langd: 6 })).every((x) => x.vidBehov));
   // M7 (K-538, K-581, K-829): veckorna efter metodens progression, som efter Förläng insatsen, säger i veckan att progressionen
   // är slut och visar metodens regel för beslutet efter insatsen, ur en rot som planens ruta och veckans namn också läser.
+  // KS15 (K-851): en metod vars period är öppen, "så länge gruppen behöver det", förlängs med en hel period till i samma plan,
+  // och raden En hel period till är en ny plan står bara i en metod med en stängd period i veckor över fyra veckor.
+  {
+    const fl = (id) => { const mp = s.metodplan(metod(id)).plan; return s.forlangningarna(mp, s.forval(mp, '2026-10-28'), '2026-10-28'); };
+    const ga = fl('gruppstarkande-aktiviteter'), ks = fl('kortskrivning-skriv-varje-dag'), ts = fl('textsamtal-i-grupp'), kp = fl('kompissamtal'), tt = fl('texttyp-berattande-text');
+    const sidanFl = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    ska('KS15: en öppen period förlängs med en hel period i samma plan, en stängd säger att en hel period är en ny plan', ga.kan.join() === '1,2,3,4,12' && !ga.nyPlan && ks.kan.join() === '1,2,3,4,6' && !ks.nyPlan
+      && ts.kan.join() === '1,2,3,4' && ts.nyPlan && kp.kan.join() === '1,2,3,4' && !kp.nyPlan && tt.kan.join() === '1,2,3,4' && !tt.nyPlan
+      && sidanFl.includes('forlangningarna(mp, aktiv.val, idag)') && !/mp\.period\.min > 4/.test(sidanFl), [ga, ks, ts, kp, tt]);
+  }
   // M8 (användbarheten, K-528): i en stege som börjar högre upp visas bara längderna som ryms i stegen som är kvar, och raden
   // under säger steget och veckorna som är kvar, ur lag-grenens rot borjansText.
   {
