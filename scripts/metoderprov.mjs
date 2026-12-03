@@ -27,7 +27,7 @@ import { extname, join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import JSZip from 'jszip';
-import { lagretAv, GREPPETS_TID, lagretsMening, lagretsSkala, lagretsSkalaHtml, stalletsTid, UNDERVISNINGSMETODENS_DELAR, NEDLADDNINGENS_RADER, KNAPPARNAS_NAMN, meningarna, sakdelar, olankadeSaker, lathundensSidor, utfallensGranser, utfallsord, slugAv, VANLIGA_VERKTYGSORD } from '../src/lib/standard/index.js';
+import { lagretAv, GREPPETS_TID, lagretsMening, lagretsSkala, lagretsSkalaHtml, stalletsTid, UNDERVISNINGSMETODENS_DELAR, NEDLADDNINGENS_RADER, KNAPPARNAS_NAMN, KNAPPARNAS_MENINGAR, meningarna, sakdelar, olankadeSaker, lathundensSidor, utfallensGranser, utfallsord, slugAv, VANLIGA_VERKTYGSORD } from '../src/lib/standard/index.js';
 import { ren, utanHuvudOchFot, pdfText } from './textjamforelse.mjs';
 import { MINIBILDEN, metodensMinibilder, sakensNamn } from '../src/lib/bladkortfiler.js';
 
@@ -188,10 +188,22 @@ for (const samling of ['stodundervisning', 'metoder']) {
     for (const k of html.indexOf('<p class="metod-centrala', h) > h && h >= 0 ? topp.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g) : []) {
       const klass = k[1].match(/class="([^"]*)"/)?.[1] ?? '';
       const fil = /href="[^"]+\.(?:pdf|docx)(?:\?[^"]*)?"/.test(k[1]);
-      const namn = k[2].replace(/<span class="visually-hidden">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().replace(/ Beta$/, '');
+      // Den breda knappens mening och skylten Ny hör inte till namnet (src/components/Huvudknapp.astro).
+      const namn = k[2].replace(/<span class="visually-hidden">[\s\S]*?<\/span>/g, '').replace(/<span class="huvudknapp-text">[\s\S]*?<\/span>/g, '').replace(/<span class="ny"[^>]*>[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().replace(/ Beta$/, '');
       if (fil !== /\bsekundar\b/.test(klass)) fel.push(`/${samling}/${e.name}: knappen ${namn} överst ${fil ? 'öppnar en fil men är blå' : 'går till en sida men är vit'} (KNAPPENS_KLASS i standarden)`);
       if (![KNAPPARNAS_NAMN.larDig, KNAPPARNAS_NAMN.planera].includes(namn) && namn.split(' ').length > 2) fel.push(`/${samling}/${e.name}: knappen överst heter ${namn}, ska vara ett kort ord (KNAPPARNAS_NAMN, knapp i src/data/centrala.json)`);
     }
+    // Den breda knappen (src/components/Huvudknapp.astro; Niclas 2026-12-03: "sticker ut mer"): Planera insatsen och Lär dig
+    // metoden står först överst, som den breda knappen med standardens mening, och ingen annan knapp överst går till planen.
+    // Prövat åt andra hållet: med knappen sist i gruppen, eller med en annan mening, stannar provet.
+    const knapparna = h >= 0 && html.indexOf('<p class="metod-centrala', h) > h ? [...topp.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)] : [];
+    knapparna.forEach((k, i) => {
+      const slag = /href="[^"]*\/lar-dig"/.test(k[1]) ? 'larDig' : /href="[^"]*\/planera"/.test(k[1]) ? 'planera' : null;
+      if (!slag) return;
+      const mening = k[2].match(/<span class="huvudknapp-text">([\s\S]*?)<\/span>/)?.[1].trim();
+      if (i > 0 || !/\bhuvudknapp\b/.test(k[1].match(/class="([^"]*)"/)?.[1] ?? '')) fel.push(`/${samling}/${e.name}: ${KNAPPARNAS_NAMN[slag]} står inte först överst som den breda knappen (src/components/Huvudknapp.astro)`);
+      else if (mening !== KNAPPARNAS_MENINGAR[slag]) fel.push(`/${samling}/${e.name}: den breda knappen ${KNAPPARNAS_NAMN[slag]} har meningen ”${mening ?? ''}”, ska vara standardens (KNAPPARNAS_MENINGAR)`);
+    });
   }
 }
 

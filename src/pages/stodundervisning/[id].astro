@@ -28,11 +28,11 @@ import { site } from '../../data/site';
 import { bankAv, nivaFarger } from '../../lib/bank';
 import { harMaterial } from '../../lib/material';
 import Centralknapp from '../../components/Centralknapp.astro';
+import Huvudknapp from '../../components/Huvudknapp.astro';
 import { metodensCentrala, provaCentrala } from '../../lib/centrala';
 import { provaVav, vavdaIBorjan } from '../../lib/vav';
 import { metodensLektionskort } from '../../lib/lektionskort';
 import { planbar, planensAdress } from '../../lib/insatsplan';
-import { KNAPPENS_KLASS, PLANERA } from '../../lib/standard/index.js';
 import { sidansSaker } from '../../lib/metodsaker';
 
 export async function getStaticPaths() {
@@ -95,9 +95,11 @@ const materialLank = d.ramar ? '#ramar' : d.lektionsbank ? '#lektionsbank' : har
         {/* Din insats: lärarens plan för metoden, om den finns i webbläsaren (src/scripts/insatser.ts). */}
         {planeras && <div class="pl-din" id="pl-din" data-metod={planeras.id} data-titel={planeras.titel} hidden></div>}
         <p class="ingress">{ejBryt(d.ingress)}</p>
-        {/* De centrala sakerna (src/lib/centrala.ts), överst så att de syns när metoden öppnas (Niclas 2026-10-14), och
-            Planera insatsen, på samma plats i varje metod som kan planeras. */}
-        {(centrala.length > 0 || planeras) && <p class="metod-centrala">{centrala.map((c) => <Centralknapp c={c} metod={m.id} titel={d.titel} />)}{planeras && <a class={KNAPPENS_KLASS.sida} href={planensAdress(planeras.id)} data-goatcounter-click={`planera:${m.id}:metoden`} data-goatcounter-title={`${d.titel}: Planera insatsen från metodens sida`}>Planera insatsen{PLANERA.beta && <>{' '}<span class="beta">Beta</span></>}</a>}</p>}
+        {/* Planera insatsen först, som den breda knappen med skylten Ny och meningen, på samma plats i varje metod som kan
+            planeras (src/components/Huvudknapp.astro; Niclas 2026-12-03: "sticker ut mer ... ska synas första sidan med
+            mobilen"), och de centrala sakerna (src/lib/centrala.ts) efter den, överst så att de syns när metoden öppnas
+            (Niclas 2026-10-14). */}
+        {(centrala.length > 0 || planeras) && <p class="metod-centrala">{planeras && <Huvudknapp slag="planera" href={planensAdress(planeras.id)} klick={`planera:${m.id}:metoden`} klickTitel={`${d.titel}: Planera insatsen från metodens sida`} />}{centrala.map((c) => <Centralknapp c={c} metod={m.id} titel={d.titel} />)}</p>}
       </header>
       {uppslag && (
         <section class="uppslag" id={UPPSLAGETS_ANKARE} aria-labelledby="uppslag-rubrik">

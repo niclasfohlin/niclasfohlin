@@ -7,7 +7,7 @@
 // stödundervisning. [Men] Lär dig metoden ska bara såklart hamna i metoder"): elementets data-samling väljer samlingen och
 // orden, och Stödundervisning visar aldrig Metoders planer eller tvärtom. Appens sida, /app, visar båda listorna med samma kod
 // (K-644, src/components/Insatslista.astro).
-import { esc, infort, liten, PLANERA, taBortFragan } from '../lib/standard/index.js';
+import { esc, infort, liten, NY_TILL, PLANERA, taBortFragan } from '../lib/standard/index.js';
 import { allaPlanerna, lagringenArNyare, NYARE_VERSION, ersattaPlaner, UTAN_SIDA, APPENS_PLANER, OLASBARA_PLANER, idagLokalt, INGET_PASS, iSamlingen, iTurOrdning, oppnaPlanerna, SAMLINGENS_ORD, valdaFiler, lageAv, lasPlaner, nastaPassAv, planensAdress, planensNamn, raknaPagaende, samlingen, planernasNamn, statusAv, vidNyttDygn, vidAndradePlaner, metodensPlaner, lamnatBesked, laggTillbaka, taBortPlanen, LISTANS_KNAPPAR, PLANEN_SOM_FIL, type Samling, type SparadPlan } from './insatser-lagring';
 import { iAppen } from './webblasaren';
 import { fragaForst, goatFor, lagetsMarke } from './byggstenar';
@@ -29,6 +29,10 @@ const marke = (p: SparadPlan) => lagetsMarke(statusAv(p, idag));
 const din = document.getElementById('pl-din');
 function ritaDin() {
   if (!din) return;
+  // Skylten Ny på den breda knappen (src/components/Huvudknapp.astro) går bort för en lärare som har en plan i samlingen, och
+  // för alla från NY_TILL, också när sidan byggdes före dagen (Niclas 2026-12-03).
+  const harPlaner = planerI(samlingAv(din)).length > 0;
+  for (const s of document.querySelectorAll<HTMLElement>('[data-ny]')) s.hidden = harPlaner || idag >= NY_TILL;
   const ord = SAMLINGENS_ORD[samlingAv(din)];
   // Planen med nästa pass först; med flera grupper står gruppens namn vid läget, så att det syns vilken plan det gäller
   // (granskningen 2026-10-24).

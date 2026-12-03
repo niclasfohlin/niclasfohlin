@@ -974,6 +974,10 @@ export declare const NEDLADDNINGENS_RADER: readonly string[];
 export declare const VANLIGA_VERKTYGSORD: readonly string[];
 export declare const KNAPPARNAS_NAMN: Readonly<{ larDig: string; planera: string; lathund: string; lektionskort: string; strukturer: string }>;
 export declare const KNAPPENS_KLASS: Readonly<{ sida: string; fil: string }>;
+/** Meningen i den breda knappen Planera insatsen och Lär dig metoden överst på metodens sida. */
+export declare const KNAPPARNAS_MENINGAR: Readonly<{ planera: string; larDig: string }>;
+/** Dagen då skylten Ny går bort från den breda knappen, som 'ÅÅÅÅ-MM-DD'. */
+export declare const NY_TILL: string;
 /** Spannen av saker med nummer i en text, som "Bildserie 2–6". */
 export declare function sakspann(text: string): { index: number; langd: number; text: string; namn: string[]; fran: number; till: number; nummer: number[] }[];
 

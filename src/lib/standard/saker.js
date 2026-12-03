@@ -287,6 +287,20 @@ export const NEDLADDNINGENS_RADER = Object.freeze(['Skriv ut', 'Allt om metoden'
  */
 export const KNAPPARNAS_NAMN = Object.freeze({ larDig: 'Lär dig metoden', planera: 'Planera insatsen', lathund: 'Lathund', lektionskort: 'Lektionskort', strukturer: 'Strukturer' });
 export const KNAPPENS_KLASS = Object.freeze({ sida: 'knapp', fil: 'knapp sekundar' });
+/**
+ * Planera insatsen och Lär dig metoden som den breda knappen överst på metodens sida (Niclas 2026-12-03: "knappen för
+ * planera insatsen och Lär dig metoden sticker ut mer. En gul skylt i den med 'Ny' kanske", och "en standardiserad text
+ * tidigt i varje intro ... ska synas första sidan med mobilen"). Knappen står först, direkt efter ingressen och över hela
+ * bredden, med namnet, skylten Ny och en mening om vad den ger, lika i alla metoder. Meningen står bara på sidan, inte i
+ * Word-filerna eller pdf:erna, och den säger det som planens egen ingress säger (src/components/Planera.astro och
+ * LarDig.astro). Skylten står till dagen NY_TILL och går tidigare bort för en lärare som har en plan i samlingen
+ * (src/scripts/insatser.ts).
+ */
+export const KNAPPARNAS_MENINGAR = Object.freeze({
+  planera: 'Välj dagarna ni träffas, så räknar planen fram veckorna, passen och uppföljningen.',
+  larDig: 'Ett steg i veckan: klasserna övar en rutin, du övar ett drag och skattar hur det gick.',
+});
+export const NY_TILL = '2027-03-01';
 /** Verktygens namn som också är vanliga ord: först i en mening är de ingen hänvisning till verktyget, och de har egna delar
  *  eller egna kort (”Strategier hjälper inte om de används mekaniskt”, andra ögat 2026-11-07; ”Innehåll som går att använda”,
  *  Codex 2026-11-15). En rot för länkningen (src/lib/boklankar.ts) och metodernas prov (scripts/metoderprov.mjs). */

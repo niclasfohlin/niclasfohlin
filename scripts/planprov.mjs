@@ -4874,6 +4874,17 @@ const sant = (namn, v, info) => { if (!v) sidfel.push(`${namn}${info !== undefin
 const PLAN = `${bas}/stodundervisning/textsamtal-i-grupp/planera`;
 try {
   const f = await flik();
+  // ---- Den breda knappen på metodens sida (src/components/Huvudknapp.astro; Niclas 2026-12-03: "sticker ut mer") ----
+  // Planera insatsen står först med standardens mening, och skylten Ny syns till dagen NY_TILL för en lärare utan plan i
+  // samlingen. Med planen längre ned är skylten borta, åt andra hållet. Namnet läses utan skylten.
+  const HUVUDKNAPPEN = `(() => { const a = document.querySelector('.metod-centrala > a'); const n = a?.querySelector('.huvudknapp-namn'); const ny = a?.querySelector('[data-ny]'); return JSON.stringify({ forst: !!a?.classList.contains('huvudknapp'), namn: n ? [...n.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim() : null, mening: a?.querySelector('.huvudknapp-text')?.textContent.trim() ?? null, ny: !!ny && !ny.hidden && getComputedStyle(ny).display !== 'none', beta: !!a?.querySelector('.beta'), href: a?.getAttribute('href') }); })()`;
+  const nyNu = new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) < s.NY_TILL && !s.PLANERA.beta;
+  await f.oppna(`${bas}/stodundervisning/textsamtal-i-grupp`);
+  await vanta(200);
+  const knappenUtan = JSON.parse((await f.kor(HUVUDKNAPPEN)) ?? '{}');
+  sant(`metodens sida utan plan: Planera insatsen först med meningen${nyNu ? ' och skylten Ny' : ' och utan skylten Ny'}`, knappenUtan.forst && knappenUtan.namn === 'Planera insatsen' && knappenUtan.mening === s.KNAPPARNAS_MENINGAR.planera && knappenUtan.ny === nyNu && knappenUtan.href === '/stodundervisning/textsamtal-i-grupp/planera', knappenUtan);
+  for (const b of [320, 360]) { await f.bredd(b); await vanta(150); sant(`metodens sida med den breda knappen rullar inte i sidled i ${b} punkter`, !(await rullar(f))); }
+  await f.bredd(390); await vanta(150); await f.bild('0-metodens-sida-bred-knapp-telefon'); await f.dator(); await vanta(150); await f.bild('0-metodens-sida-bred-knapp-dator');
   // ---- Bara planen ----
   await f.oppna(PLAN);
   for (const b of [320, 360, 390]) { await f.bredd(b); await vanta(150); sant(`förslaget rullar inte i sidled i ${b} punkter`, !(await rullar(f))); }
@@ -5304,7 +5315,8 @@ try {
   sant('planen står kvar efter omladdning', (await f.text('#pl-veckan .meta'))?.includes('Prov 2B') && (await f.text('#pl-veckan-rubrik')) === 'Vecka 3 i planen');
   // Metodens sida: knappen och Din insats; en metod utan plan har ingen knapp.
   await f.oppna(`${bas}/stodundervisning/textsamtal-i-grupp`);
-  sant(`metodens sida har knappen Planera insatsen${s.PLANERA.beta ? ' med Beta' : ', utan Beta'}`, (await f.kor(`[...document.querySelectorAll('.metod-centrala a')].some((a) => a.textContent.replace(/\\s+/g, ' ').trim() === 'Planera insatsen${s.PLANERA.beta ? ' Beta' : ''}' && !!a.querySelector('.beta') === ${s.PLANERA.beta} && a.getAttribute('href') === '/stodundervisning/textsamtal-i-grupp/planera')`)));
+  const knappenMed = JSON.parse((await f.kor(HUVUDKNAPPEN)) ?? '{}');
+  sant(`metodens sida har knappen Planera insatsen först${s.PLANERA.beta ? ' med Beta' : ', utan Beta'}, och utan skylten Ny när läraren har en plan`, knappenMed.forst && knappenMed.namn === 'Planera insatsen' && knappenMed.beta === s.PLANERA.beta && knappenMed.ny === false && knappenMed.mening === s.KNAPPARNAS_MENINGAR.planera && knappenMed.href === '/stodundervisning/textsamtal-i-grupp/planera', knappenMed);
   await f.bredd(390); await vanta(150); await f.bild('7-metodens-sida-telefon'); await f.dator();
   sant('Din insats på metodens sida', (await f.text('#pl-din'))?.includes('Din insats · Prov 2B') && /pass 8 av \d+ i morgon/.test((await f.text('#pl-din')) ?? '') && (await f.kor(`document.querySelector('#pl-din a').getAttribute('href').includes('&p=')`)), await f.text('#pl-din'));
   await f.bredd(320); await vanta(150);

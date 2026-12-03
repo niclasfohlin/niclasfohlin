@@ -1,0 +1,17 @@
+---
+// Den breda knappen överst på metodens sida: Planera insatsen i Stödundervisning och Lär dig metoden i Metoder, först i
+// knapparna direkt efter ingressen och över hela bredden, med namnet, skylten Ny och en mening om vad den ger (Niclas
+// 2026-12-03: "knappen för planera insatsen och Lär dig metoden sticker ut mer", och "en standardiserad text tidigt i varje
+// intro ... ska synas första sidan med mobilen"). Namnet, meningen och dagen då skylten går bort står i standarden
+// (KNAPPARNAS_NAMN, KNAPPARNAS_MENINGAR och NY_TILL i src/lib/standard/saker.js). Skylten går tidigare bort för en lärare som
+// har en plan i samlingen, och för alla från dagen, också när sidan byggdes före den (data-ny, src/scripts/insatser.ts).
+// Skylten är gömd tills skriptet har läst lärarens planer, så att den inte syns ett ögonblick hos en lärare som har en plan.
+// ersatter: knappen går undan när rutan Din plan visar lärarens plan med samma länk (data-din-ersatter, Metoder).
+import { KNAPPARNAS_MENINGAR, KNAPPARNAS_NAMN, NY_TILL, PLANERA } from '../lib/standard/index.js';
+interface Props { slag: 'planera' | 'larDig'; href: string; klick?: string; klickTitel?: string; ersatter?: boolean }
+const { slag, href, klick, klickTitel, ersatter = false } = Astro.props;
+const ny = new Date().toISOString().slice(0, 10) < NY_TILL;
+// Medan Planera var en beta bar knappen skylten Beta (PLANERA.beta); då står den i stället för Ny.
+const beta = slag === 'planera' && PLANERA.beta;
+---
+<a class="knapp huvudknapp" href={href} data-goatcounter-click={klick} data-goatcounter-title={klickTitel} data-din-ersatter={ersatter ? '' : undefined}><span class="huvudknapp-namn">{KNAPPARNAS_NAMN[slag]}{beta ? <>{' '}<span class="beta">Beta</span></> : ny && <>{' '}<span class="ny" data-ny hidden>Ny</span></>}</span><span class="huvudknapp-text">{KNAPPARNAS_MENINGAR[slag]}</span></a>

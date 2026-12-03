@@ -28,6 +28,7 @@ import { metodensStrukturer } from '../../lib/strukturer';
 import { gruppernasFel, vavdaIBorjan } from '../../lib/vav';
 import { metodensCentrala } from '../../lib/centrala';
 import Centralknapp from '../../components/Centralknapp.astro';
+import Huvudknapp from '../../components/Huvudknapp.astro';
 
 export async function getStaticPaths() {
   const metoder = await publicerade('undervisningsmetoder');
@@ -99,11 +100,15 @@ const lasvagen = lagret
         {d.undertitel && <p class="undertitel">{d.undertitel}</p>}
         {m.alternativaNamn.length > 0 && <p class="mp-kallas">Kallas också {uppraknat(m.alternativaNamn)}</p>}
         <p class="ingress">{d.ingress}</p>
+        {/* Din plan: lärarens plan ur Lär dig metoden, om den finns i webbläsaren (src/scripts/insatser.ts, K-628), på den breda
+            knappens plats direkt efter ingressen, där knappen går undan när rutan visar planen. */}
+        {harLarDig && <div class="pl-din" id="pl-din" data-metod={id} data-titel={d.titel} data-samling="metoder" hidden></div>}
         <p class="metod-centrala um-toppknappar">
-          {/* När läraren har en plan bär rutan Din plan länken till Lär dig metoden ensam, och knappen går undan, så att två
-              länkar med samma namn inte står efter varandra (data-din-ersatter, src/scripts/insatser.ts; lagningen inför
-              lanseringen, A9). */}
-          {harLarDig && <a class={KNAPPENS_KLASS.sida} href={`/metoder/${id}/lar-dig`} data-din-ersatter>{KNAPPARNAS_NAMN.larDig}</a>}
+          {/* Lär dig metoden först, som den breda knappen med skylten Ny och meningen (src/components/Huvudknapp.astro; Niclas
+              2026-12-03: "sticker ut mer ... ska synas första sidan med mobilen"). När läraren har en plan bär rutan Din plan
+              länken till Lär dig metoden ensam, och knappen går undan, så att två länkar med samma namn inte står efter
+              varandra (data-din-ersatter, src/scripts/insatser.ts; lagningen inför lanseringen, A9). */}
+          {harLarDig && <Huvudknapp slag="larDig" href={`/metoder/${id}/lar-dig`} klick={`lardig:${id}:metoden`} klickTitel={`${d.titel}: Lär dig metoden från metodens sida`} ersatter />}
           {d.lathund && <a class={KNAPPENS_KLASS.sida} href={`/metoder/${id}/lathund`}>{KNAPPARNAS_NAMN.lathund}</a>}
           {/* Det läraren öppnar om och om igen, som Strategikorten eller Frågor att låna (src/data/bladkort.json): knappen leder till saken på sidan. */}
           {bladknappen && <a class={KNAPPENS_KLASS.sida} href={bladknappen.adress} data-goatcounter-click={`bladkort:${id}/knappen`} data-goatcounter-title={`${d.titel}: ${bladknappen.namn}, knappen överst`}>{bladknappen.namn}</a>}
@@ -114,8 +119,6 @@ const lasvagen = lagret
           {verktygIBorjan.map((c) => <Centralknapp c={c} metod={id} titel={d.titel} />)}
           <Umfilknappar id={id} titel={d.titel} filer={filer} slag={['lektionskort']} bara namn={KNAPPARNAS_NAMN.lektionskort} />
         </p>
-        {/* Din plan: lärarens plan ur Lär dig metoden, om den finns i webbläsaren (src/scripts/insatser.ts, K-628). */}
-        {harLarDig && <div class="pl-din" id="pl-din" data-metod={id} data-titel={d.titel} data-samling="metoder" hidden></div>}
       </header>
       <div class="um-sidospalt">
       <Metodprofil m={m} kallor={kallor} saker={saker} />
