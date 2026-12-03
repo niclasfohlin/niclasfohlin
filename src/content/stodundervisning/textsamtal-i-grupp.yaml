@@ -710,9 +710,9 @@ progression:
       taggar: [det-som-menas]
       rubrik: "Stämmer det? och Tänk om"
     - vecka: 6–8
-      fokus: Ni övar slaget Ordet i metodens texter med det slaget i pass 1 och 2, och i pass 3 läser eleverna en sida i sin egen bänkbok, med två pass i veckan i pass 2. Eleverna leder parsamtalet själva, väljer samtalsdrag på samtalskortet och ställer egna frågor om sin bänkbok
-      roll: En elev tänker högt vid stoppet i pass 2, och eleverna leder gruppens samtal efter paren. Du följer upp om eleverna stannar själva
-      eleverna: Att själva leda gruppens samtal i pass 2 och att hitta ett ställe i sin egen bänkbok där något inte står och visa ledtråden utan din hjälp.
+      fokus: Ni övar slaget Ordet i metodens texter med det slaget, och i veckans sista pass läser eleverna en sida i sin egen bänkbok. Eleverna leder parsamtalet själva, väljer samtalsdrag på samtalskortet och ställer egna frågor om sin bänkbok
+      roll: När veckan har tre pass eller fler, tänker en elev högt vid stoppet i passen mellan pass 1 och bänkboken, och eleverna leder gruppens samtal efter paren. Du följer upp om eleverna stannar själva
+      eleverna: Att hitta ett ställe i sin egen bänkbok där något inte står och visa ledtråden utan din hjälp, och att själva leda gruppens samtal när veckan har tre pass eller fler.
       taggar: [ordet]
       rubrik: Slaget Ordet, eleverna leder samtalet
 uppfoljning:
@@ -829,7 +829,7 @@ plan:
       text: "Eleverna prövar draget i parsamtalet. Du går runt, lyssnar efter det och skriver det du hör på lyssningsbladet, med elevernas ord."
     - nar: veckans övriga pass i vecka 6–8
       kort: "Eleverna leder samtalet"
-      text: "En elev tänker högt vid stoppet i pass 2, och eleverna leder gruppens samtal efter paren. Eleverna turas om att leda samtalet, så att en ny elev leder varje fråga. Den som leder har frågorna på samtalskortet som stöd, och du lyssnar."
+      text: "När veckan har tre pass eller fler, tänker en elev högt vid stoppet i passen mellan pass 1 och bänkboken, och eleverna leder gruppens samtal efter paren. Eleverna turas om att leda samtalet, så att en ny elev leder varje fråga. Den som leder har frågorna på samtalskortet som stöd, och du lyssnar."
     - nar: veckans övriga pass i vecka 6–8
       del: Före passet
       text: "Bestäm före passet vem som tänker högt vid stoppet och vem som leder vilken fråga, och skriv namnen vid frågornas nummer på tavlan."
@@ -848,7 +848,13 @@ plan:
       istallet: true
       text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna."
       ur: { tabell: "Eleverna leder samtalet: pass 2 i vecka 6–8", rad: Samtala om texten }
-    - nar: veckans andra
+    # Namnet och Eleverna för pass 2 i vecka 1–5 och i en förlängd plan, inte i vecka 6–8, där samtalspassen och
+    # bänkbokspasset har egna rader. Med två pass i veckan är pass 2 i vecka 6–8 bänkbokspasset (sajtens sista
+    # verifiering före 1.0, 2026-12-03).
+    - nar: veckans andra pass i vecka 1–5
+      kort: "Paren samtalar"
+      ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 2, kolumner: [Eleverna] }
+    - nar: veckans andra pass i vecka 9–16
       kort: "Paren samtalar"
       ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 2, kolumner: [Eleverna] }
     # Pass 3: i vecka 6–8 läser eleverna i sin egen bänkbok (passgenomgången 2026-10-26, P1), så kolumnerna Så läser ni och
