@@ -16,14 +16,15 @@
 //   text [del]                sidans synliga text, eller bara den del vars rubrik eller etikett innehåller orden
 //   knappar                   det som går att trycka på, skriva i eller välja, synligt på sidan, numrerat, länkarna med adress
 //   tryck <nr | text>         trycker på det numrerade eller det vars text innehåller orden
-//   skriv <nr | etikett> <text>    skriver i ett fält (ersätter det som står där)
+//   skriv <nr | etikett> <text>    skriver i ett fält (ersätter det som står där), högst så många tecken som fältet tar,
+//                             som när en lärare skriver
 //   valj <nr | etikett> <alternativ>   väljer i en lista, efter värde eller synlig text
 //   kryss <nr | etikett>      kryssar i eller ur en ruta
 //   rulla ned | upp | topp | botten | <nr>   rullar en skärm, till toppen, till botten eller till det numrerade
 //   bild <namn> [hel]         bild av skärmen, eller av hela sidan i delar; svaret säger var filerna ligger
 //   kopierat                  texten som sidan senast kopierade
 //   filer                     filerna som sidan har hämtat, med var de ligger och början av textfilerna
-//   besked                    beskedet längst ned och notisen överst
+//   besked                    beskedet längst ned, notisen överst och notiserna vid fälten och listorna
 //   ladda-upp <nr | etikett> <fil>   väljer en fil i ett filfält, som när läraren öppnar en nedladdad plan (K-851)
 //   lagring [nyckel]          nycklarna i webbläsarens lagring och värdet under nyckeln, insatser om ingen anges
 //   lagring-skriv <nyckel> <fil>   skriver filens text under nyckeln, som en äldre version eller en annan flik hade gjort;
@@ -73,9 +74,12 @@ async function serve(port, bildmapp) {
   await skicka('Runtime.enable');
   await skicka('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: nedladdat });
   let datum = null;
+  // Stunden datumet sattes: den låtsade klockan går framåt från den, också över en omladdning, som en riktig klocka (Haiku
+  // inför 1.0: klockan började om kl. 9 vid varje sidladdning, så en senare ändring fick en tidigare tid än en fil).
+  let datumSatt = Date.now();
   let skriptId = null;
   const forbered = () => `(() => {
-    ${datum ? `const FAST = ${Date.parse(`${datum}T09:00:00`)}; const D = Date; const borjan = D.now();
+    ${datum ? `const FAST = ${Date.parse(`${datum}T09:00:00`)}; const D = Date; const borjan = ${datumSatt};
     class F extends D { constructor(...a) { super(...(a.length ? a : [FAST + (D.now() - borjan)])); } static now() { return FAST + (D.now() - borjan); } }
     globalThis.Date = F;` : ''}
     window.__kopierat = null;
@@ -134,6 +138,7 @@ async function serve(port, bildmapp) {
       const delar = [];
       if (t && !t.hidden && t.innerText.trim()) delar.push('Beskedet längst ned: ' + t.innerText.replace(/\\s+/g, ' ').trim());
       if (b && !b.hidden && b.innerText.trim()) delar.push('Notisen överst: ' + b.innerText.replace(/\\s+/g, ' ').trim());
+      for (const x of document.querySelectorAll('[role="status"], [role="alert"]')) if (x !== t && x !== b && !x.hidden && x.getClientRects().length && x.innerText.trim()) delar.push('Notisen vid ' + (x.closest('section, fieldset, details, form, div[id]')?.querySelector('h2, h3, legend, summary, label')?.innerText || 'fältet').replace(/\\s+/g, ' ').trim().slice(0, 40) + ': ' + x.innerText.replace(/\\s+/g, ' ').trim());
       const a = document.activeElement; if (a && a !== document.body) delar.push('I fokus: ' + (a.innerText || a.value || a.getAttribute('aria-label') || a.tagName).replace(/\\s+/g, ' ').trim().slice(0, 80));
       return delar.join('\\n') || 'Inget besked.';
     })()`);
@@ -160,7 +165,7 @@ ${await efter()}`; }
       case 'telefon': await telefon(); await kor('location.reload()'); await vanta(1500); return 'Skärmen är en iPhone, 390 × 844.';
       case 'facebook': await telefon(FACEBOOK); await kor('location.reload()'); await vanta(1500); return 'Skärmen är en iPhone med sidan i Facebooks egen webbläsare, 390 × 844. telefon går tillbaka till Safari.';
       case 'dator': await dator(); await kor('location.reload()'); await vanta(1500); return 'Skärmen är en dator, 1280 × 900.';
-      case 'datum': datum = a[0] === 'av' ? null : a[0]; await sattSkript(); await kor('location.reload()'); await vanta(1500); return datum ? `Det är nu ${datum}, kl. 9 (sidan är omladdad).` : 'Datumet är dagens igen.';
+      case 'datum': datum = a[0] === 'av' ? null : a[0]; datumSatt = Date.now(); await sattSkript(); await kor('location.reload()'); await vanta(1500); return datum ? `Det är nu ${datum}, kl. 9 (sidan är omladdad).` : 'Datumet är dagens igen.';
       case 'text': {
         const del = a.join(' ');
         return kor(`(() => {
@@ -177,7 +182,7 @@ ${await efter()}`; }
       }
       case 'skriv': {
         const [vem, ...ord] = a;
-        const r = await kor(`(() => { const funnen = ${hitta(vem)}; const el = funnen?.tagName === 'LABEL' ? (funnen.control || funnen.querySelector('select, input, textarea')) : funnen; if (!el) return 'Hittar inget fält som heter så.'; el.scrollIntoView({ block: 'center' }); el.focus(); el.value = ${JSON.stringify(ord.join(' ').replace(/\\n/g, '\n'))}; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return 'Skrev i: ' + ((el.labels?.[0]?.innerText || el.getAttribute('aria-label') || el.id) + '').replace(/\\s+/g, ' ').trim(); })()`);
+        const r = await kor(`(() => { const funnen = ${hitta(vem)}; const el = funnen?.tagName === 'LABEL' ? (funnen.control || funnen.querySelector('select, input, textarea')) : funnen; if (!el) return 'Hittar inget fält som heter så.'; el.scrollIntoView({ block: 'center' }); el.focus(); const text = ${JSON.stringify(ord.join(' ').replace(/\\n/g, '\n'))}; const max = el.maxLength > 0 ? el.maxLength : Infinity; el.value = text.slice(0, max); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return 'Skrev i: ' + ((el.labels?.[0]?.innerText || el.getAttribute('aria-label') || el.id) + '').replace(/\\s+/g, ' ').trim() + (text.length > max ? ' (fältet tar högst ' + max + ' tecken, så de sista ' + (text.length - max) + ' kom inte med, som när en lärare skriver)' : ''); })()`);
         await vanta(900);
         await kor('document.activeElement?.blur()');
         return `${r}\n${await efter()}`;
