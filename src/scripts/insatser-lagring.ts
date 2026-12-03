@@ -963,9 +963,15 @@ const macensFil = (namn: string) => /(^|\/)__MACOSX\//.test(namn) || /(^|\/)\._[
 export const VALEN_OLASTA = 'Valen i filen gick inte att läsa. Planen öppnas med allt som förts in. Se över valen.';
 /** Beskedet när en fil ur en äldre version har fått tillbaka avslutet eller passens egna tider ur webbläsaren (medDetAldreTappade; Codex D2). */
 export const DET_ALDRE_TAPPADE = 'Filen kommer från en äldre version av sidan, som inte sparar avslutet och passens egna tider. Planen har kvar dem som de står i den här webbläsaren. Ändrade du dem innan filen laddades ner, ändra dem igen.';
-/** Beskeden när en fil inte är en plan, och när den är skadad eller inte hel, i båda lagren (lasPlanfilerna). */
-export const INTE_EN_PLAN = 'Filen är inte en nedladdad plan.';
-export const SKADAD_FIL = 'Filen är skadad eller inte hel. Ladda ner planen igen.';
+/**
+ * Beskeden när en fil inte är en plan, och när den är skadad eller inte hel, i båda lagren (lasPlanfilerna), med filens namn
+ * när det är känt, som beskedet efter flera filer (Haiku som lärare inför 1.0, P3: "Filen är inte en nedladdad plan." sa inte
+ * vilken fil).
+ */
+export const inteEnPlan = (namn?: string) => `${namn ? `Filen ${namn}` : 'Filen'} är inte en nedladdad plan.`;
+export const skadadFil = (namn?: string) => `${namn ? `Filen ${namn}` : 'Filen'} är skadad eller inte hel. Ladda ner planen igen.`;
+export const INTE_EN_PLAN = inteEnPlan();
+export const SKADAD_FIL = skadadFil();
 /** Beskedet när en fil kommer ur en nyare version av Planera än sidan som är öppen (arNyareFil). */
 export const NYARE_FIL = 'Filen kommer ur en nyare version av Planera. Ladda om sidan och öppna filen igen, så kommer allt med.';
 
@@ -1013,7 +1019,7 @@ export async function planenUrFaltet(e: Event, nyckel: string, samling: Samling,
   if (!filer.length) return null;
   if (filer.length > 1 || /\.zip$/i.test(filer[0].name)) { await oppnaPlanerna(filer, nyckel, samling, visa); return null; }
   const { planer, nyare, skadade } = await lasPlanfilerna(filer);
-  if (!planer[0]) visa(nyare ? NYARE_FIL : skadade ? SKADAD_FIL : INTE_EN_PLAN);
+  if (!planer[0]) visa(nyare ? NYARE_FIL : skadade ? skadadFil(filer[0].name) : inteEnPlan(filer[0].name));
   return planer[0] ?? null;
 }
 /**

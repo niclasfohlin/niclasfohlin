@@ -20,7 +20,7 @@ import {
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
 import { bortfallnaPlatser, varSittInnehallText, justeraMedFlerPass, FLER_PASS_I_JUSTERA, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, VALETS_LANGD, infort } from '../lib/standard/index.js';
-import { bockadePass, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
+import { bockadePass, kanBliSista, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
 // Ett pass med sitt nummer, "pass 4" och "Pass 4", ur roten (K-851, R22). Veckan med ordet, "Vecka 3 igen", står i veckans namn (R21).
 import { forlangningarna, passetsNamn } from '../lib/standard/index.js';
@@ -1433,9 +1433,13 @@ const struketText = (p: Plan) => {
   // "samma vecka" och inte "i veckan", som kunde läsas som veckan som visas (K-851, K-652 d3).
   return uppraknat([passen.length ? `${passText}${iVeckan ? ' samma vecka' : ''}` : '', vText].filter(Boolean));
 };
-// Passen i en vecka som kan bli insatsens sista: de före planens sista pass, efter datum, lika i formuläret och för knappen
-// under utvärderingen (Codex 2026-10-25: knappen ledde till en vecka utan formuläret).
-const slutpassI = (v: PlanVecka) => iDatumordning(veckansPass(plan, v)).filter((p) => !!plan.sistaPass && p.datum < plan.sistaPass);
+// Passen i en vecka som kan bli insatsens sista: de före planens sista pass och inte före ett bockat pass (kanBliSista), efter
+// datum, lika i formuläret och för knappen under utvärderingen (Codex 2026-10-25: knappen ledde till en vecka utan formuläret).
+const slutpassI = (v: PlanVecka) => iDatumordning(veckansPass(plan, v)).filter((p) => kanBliSista(plan, aktiv.foljd.gjorda, p));
+// Insatsen avslutas i förtid före sista passets dag. Från den dagen avslutas den efter sista passet, i utvärderingen eller med
+// knappen utan Följ insatsen, så att formuläret aldrig stryker dagens pass när det är hållet (Haiku som lärare inför 1.0, P1).
+// En regel för knappen överst och meningen under utvärderingen, som pekar på knappen.
+const kanAvslutaTidigare = () => lagetNu().lage === 'pagaende' && !plan.slut && !!plan.sistaPass && idag < plan.sistaPass && plan.veckor.some((w) => slutpassI(w).length > 0);
 // Sista passet i en mening, i dåtid när det har varit: "Sista passet var onsdag 21 oktober." eller "Sista passet är i dag, …".
 const sistaPassetText = () => (plan.sistaPass ? `Sista passet ${plan.sistaPass < idag ? 'var' : 'är'} ${plan.sistaPass === idag ? 'i dag, ' : ''}${dagText(plan.sistaPass)}.` : '');
 // Vad ett avslut med ett visst sista pass gör med planen, i formuläret innan läraren avslutar (K-542).
@@ -2427,28 +2431,36 @@ function efterDelar(): string[] {
   // sista passets dag står utvärderingen här.
   // En utvärdering som redan är ifylld står kvar att ändra (Codex 2026-10-25: den syntes inte men följde med utskrifterna).
   if (vantar) {
-    const kan = harBorjat() && plan.veckor.some((w) => slutpassI(w).length > 0);
+    const kan = kanAvslutaTidigare();
     const m = matningenEfter();
     delar.push(`<section class="pl-stam"><h3>Utvärdering efter insatsen</h3><p>${esc(`${m ? `Utvärderingen görs när metodens uppföljning efter insatsen är gjord, ${kalendervecka(isoVecka(m.datum).vecka)}.` : `Utvärderingen görs efter sista passet, ${dagText(plan.sistaPass!)}.`}${kan ? ' Ska insatsen sluta tidigare finns Avsluta insatsen överst i planen.' : ''}`)}</p></section>`);
+  } else if (!aktiv.folj && !!plan.sistaPass && idag >= plan.sistaPass && !avslutadNu()) {
+    delar.push(`<section class="pl-stam" id="pl-forlangning"><h3>Förläng insatsen</h3><p>${esc('Behöver gruppen mer tid, förläng planen här. Passen läggs efter i dag.')}</p>${forlangningensVal()}</section>`);
   } else if (aktiv.folj) {
     const valt = aktiv.foljd.utvardering?.beslut;
-    // Förläng insatsen förlänger planen med det läraren väljer här (granskningen: beslutet lät som en ändring men gjorde ingen).
-    // Planen förlängs högst till sin största längd, så att länken alltid går att läsa (Codex 2026-10-24).
-    // Förlängningen prövas och sägs med det den faktiskt ger, också när strukna veckor kommer tillbaka först (Codex 2026-10-25).
-    // Förlängningarna och om en hel period till är en ny plan står i roten (K-851, KS15).
-    const { kan, nyPlan: helPeriodArNyPlan } = forlangningarna(mp, aktiv.val, idag);
-    // Bestämmer versionen veckorna, som Värdeskapandes projekt, förlängs planen inte: nästa period är en ny plan
-    // (användbarheten 2026-10-27: veckorna efter projektet hade inget innehåll, och sista veckans mätning flyttade med).
-    // Likadant en kurs med bestämda pass på veckornas sidor och perioden i pass, som texttypskurserna, där nästa period är en
-    // kurs med nästa grupp (riggens leverans samma kväll: förlängningen gav pass 13–18 utan innehåll).
-    const versionensVeckor = !!bas.versionsval?.versioner.every((x) => x.veckor);
-    const kursensPass = !!data.passensVeckor && mp.period.enhet === 'pass';
-    const forlang = valt !== 'forlang' ? '' : versionensVeckor ? `<p class="pl-not">${esc(stor(bas.versionsval!.rubrik.toLocaleLowerCase('sv')))} bestämmer veckorna, så planen förlängs inte. Gör en ny plan för nästa period.</p>` : kursensPass ? '<p class="pl-not">Kursen har sina bestämda pass, så planen förlängs inte. Gör en ny plan för nästa period.</p>' : kan.length ?`<div class="pl-forlang"><span class="pl-etikett">Förläng planen med</span><div class="sk-segment">${kan.map((n) => `<button type="button" class="sk-antal" data-forlang="${n}">${esc(forlangText(n))}</button>`).join('')}</div>${helPeriodArNyPlan ? '<p class="pl-not">En hel period till är en ny plan.</p>' : ''}</div>` : '<p class="pl-not">Planen kan inte bli längre. Gör en ny plan för fortsättningen.</p>';
+    const forlang = valt !== 'forlang' ? '' : forlangningensVal();
     delar.push(`<section class="pl-stam"><h3>Utvärdering efter insatsen</h3>${malRad('efter')}<p>Når ${eleverEller()} målet? ${jamforelsen()}</p>${linjeruta(s, false)}${rakningsruta(s, false)}${oraknadeVeckor(s)}${sammanstallningarna()}${!eleverVisas(s) ? '' : riktningar(s, 'efter', true)}<span class="pl-etikett">Beslut</span>${data.utvardering?.length ? `<ul class="pl-justera">${data.utvardering.map((x) => `<li>${lankad(mening(x))}</li>`).join('')}</ul>` : ''}${harElever() ? '<p class="pl-not">Beslutet gäller gruppen. Går en elev en annan väg, skriv det i meningen nedan.</p>' : ''}${beslutsknappar('utvardering')}${AVSLUTANDE.includes(valt ?? '') && avslutad ? avslutsruta() : ''}${forlang}${meningsfalt('pl-utv-not', 'En mening om utvärderingen, om du vill', 'data-beslutsnot="utvardering"', aktiv.foljd.utvardering?.not ?? '')}</section>`);
   }
   const sistaV = plan.veckor[plan.veckor.length - 1];
   delar.push(`<nav class="pl-bladdra" aria-label="Bläddra mellan veckorna"><button type="button" class="knapp sekundar liten" data-vy="${sistaV.nr}">‹ ${esc(rubrikVecka(sistaV))}</button><button type="button" class="knapp sekundar liten" data-till="pl-planen">Hela planen</button><span></span></nav>`);
   return delar;
+}
+
+// Förlängningens val, under utvärderingen med beslutet Förläng insatsen och utan Följ insatsen efter sista passet, ur en
+// funktion (Haiku som lärare inför 1.0, P2: Läslistor utan Följ insatsen hade bara Avsluta insatsen efter sista passet).
+// Förläng insatsen förlänger planen med det läraren väljer här (granskningen: beslutet lät som en ändring men gjorde ingen).
+// Planen förlängs högst till sin största längd, så att länken alltid går att läsa (Codex 2026-10-24).
+// Förlängningen prövas och sägs med det den faktiskt ger, också när strukna veckor kommer tillbaka först (Codex 2026-10-25).
+// Förlängningarna och om en hel period till är en ny plan står i roten (K-851, KS15).
+function forlangningensVal(): string {
+  const { kan, nyPlan: helPeriodArNyPlan } = forlangningarna(mp, aktiv.val, idag);
+  // Bestämmer versionen veckorna, som Värdeskapandes projekt, förlängs planen inte: nästa period är en ny plan
+  // (användbarheten 2026-10-27: veckorna efter projektet hade inget innehåll, och sista veckans mätning flyttade med).
+  // Likadant en kurs med bestämda pass på veckornas sidor och perioden i pass, som texttypskurserna, där nästa period är en
+  // kurs med nästa grupp (riggens leverans samma kväll: förlängningen gav pass 13–18 utan innehåll).
+  const versionensVeckor = !!bas.versionsval?.versioner.every((x) => x.veckor);
+  const kursensPass = !!data.passensVeckor && mp.period.enhet === 'pass';
+  return versionensVeckor ? `<p class="pl-not">${esc(stor(bas.versionsval!.rubrik.toLocaleLowerCase('sv')))} bestämmer veckorna, så planen förlängs inte. Gör en ny plan för nästa period.</p>` : kursensPass ? '<p class="pl-not">Kursen har sina bestämda pass, så planen förlängs inte. Gör en ny plan för nästa period.</p>' : kan.length ?`<div class="pl-forlang"><span class="pl-etikett">Förläng planen med</span><div class="sk-segment">${kan.map((n) => `<button type="button" class="sk-antal" data-forlang="${n}">${esc(forlangText(n))}</button>`).join('')}</div>${helPeriodArNyPlan ? '<p class="pl-not">En hel period till är en ny plan.</p>' : ''}</div>` : '<p class="pl-not">Planen kan inte bli längre. Gör en ny plan för fortsättningen.</p>';
 }
 
 // Till en annan vy: överst i veckan, med fokus på rubriken.
@@ -3422,11 +3434,11 @@ function renderaLage() {
   const lage = lagetNu().lage;
   ruta.className = `pl-lage ${lage}${avslutad && nyssAvslutad ? ' ny' : ''}`;
   const angra = ANGRA_AVSLUTET;
-  // Efter sista passet avslutar läraren insatsen i utvärderingen, och utan Följ insatsen, där ingen utvärdering finns, med
-  // knappen här (verifieringen 2026-10-25: raden sa "om du inte avslutar den före" utan någon knapp).
+  // Från sista passets dag avslutar läraren insatsen i utvärderingen, och utan Följ insatsen, där ingen utvärdering finns, med
+  // knappen här (verifieringen 2026-10-25: raden sa "om du inte avslutar den före" utan någon knapp; kanAvslutaTidigare).
   const tillUtv = aktiv.folj ? '<button type="button" class="knapp sekundar liten" data-vy="efter">Till utvärderingen</button>'
-    : `<button type="button" class="knapp sekundar liten" data-gor="avsluta-nu" ${goat('avsluta', 'insatsen avslutad efter sista passet')}>Avsluta insatsen</button>`;
-  const kanAvsluta = lage === 'pagaende' && !plan.slut && !slutNu() && slutpassen().length > 0;
+    : `<button type="button" class="knapp sekundar liten" data-gor="avsluta-nu" ${goat('avsluta', 'insatsen avslutad efter sista passet')}>Avsluta insatsen</button> <button type="button" class="knapp sekundar liten" data-vy="efter">Förläng insatsen</button>`;
+  const kanAvsluta = kanAvslutaTidigare();
   if (!kanAvsluta) avslutaFor(false);
   // Avslutet står i nutid eller dåtid efter läget, avslutadNu() som märket, så att texten och märket säger samma sak överallt
   // (Samma sak överallt inför lanseringen, E2: märket Pågående och "avslutades" när läraren hade valt Förläng insatsen).
@@ -3434,6 +3446,7 @@ function renderaLage() {
     : lage === 'kommande' ? [`${forstaPassetsText(plan.forstaPass!, idag, forstaPassetsTid())}.`, []]
     : slutNu() ? [`${sistaPassetText()} ${plan.slut ? utvarderingenText(plan, aktiv.foljd.utvardering, !avslutadNu(), aktiv.foljd.tidigareAvslut) : fortsatter()}`, [plan.slut && !aktiv.folj ? '' : tillUtv]]
     : plan.slut ? [utvarderingenText(plan, aktiv.foljd.utvardering, true, aktiv.foljd.tidigareAvslut), [angra]]
+    : idag === plan.sistaPass ? [`${sistaPassetText()} ${fortsatter()}`, [tillUtv]]
     : [`Sista passet ${dagText(plan.sistaPass!)}.`, [kanAvsluta ? avslutaKnappen('Avsluta insatsen', 'pl-avsluta', avslutaOppen) : '']];
   // Ett avslut som en förlängning tog bort, och förlängningens uppehåll, står kvar i raden med lärarens anledning
   // (verifieringen 3 inför lanseringen: skälet försvann överallt efter förlängningen), i ordning: före avslutet som gäller nu

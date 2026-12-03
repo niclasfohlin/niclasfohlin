@@ -440,8 +440,10 @@ export declare const passetsEtikett: (p: { nar: string; kort?: string }, start: 
 export declare function forstaHelaLektionen(d: Record<string, any>): { namn: string; text: string; vecka: number } | null;
 /** Är två namn på en klass nästan lika, som en rättning. */
 export declare function namnenNastanLika(a: string, b: string): boolean;
+/** Samma namn utan stora och små bokstäver, mellanslag och skiljetecken, som 5a och 5A. */
+export declare const sammaNamn: (a: string, b: string) => boolean;
 /** Namnlistan, en rot för elevlistan och klasslistan: listan med id ur det läraren skriver, med de lämnade, frågorna och det som inte kom med. */
-export declare function namnlistan<T extends { id: string; namn: string; utkast?: true }>(text: string, fore: T[], o: { nyttId: () => string; langd: number; namnetsLangd: number; nu?: T[]; lamnade?: T[] }): { lista: { id: string; namn: string }[]; nya: string[]; fragor: { ny: { id: string; namn: string }; kandidater: T[] }[]; borta: T[]; lamnade: T[]; dubbletter: string[]; utanfor: string[]; kortade: string[]; enBokstav: string[]; tomma: number };
+export declare function namnlistan<T extends { id: string; namn: string; utkast?: true }>(text: string, fore: T[], o: { nyttId: () => string; langd: number; namnetsLangd: number; nu?: T[]; lamnade?: T[]; rattning?: boolean }): { lista: { id: string; namn: string }[]; nya: string[]; fragor: { ny: { id: string; namn: string }; kandidater: T[] }[]; borta: T[]; lamnade: T[]; dubbletter: string[]; utanfor: string[]; kortade: string[]; enBokstav: string[]; tomma: number };
 /** Valen med dagen läraren väljer som första lektionen. */
 export declare function larDigetsStart(val: Val, start: string): Val;
 export declare function klasserUrText(text: string, fore: Klass[], nyttId: () => string, behall?: (id: string) => boolean): Klass[];
@@ -772,6 +774,8 @@ export declare const GANG: readonly string[];
 /** Hur veckorna gick i en mening: skalan, de skattade veckorna och medlet, eller kort skalan och medlet. */
 export declare function gangensText(s: { veckor: { nr: number; vecka: number; innehall: number; gang?: number; skattning?: number }[]; veckomedel: number | null }, kort?: boolean): string;
 /** Avstämningen mitt i insatsen som rubrik och etikett. */
+/** Utvärderingens namn, som etikett i sammanställningen och i texten till åtgärdsprogrammet. */
+export declare const UTVARDERINGENS_NAMN: string;
 export declare const AVSTAMNINGENS_NAMN: string;
 export declare const skattningsfragan: (grupp?: boolean) => string;
 /** Etiketten som en rad i ett fält börjar med, ur metodens radetiketter, som den står i raden. */
@@ -850,6 +854,8 @@ export declare const AVSLUTAS_EFTER: number;
 /** Dagen då insatsen avslutas av sig själv: två veckor efter planens sista dag, eller ingen dag utan pass. */
 export declare function avslutasAvSigSjalv(sistaPass: string | undefined, sistaDag?: string): string | undefined;
 /** Är insatsens pass slut: sista passets dag har varit. */
+/** Kan passet bli insatsens sista vid ett avslut i förtid: före planens sista pass och aldrig före ett bockat pass. */
+export declare function kanBliSista(plan: Pick<Plan, 'pass' | 'sistaPass'>, gjorda: string[] | undefined, p: { datum: string }): boolean;
 export declare const insatsenSlut: (sistaPass: string | undefined, idag: string) => boolean;
 /** Passet med ett nummer; numren kan ha en lucka i en plan som avslutas tidigare. */
 export declare const passetMedNr: (plan: { pass: Pass[] }, nr: number) => Pass | undefined;

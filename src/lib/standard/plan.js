@@ -1666,16 +1666,15 @@ export function klasslistansBesked(text) {
   ].filter(Boolean).join(' ');
 }
 /**
- * Är två namn nästan lika, som en rättning, en regel för klasserna i Lär dig metoden och eleverna i Planera insatsen: samma
- * utan stora och små bokstäver, mellanslag och skiljetecken, eller högst ett tecken som skiljer, som 5a och 5A eller 6 B och 6B.
- * Annars är det en ny klass eller elev, som 3B och 4A och Bea och Elsa. Ett namn som är början på ett annat, som Cem och Cemal
- * eller Ali och Alina, är inte nästan lika: elevlistan frågar då om det är samma elev (Codex 2026-10-31, nr 3; Codex granskning
- * 4 inför lanseringen, fynd 1: med början på namnet som regel fick Alina Alis skattning utan fråga).
+ * Är två namn nästan lika, som en rättning, en regel för eleverna i Planera insatsen: samma utan stora och små bokstäver,
+ * mellanslag och skiljetecken (sammaNamn), eller högst ett tecken som skiljer, som Alise och Alice. Annars är det en ny elev,
+ * som Bea och Elsa. Ett namn som är början på ett annat, som Cem och Cemal eller Ali och Alina, är inte nästan lika: elevlistan
+ * frågar då om det är samma elev (Codex 2026-10-31, nr 3; Codex granskning 4 inför lanseringen, fynd 1: med början på namnet
+ * som regel fick Alina Alis skattning utan fråga). Klasserna har bara samma namn (klasserUrText).
  * @param {string} a @param {string} b
  */
 export function namnenNastanLika(a, b) {
-  const ren = (s) => String(s ?? '').toLocaleLowerCase('sv').replace(/[^\p{L}\p{N}]/gu, '');
-  const x = ren(a), y = ren(b);
+  const x = rentNamn(a), y = rentNamn(b);
   if (x === y) return true;
   if (Math.abs(x.length - y.length) > 1) return false;
   let i = 0;
@@ -1683,9 +1682,15 @@ export function namnenNastanLika(a, b) {
   const rest = (s, n) => s.slice(n);
   return rest(x, i + 1) === rest(y, i + 1) || rest(x, i) === rest(y, i + 1) || rest(x, i + 1) === rest(y, i);
 }
+/** Namnet utan stora och små bokstäver, mellanslag och skiljetecken, som namnen jämförs med. @param {string} s */
+const rentNamn = (s) => String(s ?? '').toLocaleLowerCase('sv').replace(/[^\p{L}\p{N}]/gu, '');
+/** Samma namn utan stora och små bokstäver, mellanslag och skiljetecken, som 5a och 5A eller 6 B och 6B. @param {string} a @param {string} b */
+export const sammaNamn = (a, b) => rentNamn(a) === rentNamn(b);
 /**
  * Klasserna ur listan läraren skriver, en per rad, med namnlistans princip (namnlistan nedan), som elevlistan i Planera
- * insatsen: samma namn är samma klass, också en rättning av ett tecken, och ett nytt namn är en ny klass. En klass som tas bort
+ * insatsen: samma namn är samma klass, också med andra stora och små bokstäver eller mellanslag (sammaNamn), och ett annat namn
+ * är en ny klass, också när ett tecken skiljer, eftersom ett tecken är en annan klass, som 7A och 7B (Haiku som lärare inför
+ * 1.0, P1: 9A och 9B fick 7A:s och 3B:s id och 3B:s kommentar, och beskedet sa bara att 7B var borta). En klass som tas bort
  * och har något infört (behall) står kvar som borta, så att dess kommentarer står kvar i sammanställningen, och kommer tillbaka
  * när namnet skrivs igen. Högst KLASSLISTANS_LANGD klasser, och samma namn en gång.
  * @param {string} text
@@ -1695,7 +1700,7 @@ export function namnenNastanLika(a, b) {
  * @returns {{ id: string, namn: string, borta?: true }[]}
  */
 export function klasserUrText(text, fore, nyttId, behall = () => true) {
-  const r = namnlistan(text, fore.filter((k) => !k.borta), { nyttId, langd: KLASSLISTANS_LANGD, namnetsLangd: KLASSENS_NAMN, lamnade: fore.filter((k) => k.borta) });
+  const r = namnlistan(text, fore.filter((k) => !k.borta), { nyttId, langd: KLASSLISTANS_LANGD, namnetsLangd: KLASSENS_NAMN, lamnade: fore.filter((k) => k.borta), rattning: false });
   const borta = fore.filter((k) => !r.lista.some((x) => x.id === k.id) && behall(k.id)).map((k) => ({ id: k.id, namn: k.namn, borta: /** @type {true} */ (true) }));
   return [...r.lista, ...borta];
 }
@@ -1715,11 +1720,12 @@ export function klasserUrText(text, fore, nyttId, behall = () => true) {
  * 3. Ett namn på en ny rad, där inget namn stod, är alltid nytt, utan fråga (verifieringen: Hugo sist gav en fråga om Bo).
  * 4. Det som har lämnat listan står bland de lämnade med sitt id, så att det kommer tillbaka med samma namn.
  * Raderna läses en gång: ett namn högst o.namnetsLangd tecken och kortat vid ett ord, samma namn en gång utan stora och små
- * bokstäver, och högst o.langd namn.
+ * bokstäver, och högst o.langd namn. Med o.rattning false, som i listan med klasserna, är en rättning av ett tecken ett nytt
+ * namn, och bara samma namn är samma (sammaNamn).
  * @template {{ id: string, namn: string, utkast?: true }} T
  * @param {string} text listan som läraren skrev, ett namn per rad
  * @param {T[]} fore listan när läraren började skriva
- * @param {{ nyttId: () => string, langd: number, namnetsLangd: number, nu?: T[], lamnade?: T[] }} o
+ * @param {{ nyttId: () => string, langd: number, namnetsLangd: number, nu?: T[], lamnade?: T[], rattning?: boolean }} o
  */
 export function namnlistan(text, fore, o) {
   const sett = new Set();
@@ -1751,7 +1757,8 @@ export function namnlistan(text, fore, o) {
   rader.forEach((n, i) => { if (n && !vem[i]) ta(i, lamnadeFore.find((x) => x.utkast && sammaElev(x.namn, n) && !anvanda.has(x.id) && !rader.includes(x.namn))); });
   const nyaNu = nu.filter((x) => !iFore(x.id));
   // En rättning av ett tecken gäller namnen i listan, inte de lämnade, som kommer tillbaka bara med samma namn: Nora är inte Nova.
-  rader.forEach((n, i) => { if (n && !vem[i]) ta(i, [...fore, ...nyaNu].find((x) => !anvanda.has(x.id) && namnenNastanLika(x.namn, n))); });
+  const lika = o.rattning === false ? sammaNamn : namnenNastanLika;
+  rader.forEach((n, i) => { if (n && !vem[i]) ta(i, [...fore, ...nyaNu].find((x) => !anvanda.has(x.id) && lika(x.namn, n))); });
   const plats = (e) => (e ? fore.findIndex((x) => x.id === e.id) : -1);
   /** @type {{ ny: { id: string, namn: string }, kandidater: T[] }[]} */
   const fragor = [];
@@ -5105,6 +5112,10 @@ export function dokumentationsrader(info, plan, val, o) {
     // Avstämningens beslut och mening, som i sammanställningen, utan elevernas namn (avstamningensRad; C16).
     const avstamningen = m ? avstamningensRad(planveckansNamn(plan, plan.veckor[m - 1]).text, o.avstamning) : null;
     if (avstamningen) rader.push(avstamningen);
+    // Utvärderingens beslut och mening efter insatsen, som avstämningens och med sammanställningens etikett, när insatsen inte
+    // avslutades tidigare, där raden om avslutet ovan säger den (Haiku som lärare inför 1.0, P2: texten slutade med "och
+    // utvärdering efter insatsen", utan utvärderingen som läraren hade skrivit).
+    if (!avslutetText(plan) && (o.utvardering?.beslut || o.utvardering?.not)) rader.push({ etikett: UTVARDERINGENS_NAMN, text: utvarderingenText(plan, o.utvardering, o.pagar, o.tidigareAvslut) });
   }
   // De bockade passen med samma mening som sammanställningen, ur roten bockadePass (svar-rot-fable nr 1, svar-konsistens).
   if (o.passen) rader.push({ etikett: 'Pass', text: passensLage(o.passen) });
@@ -5244,6 +5255,8 @@ export function gangensText(s, kort = false) {
 }
 /** Avstämningen mitt i insatsen som rubrik och etikett, lika på sidan, i pdf:en och i texterna (K-651: tre etiketter för samma sak). */
 export const AVSTAMNINGENS_NAMN = 'Avstämning mitt i insatsen';
+/** Utvärderingens namn, som etikett i sammanställningen och i texten till åtgärdsprogrammet. */
+export const UTVARDERINGENS_NAMN = 'Utvärdering efter insatsen';
 /** Frågan till skattningen, om eleven eller gruppen. @param {boolean} [grupp] */
 export const skattningsfragan = (grupp = false) => `Hur väl klarar ${grupp ? 'gruppen' : 'eleven'} målet på egen hand?`;
 /** Gruppens nyckel i skattningen, när läraren följer insatsen utan elevlista. */
@@ -5665,6 +5678,22 @@ export const avslutasAvSigSjalv = (sistaPass, sistaDag) => (sistaPass ? plusDaga
  */
 export const insatsenSlut = (sistaPass, idag) => !!sistaPass && idag > sistaPass;
 /**
+ * Kan passet bli insatsens sista när läraren avslutar den i förtid: ett pass före planens sista, och aldrig före ett pass som är
+ * bockat som genomfört, så att ett avslut inte stryker ett pass som har hållits (Haiku som lärare inför 1.0, P1: samma dag som
+ * sista passet, med passet bockat, föreslog formuläret passet före, och avslutet strök det bockade passet). En rot för
+ * formuläret Avsluta insatsen och meningen under utvärderingen. Bockarna står på passets dag före en flytt (passetsDag), så
+ * passet räknas med den dag det har nu.
+ * @param {Pick<Plan, 'pass' | 'sistaPass'>} plan
+ * @param {string[] | undefined} gjorda de bockade passens dagar (Foljd.gjorda)
+ * @param {{ datum: string }} p
+ */
+export function kanBliSista(plan, gjorda, p) {
+  if (!plan.sistaPass || p.datum >= plan.sistaPass) return false;
+  const g = new Set(gjorda ?? []);
+  const bockat = plan.pass.filter((x) => g.has(passetsDag(x))).map((x) => x.datum).sort().at(-1);
+  return !bockat || p.datum >= bockat;
+}
+/**
  * Planens sista dag: sista passet, eller metodens uppföljning efter insatsen när den kommer senare, som Seriesamtals fyra
  * veckor efter sista passet. En plan avslutas av sig själv två veckor efter den (Niclas 2026-10-25: "2 veckor efter sista
  * datum"; verifieringen samma kväll: Seriesamtal avslutades före sin uppföljning).
@@ -5820,7 +5849,7 @@ export function beslutensRader(plan, s, e) {
   const rader = [
     avstamningensRad(s.mitt ? veckansNamn(s.veckor[s.mitt - 1]).text : '', s.avstamning),
     { etikett: 'Förlängningen', text: uppehalletsText(plan, s.tidigareAvslut) },
-    { etikett: 'Utvärdering efter insatsen', text: utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut) },
+    { etikett: UTVARDERINGENS_NAMN, text: utvarderingenText(plan, s.utvardering, !s.avslutad, s.tidigareAvslut) },
   ].filter((r) => !!r?.text);
   return /** @type {{ etikett: string, text: string }[]} */ (rader).map((r) => (e ? { ...r, text: utanNamn(r.text, s.namnen.filter((x) => x.namn !== e.namn), [e]) } : r));
 }

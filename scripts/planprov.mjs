@@ -255,6 +255,14 @@ if (tsMp) {
   }
   ska('åtgärdsprogrammet har inga tankstreck som skiljetecken', !/ [–-] /.test(dok), dok);
   const dokFolj = s.dokumentationstext(info, plan, { ...val, mal: 'läsa faktatexter och visa ledtråden', tider: { 1: ['09:20', '10:00'], 3: ['09:20', '10:00'], 5: ['09:20', '10:00'] } }, { minuter: 30, folj: true });
+  // Haiku som lärare inför 1.0, P2: utvärderingen efter insatsen står i texten, som avstämningen mitt i, och inte när insatsen
+  // avslutades tidigare, där raden om avslutet säger den. Prövat åt andra hållet utan utvärdering.
+  {
+    const utvText = s.dokumentationstext(info, plan, val, { minuter: 30, folj: true, utvardering: { beslut: 'fortsatt', not: 'Gruppen går framåt' } }).split('\n');
+    const utanUtv = s.dokumentationstext(info, plan, val, { minuter: 30, folj: true }).split('\n');
+    const utvRad = utvText.find((r) => r.startsWith(`${s.UTVARDERINGENS_NAMN}: `));
+    ska('åtgärdsprogrammet: utvärderingens beslut och mening efter insatsen står i texten', !!utvRad && utvRad.endsWith('Gruppen går framåt.') && utvText.indexOf(utvRad) < utvText.findIndex((r) => r.startsWith('Metoden: ')) && !utanUtv.some((r) => r.startsWith(`${s.UTVARDERINGENS_NAMN}: `)), [utvRad]);
+  }
   ska('åtgärdsprogrammet: eget mål, tiderna och skattningen', dokFolj.includes('Mål: Läsa faktatexter och visa ledtråden.') && dokFolj.includes('måndag, onsdag och fredag kl. 9.20–10.00, 2 november') && dokFolj.includes('Skattning varje vecka, 1 till 5, av hur väl eleven klarar målet på egen hand, med avstämning mitt i insatsen vecka 3 (v. 47) och utvärdering efter insatsen.'), dokFolj);
   // Kalenderfilen.
   const ics = s.kalenderfil({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader, fokus: ts.progression.rader.map((r) => r.fokus) }, plan, { id: 'ab12cd', lank: (v) => `https://niclasfohlin.se/stodundervisning/textsamtal-i-grupp/planera#${s.kodaVal(val, { id: 'ab12cd', ...(v ? { visa: v } : {}) })}`, namn: 'Läsgrupp 2B, fredag; plats', nu: new Date(Date.UTC(2026, 9, 24, 12)) });
@@ -673,7 +681,7 @@ if (tsMp) {
       && fragan(tva) === 'Fia>b,Cemal>c' && fragan(farre) === 'Mira>abc'
       && lang.lista.length === 12 && lang.dubbletter.join() === 'ali' && lang.utanfor.join() === 'K11,K12' && lang.tomma === 1
       && h2.lista[1].id === h1.lista[1].id && kort.lista[0].namn === 'Ett mycket långt namn som' && kort.kortade.length === 1 && ider(utkast) === 'a:Ali,b:Bea Andersson' && nova.lista[1].id !== 'n' && nova.lamnade.some((x) => x.id === 'n')
-      && s.klasserUrText('3A\n3C', [{ id: 'k1', namn: '3A' }, { id: 'k2', namn: '3B' }], () => 'ny').map((k) => k.id).join() === 'k1,k2',
+      && s.klasserUrText('3A\n3C', [{ id: 'k1', namn: '3A' }, { id: 'k2', namn: '3B' }], () => 'ny').map((k) => `${k.id}${k.borta ? '-' : ''}`).join() === 'k1,ny,k2-',
     { flytt: ider(flytt), ratt: ider(ratt), nyttNamn: fragan(nyttNamn), boHugo: fragan(boHugo), boSist: fragan(boSist), tillbaka: ider(tillbaka), tva: fragan(tva), farre: fragan(farre), lang: [lang.lista.length, lang.dubbletter, lang.utanfor, lang.tomma], h: [h1.lista[1]?.id, h2.lista[1]?.id], kort: kort.lista[0]?.namn });
   }
   // Förlängningens uppehåll (C13, C14): veckorna och dagarna som hade varit står i valen, följer med länken och heter uppehåll i
@@ -889,6 +897,20 @@ if (tsMp) {
       && sm.veckor[2].varit === 1 && bockat.varit === 8 && bockat.gjordaVarit === 4 && bockat.veckor[2].varit === 2 && dagenEfter.varit === 8 && dagenEfter.gjordaVarit === 3 && s.passensLage(sm) === '3 av de 7 pass som har varit är bockade. Planen har 18 pass.' && s.passensLage(bockat) === '4 av de 8 pass som har varit är bockade. Planen har 18 pass.', [sm.varit, bockat.varit, dagenEfter.varit, s.passensLage(sm)]);
   }
   ska('närvaron räknas inte när läraren inte noterar den', sm.elever.every((e) => e.narvaro === null) && !sm.narvaro);
+  // Ett avslut i förtid stryker aldrig ett bockat pass: ett pass före det senast bockade kan inte bli det sista, och inte heller
+  // planens sista pass. Bockarna står på passets dag före en flytt, så passet räknas med den dag det har nu (kanBliSista; Haiku
+  // som lärare inför 1.0, P1: samma dag som sista passet, med passet bockat, strök avslutet det).
+  {
+    const kan = (pl, gjorda) => pl.pass.filter((x) => s.kanBliSista(pl, gjorda, x)).map((x) => x.nr).join();
+    const fran = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i).join();
+    const p6 = p.pass.find((x) => x.nr === 6);
+    const flyttad = { ...p, pass: p.pass.map((x) => (x.nr === 6 ? { ...x, datum: '2026-11-12', flyttatFran: x.datum } : x)) };
+    ska('avsluta i förtid: aldrig före ett bockat pass och aldrig med planens sista pass, och ett flyttat pass räknas med sin nya dag',
+      p.pass.length === 18 && p.sistaPass === '2026-12-11' && p6?.datum === '2026-11-13'
+        && kan(p, []) === fran(1, 17) && kan(p, f.gjorda) === fran(3, 17) && kan(p, [...f.gjorda, '2026-12-11']) === '' && kan(p, ['2026-12-09']) === '17'
+        && kan(flyttad, ['2026-11-13']) === fran(6, 17),
+      { tom: kan(p, []), bockade: kan(p, f.gjorda), sista: kan(p, [...f.gjorda, '2026-12-11']), flyttad: kan(flyttad, ['2026-11-13']) });
+  }
   const smN = s.sammanstallning(p, { ...f, narvaro: true }, '2026-11-18');
   ska('närvaron räknas på de bockade passen', smN.narvaro && smN.elever.find((e) => e.id === 'b2').narvaro === 2 && smN.elever.find((e) => e.id === 'a1').narvaro === 3);
   ska('riktningen', s.riktning(sm.elever[0]) === 'upp' && s.riktning(sm.elever[1]) === 'samma');
@@ -1300,7 +1322,12 @@ if (tsMp) {
     const k2 = s.klasserUrText('3A\n3C\nMa2 grupp 1', k1, nytt);
     const k3 = s.klasserUrText('3A\nMa2 grupp 1', k2, nytt);
     const k4 = s.klasserUrText('3A\nMa2 grupp 1\n3C', k3, nytt);
-    ska('Lär dig metoden: klasserna, ett nytt namn på samma rad är samma klass, och en borttagen klass kommer tillbaka', k1.map((k) => `${k.id}:${k.namn}`).join() === 'n1:3A,n2:3B,n3:Ma2 grupp 1' && k2.map((k) => `${k.id}:${k.namn}`).join() === 'n1:3A,n2:3C,n3:Ma2 grupp 1' && k3.find((k) => k.id === 'n2')?.borta && k4.find((k) => k.namn === '3C')?.id === 'n2' && !k4.some((k) => k.borta) && s.klasserUrText(Array.from({ length: 15 }, (_, i) => `K${i}`).join('\n'), [], nytt).length === 12 && s.klasserUrText('3A', k1, nytt, (id) => id === 'n2').map((k) => k.id).join() === 'n1,n2', [k1, k2, k3, k4]);
+    // Ett annat namn är en ny klass, också när ett tecken skiljer (Haiku som lärare inför 1.0, P1), och en borttagen klass
+    // kommer tillbaka med sitt id när namnet skrivs igen.
+    const kl = (x) => x.map((k) => `${k.id}:${k.namn}${k.borta ? '-' : ''}`).join();
+    ska('Lär dig metoden: klasserna, ett annat namn är en ny klass, och en borttagen klass kommer tillbaka', kl(k1) === 'n1:3A,n2:3B,n3:Ma2 grupp 1' && kl(k2) === 'n1:3A,n4:3C,n3:Ma2 grupp 1,n2:3B-'
+      && kl(k3) === 'n1:3A,n3:Ma2 grupp 1,n4:3C-,n2:3B-' && kl(k4) === 'n1:3A,n3:Ma2 grupp 1,n4:3C,n2:3B-' && kl(s.klasserUrText('3A\n3B', k4, nytt)) === 'n1:3A,n2:3B,n3:Ma2 grupp 1-,n4:3C-'
+      && s.klasserUrText(Array.from({ length: 15 }, (_, i) => `K${i}`).join('\n'), [], nytt).length === 12 && s.klasserUrText('3A', k1, nytt, (id) => id === 'n2').map((k) => k.id).join() === 'n1,n2', [kl(k1), kl(k2), kl(k3), kl(k4)]);
     const lagring = await import('../src/scripts/insatser-lagring.ts');
     const gammal = lagring.rensaPlan({ id: 'abc123', metod: 'textsamtal-i-grupp', val: 's=2026-11-02&d=135&l=6' });
     const ny = lagring.rensaPlan({ id: 'abc124', metod: 'explicit-undervisning', samling: 'metoder', val: s.kodaVal(eval0), schema: { pass: [['2026-11-09', 1, 1]], veckor: [] } });
@@ -1601,6 +1628,24 @@ if (tsMp) {
     // en ny klass på en borttagen klass rad är samma klass bara när namnen nästan är lika (3), dagen läraren väljer är första
     // lektionen (5), varje Inte än ger en vecka till (6) och pdf:en säger veckan för en enda skattning (7). Prövade åt andra hållet.
     const kk = [{ id: 'ka', namn: '3A' }, { id: 'kb', namn: '3B' }];
+    // Haiku som lärare inför 1.0, P1: ett tecken som skiljer är en annan klass, så 9A och 9B fick 7A:s och 3B:s id och 3B:s
+    // kommentar. I listan med klasserna är bara samma namn samma klass, och elevlistan har kvar rättningen av ett tecken,
+    // som den säger med Ångra ("Ali heter nu …"). Prövat åt andra hållet med elevlistans regel.
+    {
+      let n = 0;
+      const nytt = () => `k${++n}`, atta = ['3B', '4A', '5A', '6A', '7A', '7B', '8A', '8B'];
+      const fore8 = atta.map((namn, i) => ({ id: `f${i}`, namn }));
+      const efter8 = s.klasserUrText(['3B-ny', '4A', '5A', '6A', '8A', '8B', '9A', '9B'].join('\n'), fore8, nytt, (id) => id === 'f0' || id === 'f4');
+      const somElever = s.namnlistan(['3B-ny', '4A', '5A', '6A', '8A', '8B', '9A', '9B'].join('\n'), fore8, { nyttId: nytt, langd: 12, namnetsLangd: 30 }).lista;
+      const id = (lista, namn) => lista.find((k) => k.namn === namn)?.id;
+      ska('Lär dig metoden: ett tecken som skiljer är en annan klass, och en klass med något infört står kvar som borttagen med sitt id',
+        !id(efter8, '9A')?.startsWith('f') && !id(efter8, '9B')?.startsWith('f') && !id(efter8, '3B-ny')?.startsWith('f')
+          && efter8.filter((k) => k.borta).map((k) => `${k.namn}:${k.id}`).join() === '3B:f0,7A:f4' && efter8.filter((k) => !k.borta).length === 8
+          && s.klasserUrText('7A\n7C', [{ id: 'a', namn: '7A' }, { id: 'b', namn: '7B' }], () => 'ny').map((k) => `${k.namn}:${k.id}${k.borta ? '-' : ''}`).join() === '7A:a,7C:ny,7B:b-'
+          && s.sammaNamn('6 B', '6b') && !s.sammaNamn('7A', '7B')
+          && id(somElever, '9B') === 'f0' && id(somElever, '9A') === 'f4',
+        { klasser: efter8.map((k) => `${k.namn}:${k.id}${k.borta ? '-' : ''}`).join(), elever: somElever.map((k) => `${k.namn}:${k.id}`).join() });
+    }
     ska('nr 3: en rättning är samma klass, ett nytt namn en ny klass', s.klasserUrText('3A\n3 b', kk, () => 'ny').map((k) => k.id).join() === 'ka,kb' && s.klasserUrText('3A\n4A', kk, () => 'ny', () => true).map((k) => `${k.id}${k.borta ? '-' : ''}`).join() === 'ka,ny,kb-' && s.namnenNastanLika('5a', '5A') && s.namnenNastanLika('6 B', '6B') && !s.namnenNastanLika('3B', '4A'));
     ska('nr 5: dagen läraren väljer är första lektionen, också före en midsommarafton', s.forstaLektionen(s.planera(emp, s.larDigetsStart(eval0, '2027-06-24'))) === '2027-06-24' && s.forstaLektionen(s.planera(emp, { ...eval0, start: '2027-06-24' })) !== '2027-06-24' && s.larDigetsStart({ ...eval0, dagar: [1, 3, 5] }, '2027-06-26').dagar.join() === '1,3,5', [s.forstaLektionen(s.planera(emp, s.larDigetsStart(eval0, '2027-06-24')))]);
     const g1 = s.svaraGickDet(ep, eval0, tom, ep.veckor[1].mandag, 'inte'), gp1 = s.planera(emp, g1.val);
@@ -1825,7 +1870,9 @@ if (tsMp) {
   ska('Läslistor: veckans första, övriga och sista', [1, 2, 3, 4].map(llRoll).join() === 'veckans första,veckans övriga,veckans övriga,veckans sista', [1, 2, 3, 4].map(llRoll));
   // En vecka med ett enda pass, som efter en röd dag, har veckans första roll och ingen sista.
   const enda = s.planera(mpLl, { ...tom, start: '2026-12-21', dagar: [1, 4, 5], langd: 1 });
-  ska('en vecka med ett pass har bara veckans första roll', enda.pass.length === 1 && llRader(enda, 1).filter((n) => n.startsWith('veckans')).join() === 'veckans första', llRader(enda, 1));
+  // Platsen i veckan räknas utan metodens veckor, eftersom Läslistor har rader för veckans första pass i vecka 1–3 (riggens
+  // 806ab247): bara första, aldrig övriga eller sista.
+  ska('en vecka med ett pass har bara veckans första roll', enda.pass.length === 1 && [...new Set(llRader(enda, 1).filter((n) => n.startsWith('veckans')).map((n) => n.replace(/ pass i vecka [\d–-]+$/, '')))].join() === 'veckans första', llRader(enda, 1));
   // En rad om metodens veckor, som "vecka 1–3", gäller de veckorna och går före platsen i veckan (Codex 2026-10-25).
   // Läslistors vecka 1–3 är sedan K-515 tidsschemats variant, så provet har egna rader.
   const veckoRader = [{ rad: 0, nar: s.tolkaPassen('veckans första') }, { rad: 1, nar: s.tolkaPassen('vecka 1–3') }];
@@ -3408,7 +3455,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       const text = (p) => lager.planfilen(p, s.PLANERA.version);
       const last = await lager.lasPlanfilerna([new File([text(mer)], 'a.json'), new File([text(senare)], 'b.json'), new File([text(mer).slice(0, 400)], 'halv.json'), new File(['inte en plan'], 'x.json'), new File([''], 'tom.json')]);
       const forsta = lager.oppnadePlaner(last, 'stodundervisning').text, igen = lager.oppnadePlaner(await lager.lasPlanfilerna([new File([text(senare)], 'b.json')]), 'stodundervisning').text;
-      ska('1.0, planfilerna: en plan sägs i ental, en äldre fil bland filerna, en skadad fil och en fil som inte är en plan sägs var för sig, och en plan som redan stod här är oförändrad', last.planer.length === 1 && last.aldre === 1 && last.skadade === 2 && last.inte === 1 && forsta === 'Planen är öppnad ur filen, med allt som förts in. Den står under Dina insatser och under sin metod. En fil hade en äldre version av en plan, och den nyaste står kvar. Ladda ner planer igen, så har filen det senaste. Två filer är skadade eller inte hela: halv.json och tom.json. Ladda ner dem igen. Filen x.json var inte en nedladdad plan.' && igen === 'En plan fanns redan här och är oförändrad.' && lager.SKADAD_FIL.startsWith('Filen är skadad eller inte hel.') && /visa\(nyare \? NYARE_FIL : skadade \? SKADAD_FIL : INTE_EN_PLAN\);/.test(lagringKod) && !/'Filen är inte en nedladdad plan\.'/.test(`${sidKod}${ldKod}`), [last.aldre, last.skadade, last.inte, forsta, igen]);
+      ska('1.0, planfilerna: en plan sägs i ental, en äldre fil bland filerna, en skadad fil och en fil som inte är en plan sägs var för sig, och en plan som redan stod här är oförändrad', last.planer.length === 1 && last.aldre === 1 && last.skadade === 2 && last.inte === 1 && forsta === 'Planen är öppnad ur filen, med allt som förts in. Den står under Dina insatser och under sin metod. En fil hade en äldre version av en plan, och den nyaste står kvar. Ladda ner planer igen, så har filen det senaste. Två filer är skadade eller inte hela: halv.json och tom.json. Ladda ner dem igen. Filen x.json var inte en nedladdad plan.' && igen === 'En plan fanns redan här och är oförändrad.' && lager.SKADAD_FIL.startsWith('Filen är skadad eller inte hel.') && /visa\(nyare \? NYARE_FIL : skadade \? skadadFil\(filer\[0\]\.name\) : inteEnPlan\(filer\[0\]\.name\)\);/.test(lagringKod) && lager.skadadFil('a.json') === 'Filen a.json är skadad eller inte hel. Ladda ner planen igen.' && !/'Filen är inte en nedladdad plan\.'/.test(`${sidKod}${ldKod}`), [last.aldre, last.skadade, last.inte, forsta, igen]);
       ska('1.0, planfilerna: en ändring som inte sparades, eftersom en nyare version har sparat planerna, sägs i båda lagren', lager.EJ_SPARAT_NYARE === 'Planen är sparad i en nyare version av Planera insatsen, så det du gjorde nu sparades inte. Ladda om sidan, så kommer allt med.' && /if \(lagringenArNyare\(\)\) nyareBesked\(EJ_SPARAT_NYARE\);/.test(sidKod) && /if \(!ok\) visaBesked\(lagringenArNyare\(\) \? EJ_SPARAT_NYARE :/.test(ldKod));
       // Fable i slutrundan inför 1.0, P3: en plan för en annan metod med samma id byter inte ut planen här. Den får ett eget id,
       // samma varje gång filen öppnas, och två filer med samma id i olika metoder står båda kvar. Beskedet säger filernas namn, och
@@ -3570,7 +3617,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
         await stenarna.oppnaPlanenUrFaltet(falt(annan), o());
         const paSinSida = oppnade.length === 2 && lager.lasPlaner().planer.some((p) => p.id === 'rot777') && globalThis.location.href === lager.planensAdress(lager.rensaPlan(annan)) && ss.get(lager.BESKEDETS_NYCKEL.stodundervisning) === lager.OPPNAD_UR_FILEN;
         await stenarna.oppnaPlanenUrFaltet({ target: { files: [new File(['inte en plan'], 'x.json')], value: 'x', closest: () => etikett } }, o());
-        const inteEnPlan = besked.at(-1) === lager.INTE_EN_PLAN && oppnade.length === 2;
+        const inteEnPlan = besked.at(-1) === 'Filen x.json är inte en nedladdad plan.' && lager.INTE_EN_PLAN === 'Filen är inte en nedladdad plan.' && oppnade.length === 2;
         for (const [k, v] of Object.entries(sparat)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
         ska('1.0, rot nr 11: Öppna en nedladdad plan går en väg i båda lagren: en nyare fil öppnas, en äldre frågar först, en plan för en annan sida öppnas där, och det som inte gick sägs', nyare && fragar && avbrot && ersatt && paSinSida && inteEnPlan, { nyare, fragar, avbrot, ersatt, paSinSida, inteEnPlan, oppnade, besked });
       }
@@ -5926,6 +5973,17 @@ try {
   // Protokollet står på provbildens plats, så i stycket som först nämner provbilden är det provbilden som är länken (K-822: en
   // adress leder dit en gång i ett stycke i planen).
   sant('Seriesamtal: kortet och protokollet har sina namn, med länk', uv4Kort?.includes('Frågor vi ställer till varandra') && uv4Fore?.includes('provbildens protokoll') && /provbild/i.test(uv4ForeLankar ?? ''), [uv4Kort, uv4ForeLankar]);
+  // Utan Följ insatsen förlängs insatsen i Efter insatsen, med Förläng insatsen bredvid Avsluta insatsen i raden överst, ur
+  // samma val som under utvärderingen (forlangningensVal; Haiku som lärare inför 1.0, P2: Läslistor utan Följ insatsen hade
+  // bara Avsluta insatsen efter sista passet).
+  await uv4.tryck('#pl-lage [data-vy="efter"]');
+  await vanta(200);
+  const uv4Forlang = await uv4.kor(`[...document.querySelectorAll('#pl-forlangning [data-forlang]')].map((b) => b.textContent).join('|')`);
+  sant('utan Följ insatsen: Förläng insatsen i raden överst leder till förlängningens val i Efter insatsen', !!uv4Forlang && (await uv4.kor(`document.querySelector('#pl-lage [data-vy="efter"]')?.textContent`)) === 'Förläng insatsen', [uv4Forlang, await uv4.text('#pl-forlangning')]);
+  await uv4.tryck('#pl-forlangning [data-forlang]');
+  await vanta(300);
+  const uv4Lage = await uv4.text('#pl-lage');
+  sant('utan Följ insatsen: förlängningen lägger pass efter i dag, och insatsen pågår', (await uv4.text('#pl-toast'))?.startsWith('Planen är ') && !(await uv4.kor(`!!document.querySelector('#pl-lage [data-gor="avsluta-nu"]')`)) && !(await uv4.kor(`!!document.getElementById('pl-forlangning')`)) && !uv4Lage?.includes('Planen avslutas av sig själv'), [await uv4.text('#pl-toast'), uv4Lage]);
   sant('efter insatsen i v. 4: inga fel', !uv4.undantag.length && !(await uv4.kor('window.__fel.length')), uv4.undantag);
   uv4.stang();
 
@@ -6042,6 +6100,42 @@ try {
   sant('avsluta: planen öppnas ur filen avslutad', (await av.text('#pl-lage'))?.startsWith('Avslutad Insatsen avslutades i vecka 3 (v. 47), efter 8 av 18 planerade pass.') && (await av.kor(`document.querySelectorAll('#pl-veckan .pl-remsa .struken').length`)) === 3, await av.text('#pl-lage'));
   sant('avsluta: inga fel', !av.undantag.length && !(await av.kor('window.__fel.length')), av.undantag);
   av.stang();
+
+  // ---- Avslutet på sista passets dag (Haiku som lärare inför 1.0, P1) ----
+  // Mattelärarens fynd: samma dag som sista passet, med passet bockat, föreslog Avsluta insatsen passet före, och avslutet strök
+  // det bockade passet. Från sista passets dag avslutas insatsen efter passet, i utvärderingen eller med knappen utan Följ
+  // insatsen, och dagen före erbjuder formuläret bara pass från det senast bockade.
+  {
+    const folj = (gjorda) => `(() => { const x = JSON.parse(localStorage.getItem('insatser')); const p = x.planer[0]; p.folj = true; p.foljd = { ...(p.foljd ?? {}), gjorda: ${JSON.stringify(gjorda)} }; localStorage.setItem('insatser', JSON.stringify(x)); location.reload(); return true; })()`;
+    const sd = await flik(false, Date.UTC(2026, 11, 11, 9, 0, 0));
+    await sd.oppna(PLAN);
+    await sd.kor('localStorage.clear()');
+    await sd.oppna(`${PLAN}#s=2026-11-02&d=135&l=6`);
+    await sd.tryck('#pl-spara');
+    await vanta(200);
+    const knappen = (x, gor) => x.kor(`!!document.querySelector('#pl-lage [data-gor="${gor}"]')`);
+    const utanFolj = await sd.text('#pl-lage');
+    sant('sista passets dag utan Följ insatsen: raden säger dagen och avslutar efter passet, och inget formulär stryker det', utanFolj?.includes('Sista passet är i dag, fredag 11 december. Insatsen pågår.') && await knappen(sd, 'avsluta-nu') && !(await knappen(sd, 'avsluta')) && !(await sd.kor(`!!document.getElementById('pl-avsluta-pass')`)), utanFolj);
+    await sd.kor(folj(['2026-12-07', '2026-12-09', '2026-12-11']));
+    await vanta(1500);
+    const medFolj = await sd.text('#pl-lage');
+    sant('sista passets dag med passet bockat: raden leder till utvärderingen, och inget formulär stryker passet', medFolj?.includes('Sista passet är i dag, fredag 11 december.') && await sd.kor(`!!document.querySelector('#pl-lage [data-vy="efter"]')`) && !(await knappen(sd, 'avsluta')) && !(await sd.kor(`!!document.getElementById('pl-avsluta-pass')`)), medFolj);
+    sant('sista passets dag: inga fel', !sd.undantag.length && !(await sd.kor('window.__fel.length')), sd.undantag);
+    sd.stang();
+    const fd = await flik(false, Date.UTC(2026, 11, 10, 9, 0, 0));
+    await fd.oppna(PLAN);
+    await fd.kor('localStorage.clear()');
+    await fd.oppna(`${PLAN}#s=2026-11-02&d=135&l=6`);
+    await fd.tryck('#pl-spara');
+    await vanta(200);
+    await fd.kor(folj(['2026-12-07', '2026-12-09']));
+    await vanta(1500);
+    await fd.tryck('#pl-lage [data-gor="avsluta"]');
+    const passen = await fd.kor(`[...document.querySelectorAll('#pl-avsluta-pass option')].map((o) => o.value).join()`);
+    sant('dagen före sista passet: formuläret erbjuder bara passen från det senast bockade, och inget bockat pass stryks', passen === '17' && (await fd.text('#pl-avsluta-text')) === 'Insatsen slutar med pass 17, onsdag 9 december. Pass 18 samma vecka stryks ur planen.', { passen, text: await fd.text('#pl-avsluta-text') });
+    sant('dagen före sista passet: inga fel', !fd.undantag.length && !(await fd.kor('window.__fel.length')), fd.undantag);
+    fd.stang();
+  }
 
   // ---- Avslut, Förläng insatsen och förlängningen veckor senare (verifieringen 3 inför lanseringen) ----
   // Problemlösning i grupp, tisdag och onsdag från 2 december: avslutad efter tisdag 12 januari med anledningen Skolans andra
