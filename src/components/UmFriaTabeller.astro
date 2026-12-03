@@ -17,7 +17,7 @@
 // tabellensBankblad i src/lib/undervisningsmetodfiler.ts, K-761), och tabellen står kvar som den är i riggens Word-fil.
 import MetodTabell from './MetodTabell.astro';
 import Umfilknappar from './Umfilknappar.astro';
-import { bildtextFel, friTabellensPlats, slugAv, tabellfilensTabeller } from '../lib/standard/index.js';
+import { bildtextFel, friTabellensPlats, slugAv } from '../lib/standard/index.js';
 import { friTabellensKlass } from '../lib/metod';
 import { medWebblankar, type Um } from '../lib/undervisningsmetod';
 import IDEBILDER from '../data/idebilder.json';
@@ -43,9 +43,6 @@ const bilderUnder = (t: Tabell) => idebilder.filter((b) => b.efter === `tabell: 
 // En tabell vars rader pekar ut bladen i en bank, som Fyrfältarna i Tänkande klassrum, står som bildkort (K-761).
 const banken = metodensBankblad(id, d);
 // En tabell med en egen fil står i delar när filen heter som tabellen och delarna efter den (Grovplaneringen, Grovplaneringen:
-// områdena, …): filens knapp står under den sista delen, som gäller hela filen, och inte under den första (K-851, K-694 d6).
-const rubrikerna = ((d.tabeller ?? []) as Tabell[]).map((t) => t.rubrik);
-const filerEfter = (t: Tabell) => filer.filter((f) => tabellfilensTabeller(rubrikerna, f.namn).at(-1) === t.rubrik);
 ---
 {((d.tabeller ?? []) as Tabell[]).filter((t) => friTabellensPlats(t, d) === plats).map((t) => (
   <div class="um-fritabell" id={slugAv(t.rubrik)}>
@@ -60,7 +57,7 @@ const filerEfter = (t: Tabell) => filer.filter((f) => tabellfilensTabeller(rubri
     ))}
     {t.not && <p class="um-not" set:html={k(t.not)} />}
     <Centralrad saker={centralaVid(d, { tabell: t.rubrik })} metod={id} titel={d.titel} />
-    {filerEfter(t).length > 0 && <Umfilknappar id={id} titel={d.titel} filer={{}} slag={[]} tabeller={filerEfter(t)} />}
+    {filer.some((f) => f.namn === t.rubrik) && <Umfilknappar id={id} titel={d.titel} filer={{}} slag={[]} tabeller={filer.filter((f) => f.namn === t.rubrik)} />}
     {vavt.filter((v) => v.efter === `tabell: ${t.rubrik}`).map((v, i, a) => <Vavruta v={v} titel={d.titel} sist={!a.slice(i + 1).some((w) => w.vav.id === v.vav.id)} />)}
   </div>
 ))}

@@ -72,16 +72,6 @@ export const hanvisadeMetodersFel = (d, { stod, metoder }) => [
 export const friTabellensPlats = (t, d) => (t?.plats === 'efter-inledning' || (t?.plats === 'efter-progression' && d?.progression) || (t?.plats === 'fore-lektionen' && (d?.tidsschema?.rader ?? []).some((/** @type {any} */ r) => r?.fas === 'Före lektionen')) ? t.plats : 'bilaga-a');
 
 /**
- * Tabellerna som en tabellfil gäller (K-684): tabellen som heter som filen och de som börjar med filens namn och ett kolon, som
- * Grovplaneringen: områdena och Grovplaneringen: veckorna i Testbaserat lärande. Filen är mallen med alla delarna, så knappen
- * står under den sista av dem (K-851, K-694 d6: den stod efter den första och såg ut att bara gälla den).
- * @param {string[]} rubriker tabellernas rubriker i metodens ordning
- * @param {string} namn filens namn, som tabellens rubrik
- * @returns {string[]}
- */
-export const tabellfilensTabeller = (rubriker, namn) => rubriker.filter((r) => r === namn || r.startsWith(`${namn}: `));
-
-/**
  * En dels rad och text med metodens tal: minuterna i en lektion, veckorna att komma igång i ord, huvudexemplets ämne och
  * antalet andra exempel. Del 3:s text är metodens egen (`progression.text`).
  * @param {{ id: string, rad: string, text: string }} del

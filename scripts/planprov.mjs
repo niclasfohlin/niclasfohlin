@@ -3803,11 +3803,6 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   const tafram = lasa('src/components/TaFramRad.astro'), umAstro = lasa('src/components/Undervisningsmetod.astro');
   ska('K-766 d9: länken till ett blad i en annan metod säger metodens namn, i texten och i namnet för skärmläsaren', /\{b\.slag\} i \{b\.metod\}<\/a>/.test(tafram) && /aria-label=\{`\$\{b\.slag\} i \$\{b\.metod\}: \$\{p\.titel\}`\}/.test(tafram));
   ska('K-766 d9: Alla strukturer och Alla strategier är blå knappar till sidor, och korten som pdf är vita knappar till filer', /class=\{KNAPPENS_KLASS\.sida\} href="\/strukturer">Alla strukturer</.test(umAstro) && /class=\{KNAPPENS_KLASS\.sida\} href=\{STRATEGIERNAS_ADRESS\}>Alla strategier</.test(umAstro) && /class=\{KNAPPENS_KLASS\.fil\} href=\{metodensKortAdress\(id\)\}/.test(umAstro) && /class=\{KNAPPENS_KLASS\.fil\} href=\{metodensStrategikortAdress\(id\)\}/.test(umAstro) && !/<a class="knapp[^"]*" href=("\/strukturer"|\{STRATEGIERNAS_ADRESS\})/.test(umAstro));
-  // K-694 d6: knappen för en tabell som står i delar står under den sista delen, och en tabell med bara en del har den under sig.
-  const grov = metoderIMetoder.find((m) => m.id === 'testbaserat-larande').d.tabeller.map((t) => t.rubrik);
-  const grovDelar = s.tabellfilensTabeller(grov, 'Grovplaneringen');
-  const umTabeller = lasa('src/components/UmFriaTabeller.astro');
-  ska('K-694 d6: filen Grovplaneringen gäller alla fem delarna, och knappen står under den sista', grovDelar.length === 5 && grovDelar[0] === 'Grovplaneringen' && grovDelar.at(-1) === 'Grovplaneringen: till nästa termin' && s.tabellfilensTabeller(grov, 'Veckans träning').join() === 'Veckans träning' && s.tabellfilensTabeller(['Grov', 'Grovplaneringen'], 'Grov').join() === 'Grov' && /tabellfilensTabeller\(rubrikerna, f\.namn\)\.at\(-1\) === t\.rubrik/.test(umTabeller) && !/f\.namn === t\.rubrik/.test(umTabeller), grovDelar);
   // K-788 d1: stödet för valet av version leder till en tabell, ett avsnitt eller en ram i metoden, som stödet för de andra valen.
   const mVersion = metoderIStod.find((m) => m.d.plan?.versionsval?.mer).d;
   const utanPlats = structuredClone(mVersion); utanPlats.plan.versionsval.mer = 'En rubrik som metoden inte har';
