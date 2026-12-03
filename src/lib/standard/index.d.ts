@@ -389,6 +389,10 @@ export declare function gickDetsFoljd(plan: Plan, mandag: string, svar: 'ja' | '
 export declare const GICK_LAST: string;
 export declare const GICK_FAST: string;
 export declare const GICK_FAST_SIST: string;
+/** Veckorna vars steg följer med in i veckan när metodens veckor ligger fast (plan.utanUpprepa), med sin senaste vecka. */
+export declare function stegSomFoljerMed<V extends { nr: number; innehall: number; mandag: string }>(plan: { veckor: V[] }, gick: Record<string, 'ja' | 'inte'> | undefined, v: { nr: number; innehall: number }): V[];
+/** Raden i veckan om ett steg som följer med (stegSomFoljerMed). */
+export declare const foljerMedText: (nummer: number, namn: string) => string;
 /** Är lovet i veckan låst: något är infört i veckan eller senare. */
 export declare const lovetLast: (mandag: string, sista: string | undefined) => boolean;
 /** Lovveckorna i en mening, "Lov v. 48–49."; tom utan lov. */

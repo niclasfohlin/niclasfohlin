@@ -1260,6 +1260,15 @@ if (tsMp) {
     ska('Lär dig metoden: med veckorna fasta ger Inte än ingen vecka till', !fast.andrad && !(fast.val.upprepa ?? []).length && fast.gick['2026-11-16'] === 'inte' && inte.andrad
       && s.gickDetsFoljd(ep, '2026-11-16', 'inte', [], false, true) === s.GICK_FAST && s.gickDetsFoljd(ep, '2026-11-16', 'inte', [], false, false) !== s.GICK_FAST
       && /svaraGickDet\(plan, aktiv\.val, aktiv\.foljd, mandag, svar, \{ utanUpprepa: !!data\.utanUpprepa \}\)/.test(ldKoden) && /harInfortEfter\(aktiv\.foljd, mandag, plan\), !!data\.utanUpprepa\)/.test(ldKoden) && !/Ge steget en vecka till/.test(ldKoden), [fast.andrad, fast.val.upprepa]);
+    // Med fasta veckor står ett steg som följer med i veckan efter Inte än, och bara då (stegSomFoljerMed; Haiku som klasslärare
+    // inför 1.0, P1 i Värdeskapande lärande: "Steget finns inte kvar, och planen går vidare till nästa steg").
+    {
+      const [v1, v2, v3] = ep.veckor;
+      const med = (gick, v) => s.stegSomFoljerMed(ep, gick, v).map((w) => w.mandag).join();
+      ska('Lär dig metoden: med veckorna fasta säger veckan efter Inte än vilket steg som följer med, och bara då', med({ [v1.mandag]: 'inte' }, v2) === v1.mandag && med({ [v1.mandag]: 'inte', [v2.mandag]: 'inte' }, v3) === `${v1.mandag},${v2.mandag}` && med({ [v1.mandag]: 'inte', [v2.mandag]: 'ja' }, v3) === '' && med({}, v2) === '' && med({ [v1.mandag]: 'inte' }, v1) === ''
+        && s.foljerMedText(1, 'Snabbt här och nu') === 'Steg 1, Snabbt här och nu, följer med in i veckan, eftersom du svarade Inte än. Fortsätt med det bredvid veckans steg.'
+        && /const foljer = data\.utanUpprepa \? stegSomFoljerMed\(plan, aktiv\.foljd\.gick, v\)/.test(ldKoden) && /Veckans steg<\/h3>\$\{foljer\}/.test(ldKoden), ep.veckor.slice(0, 3).map((w) => [w.nr, w.innehall, w.mandag]));
+    }
     // Verifieringen 2026-11-15: en vecka till som planen har från tiden före fältet går att ta bort (nr 5), det sista steget
     // säger att steget följer med in i tiden efter stegen (nr 8), och rutan för en vecka utan svar och beskedet efter ett svar
     // när något är infört senare lovar ingen vecka till (nr 1 och 4).
@@ -3776,6 +3785,11 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
         const mal = new globalThis.HTMLTextAreaElement({ 'data-en-rad': '' }, 200), kommentar = new globalThis.HTMLTextAreaElement({}, 600), kort = new globalThis.HTMLTextAreaElement({}, 20);
         const r = { malEnter: enter(mal), kommentarEnter: enter(kommentar), malKlistrat: klistraIn(mal, 'Rad ett\r\nRad två'), kommentarKlistrat: klistraIn(kommentar, 'Rad ett\nRad två'), kortKlistrat: klistraIn(kort, 'Ett långt ord som inte ryms i fältet') };
         ska('slutrundan, P3: inklistringen och Enter, körda som sidan kör dem: ett fält på en rad tar ingen ny rad, och en textruta med flera rader gör det', r.malEnter && !r.kommentarEnter && r.malKlistrat && mal.value === 'Rad ett Rad två' && mal.input === 1 && !r.kommentarKlistrat && kommentar.value === '' && r.kortKlistrat && kort.value.endsWith('…') && kort.value.length <= 20 && besked.at(-1) === stenar.kapadText(20), { ...r, mal: mal.value, kort: kort.value, besked });
+        mal.value = 'Rad ett\r\nRad två'; mal.selectionStart = mal.selectionEnd = mal.value.length;
+        hand.input({ target: mal });
+        kommentar.value = 'Rad ett\nRad två';
+        hand.input({ target: kommentar });
+        ska('Haiku som klasslärare inför 1.0, P3: en rad som ändå kommer in i ett fält på en rad blir ett mellanslag direkt, och en textruta med flera rader behåller den', mal.value === 'Rad ett Rad två' && mal.selectionStart === mal.value.length && kommentar.value === 'Rad ett\nRad två', { mal: mal.value, kommentar: kommentar.value });
       } finally {
         for (const [k, v] of Object.entries(fore)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
       }

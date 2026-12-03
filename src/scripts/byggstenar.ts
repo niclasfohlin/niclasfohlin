@@ -137,6 +137,16 @@ export function inklistringen(o: { visaBesked: (text: string) => void; utom?: HT
   document.addEventListener('beforeinput', (e) => {
     if ((e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') && enRad(e.target)) e.preventDefault();
   });
+  // En rad som ändå kommer in, som ur en diktering eller ett verktyg, blir ett mellanslag direkt i fältet, före lagrets egen
+  // läsning av fältet (Haiku som klasslärare inför 1.0, P3: målet visade två rader tills planen sparades och visades igen).
+  document.addEventListener('input', (e) => {
+    const f = e.target;
+    if (!enRad(f) || !/[\r\n]/.test(f.value)) return;
+    const a = f.selectionStart ?? f.value.length, rad = (x: string) => x.replace(/\s*[\r\n]+\s*/g, ' ');
+    const fore = rad(f.value.slice(0, a));
+    f.value = fore + rad(f.value.slice(a));
+    f.setSelectionRange(fore.length, fore.length);
+  }, true);
   document.addEventListener('paste', (e) => {
     const f = e.target;
     if (!(f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) || o.utom?.includes(f)) return;

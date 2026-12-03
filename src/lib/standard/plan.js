@@ -2158,6 +2158,28 @@ export const GICK_FAST = 'Steget följer med in i nästa vecka, och veckorna eft
 /** Samma besked i det sista steget, där inga veckor med steg kommer efter. */
 export const GICK_FAST_SIST = 'Steget följer med in i tiden efter stegen.';
 /**
+ * Veckorna vars steg följer med in i veckan v när metodens veckor ligger fast (plan.utanUpprepa): Inte än ger då ingen vecka
+ * till, och steget följer med in i nästa vecka (GICK_FAST). Veckan säger vilka steg som följer med, så att beskedet inte lovar
+ * något som veckan inte visar (Haiku som klasslärare inför 1.0, Värdeskapande lärande: "Steget finns inte kvar, och planen går
+ * vidare till nästa steg"). Veckorna före räknas bakåt så länge svaret var Inte än, och varje steg står en gång, med sin
+ * senaste vecka, i den ordning stegen kom.
+ * @param {{ veckor: { nr: number, innehall: number, mandag: string }[] }} plan
+ * @param {Record<string, 'ja' | 'inte'> | undefined} gick svaren på Gick det?, med veckans måndag
+ * @param {{ nr: number, innehall: number }} v veckan
+ */
+export function stegSomFoljerMed(plan, gick, v) {
+  /** @type {typeof plan.veckor} */
+  const ut = [];
+  for (let nr = v.nr - 1; nr >= 1; nr--) {
+    const w = plan.veckor[nr - 1];
+    if (!w || gick?.[w.mandag] !== 'inte') break;
+    if (w.innehall !== v.innehall && !ut.some((x) => x.innehall === w.innehall)) ut.unshift(w);
+  }
+  return ut;
+}
+/** Raden i veckan om ett steg som följer med (stegSomFoljerMed). @param {number} nummer stegets nummer @param {string} namn stegets namn */
+export const foljerMedText = (nummer, namn) => `Steg ${nummer}${namn ? `, ${namn},` : ''} följer med in i veckan, eftersom du svarade Inte än. Fortsätt med det bredvid veckans steg.`;
+/**
  * Vad svaret på Gick det? gjorde med planen, i en mening ur planen efter svaret (granskningen rot-3, fynd 21): stegets sista
  * vecka efter Inte än, och annars nästa vecka med stegets namn, eller veckan efter stegen.
  * @param {Plan} plan planen efter svaret
