@@ -99,7 +99,7 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
   // led ("Lärarhandledningen: Läs mellan raderna tillsammans" heter Lärarhandledningen). Bankens texter och deras sidor
   // står på egna sidor och kommer nedan; bankens lärarhandledning har sin egen sida.
   const avsnitt = sidansAvsnitt(d);
-  const { ramAnkare, tabellAnkare, blad, bladAnkare } = metodensAnkare(d, avsnitt);
+  const { ramAnkare, tabellAnkare, blad, bladAnkare, listAnkare, vm } = metodensAnkare(d, avsnitt);
   const nivaNamn = new Map((bank?.nivaer ?? []).map((n) => [n.namn, n.slug]));
   const perNamn = new Map<string, { adress: string; niva?: string; veckor?: number[]; oversikt?: boolean; version?: string }[]>();
   const versioner = versionernasNamn(d);
@@ -142,9 +142,20 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
     for (const { di, led } of versionensDelar(d, r, version)) for (const v of veckornaI(led) ?? []) if (!veckor[v]) veckor[v] = `${sida}#${delAnkare[ri][di]}`;
     if (Object.keys(veckor).length) lektionsveckor.set(`${sida}#${ramAnkare[ri]}`, veckor);
   });
+  // En ram vars listor står vid veckorna, som Ordverkstads Ordkorten med "Vecka 2 · Ordkort", leder i planens vecka till
+  // veckans lista och utanför veckorna till ramen, där läraren läser hur korten görs i ordning (metodensAnkare,
+  // veckomaterial; länkgranskningen av Ordverkstad 2026-12-03, P2: "ordkorten" ledde i varje vecka till ramen).
+  const listveckor = new Map<string, Record<string, string>>();
+  for (const [ri, lagda] of vm?.listor ?? []) {
+    const veckor: Record<string, string> = {};
+    for (const [li, di] of lagda) for (const v of veckornaI(vm!.veckor[di]?.led) ?? []) veckor[String(v)] ??= `${sida}#${listAnkare.get(`${ri}-${li}`)}`;
+    if (Object.keys(veckor).length) listveckor.set(egenSida.get(ri) ?? `${sida}#${ramAnkare[ri]}`, veckor);
+  }
   for (const [namn, platser] of perNamn) {
     const lv = platser.length === 1 ? lektionsveckor.get(platser[0].adress) : undefined;
+    const listorna = platser.length === 1 ? listveckor.get(platser[0].adress) : undefined;
     if (lv) saker.push(sak(namn, lv[Object.keys(lv).map(Number).sort((a, b) => a - b)[0]], { veckor: lv }));
+    else if (listorna) saker.push(sak(namn, platser[0].adress, { veckor: listorna }));
     else if (platser.length === 1) saker.push(sak(namn, platser[0].adress));
     // Samma namn på varje nivå ("Lärarens sidor: Lättläst") leder till nivåns, och samma namn för olika veckor ("Mina
     // lärdomar: vecka 1–2") till veckans; utan nivå eller vecka till den första. Annars leder namnet till den första ramen,

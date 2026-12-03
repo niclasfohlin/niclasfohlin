@@ -1787,8 +1787,12 @@ if (tsMp) {
     const platser = (id, antal) => { const d = metod(id); return s.bortfallnaPlatser(s.metodplan(d).plan, d.plan.passen, antal); };
     const sidan = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
     const fall = { ts2: platser('textsamtal-i-grupp', 2), ts1: platser('textsamtal-i-grupp', 1), ts3: platser('textsamtal-i-grupp', 3), up2: platser('upprepad-lasning', 2), ll3: platser('laslistor-i-grupp', 3), ll2: platser('laslistor-i-grupp', 2), ks2: platser('kortskrivning-skriv-varje-dag', 2), au2: platser('antalsuppfattning-i-grupp', 2) };
+    // En plats faller bort en vecka när ingen av dess egna rader når något pass (riggens eb4a6cb3): Textsamtals samtalspass i
+    // vecka 6–8 gäller veckans övriga pass, och med två pass är pass 2 bänkbokspasset, så bara det tredje passet faller bort.
+    // Prövat åt andra hållet: utan platsens rad om veckans andra pass faller plats 2 bort.
+    const somPlats = (() => { const d = metod('textsamtal-i-grupp'); const mp = s.metodplan(d).plan; return s.bortfallnaPlatser({ ...mp, passen: mp.passen.filter((x) => x.nar.plats !== 2) }, d.plan.passen, 2); })();
     ska('1.0, K-580: passen som faller bort med färre dagar ur roten, och sidan läser roten',
-      JSON.stringify(fall) === JSON.stringify({ ts2: [3], ts1: [2, 3], ts3: [], up2: [2], ll3: [], ll2: [2, 3], ks2: [], au2: [3] })
+      JSON.stringify(fall) === JSON.stringify({ ts2: [3], ts1: [2, 3], ts3: [], up2: [2], ll3: [], ll2: [2, 3], ks2: [], au2: [3] }) && JSON.stringify(somPlats) === '[2,3]'
         && /const borta = veckansPassRaknas \? bortfallnaPlatser\(mp, data\.passen \?\? \[\], antal\)\.map\(veckansPassMedNamn\) : \[\];/.test(sidan) && !/harVeckansSista \? 0 : 1/.test(sidan), fall);
   }
   // Planera 1.0 (K-851, K-646 d1 och K-599 d4): metodens förval av pass i veckan och stödet under Dagar (plan.taktval).
@@ -4327,6 +4331,16 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       && !laslistor25.some((x) => x.namn === 'konsonantmöten') && laslistor25.some((x) => x.namn === 'Läslista 4')
       && !s.sakdelar('Eleverna läser konsonantmöten i ord.', laslistor25).some((x) => x.sak !== undefined)
       && ramen25.some((x) => x.namn === 'återkopplingen') && ordverkstad25.some((x) => x.namn === 'fortsättning'), Array.isArray(svar25) ? laslistor25.filter((x) => /konsonant/i.test(x.namn)) : svar25);
+    // Länkgranskningen av Ordverkstad 2026-12-03, P2: ordkorten i veckans pass ledde till ramen Ordkorten, där läraren läser hur
+    // korten görs i ordning, och inte till veckans kort, som står vid veckan med ett eget ankare (metodensAnkare, listAnkare).
+    // Utanför veckorna leder namnet till ramen. Prövat åt andra hållet: utan veckans lista leder namnet till ramen.
+    const ordkorten25 = ordverkstad25.find((x) => x.namn === 'Ordkorten');
+    const ok25 = (saker, v) => { const d = s.sakdelar('Paren bygger ord av veckans delar med ordkorten.', saker).find((x) => x.sak !== undefined); return d ? (saker[d.sak].veckor?.[v] ?? saker[d.sak].adress) : null; };
+    ska('Ordverkstad: ordkorten leder i veckans pass till veckans kort, och utanför veckorna till ramen Ordkorten', Array.isArray(svar25)
+      && ordkorten25?.adress === '/stodundervisning/ordverkstad-i-grupp#ordkorten'
+      && ordkorten25?.veckor?.['1'] === '/stodundervisning/ordverkstad-i-grupp#vecka-1-ordkort' && ordkorten25?.veckor?.['8'] === '/stodundervisning/ordverkstad-i-grupp#vecka-8-ordkort'
+      && ok25(ordverkstad25, '3') === '/stodundervisning/ordverkstad-i-grupp#vecka-3-ordkort'
+      && ok25(ordverkstad25.map((x) => (x === ordkorten25 ? { ...x, veckor: undefined } : x)), '3') === '/stodundervisning/ordverkstad-i-grupp#ordkorten', Array.isArray(svar25) ? ordkorten25 : svar25);
   }
   // 26. Samordnaren 2026-12-03, efter ST10: listans länk till en plan vars val inte går att läsa har planens id, och sidan öppnar
   // den planen och inte metodens första, också när länken kommer medan sidan är öppen.

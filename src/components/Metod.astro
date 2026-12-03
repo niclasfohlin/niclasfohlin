@@ -187,7 +187,7 @@ const elevernasKolumn = harElevernasKolumn(d);
 // Sidnavigationen och ankarna (src/lib/metodankare.ts), som planen också läser, så att planens länkar leder till samma
 // ankare som sidan har (K-493).
 const avsnitt = metodensAvsnitt(d, { pass: !!pass, stegen: ord.stegen, lektionsbank: bank?.ord.meny });
-const { ankare, tabellAnkare, ramAnkare, delAnkare, blad, bladAnkare } = metodensAnkare(d, avsnitt);
+const { tabellAnkare, ramAnkare, delAnkare, blad, bladAnkare, listAnkare } = metodensAnkare(d, avsnitt);
 const mallAnkare = mallarnasAnkare(d);
 const versalt = (s: string) => (s ? s.charAt(0).toLocaleUpperCase('sv') + s.slice(1) : s);
 const menyLektioner = (d.ramar?.ramar ?? []).flatMap((r, ri) => (r.lektioner && uppslag?.ri !== ri ? [{ id: `ram-${ri + 1}`, namn: versalt((r.rubrik.split(':')[1] ?? r.rubrik).trim()) }] : []));
@@ -234,8 +234,7 @@ const friTabell = (t: (typeof d.tabeller)[number]) => ({ t, ankare: tabellAnkare
 // kortets namn till kortet på sidan som slumpar korten, stort med klockan, och under tabellen leder varje nivå till sina
 // tio kort, att visa eller skriva ut (Niclas 2026-10-14: sidan som slumpar ska stå tydligt i metoden).
 const borja = (ram: SerieRam) => (!undersida && ram.oversikt ? borjaHar(id, ram.oversikt) : undefined);
-const listAnkare = new Map<string, string>();
-if (vm) for (const [ri, lagda] of vm.listor) for (const li of lagda.keys()) listAnkare.set(`${ri}-${li}`, ankare(ramarna[ri].listor![li].rubrik ?? `${ramarna[ri].rubrik} ${li + 1}`));
+// Veckans listor har sina ankare ur samma rot som de andra (metodensAnkare), så att planen leder dit (listAnkare).
 type Punkt = { ram: SerieRam; ri: number; lage?: 'huvud' | 'vecka' | 'material'; vecka?: number; lista?: number; efter?: string; par?: TextparForm; helaKursen?: boolean };
 const punkter: Punkt[] = [];
 let sistaVeckan = -1;

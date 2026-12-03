@@ -3645,7 +3645,10 @@ export function passetsVisadeRoller(plan, p, passen, varianter) {
  * pass med planens antal dagar, i någon av metodens veckor. Raderna avgörs av passetTraffas, som planen själv, så att det
  * som sägs falla bort är det som planen inte visar (Planera 1.0, K-851: med en rad om veckans sista pass i Avsluta sa sidan
  * att Textsamtals andra pass föll bort, fast det andra passet stod kvar och det tredje, Eleverna läser själva, aldrig kom).
- * En rad med del är ett tillägg i en del och säger inte vilket pass det är.
+ * En rad med del är ett tillägg i en del och säger inte vilket pass det är. En plats faller bort en vecka när ingen av dess
+ * egna rader når något pass, och inte när en av dem gör det (riggens eb4a6cb3: med två pass är Textsamtals pass 2
+ * bänkbokspasset i vecka 6–8, där samtalspassets rader om veckans övriga pass inte når något pass, och sidan sa att pass 2,
+ * Paren samtalar, föll bort varje vecka). Metodens stöd för antalet pass säger vad som byter plats.
  * @param {Metodplan} mp
  * @param {{ del?: string }[]} rader metodens rader i plan.passen, i samma ordning som mp.passen
  * @param {number} antal planens pass i veckan
@@ -3660,7 +3663,10 @@ export function bortfallnaPlatser(mp, rader, antal) {
   const ut = new Set();
   for (let vecka = 1; vecka <= Math.max(1, veckor); vecka++) {
     const nas = (x) => Array.from({ length: antal }, (_, i) => i + 1).some((k) => passetTraffas(x.nar, lage(k, antal, vecka)));
-    for (let plats = 1; plats <= full; plats++) if (egna.some((x) => passetTraffas(x.nar, lage(plats, full, vecka)) && !nas(x))) ut.add(plats);
+    for (let plats = 1; plats <= full; plats++) {
+      const platsens = egna.filter((x) => passetTraffas(x.nar, lage(plats, full, vecka)));
+      if (platsens.length && platsens.every((x) => !nas(x))) ut.add(plats);
+    }
   }
   return [...ut].sort((a, b) => a - b);
 }

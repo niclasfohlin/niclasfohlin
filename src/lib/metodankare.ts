@@ -3,6 +3,7 @@
 // funktioner, så att en länk från planen alltid leder till det ankare som sidan har (K-493).
 import type { MetodData } from './metod';
 import { metodensBlad } from './karta';
+import { veckomaterial } from './veckomaterial';
 import { metodensAvsnitt } from './standard/index.js';
 
 // Sidnavigationen, de avsnitt som finns i modellens ordning med korta namn, står i standarden (metodensAvsnitt i
@@ -30,7 +31,13 @@ export function metodensAnkare(d: MetodData, avsnitt: { id: string }[]) {
   // Kursens blad (src/lib/karta.ts): ett ankare för varje blad, som kartan och planen leder till.
   const blad = metodensBlad(d);
   const bladAnkare = new Map([...blad].map(([namn, plats]) => [`${plats.ri}-${plats.li}`, ankare(`blad ${namn}`)]));
-  return { ankare, tabellAnkare, ramAnkare, delAnkare, blad, bladAnkare };
+  // Veckans listor (src/lib/veckomaterial.ts): en lista med kort vid en vecka, som Ordverkstads "Vecka 2 · Ordkort", står på
+  // sidan direkt efter veckans sida med ett eget ankare, sist i följden, som sidan och planen läser härifrån
+  // (länkgranskningen av Ordverkstad 2026-12-03, P2: ordkorten i veckans pass ledde till ramen och inte till veckans kort).
+  const listAnkare = new Map<string, string>();
+  const vm = veckomaterial(d);
+  if (vm) for (const [ri, lagda] of vm.listor) for (const li of lagda.keys()) listAnkare.set(`${ri}-${li}`, ankare(ramar[ri].listor![li].rubrik ?? `${ramar[ri].rubrik} ${li + 1}`));
+  return { ankare, tabellAnkare, ramAnkare, delAnkare, blad, bladAnkare, listAnkare, vm };
 }
 
 /**
