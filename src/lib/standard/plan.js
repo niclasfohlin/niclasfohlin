@@ -631,8 +631,9 @@ export const versionsform = (s) => ordagrant(s ?? '').toLocaleLowerCase('sv');
 
 /**
  * Texten som den gäller en version i planens val (sajtens K-576): en rad eller mening som börjar med "I <en annan version>"
- * eller "Med <en annan version>", som Sagobokens "I sex steg: …" och Berättelseramens "Med Hunden som försvann …", tas
- * bort, och allt annat står kvar, också versionens egen rad med märket. Utan version står allt kvar.
+ * eller "Med <en annan version>", som Sagobokens "I sex steg: …" och Berättelseramens "Med Hunden som försvann …", eller
+ * med en annan versions namn och kolon, som Antalsuppfattnings delmål "Åk 4–5: bygga decimaltal …" (sajtens K-851, OM46),
+ * tas bort, och allt annat står kvar, också versionens egen rad med märket. Utan version står allt kvar.
  * @param {string | undefined} text
  * @param {string | undefined} namn versionens namn
  * @param {string[]} alla alla versionernas namn
@@ -641,7 +642,7 @@ export function iVersionen(text, namn, alla) {
   if (!namn || !text) return text ?? '';
   const andra = alla.filter((x) => versionsform(x) !== versionsform(namn));
   if (!andra.length) return text;
-  const markt = (s) => andra.some((a) => new RegExp(`^(?:i|med)\\s+${skyddaRegex(versionsform(a))}(?![\\p{L}\\p{N}])`, 'iu').test(versionsform(s)));
+  const markt = (s) => andra.some((a) => new RegExp(`^(?:(?:i|med)\\s+${skyddaRegex(versionsform(a))}(?![\\p{L}\\p{N}])|${skyddaRegex(versionsform(a))}\\s*:)`, 'iu').test(versionsform(s)));
   return String(text).split('\n').filter((r) => !markt(r)).map((r) => meningarna(r).filter((m) => !markt(m)).join(' ')).filter((r) => r.trim()).join('\n');
 }
 

@@ -541,10 +541,13 @@ export async function planensData(m: Metod, version?: string): Promise<PlanData>
     sida: `/stodundervisning/${m.id}`,
     ...(uppdaterad ? { uppdaterad, uppdateradText: formateraDatum(d.uppdaterad!) } : {}),
     mal: planensMal(m),
-    ...(delmalen(m) ? { delmal: delmalen(m) } : {}),
+    // Metodens delmål i versionen: "Åk 4–5: bygga decimaltal …" står inte i åk 1 (K-851, OM46).
+    ...(delmalen(m) ? { delmal: { ...delmalen(m)!, punkter: m.data.mal.punkter.map(iV).filter(Boolean) } } : {}),
     tid: d.tid,
     period: d.period,
-    ...(d.progression ? { progression: { enhet: d.progression.enhet, rubrik: d.progression.rubrik, rader: d.progression.rader.map((r) => ({ ...r, kort: veckansKort(r, kurs[r.vecka]?.titel) })) } } : {}),
+    // Progressionens rader i versionen, som allt annat planen visar ur metoden: "I åk 4–5 gör de det också med tiondelar"
+    // står inte i åk 1–3 (K-851, OM46; Haiku 2026-12-03 i Antalsuppfattning i grupp).
+    ...(d.progression ? { progression: { enhet: d.progression.enhet, rubrik: d.progression.rubrik, rader: d.progression.rader.map((x) => ({ ...x, fokus: iV(x.fokus), roll: iV(x.roll), ...(x.eleverna ? { eleverna: iV(x.eleverna) } : {}), ...(x.vidare ? { vidare: iV(x.vidare) } : {}) })).map((r) => ({ ...r, kort: veckansKort(r, kurs[r.vecka]?.titel) })) } } : {}),
     // Versionens tid på en rad i uppföljningen, efter radens När (K-576).
     uppfoljning: { rader: uppfRader.map((r) => ({ ...r, vad: iV(r.vad) })).map((r) => (versionen?.tider?.[r.nar] ? { ...r, tid: versionen.tider[r.nar] } : r)).map((r) => (r.tabell ? { ...r, passet: passetsTabell(d, m.id, r.tabell, undefined, iV) } : r)).map((r) => ({ ...r, nar: utanMarket(r.nar) })) },
     checklista: d.checklista?.punkter ?? [],

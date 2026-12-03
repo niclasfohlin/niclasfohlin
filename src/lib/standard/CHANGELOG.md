@@ -26,6 +26,7 @@ Planmotorn inför Planera 1.0 (Niclas 2026-12-02: "tänk på EN rot för saker o
 - `plan.js`, riktningen i en serie (sajtens K-851, NS1): `UTAN_VALD_LEKTION` är planens ord för veckor utan vald lektion, "veckor utan vald lektion", och `riktningText` sätter det som namn på delen utan lektion när eleven är skattad både där och i en lektion, så att den står som "4 i veckor utan vald lektion, en skattning; 2 till 3 i Rim, framåt". Sammanställningen heter samma rad med samma konstant.
 - `plan.js`, delarna i veckans fält (sajtens K-851, K-593 d1): `faltetsDelnamn(d)` ger delarna som veckans fält Pass N har själva, en rad per del med minuter, och spärren i `planensRamFel` räknar dem med passets delar, så att en rad i `plan.passen` kan stå i en del som bara finns i ett fält. `passetsDelnamn` är oförändrad, eftersom fält utan minuter läser den för tidsschemats delar.
 - `plan.js`, förlängningen (sajtens K-851, KS15): `forlangningarna(mp, val, idag?)` ger förlängningarna som Förläng insatsen erbjuder och säger om en hel period till är en ny plan. En metod vars period är öppen, "så länge gruppen behöver det", erbjuder också en hel period till i samma plan.
+- `plan.js`, versionerna (sajtens K-851, OM46): `iVersionen` tar också bort en rad som börjar med en annan versions namn och kolon, som Antalsuppfattnings delmål "Åk 4–5: bygga decimaltal …" i åk 1. Sajten läser progressionens rader och metodens delmål genom `iVersionen` i planen, som allt annat planen visar ur metoden.
 
 ## 0.71.0, 2026-12-02
 

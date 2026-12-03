@@ -245,7 +245,15 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
   for (const b of metodensPaBordet(d, id).filter(arBlad)) {
     const ramen = b.vid && 'ram' in b.vid ? b.vid.ram : undefined;
     const ri = ramen ? ramar.findIndex((r) => r.rubrik === ramen) : -1;
-    const namn = bladNamn(b);
+    let namn = bladNamn(b);
+    // K-851, OM47: ett blad vars namn börjar med en version och komma, som Antalsuppfattnings "Åk 1, Läxa 1 och 2", heter i
+    // planen i den versionen utan versionens namn, "Läxa 1 och 2", som planens text säger, och är ingen sak i en annan
+    // version (som kolumnerna i iVersionensKolumner). Metodens sida har ingen vald version och har hela namnet.
+    const [forst, ...resten] = namn.split(', ');
+    if (version !== undefined && resten.length && versioner.some((v) => versionsform(v) === versionsform(forst))) {
+      if (versionsform(forst) !== egen) continue;
+      namn = resten.join(', ');
+    }
     if (ri < 0 || iBanken(bank, ri) || arBladsida(ramar[ri]) || saker.some((s) => s.namn.toLowerCase() === namn.toLowerCase())) continue;
     saker.push(sak(namn, `${sida}#blad-${b.bild.nr}`));
   }

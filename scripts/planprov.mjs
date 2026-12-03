@@ -2017,6 +2017,10 @@ ska('en metod utan tid stoppas med besked', s.metodplan(utanTid).fel.some((x) =>
   // En version med ett spann i namnet, som åk 4–5, känns igen också med riggens ordfog i märket (K-569).
   const ak = ['Åk 4–5', 'Åk 6–7'];
   ska('versionen åk 4–5 och åk 6–7 med ordfog i märket', s.iVersionen('Läs. I åk 6–⁠7 är läsaren rektorn. I åk 4–5 är det Jonas.', 'Åk 4–5', ak) === 'Läs. I åk 4–5 är det Jonas.' && s.faltetIVersionen('Pass 9 i åk 6–⁠7', 'Åk 6–7')?.egen === true && s.versionensVecka('Åk 6–⁠7 vecka 2', 'Åk 6–7', ak) === 'vecka 2' && s.iVersionensKolumner([{ kolumn: 'Läsaren i åk 6–⁠7', text: 'R' }], 'Åk 4–5', ak).length === 0);
+  // En rad med en annan versions namn och kolon, som Antalsuppfattnings delmål "Åk 4–5: bygga decimaltal …", står bara i den
+  // versionen, och en mening med kolon som inte börjar med en version står kvar (K-851, OM46).
+  const ak15 = ['Åk 1', 'Åk 4–⁠5'];
+  ska('OM46: en rad som börjar med en annan versions namn och kolon står inte med, och i sin egen version står den kvar', s.iVersionen('Räkna talsort för talsort.\nÅk 4–5: bygga decimaltal.', 'Åk 1', ak15) === 'Räkna talsort för talsort.' && s.iVersionen('Räkna talsort för talsort.\nÅk 4–5: bygga decimaltal.', 'Åk 4–5', ak15) === 'Räkna talsort för talsort.\nÅk 4–5: bygga decimaltal.' && s.iVersionen('Två ord: talsort och växla. Åk 1 bygger till 30.', 'Åk 4–5', ak15) === 'Två ord: talsort och växla. Åk 1 bygger till 30.');
   // En mätning i det extra passet har passets dag, och sammanställningen och antalet bockade räknar passet (Codex 2026-10-27:
   // Egen rams korta berättelse fick Före-veckans datum, och det bockade extra passet räknades inte).
   const brExtra = { ...br, plan: { ...br.plan, extraPass: true }, uppfoljning: { ...br.uppfoljning, rader: [...br.uppfoljning.rader, { nar: 'Den korta berättelsen i början', vad: 'x', tid: 'i det extra passet' }] } };
@@ -3824,6 +3828,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('K-599 d9: kortet Ord för var och när leder till ramen Kortet Läsarens frågor, och bara med ordet kortet före', Array.isArray(svar25) && kortet25?.adress === '/stodundervisning/texttyp-instruerande-text#kortet-lasarens-fragor' && lankat25(instr25) && !lankat25(instr25.filter((x) => x !== kortet25))
       && !s.sakdelar('Ord för var och när står på tavlan.', instr25).some((x) => x.sak !== undefined && instr25[x.sak] === kortet25), Array.isArray(svar25) ? kortet25 : svar25);
     ska('K-600: Läxa 1–5 leder i planen till den valda årskursens ram, och på metodens sida ingenstans', ak3.find((x) => x.namn === 'Läxa 1–5')?.adress === '/stodundervisning/antalsuppfattning-i-grupp#ak-3-2' && !utanVersion25.some((x) => x.namn === 'Läxa 1–5'), ak3.find((x) => x.namn === 'Läxa 1–5'));
+    // OM47 (omtaget med riggens 78a4180a): ett blad som heter efter en version, som "Åk 3, Läxa 1", heter i planen i den
+    // versionen "Läxa 1" och leder till bladet, finns inte i en annan version och har hela namnet på metodens sida.
+    const laxa25 = (saker, namn) => saker.find((x) => s.versionsform(x.namn) === s.versionsform(namn));
+    ska('OM47: läxbladen heter i årskursens plan utan årskursen och leder till bladet, och på metodens sida med årskursen', Array.isArray(svar25)
+      && /#blad-\d+$/.test(laxa25(ak3, 'Läxa 1')?.adress ?? '') && laxa25(ak3, 'Läxa 1')?.adress === laxa25(utanVersion25, 'Åk 3, Läxa 1')?.adress
+      && !laxa25(ak3, 'Läxa 1 och 2') && !laxa25(ak3, 'Åk 3, Läxa 1') && !laxa25(utanVersion25, 'Läxa 1')
+      && s.sakdelar('Läxa 1 går hem efter första passet.', ak3).filter((x) => x.sak !== undefined).map((x) => ak3[x.sak].adress).join(' ') === laxa25(ak3, 'Läxa 1').adress, Array.isArray(svar25) ? ak3.filter((x) => /läxa/i.test(x.namn)) : svar25);
     // OM43 (omtaget med taktval): det eleven tränar, som "konsonantmöten" i målet, leder inte till Läslista 4: konsonantmöten,
     // men listan och andra titlar med liten bokstav, som "återkopplingen" och "fortsättning", är fortfarande saker.
     ska('OM43: en titel med liten bokstav som står i metodens mål är ingen sak, och andra titlar med liten bokstav är det', Array.isArray(svar25)
@@ -4043,8 +4054,18 @@ for (const m of synliga) {
   // Ett pass utan tidsschemats delar, som mötet hos de yngre, har tabellen i sin ur bara som plats för Passet i metoden.
   const utanDelar = (d?.passen ?? []).filter((x) => x.tabell && !x.utanTidsschema && !x.tabell.delar?.length).map((x) => x.tabell.namn);
   if (utanDelar.length) adressfel.push(`${m.id}: passens tabeller utan delar: ${utanDelar.join(', ')}`);
-  // Delmålen vid skattningen är metodens egna (tre kalla läsare 2026-10-27).
-  if (d && JSON.stringify(d.delmal?.punkter ?? []) !== JSON.stringify(m.d.mal?.punkter ?? [])) adressfel.push(`${m.id}: planens delmål är inte metodens mal.punkter`);
+  // Delmålen vid skattningen är metodens egna (tre kalla läsare 2026-10-27), i planens första version (K-851, OM46).
+  const versionerna = m.d.plan?.versionsval?.versioner ?? [];
+  const iForsta = (p) => s.iVersionen(p, versionerna[0]?.namn, versionerna.map((x) => x.namn));
+  if (d && JSON.stringify(d.delmal?.punkter ?? []) !== JSON.stringify((m.d.mal?.punkter ?? []).map(iForsta).filter(Boolean))) adressfel.push(`${m.id}: planens delmål är inte metodens mal.punkter`);
+  // Progressionens rader och delmålen står i planens version: en mening som börjar med en annan version, som "I åk 4–5 gör de
+  // det också med tiondelar" och delmålet "Åk 4–5: bygga decimaltal …" i Antalsuppfattnings åk 1, står inte i planen (K-851, OM46).
+  versionerna.forEach((v, i) => {
+    const dv = d ? { ...d, ...(d.versionsval?.versioner?.[i]?.data ?? {}) } : {};
+    const iV = (t) => s.iVersionen(t, v.namn, versionerna.map((x) => x.namn));
+    const fel = [...(dv.progression?.rader ?? []).flatMap((r) => ['fokus', 'roll', 'eleverna', 'vidare'].filter((k) => r[k] && iV(r[k]) !== r[k]).map((k) => `${r.vecka} ${k}`)), ...(dv.delmal?.punkter ?? []).filter((p) => iV(p) !== p).map((p) => `delmålet ${p}`)];
+    if (fel.length) adressfel.push(`${m.id}: progressionen eller delmålen i ${v.namn} har meningar för en annan version: ${fel.join(', ')}`);
+  });
   // Varje rad med del står i en del i varje pass den gäller, med förvalet och den längsta planen (passetsBeskrivning; den
   // stängda frågan 2026-10-26).
   if ((d?.passen ?? []).some((x) => x.del)) {
