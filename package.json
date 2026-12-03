@@ -23,6 +23,7 @@
     "ko": "node scripts/ko.mjs",
     "paritet": "node scripts/paritet.mjs",
     "ko:prov": "node scripts/ko.mjs prov",
+    "modulprov": "node scripts/planera/modulprov.mjs",
     "texter": "node scripts/texter.mjs"
   },
   "dependencies": {

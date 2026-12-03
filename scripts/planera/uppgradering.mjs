@@ -91,6 +91,27 @@ function platsernaILanken(a, b, o = {}) {
 }
 const AVSEDDA = [
   {
+    namn: 'en ny rad sist i uppföljningen',
+    varfor: 'Riggens a6f244c2 (sajtens K-806 d): Ljudlek i grupp har en ny rad sist i uppföljningen, Under passet varje vecka, med skalans steg i lektionens steg. En ny rad står sist, så att ett sparat resultat behåller sin rad (K-596, som metodprovet prövar). Raden räknas bara när de andra raderna är desamma.',
+    gor: (g, n) => {
+      const a = g.plan?.uppfoljning, b = n.plan?.uppfoljning;
+      if (!Array.isArray(a) || !Array.isArray(b) || b.length !== a.length + 1 || !lika(a, b.slice(0, a.length)) || !String(b.at(-1)).startsWith(`rad ${a.length} · `)) return 0;
+      b.pop();
+      return 1;
+    },
+  },
+  {
+    namn: 'uppföljningens rader i tidsordning i Metoder',
+    varfor: 'Riggens a6f244c2 (sajtens fynd före 1.0, rad 9): Testbaserat lärandes uppföljning står i den ordning den görs. Lär dig metoden sparar inget efter uppföljningens rader, så ordningen rör inget som läraren har fört in; i Stödundervisning hör ett resultat till radens plats, och där räknas ingen ny ordning. Raderna räknas bara när de är samma rader med samma datum.',
+    gor: (g, n, c) => {
+      const a = g.plan?.uppfoljning, b = n.plan?.uppfoljning;
+      const utanRad = (x) => [...x].map((r) => String(r).replace(/^rad \d+ · /, '')).sort();
+      if (c.samling !== 'metoder' || !Array.isArray(a) || !Array.isArray(b) || lika(a, b) || !lika(utanRad(a), utanRad(b))) return 0;
+      n.plan.uppfoljning = structuredClone(a);
+      return 1;
+    },
+  },
+  {
     namn: 'kopians slut',
     varfor: 'K-851: kopian av planens datum bär motorns svar på om planen har ett slut i förtid (schema.slut, schemaAv), så att listan säger samma läge som sidan utan att räkna fram slutet ur kopian. Att värdet är motorns prövar planprovet (K-851: kopian bär motorns slut).',
     gor: (g, n) => {

@@ -243,6 +243,29 @@ Rollerna som gav mest, ur kvällarna 2026-10-24 och 2026-10-25 och omgångarna 2
 | Niclas egna val | Ett val han har gjort byts inte bort utan att han får veta det först |
 | Sedan | Steg 2 igen, och steg 11 när omgången hade en P1 |
 
+## Modulprovet
+
+Modulens prov i ett paket, som visar att en ändring inte har förstört någon av de centrala delarna (Niclas 2026-12-03: "en testrigg och testmetod för v 1.0 och kommande arbete med modulen som kan köras för att se att nya ändringar inte förstör någon av de centrala delarna: tidsberäkning, elever, filer, andra delar"). Paketet är `scripts/planera/modulprov.mjs`, eller `npm run modulprov`. Det räknar inget själv: varje steg är ett av proven nedan, och sist står en tabell med de centrala delarna, stegen som prövar dem och läget. Resultatet sparas i `underlag/prov/modulprov/senaste.md`, med en fil per körning och loggen för varje steg.
+
+| Del | Vad paketet prövar | Stegen |
+|---|---|---|
+| Tidsberäkningen | Veckor, pass och datum ur valen, lov, röda dagar, jul och nyår, första veckan, flytt, inställda pass och egna tider, avslut och förlängning, uppföljningens tillfällen | Planprovets motor och sidor, baslinjen med jämförelsen och robustheten |
+| Eleverna | Elevlistan och klasslistan, ett rättat namn, samma eller ny elev, borttagna elever, frånvaro, skattningar och resultat | Planprovets motor och sidor, baslinjen |
+| Filerna och lagringen | Sparfilen och formatet, flikarna, planfilen, zip-filen, trasiga filer och planer som versionen som ligger ute har sparat | Planprovet, gamla planer (`uppgradering.mjs`) och appprovet |
+| Utskrifterna och texterna | Sammanställningen och pdf:erna, texten till åtgärdsprogrammet och kalenderfilen | Planprovets sidor och baslinjen |
+| Lär dig metoden, appen och listorna | Stegen, klasserna, lagret och Gick det?, appens sida, Dina insatser och Dina planer | Planprovet, baslinjen och appprovet |
+| Metoder som inte finns än | Varianter av varje metod genom samma rötter, utan undantag | Robustheten (`metodfuzz.mjs`) |
+| Safari | Planen, filerna, appen och Lär dig metoden i WebKit som en iPhone | `scripts/planera/safari.mjs`, när Playwright finns |
+
+| När | Så |
+|---|---|
+| Medan en ändring görs | `npm run modulprov -- --snabb`, omkring sex minuter, utan bygget |
+| Före uppladdningen | `npm run validera`, sedan `npm run modulprov`. Är valideringen grön för samma träd, räknas sidorna och appen som prövade där |
+| När en version är godkänd, som 1.0 | `npm run modulprov -- --referens` tar baslinjens bild som referens. Nästa körning jämför med den och säger varje skillnad per metod och fall. En skillnad som ändringen ska ge är ändringen; varje annan är ett fel. När ändringen är godkänd tas en ny referens |
+| Safari | Playwright med WebKit ligger utanför repot, i `planera-playwright` bredvid det eller där `PLAYWRIGHT_DIR` pekar: `npm i playwright` i mappen och sedan `npx playwright install webkit`, omkring 180 MB från Microsoft. Utan det hoppas steget över |
+
+Det paketet inte ser: en riktig telefon med hemskärmen och delningsmenyn, Word-filerna i Google Dokument (Kontroll före uppladdning i ARBETSSATT.md) och det en lärare inte förstår. Det prövar lärarna, som agenter efter Agenterna och uppdragen ovan.
+
 ## Omtag av en metod
 
 Ett omtag är när en metod som redan har planen ändras: riggen levererar en ny version, sajten lagar en småsak i metodens fil, eller modulen eller standarden ändras så att metodens plan blir en annan (Niclas 2026-10-28: "få in hur omtag görs på metoder ... Att den checkar av planeringen så den stämmer och är länkad korrekt"). Liggaren säger vilka steg omtaget behöver mot main: varje metod vars fil eller plan har ändrats står där med sina steg, och kroken stoppar pushen tills de är gjorda. En metod i Metoder som får en ny lektion, kärna eller ett nytt upplägg går igenom alla rundor, steg 4–9 i flödet `/ny-undervisningsmetod`, och inte bara stegen här.
