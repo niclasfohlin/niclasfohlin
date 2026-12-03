@@ -778,18 +778,27 @@ export function raknaPagaende(planer: SparadPlan[], idag = idagLokalt()) {
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = (b: Uint8Array) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 
-/** En zip med filerna, utan komprimering. */
-export function zipa(filer: { namn: string; text: string }[]): Blob {
+/** En fil i en zip: text, som en plans fil, eller filens bytes, som en Word-fil. */
+export type ZipFil = { namn: string; text: string } | { namn: string; data: ArrayBuffer | Uint8Array };
+
+/**
+ * En zip med filerna, utan komprimering. En rot för sajtens zip-filer i webbläsaren: planerna här och de valda metodernas
+ * Word-filer i Metoder, som förut gjordes med JSZip (K-851, raden K-643). Varje fil bär tiden då zip:en gjordes, i datorns
+ * egen tid som zip-formatet vill, så att filerna som packas upp har dagens datum och inte 1980.
+ */
+export function zipa(filer: ZipFil[], nu = new Date()): Blob {
   const kod = new TextEncoder();
   const delar: Uint8Array[] = [], katalog: Uint8Array[] = [];
+  const tid = (nu.getHours() << 11) | (nu.getMinutes() << 5) | Math.floor(nu.getSeconds() / 2);
+  const datum = (Math.max(0, nu.getFullYear() - 1980) << 9) | ((nu.getMonth() + 1) << 5) | nu.getDate();
   let plats = 0;
   for (const fil of filer) {
-    const namn = kod.encode(fil.namn), data = kod.encode(fil.text), crc = crc32(data);
+    const namn = kod.encode(fil.namn), data = 'text' in fil ? kod.encode(fil.text) : new Uint8Array(fil.data), crc = crc32(data);
     const lokal = new DataView(new ArrayBuffer(30));
-    // Lokalt huvud: signatur, version 20, flagga 0x0800 (namnet i UTF-8), metod 0, tid och datum 0, crc, storlekarna, namnets längd.
-    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, namn.length, 2]].forEach(([o, v, n]) => (n === 4 ? lokal.setUint32(o, v, true) : lokal.setUint16(o, v, true)));
+    // Lokalt huvud: signatur, version 20, flagga 0x0800 (namnet i UTF-8), metod 0, tid och datum, crc, storlekarna, namnets längd.
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [10, tid, 2], [12, datum, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, namn.length, 2]].forEach(([o, v, n]) => (n === 4 ? lokal.setUint32(o, v, true) : lokal.setUint16(o, v, true)));
     const central = new DataView(new ArrayBuffer(46));
-    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, namn.length, 2], [42, plats, 4]].forEach(([o, v, n]) => (n === 4 ? central.setUint32(o, v, true) : central.setUint16(o, v, true)));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [12, tid, 2], [14, datum, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, namn.length, 2], [42, plats, 4]].forEach(([o, v, n]) => (n === 4 ? central.setUint32(o, v, true) : central.setUint16(o, v, true)));
     delar.push(new Uint8Array(lokal.buffer), namn, data);
     katalog.push(new Uint8Array(central.buffer), namn);
     plats += 30 + namn.length + data.length;
