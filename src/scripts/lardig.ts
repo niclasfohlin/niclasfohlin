@@ -18,7 +18,7 @@ import {
 import type { LarDigData } from '../lib/lardig';
 import { BESKEDETS_NYCKEL, OLASBARA_PLANER, lamnatBesked, metodensPlaner, EJ_SPARAT_NYARE, oppnadUrFilen, PLANEN_SOM_FIL, friskaUppKopiorna, skrivMetodensPlan, idagLokalt, kopiansAlder, kopiansText, lagringenArNyare, lasPlaner, NYARE_VERSION, nyttId, schemaAv, sparadPlan, bytPlanen, flikensPlan, vidAndraFlikar, vidNyttDygn, SAMLINGENS_ORD, type SparadPlan } from './insatser-lagring';
 import { linjegraf, pdfOrd, skalansAndarRad, skalansKnappar, visaPdf } from './skattning';
-import { $, ANGRA_AVSLUTET, lovknappLast, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, filensSkal, goatFor, knappen, lagesraden, linjensRegler, lovknapp, notisen, remsansKnapp, vidTryck, markeraAnledningen, webblasarensRad, webblasarensTryck, kryssLista, remsansKolumner, oppnaPlanenUrFaltet, laddaNerPlanen, lamnatMedAngra, taBortMedAngra, inklistringen } from './byggstenar';
+import { $, ANGRA_AVSLUTET, visaOppnad, lovknappLast, anledningenIFaltet, avslutaKnappen, avslutsformularet, avslutsrutan, beskedet, etikettlista, filensSkal, goatFor, knappen, lagesraden, linjensRegler, lovknapp, notisen, remsansKnapp, vidTryck, markeraAnledningen, webblasarensRad, webblasarensTryck, kryssLista, remsansKolumner, oppnaPlanenUrFaltet, laddaNerPlanen, lamnatMedAngra, taBortMedAngra, inklistringen } from './byggstenar';
 import { larDigPdf } from './lardigpdf';
 
 // Metodens data, och i en metod med varianter (K-836) datan i lärarens variant: varianten lägger sitt över metodens, som
@@ -279,7 +279,7 @@ const lasvagenHtml = () => `<section class="pl-block" aria-labelledby="ld-las-ru
 // sedan läsningen, arbetslagets första möte, checklistan och materialet.
 function renderaFore(o: Set<string>): string {
   const mal = aktiv.val.mal ?? '';
-  const malet = `<div class="ld-delblock"><h4 id="ld-mal-rubrik">Ditt mål med metoden</h4><p class="pl-hjalp">Metoden har inget eget mål. Ditt mål är det du vill kunna när metoden sitter. Tryck på ett av kärnans ${talText(data.karna.length)}, det som metoden bygger på, och skriv om det med egna ord, eller skriv ett eget.</p><div class="ld-val" role="group" aria-labelledby="ld-mal-rubrik">${data.karna.map((k) => `<button type="button" class="ld-valknapp" data-mal="${esc(k.kvar)}" aria-pressed="${mal === k.kvar}"><span class="ld-valnamn">${esc(k.namn)}</span>${esc(k.kvar)}</button>`).join('')}</div><label class="pl-etikett" for="ld-mal">Ditt mål med egna ord</label><textarea class="pl-falt pl-textfalt pl-brett ld-malfalt" id="ld-mal" rows="2" maxlength="200" autocomplete="off">${esc(mal)}</textarea><p class="pl-hjalp">Målet står i veckans stund och i sammanställningen.</p></div>`;
+  const malet = `<div class="ld-delblock"><h4 id="ld-mal-rubrik">Ditt mål med metoden</h4><p class="pl-hjalp">Metoden har inget eget mål. Ditt mål är det du vill kunna när metoden sitter. Tryck på ett av kärnans ${talText(data.karna.length)}, det som metoden bygger på, och skriv om det med egna ord, eller skriv ett eget.</p><div class="ld-val" role="group" aria-labelledby="ld-mal-rubrik">${data.karna.map((k) => `<button type="button" class="ld-valknapp" data-mal="${esc(k.kvar)}" aria-pressed="${mal === k.kvar}"><span class="ld-valnamn">${esc(k.namn)}</span>${esc(k.kvar)}</button>`).join('')}</div><label class="pl-etikett" for="ld-mal">Ditt mål med egna ord</label><textarea class="pl-falt pl-textfalt pl-brett ld-malfalt" id="ld-mal" rows="2" maxlength="200" autocomplete="off" data-en-rad>${esc(mal)}</textarea><p class="pl-hjalp">Målet står i veckans stund och i sammanställningen.</p></div>`;
   const klasser = `<div class="ld-delblock"><h4 id="ld-klasser-rubrik">Dina klasser</h4><label class="pl-etikett" for="ld-klasser">En per rad, högst ${talText(KLASSLISTANS_LANGD)}</label><textarea class="pl-falt pl-textfalt" id="ld-klasser" rows="4" autocomplete="off" spellcheck="false">${esc(aktivaKlasser().map((k) => k.namn).join('\n'))}</textarea><p class="pl-hjalp">Skriv klassens eller undervisningsgruppens namn, som 3B eller Ma2 grupp 1, och inga elevnamn. Varje vecka kan du skriva en rad om varje klass.</p><p class="pl-hjalp pl-varning" id="ld-klasser-not" role="status" hidden></p></div>`;
   // Lektionens längd i ett lager (K-741; de kalla lärarna 2026-11-08: "mina lektioner är 50"): veckorna visar ställena i en
   // lektion på så många minuter, och utan svar i metodens.
@@ -971,7 +971,8 @@ function oppnaFilen(p: SparadPlan, varningar: string[], forut: SparadPlan | unde
   rakna();
   visa = standardVy();
   rendera(true);
-  visaBesked(oppnadUrFilen(varningar), { text: 'Ångra', gor: () => { bytPlanen(p.id, forut); aktiv = gamla; rakna(); visa = standardVy(); rendera(true); visaBesked(PLANEN_SOM_FIL.somFore); } });
+  // Beskedet står kvar tills läraren gör något annat, med Ångra som i Planera insatsen (visaOppnad).
+  visaOppnad(visaBesked, oppnadUrFilen(varningar), () => { bytPlanen(p.id, forut); aktiv = gamla; rakna(); visa = standardVy(); rendera(true); visaBesked(PLANEN_SOM_FIL.somFore); });
   return true;
 }
 $('ld-ta-bort').addEventListener('click', (e) => {

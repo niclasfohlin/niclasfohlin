@@ -4846,16 +4846,23 @@ const narIText = (nar, borja) => {
 /**
  * Uppföljningens rad i en text, på sidan och i pdf:en: namnet och kalenderveckorna, "Kartläggning, v. 44" och "Efter insatsen,
  * v. 51". Den första raden efter insatsen heter Efter insatsen, så att planen inte säger metodens "Efter sex till åtta
- * veckor" om en kortare plan (buggjägarna 2026-10-25). En rad utan datum står med bara namnet.
+ * veckor" om en kortare plan (buggjägarna 2026-10-25). En rad utan datum står med bara namnet, och en rad som görs i varje pass
+ * eller varje vecka säger det när namnet inte redan säger när, "Det jag hör, varje pass", så att raden inte läses som en avbruten
+ * mening i planens huvud och i texten till åtgärdsprogrammet (slutrundan inför 1.0, Sonnet: "Det jag hör. Diagrammet Mina
+ * texter, v. 6"). "I varje samtal", "Varje fredag" och "Under boken" säger själva när.
  * @param {Plan} plan
- * @param {{ uppfoljning: { nar: string }[] }} info
+ * @param {{ uppfoljning: { nar: string, tid?: string }[] }} info
  * @param {Plan['uppfoljning'][number]} u
  */
 export function uppfoljningensRad(plan, info, u, nycklar = []) {
   const namn = uppfoljningensNamn(plan, info, u.rad);
   const datum = uppfoljningensDatum(u, nycklar);
-  return datum.length ? `${namn}, ${uppraknat([...new Set(datum.map((d) => kalendervecka(isoVecka(d).vecka)))])}` : namn;
+  if (datum.length) return `${namn}, ${uppraknat([...new Set(datum.map((d) => kalendervecka(isoVecka(d).vecka)))])}`;
+  const tid = u.typ === 'lopande' ? tolkaTid(info.uppfoljning[u.rad]?.tid) : null;
+  return tid?.typ === 'lopande' && !SAGER_NAR.test(namn) ? `${namn}, varje ${tid.enhet}` : namn;
 }
+// Ord som säger när en rad i uppföljningen görs, som "Varje fredag", "I varje samtal", "I passet" och "Under boken".
+const SAGER_NAR = /(^|\s)(varje|varannan|i passet|under|före|efter)(?=\s|$)/iu;
 /**
  * Uppföljningens datum för en rad: tillfällena i planen, och efter insatsen också en mätning vid ett tidigare slut som en
  * förlängning har flyttat, när läraren har fört in resultat då, så att raden Uppföljning och resultatet säger samma vecka
@@ -5973,6 +5980,24 @@ export function elevensResultat(plan, resultat) {
     return m && u && iPlanen && typeof varde === 'string' && varde.trim() ? [{ nyckel, rad: u.rad, typ: u.typ, datum: m[2], varde: varde.trim() }] : [];
   }).sort((a, b) => efterDatum(a, b) || a.rad - b.rad);
 }
+/**
+ * Resultaten som en rad om eleven visar, ur elevensResultat: det första före insatsen, och i utvärderingen och sammanställningen
+ * resultaten efter insatsen, annars de under insatsen. fler är elevens andra resultat, som sammanställningens hopfällda rad räknar
+ * med flerResultatText, så att läraren ser att raden har mer när den fälls ut (slutrundan inför 1.0, Opus: Kompissamtals rad
+ * visade bara Före, och Gruppstärkandes nio resultat syntes inte alls).
+ * @param {Plan} plan
+ * @param {Record<string, string>} resultat elevens, som i elevensResultat
+ * @param {string} plats 'efter' i utvärderingen och sammanställningen
+ */
+export function resultatensUrval(plan, resultat, plats) {
+  const alla = elevensResultat(plan, resultat);
+  const fore = alla.find((x) => x.typ === 'fore');
+  const sedan = alla.filter((x) => (plats === 'efter' ? x.typ === 'efter' : x.typ !== 'fore' && x.typ !== 'efter'));
+  const visade = [...(fore ? [fore] : []), ...sedan];
+  return { visade, fler: alla.length - visade.length };
+}
+/** Resultaten som raden inte visar, i ord: "ett resultat till" efter de visade, och "nio resultat" utan dem. @param {{ visade: unknown[], fler: number }} u */
+export const flerResultatText = (u) => (u.fler > 0 ? `${talText(u.fler)} resultat${u.visade.length ? ' till' : ''}` : '');
 /** Medelvärdet med en decimal, eller inget utan värden: veckornas skattning i Planera insatsen och klassernas i Lär dig metoden (sajtens K-631). @param {number[]} x */
 export const medel = (x) => (x.length ? Math.round((x.reduce((a, b) => a + b, 0) / x.length) * 10) / 10 : null);
 // Skattningarna vecka för vecka i en text, "vecka 1 (v. 45): 2, vecka 2 (v. 46): 3", med veckornas namn ur roten.

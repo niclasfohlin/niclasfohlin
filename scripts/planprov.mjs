@@ -2777,6 +2777,21 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   // Format 5 kom med Planera 0.12.0 för det eleven väljer och övningens bockar (K-822): filerna har dem, och en plan i format 4
   // är en plan i format 5 som den är.
   ska('planens format: provfilerna från 0.12.0 har det eleven väljer och övningens bockar', filerna.includes('plan-0.12.0.json') && filerna.includes('lagring-0.12.0.json') && lagring.PLANFORMAT >= 5 && lasProvfil('plan-0.12.0.json').v === 5 && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.valet?.varden.Tecknet === 'Handen på huvudet' && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.valet?.fran === 'fore' && lagring.lasPlanfil(lasProvfil('plan-0.12.0.json'))?.plan.foljd.ovat?.length === 3 && lasProvfil('lagring-0.12.0.json').planer.some((p) => p.id === 'ver120') && JSON.stringify(lagring.konverteraPlan({ a: 1 }, 4)) === '{"plan":{"a":1},"varningar":[]}', filerna);
+  // Slutrundan inför 1.0, P3: en rad i uppföljningen som görs i varje pass eller varje vecka säger det när namnet inte säger när
+  // (Sonnet: "Det jag hör. Diagrammet Mina texter, v. 6" i Texttyps huvud), och sammanställningens hopfällda rad räknar elevens
+  // andra resultat (Opus: Kompissamtals rad visade bara Före, och Gruppstärkandes nio resultat inget).
+  {
+    const raderna = (id) => { const d = metod(id), mp = s.metodplan(d).plan, pl = s.planera(mp, { ...s.forval(mp, '2026-10-26'), start: '2026-11-02' }); return { pl, rader: s.uppfoljningensRader(pl, { uppfoljning: d.uppfoljning.rader }) }; };
+    const tt = raderna('texttyp-berattande-text').rader, kv = raderna('kortskrivning-skriv-varje-dag').rader, ks = raderna('kompissamtal'), bs = raderna('boksamtal-i-grupp').rader;
+    ska('slutrundan, P3: en rad som görs i varje pass eller varje vecka säger det när namnet inte säger när', tt.includes('Det jag hör, varje pass') && kv.includes('Strecket, varje vecka') && kv.includes('Lärarens rader, varje pass') && ks.rader.includes('I varje samtal') && bs.includes('Under boken') && ![...tt, ...kv, ...ks.rader, ...bs].some((r) => /varje (pass|vecka), varje/.test(r)), [tt, kv, ks.rader, bs]);
+    const fore = ks.pl.uppfoljning.find((u) => u.typ === 'fore'), mitt = ks.pl.uppfoljning.find((u) => u.typ !== 'fore' && u.typ !== 'efter' && u.typ !== 'lopande' && u.tillfallen.length);
+    const mittRes = { [`${mitt.rad}-${mitt.tillfallen[0].datum}`]: '7' };
+    const urval = s.resultatensUrval(ks.pl, { [`${fore.rad}-${fore.tillfallen[0].datum}`]: '4', ...mittRes }, 'efter'), utanFore = s.resultatensUrval(ks.pl, mittRes, 'efter');
+    ska('slutrundan, P3: sammanställningens hopfällda rad räknar elevens andra resultat', urval.visade.length === 1 && urval.fler === 1 && s.flerResultatText(urval) === 'ett resultat till' && s.flerResultatText(utanFore) === 'ett resultat' && s.flerResultatText(s.resultatensUrval(ks.pl, {}, 'efter')) === '' && s.resultatensUrval(ks.pl, mittRes, 'avstamning').fler === 0, [urval, utanFore]);
+    const sidKodRes = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    const resSparr = (k) => /const foreOchEfter = \(e: SammanstallningElev, plats: string\) => resultatensUrval\(plan, e\.resultat, plats\)\.visade/.test(k) && /flerResultatText\(resultatensUrval\(plan, e\.resultat, 'efter'\)\)/.test(k) && !/const fore = alla\.find\(\(x\) => x\.typ === 'fore'\)/.test(k);
+    ska('slutrundan, P3: sidans urval av resultaten och raden med de andra resultaten är standardens', resSparr(sidKodRes) && !resSparr(sidKodRes.replace("flerResultatText(resultatensUrval(plan, e.resultat, 'efter'))", "''")));
+  }
   // En årskurs som version, "Åk 1", står med liten bokstav mitt i meningen (slutrundan inför 1.0, Sonnet).
   {
     const sidKodAk = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
@@ -3697,6 +3712,23 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       ss.clear();
       await lager.oppnaPlanerna([new File([lager.planfilen({ ...nyareFil, id: 'rot004' }, 'Planera')], 'c.json')], nyckel, 'stodundervisning', () => {});
       ska('Fable, slutrundan P2: en ny plan ur en fil har inget att ångra', !(ss.get(nyckel) ?? '').includes('Ångra') && !lager.ersattaPlaner(nyckel).planer.length, ss.get(nyckel));
+      // Slutrundan inför 1.0, Fable P3: beskedet efter en plan ur en fil står kvar tills läraren gör något annat, med Ångra bara
+      // när filen bytte ut en plan här, på sidan som filen öppnades på och på sidan som filerna ledde till (visaOppnad, lamnatMedAngra).
+      {
+        const stenar = foljd(await import('../src/scripts/byggstenar.ts'));
+        const visade = [];
+        const visa = (text, knapp, o) => { visade.push({ text, knapp: knapp ? `${knapp.text}:${knapp.kvar === true}` : '', kvar: o?.kvar === true }); };
+        stenar.visaOppnad(visa, 'Planen är öppnad.');
+        stenar.visaOppnad(visa, 'Planen är öppnad.', () => {});
+        ss.clear();
+        stenar.lamnatMedAngra(lager.OPPNAD_UR_FILEN, nyckel, visa);
+        const nu = lager.lasPlaner().planer.find((x) => x.id === har.id);
+        await lager.oppnaPlanerna([new File([lager.planfilen({ ...nu, foljd: { ...nu.foljd, vecka: { '2026-11-16': { not: 'Ur filen igen' } } }, andrad: '2026-12-09T10:00:00' }, 'Planera')], 'e.json')], nyckel, 'stodundervisning', () => {});
+        stenar.lamnatMedAngra(ss.get(nyckel) ?? '', nyckel, visa);
+        stenar.lamnatMedAngra('', nyckel, visa);
+        const vantat = [{ text: 'Planen är öppnad.', knapp: '', kvar: true }, { text: 'Planen är öppnad.', knapp: 'Ångra:true', kvar: true }, { text: lager.OPPNAD_UR_FILEN, knapp: '', kvar: true }];
+        ska('slutrundan, P3: beskedet efter en plan ur en fil står kvar, med Ångra bara när filen bytte ut en plan här', JSON.stringify(visade.slice(0, 3)) === JSON.stringify(vantat) && visade.length === 4 && visade[3].knapp === 'Ångra:true' && visade[3].kvar, visade);
+      }
     } finally {
       for (const [k, v] of Object.entries(spara)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
       delete globalThis.localStorage;
@@ -3705,7 +3737,7 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const rotKodF = readFileSync(join(rot, 'src/scripts/byggstenar.ts'), 'utf8'), listKodF = readFileSync(join(rot, 'src/scripts/insatser.ts'), 'utf8');
     const andradSparr = (a, b, c, r) => [a, b].every((k) => /taBortMedAngra\(e\.currentTarget as HTMLElement, \{\s*plan: aktiv, medInfort: /.test(k)) && /taBortFragan\([^;]*, p\.kopia, p\.andrad\)/.test(c) && /taBortFragan\(o\.medInfort, o\.plan\.kopia, lasPlaner\(\)\.planer\.find\(\(x\) => x\.id === o\.plan\.id\)\?\.andrad\)/.test(r);
     ska('Fable, slutrundan P3: båda lagren och listan ger frågan före Ta bort planens tid', andradSparr(sidKod, ldKod, listKodF, rotKodF) && !andradSparr(sidKod, ldKod, listKodF, rotKodF.replace("?.andrad), 'Ta bort planen'", "), 'Ta bort planen'")));
-    const kvarSparr = (r) => /o\.visaBesked\(PLANEN_SOM_FIL\.borttagen, \{ text: 'Ångra', kvar: true,/.test(r) && /tid = knappar\.some\(\(k\) => k\.kvar\) \? 0 : window\.setTimeout\(gom, knappar\.length \? 30000 : 8000\);/.test(r);
+    const kvarSparr = (r) => /o\.visaBesked\(PLANEN_SOM_FIL\.borttagen, \{ text: 'Ångra', kvar: true,/.test(r) && /tid = o\.kvar \|\| knappar\.some\(\(k\) => k\.kvar\) \? 0 : window\.setTimeout\(gom, knappar\.length \? 30000 : 8000\);/.test(r);
     ska('Fable, slutrundan P3: Ångra efter Ta bort står kvar tills läraren stänger beskedet, i båda lagren', kvarSparr(rotKodF) && !kvarSparr(rotKodF.replace("o.visaBesked(PLANEN_SOM_FIL.borttagen, { text: 'Ångra', kvar: true,", "o.visaBesked(PLANEN_SOM_FIL.borttagen, { text: 'Ångra',")));
     // Nedladdningen, Ta bort med Ångra och beskedet med Ångra efter filerna går en väg i byggstenarna, som båda lagren anropar
     // (spärren mot drift hittade stegen två gånger efter Fables lagningar).
@@ -3717,6 +3749,32 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('Fable, slutrundan P3: samma fil igen säger att planen är oförändrad, och en fil i en webbläsare med en nyare version säger att den inte är öppnad', filSparr(rotKodF) && !filSparr(rotKodF.replace('PLANEN_SOM_FIL.inteOppnad} ', '')));
     const klistraSparr = (a, b, r) => ![a, b].some((k) => /addEventListener\('paste'/.test(k)) && /inklistringen\(\{ visaBesked, utom: \[elevfalt\] \}\);/.test(a) && /inklistringen\(\{ visaBesked \}\);/.test(b) && (r.match(/addEventListener\('paste'/g) ?? []).length === 1;
     ska('Fable, slutrundan P3: inklistringen har en rot, som båda lagren anropar', klistraSparr(sidKod, ldKod, rotKodF) && !klistraSparr(`${sidKod}\nsida.addEventListener('paste', () => {});`, ldKod, rotKodF));
+    {
+      const stenar = foljd(await import('../src/scripts/byggstenar.ts'));
+      const fore = { document: globalThis.document, HTMLInputElement: globalThis.HTMLInputElement, HTMLTextAreaElement: globalThis.HTMLTextAreaElement };
+      const hand = {};
+      try {
+        globalThis.document = { addEventListener: (typ, f) => { hand[typ] = f; } };
+        class Falt { constructor(attr = {}, max = -1) { this.value = ''; this.maxLength = max; this.attr = attr; this.selectionStart = 0; this.selectionEnd = 0; this.input = 0; } hasAttribute(a) { return a in this.attr; } setSelectionRange(a, b) { this.selectionStart = a; this.selectionEnd = b; } dispatchEvent(e) { if (e.type === 'input') this.input++; } }
+        globalThis.HTMLInputElement = class extends Falt { get type() { return 'text'; } };
+        globalThis.HTMLTextAreaElement = class extends Falt {};
+        const besked = [];
+        stenar.inklistringen({ visaBesked: (x) => besked.push(x) });
+        const enter = (f) => { let stoppad = false; hand.beforeinput({ inputType: 'insertLineBreak', target: f, preventDefault: () => { stoppad = true; } }); return stoppad; };
+        const klistraIn = (f, text) => { let stoppad = false; hand.paste({ target: f, clipboardData: { getData: () => text }, preventDefault: () => { stoppad = true; } }); return stoppad; };
+        const mal = new globalThis.HTMLTextAreaElement({ 'data-en-rad': '' }, 200), kommentar = new globalThis.HTMLTextAreaElement({}, 600), kort = new globalThis.HTMLTextAreaElement({}, 20);
+        const r = { malEnter: enter(mal), kommentarEnter: enter(kommentar), malKlistrat: klistraIn(mal, 'Rad ett\r\nRad två'), kommentarKlistrat: klistraIn(kommentar, 'Rad ett\nRad två'), kortKlistrat: klistraIn(kort, 'Ett långt ord som inte ryms i fältet') };
+        ska('slutrundan, P3: inklistringen och Enter, körda som sidan kör dem: ett fält på en rad tar ingen ny rad, och en textruta med flera rader gör det', r.malEnter && !r.kommentarEnter && r.malKlistrat && mal.value === 'Rad ett Rad två' && mal.input === 1 && !r.kommentarKlistrat && kommentar.value === '' && r.kortKlistrat && kort.value.endsWith('…') && kort.value.length <= 20 && besked.at(-1) === stenar.kapadText(20), { ...r, mal: mal.value, kort: kort.value, besked });
+      } finally {
+        for (const [k, v] of Object.entries(fore)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
+      }
+    }
+    // Slutrundan inför 1.0, Fable P3: beskedet efter en plan ur en fil står kvar tills läraren gör något annat, ur en rot för båda
+    // lagren och sidan som filen ledde till (visaOppnad), och målet är ett fält på en rad i båda lagren (data-en-rad).
+    const oppnadSparr = (a, b, r) => /visaOppnad\(visaBesked, oppnadUrFilen\(varningar\), finns \? \(\) =>/.test(a) && /visaOppnad\(visaBesked, oppnadUrFilen\(varningar\), \(\) =>/.test(b) && !/visaBesked\(oppnadUrFilen\(/.test(a + b) && /if \(lamnat\) visaOppnad\(visaBesked, lamnat, /.test(r) && /: undefined, \{ kvar: true \}\);/.test(r) && /tid = o\.kvar \|\| knappar\.some\(\(k\) => k\.kvar\) \? 0/.test(r);
+    ska('slutrundan, P3: beskedet efter en plan ur en fil står kvar, ur en rot i båda lagren', oppnadSparr(sidKod, ldKod, rotKodF) && !oppnadSparr(sidKod, ldKod, rotKodF.replace('tid = o.kvar || knappar.some', 'tid = knappar.some')));
+    const enRadSparr = (a, b, r) => /id="pl-malfalt"[^>]* data-en-rad>/.test(a) && /id="ld-mal"[^>]* data-en-rad>/.test(b) && /addEventListener\('beforeinput', \(e\) => \{\s*if \(\(e\.inputType === 'insertLineBreak' \|\| e\.inputType === 'insertParagraph'\) && enRad\(e\.target\)\) e\.preventDefault\(\);/.test(r) && /const rader = \(f instanceof HTMLInputElement \|\| enRad\(f\)\)/.test(r);
+    ska('slutrundan, P3: målet är ett fält på en rad i båda lagren', enRadSparr(sidKod, ldKod, rotKodF) && !enRadSparr(sidKod, ldKod.replace(' data-en-rad>', '>'), rotKodF));
   }
   // R1 och R2: knapparna som läser elevlistan räknar den klar först, och Hela planens uppehållsveckor läser roten.
   {
@@ -4698,6 +4756,10 @@ try {
   sant('målet står i planen med pennan', (await f.text('#pl-summa-text .pl-maltext'))?.includes('Kunna läsa mellan raderna, säga vad man tror och visa ledtråden i texten.') && (await f.kor(`!!document.querySelector('#pl-summa-text [data-mal-andra]')`)), await f.text('#pl-summa-text .pl-maltext'));
   await f.tryck('#pl-summa-text [data-mal-andra]');
   sant('pennan gör målet skrivbart', await f.kor(`document.activeElement?.id === 'pl-malfalt' && document.activeElement.value.startsWith('kunna läsa')`));
+  // Slutrundan inför 1.0, Fable P3: målet är ett fält på en rad. Enter, också med skift, ger ingen ny rad, och rader som klistras in
+  // blir mellanslag, så att det läraren ser i fältet är det som sparas (rentMal), och värdet står som förut efteråt.
+  const enRadP = await f.kor(`(() => { const m = document.getElementById('pl-malfalt'); const e = new InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); m.dispatchEvent(e); const forut = m.value; m.setSelectionRange(forut.length, forut.length); const dt = new DataTransfer(); dt.setData('text/plain', ' Rad ett\\nRad två'); m.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); const efter = m.value; m.value = forut; return { stoppad: e.defaultPrevented, efter }; })()`);
+  sant('slutrundan, P3: målet tar ingen ny rad, och inklistrade rader blir mellanslag', enRadP?.stoppad === true && enRadP.efter.endsWith(' Rad ett Rad två') && !/[\r\n]/.test(enRadP.efter), enRadP);
   await f.kor(`document.getElementById('pl-malfalt').value = 'läsa mellan raderna i faktatexter'`);
   await f.tryck('[data-mal-klar]');
   sant('det egna målet står i planen och i texten till åtgärdsprogrammet', (await f.text('#pl-summa-text .pl-maltext'))?.includes('Läsa mellan raderna i faktatexter.') && (await f.kor(`document.getElementById('pl-aptext').value`))?.includes('Mål: Läsa mellan raderna i faktatexter.'), await f.text('#pl-summa-text .pl-maltext'));
@@ -6125,6 +6187,10 @@ try {
   await fo.filTill('#pl-kopia-fil', join(rot, 'scripts', 'planera', 'filer', 'plan-0.2.7.json'));
   await vanta(600);
   sant('planens format: filen från 0.2.7 öppnas på en annan dator med allt', (await fo.text('#pl-toast'))?.startsWith('Planen är öppnad ur filen, med allt som förts in.') && (await fo.kor(`JSON.parse(localStorage.getItem('insatser') ?? '{"planer":[]}').planer[0]?.foljd?.elever?.length`)) === 2, await fo.text('#pl-toast'));
+  // Slutrundan inför 1.0, Fable P3: beskedet gick bort efter åtta sekunder när ingen plan byttes ut, så att läraren som tittade upp
+  // från filerna inte såg att planen var öppnad. Det står kvar tills läraren gör något annat (visaOppnad).
+  await vanta(8600);
+  sant('slutrundan, P3: beskedet efter en plan ur en fil står kvar efter åtta sekunder', (await fo.kor(`!document.getElementById('pl-toast').hidden`)) && (await fo.text('#pl-toast'))?.startsWith('Planen är öppnad ur filen'), await fo.text('#pl-toast'));
   // En fil med en plan för en annan metod öppnas på den metodens sida, och beskedet följer med dit (Codex 2026-10-25).
   await fo.kor('localStorage.clear()');
   await fo.oppna(`${bas}/stodundervisning/seriesamtal/planera`);
@@ -6178,6 +6244,11 @@ try {
     sant('under Öppna en nedladdad plan i Planera insatsen står filernas slag', await slaget(false));
     await zv.oppna(`${bas}/metoder/explicit-undervisning/lar-dig`);
     sant('under Öppna en nedladdad plan i Lär dig metoden står filernas slag', await slaget(false));
+    // Slutrundan inför 1.0, Fable P3: två rader i Ditt mål blev en rad först när målet sparades. Fältet tar nu bara en rad, och
+    // inklistrade rader blir mellanslag direkt i fältet; en textruta med flera rader, som veckans kommentar, tar Enter som förut.
+    // Lagringen töms strax efter, så målet som sparas här stör inget prov efter.
+    const enRadL = await zv.kor(`(() => { const m = document.getElementById('ld-mal'); if (!m) return null; const ny = () => new InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); const e = ny(); m.dispatchEvent(e); const k = document.createElement('textarea'); document.body.append(k); const e2 = ny(); k.dispatchEvent(e2); k.remove(); m.focus(); m.value = ''; const dt = new DataTransfer(); dt.setData('text/plain', 'Jag vill att båda lär sig.\\nRad två: alla förklarar.'); m.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return { stoppad: e.defaultPrevented, annan: e2.defaultPrevented, varde: m.value }; })()`);
+    sant('slutrundan, P3: Ditt mål i Lär dig metoden tar ingen ny rad, och inklistrade rader blir mellanslag', enRadL?.stoppad === true && enRadL.annan === false && enRadL.varde === 'Jag vill att båda lär sig. Rad två: alla förklarar.', enRadL);
     // 2. En tom webbläsare på Metoder: Öppna planer med zip-filen lägger varje plan i sin lista.
     const bada = await zipfil('bada.zip', [stodPlan, ldPlan]);
     await zv.oppna(`${bas}/metoder`);

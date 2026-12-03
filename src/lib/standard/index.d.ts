@@ -800,12 +800,16 @@ export declare const BESLUT: Readonly<Record<'fortsatt' | 'justera' | 'avsluta' 
 export declare const uppfoljningensTillfallen: (plan: Plan) => { nyckel: string; rad: number; datum: string; vecka: number | null }[];
 /** En elevs resultat i datumordning, också för ett tillfälle som inte står i planen längre. */
 export declare function elevensResultat(plan: Plan, resultat: Record<string, string>): { nyckel: string; rad: number; typ: Tid['typ']; datum: string; varde: string }[];
+/** Resultaten som en rad om eleven visar, och hur många andra resultat eleven har (slutrundan inför Planera 1.0). */
+export declare function resultatensUrval(plan: Plan, resultat: Record<string, string>, plats: string): { visade: ReturnType<typeof elevensResultat>; fler: number };
+/** Resultaten som raden inte visar, i ord: "ett resultat till", "nio resultat", eller inget. */
+export declare const flerResultatText: (u: { visade: unknown[]; fler: number }) => string;
 export declare function sammanstallningstext(info: { titel: string; mal?: string; uppfoljning: { nar: string }[]; valet?: { varden: [string, string][] }; ovning?: string; minuter?: number[] }, plan: Plan, s: Sammanstallning): string;
 export declare const valetsText: (varden: [string, string][]) => string;
 export declare function resultatenFoljerFore(resultat: Record<string, Record<string, string>>, forut: { uppfoljning: { rad: number; typ: string; tillfallen: { datum: string }[] }[] }, nu: { uppfoljning: { rad: number; typ: string; tillfallen: { datum: string }[] }[] }): Record<string, Record<string, string>>;
 export declare function elevtext(info: { mal?: string; uppfoljning: { nar: string }[] }, plan: Plan, s: Sammanstallning, id: string): string;
 /** Uppföljningens rad: namnet och kalenderveckorna, "Efter insatsen, v. 51". */
-export declare function uppfoljningensRad(plan: Plan, info: { uppfoljning: { nar: string }[] }, u: Plan['uppfoljning'][number], nycklar?: string[]): string;
+export declare function uppfoljningensRad(plan: Plan, info: { uppfoljning: { nar: string; tid?: string }[] }, u: Plan['uppfoljning'][number], nycklar?: string[]): string;
 /** Uppföljningens datum för en rad, med en mätning vid ett tidigare slut som en förlängning har flyttat. */
 export declare function uppfoljningensDatum(u: Plan['uppfoljning'][number], nycklar?: string[]): string[];
 /** Planen med uppföljningen där resultaten är införda: en uppföljning i en vecka som tas om står kvar i veckan där läraren förde in resultaten. */
@@ -824,7 +828,7 @@ export declare const bockaPunkt: (bockat: number[] | undefined, i: number, vald:
 export declare const passetBehoverText: (behover: number, langd: number, nr?: number[]) => string;
 export declare const uppfoljningensMarke: (nar: string) => string;
 /** Uppföljningens rader med datum. */
-export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string }[] }, nycklar?: string[], utan?: number) => string[];
+export declare const uppfoljningensRader: (plan: Plan, info: { uppfoljning: { nar: string; tid?: string }[] }, nycklar?: string[], utan?: number) => string[];
 /** Metodens egen skattning som läraren följer insatsen med: skattningen av gruppen med en skala, eller det läraren räknar om eleven. */
 export declare const egnaSkattningen: <T extends { vem: string; skala?: unknown; antal?: unknown[] }>(plan: { skattningar?: T[] }) => T | undefined;
 /** Veckorna där läraren har skattat hur veckan gick. */

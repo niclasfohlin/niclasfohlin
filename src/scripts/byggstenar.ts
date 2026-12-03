@@ -110,8 +110,14 @@ export function taBortMedAngra(knapp: HTMLElement, o: { plan: { id: string; kopi
  */
 export function lamnatMedAngra(lamnat: string, nyckel: string, visaBesked: ReturnType<typeof beskedet>) {
   const ersatta = ersattaPlaner(nyckel);
-  if (lamnat) visaBesked(lamnat, ersatta.planer.length ? { text: 'Ångra', kvar: true, gor: () => { if (!ersatta.angra()) visaBesked(PLANEN_SOM_FIL.gickInte); } } : undefined);
+  if (lamnat) visaOppnad(visaBesked, lamnat, ersatta.planer.length ? () => { if (!ersatta.angra()) visaBesked(PLANEN_SOM_FIL.gickInte); } : undefined);
 }
+/**
+ * Beskedet efter en plan som är öppnad ur en fil, en rot för båda lagren och för sidan som filen ledde till (lamnatMedAngra): det
+ * står kvar tills läraren gör något annat, med Ångra när filen bytte ut en plan här (slutrundan inför 1.0, Fable P3: beskedet gick
+ * bort efter åtta sekunder när ingen plan byttes ut, så att läraren som tittade upp från filerna inte såg att planen var öppnad).
+ */
+export const visaOppnad = (visaBesked: ReturnType<typeof beskedet>, text: string, angra?: () => void) => visaBesked(text, angra ? { text: 'Ångra', kvar: true, gor: angra } : undefined, { kvar: true });
 
 /** Beskedet när en inklistrad text var längre än fältet rymmer och kapades. */
 export const kapadText = (max: number) => `Fältet rymmer ${max} tecken, så texten slutar med tre punkter. Det som inte kom med finns kvar där du kopierade det.`;
@@ -122,9 +128,15 @@ export const kapadText = (max: number) => `Fältet rymmer ${max} tecken, så tex
  * text som är längre än fältets gräns kapas vid ett ord, med tre punkter sist (kapaVidOrd), i stället för mitt i ett ord där
  * webbläsaren kapar den (K-543; buggjakten 2026-10-25: "Mycket lång anl." i sammanställningen), och beskedet säger gränsen. Det
  * som ryms är fältets gräns utan texten före och efter markeringen, som står kvar (Codex 2026-10-25: texten efter markören
- * försvann). En lista med ett namn per rad, som elevlistan, får webbläsarens inklistring.
+ * försvann). En lista med ett namn per rad, som elevlistan, får webbläsarens inklistring. En textruta vars text sparas som en
+ * rad, som Ditt mål, är märkt data-en-rad och är ett fält på en rad: Enter ger ingen ny rad där, och inklistrade rader blir
+ * mellanslag (slutrundan inför 1.0, Fable P3: två rader i Ditt mål blev en rad först när målet sparades, så att läraren såg
+ * raderna på sidan men en mening i filen och pdf:en).
  */
 export function inklistringen(o: { visaBesked: (text: string) => void; utom?: HTMLElement[] }) {
+  document.addEventListener('beforeinput', (e) => {
+    if ((e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') && enRad(e.target)) e.preventDefault();
+  });
   document.addEventListener('paste', (e) => {
     const f = e.target;
     if (!(f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) || o.utom?.includes(f)) return;
@@ -132,7 +144,7 @@ export function inklistringen(o: { visaBesked: (text: string) => void; utom?: HT
     const inklistrat = e.clipboardData?.getData('text/plain') ?? '';
     const a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a;
     const rum = f.maxLength > 0 ? f.maxLength - (f.value.length - (b - a)) : Infinity;
-    const rader = f instanceof HTMLInputElement && /[\r\n]/.test(inklistrat);
+    const rader = (f instanceof HTMLInputElement || enRad(f)) && /[\r\n]/.test(inklistrat);
     if (!rader && inklistrat.length <= rum) return;
     e.preventDefault();
     const text = rader ? inklistrat.replace(/\s*[\r\n]+\s*/g, ' ').trim() : inklistrat;
@@ -144,6 +156,8 @@ export function inklistringen(o: { visaBesked: (text: string) => void; utom?: HT
     if (kapad) o.visaBesked(kapadText(f.maxLength));
   });
 }
+/** En textruta märkt data-en-rad, vars text sparas som en rad (inklistringen). */
+const enRad = (f: EventTarget | null): f is HTMLTextAreaElement => f instanceof HTMLTextAreaElement && f.hasAttribute('data-en-rad');
 /** Statistikens namn för ett tryck, en rot för båda lagren och samlingarna (granskningen rot-3, fynd 14): samlingens led, metoden och vad, och titeln med metodens namn. Svaret ger attributen. */
 export const goatFor = (led: string, metod: string, titel: string) => (vad: string, text: string) => `data-goatcounter-click="${esc(led)}:${esc(metod)}:${vad}" data-goatcounter-title="${esc(titel)}: ${esc(text)}"`;
 /** Ett element i sidan ur sitt id. */
@@ -253,7 +267,8 @@ export type BeskedetsKnapp = { text: string; gor: () => void; kvar?: boolean };
  * och båda vid nästa tryck någon annanstans eller när läraren skriver något utanför det, så att det inte täcker det läraren
  * gör och Ångra aldrig tar bort det som skrevs efter beskedet (de kalla läsarna 2026-10-24 och Codex 2026-10-25). Svaret är
  * funktionen som visar ett besked, och en tom text tar bort det. Ett besked som är en fråga har en knapp för varje svar, som
- * frågan om samma elev med Samma elev och Ny elev (K-851, UT2: frågan stod bara under elevlistan, där läraren inte var).
+ * frågan om samma elev med Samma elev och Ny elev (K-851, UT2: frågan stod bara under elevlistan, där läraren inte var). Med
+ * kvar står ett besked utan knapp kvar på samma sätt som ett med Ångra, tills läraren trycker någon annanstans eller stänger det.
  */
 export function beskedet(id: string) {
   let tid = 0, vid = 0, tryckVid = 0, ram = 0;
@@ -279,7 +294,7 @@ export function beskedet(id: string) {
     if (f && flytta) window.scrollBy(0, f.getBoundingClientRect().bottom - t.getBoundingClientRect().top + 8);
   };
   const friSnart = (flytta = false) => { cancelAnimationFrame(ram); ram = requestAnimationFrame(() => fri(flytta)); };
-  const visa = (text: string, atgard?: BeskedetsKnapp | BeskedetsKnapp[]) => {
+  const visa = (text: string, atgard?: BeskedetsKnapp | BeskedetsKnapp[], o: { kvar?: boolean } = {}) => {
     const t = ruta();
     window.clearTimeout(tid);
     const knappar = atgard ? (Array.isArray(atgard) ? atgard : [atgard]) : [];
@@ -288,7 +303,7 @@ export function beskedet(id: string) {
     t.innerHTML = `<p>${esc(text)}</p>${knappar.map((k, i) => `<button type="button" class="pl-toast-knapp" data-toast-gor="${i}">${esc(k.text)}</button>`).join('')}<button type="button" class="pl-toast-stang" data-toast-stang aria-label="Stäng beskedet">×</button>`;
     t.hidden = false;
     vid = performance.now();
-    tid = knappar.some((k) => k.kvar) ? 0 : window.setTimeout(gom, knappar.length ? 30000 : 8000);
+    tid = o.kvar || knappar.some((k) => k.kvar) ? 0 : window.setTimeout(gom, knappar.length ? 30000 : 8000);
     friSnart(true);
   };
   for (const h of ['scroll', 'resize']) window.addEventListener(h, () => { if (!ruta().hidden) friSnart(); }, { passive: true });
