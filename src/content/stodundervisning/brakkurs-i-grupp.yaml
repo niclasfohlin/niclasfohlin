@@ -462,6 +462,11 @@ plan:
       del: Veckans mening
       istallet: true
       text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”När vi tar tre fjärdedelar av ett antal delar vi antalet i fyra lika stora delar och tar tre av dem.” Det sista bråket: 3/4 av 16 med knappar i pass 1, som blir 12, och 5/6 av 30 med en stapel i pass 2, som blir 25. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen."
+    # Rutan På tallinjen i vecka 5 i Fyra sätt i båda passen, ordagrant ur ramen Vecka 5, som tallinjen i vecka 1. Raden har
+    # inte nar: vecka 5, eftersom pass 3 inte har delen Fyra sätt (granskningen 2026-12-03, fynd 7, och sajtens ja samma kväll).
+    - nar: veckans första pass i vecka 5
+      del: Fyra sätt
+      text: "I rutan På tallinjen på bladet Bråket på fyra sätt sätter eleven ut bråket mellan 0 och 1, som förut, och skriver antalet för det hela under ettan och för delen under bråket."
     - nar: veckans andra pass i vecka 5
       del: Första bråket
       istallet: true
@@ -470,6 +475,16 @@ plan:
       del: Veckans mening
       istallet: true
       text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”När vi tar tre fjärdedelar av ett antal delar vi antalet i fyra lika stora delar och tar tre av dem.” Det sista bråket: 3/4 av 16 med knappar i pass 1, som blir 12, och 5/6 av 30 med en stapel i pass 2, som blir 25. Låt eleverna visa och berätta."
+    - nar: veckans andra pass i vecka 5
+      del: Fyra sätt
+      text: "I rutan På tallinjen på bladet Bråket på fyra sätt sätter eleven ut bråket mellan 0 och 1, som förut, och skriver antalet för det hela under ettan och för delen under bråket."
+    # Diplomet sist i Veckans mening i kursens sista pass, ordagrant ur ramen Vecka 5. Tabellen för pass 3 har också delen
+    # Veckans mening, så raden står rätt också när kursens sista pass är ett pass 3 (granskningen 2026-12-03, fynd 6, och
+    # sajtens ja samma kväll).
+    - nar: sista passet
+      del: Veckans mening
+      sist: true
+      text: "I kursens sista pass delar du ut diplomet till varje elev efter Veckans mening."
     # Veckans material i Före passet, ordagrant ur fältet Material i veckans ruta Till läraren, så att läraren
     # förbereder passet ur planen och mallarna blir länkar (K-596).
     # Det eleverna gör i pass 2 står inte i förberedelsen till pass 1, och papperet till ett kort i pass 1 inte i
