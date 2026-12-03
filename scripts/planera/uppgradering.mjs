@@ -62,6 +62,33 @@ const passnr = (text) => { const m = /pass (\d+)/.exec(String(text ?? '')); retu
 // ställen. Det som står kvar efter alla rader är inte avsett. En rad kan i stället ha vag, ett mönster för vägen i bilden, och
 // vid behov metod och fall: då räknas varje skillnad där som avsedd och skrivs med --visa-avsedda. Använd gor när det går, så
 // att en annan ändring på samma ställe inte göms.
+/**
+ * Skiljer två länkar bara i hur de pekar på ett pass, numret i den utlagda och passets plats i den nya (Planera 1.0, M1 och M2)?
+ * Antalet ställen, eller 0 när något annat skiljer. Avslutet står i e och passets egen tid sist i varje del av pt. slutet säger om
+ * numret är avslutets pass, och platsFor ger platsen för passet med ett nummer på en dag, när den som frågar har planen.
+ * @param {string} a den utlagda kodens länk @param {string} b den nya kodens
+ * @param {{ slutet?: (nr: number) => boolean, platsFor?: (nr: number, dag: string) => string | null }} [o]
+ */
+function platsernaILanken(a, b, o = {}) {
+  const da = a.split('&'), db = b.split('&');
+  if (da.length !== db.length) return 0;
+  let antal = 0;
+  for (let i = 0; i < da.length; i++) {
+    if (da[i] === db[i]) continue;
+    const e = /^e=(\d+)$/.exec(da[i]);
+    if (e && /^e=v\d+d\d$/.test(db[i]) && (!o.slutet || o.slutet(Number(e[1])))) { antal++; continue; }
+    if (!da[i].startsWith('pt=') || !db[i].startsWith('pt=')) return 0;
+    const ta = da[i].slice(3).split('.'), tb = db[i].slice(3).split('.');
+    if (ta.length !== tb.length) return 0;
+    for (let j = 0; j < ta.length; j++) {
+      if (ta[j] === tb[j]) continue;
+      const x = /^(\d{4}-\d{2}-\d{2})-(\d{4}-\d{4})-(\d+)$/.exec(ta[j]), y = /^(\d{4}-\d{2}-\d{2})-(\d{4}-\d{4})-(v\d+d\d)$/.exec(tb[j]);
+      if (!x || !y || x[1] !== y[1] || x[2] !== y[2] || (o.platsFor && o.platsFor(Number(x[3]), x[1]) !== y[3])) return 0;
+      antal++;
+    }
+  }
+  return antal;
+}
 const AVSEDDA = [
   {
     namn: 'kopians femte värde',
@@ -96,6 +123,37 @@ const AVSEDDA = [
       // Planen som den ligger i lagringen, med den utlagda kodens kopia: raden säger aldrig ett pass som kopian visar som bockat.
       if (g.listan && n.listan && !lika(g.listan.lage, n.listan.lage) && !c.bockade.includes(passnr(n.listan.lage))) { for (const k of ['lage', 'vecka', 'adress']) n.listan[k] = g.listan[k]; antal++; }
       return antal;
+    },
+  },
+  {
+    namn: 'passets plats i länken',
+    varfor: 'Planera 1.0, M1 och M2 (K-818): avslutet, passets egen tid och avsluten som planen minns pekar på passets plats i planen, som v3d3, och inte på passets nummer, som räknas om när ett pass ställs in eller en dag läggs till. Sidan gör om numret när planen öppnas (medPassensPlatser). Prövat: länken är densamma utom i e och sist i pt, där den utlagda har ett nummer och den nya platsen för just det passet, och planens avslut är detsamma. I planen som sidan sparar igen är det samma ställen i länken och passet i tidigareAvslut.',
+    gor: (g, n) => {
+      const a = g.val?.lank, b = n.val?.lank;
+      if (typeof a !== 'string' || typeof b !== 'string' || a === b) return 0;
+      // Passets plats ur planens bild: veckan i planen och veckodagen passet låg på innan det flyttades.
+      const veckodag = (d) => ((new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+      const platsFor = (nr, dag) => { const rad = (g.plan?.pass ?? []).map((r) => /^pass (\d+) · (\d{4}-\d{2}-\d{2}) · vecka (\d+)(?:.*flyttat från (\d{4}-\d{2}-\d{2}))?/.exec(r)).find((m) => m && Number(m[1]) === nr && (m[4] ?? m[2]) === dag); return rad ? `v${rad[3]}d${veckodag(rad[4] ?? rad[2])}` : null; };
+      // Avslutet: planens avslut är samma pass i båda bilderna, och numret i den utlagda länken är det passet.
+      const antal = platsernaILanken(a, b, { slutet: (nr) => lika(g.plan?.slut, n.plan?.slut) && passnr(g.plan?.slut) === nr, platsFor });
+      if (antal) n.val.lank = a;
+      return antal;
+    },
+  },
+  {
+    namn: 'dagens pass har varit när det är bockat',
+    varfor: 'Planera 1.0, M12 (K-525, K-850): sammanställningen räknar dagens pass som varit först när läraren har bockat det, så att raden om passen som har varit inte räknar ett pass före sitt klockslag. Prövat: talen är desamma utom antalet pass som har varit, som är just så många färre som planen har pass i dag utan bock.',
+    gor: (g, n, c) => {
+      const a = g.sammanstallning?.tal, b = n.sammanstallning?.tal;
+      if (typeof a !== 'string' || typeof b !== 'string' || a === b) return 0;
+      const delar = (t) => /^(.*?, )(\d+) har varit( \(.*)$/s.exec(t);
+      const x = delar(a), y = delar(b);
+      if (!x || !y || x[1] !== y[1] || x[3] !== y[3]) return 0;
+      // Passen i dag utan bock, ur planens bild och de bockade passens nummer; det extra passet före pass 1 har inget nummer.
+      const idag = (g.plan?.pass ?? []).map((r) => /^pass (\d+) · (\d{4}-\d{2}-\d{2})/.exec(r)).filter((m) => m && m[2] === g.idag && !c.bockade.includes(Number(m[1]))).length;
+      if (idag < 1 || Number(x[2]) - Number(y[2]) !== idag) return 0;
+      n.sammanstallning.tal = a;
+      return 1;
     },
   },
 ];
@@ -149,8 +207,11 @@ function planenSomSidan(R, m, post, x, id, { kopia, uppdaterad } = {}) {
     if (mitt) { val = { ...val, mitt }; plan = s.planera(post.g.mp, val); }
     return lagring.sparadPlan({ ...aktiv, val, foljd: { ...s.rensaFoljd({}), ...(x.foljd ?? {}) } }, { id: m.id, titel: post.g.data.titel, uppdaterad: post.g.data.uppdaterad }, plan, { samling: 'metoder', namn: '', folj: true, skapad: x.skapad ?? PLANERAD, bockade: 0 });
   }
-  const plan = s.planera(post.g.mp, x.val), foljd = { ...TOM_FOLJD(), ...(x.foljd ?? {}) };
-  return lagring.sparadPlan({ ...aktiv, val: x.val, foljd }, { id: m.id, titel: post.g.u.titel, uppdaterad: post.g.u.uppdaterad }, plan, { omrade: post.g.u.omrade, namn: x.namn ?? '', folj: x.folj ?? foljerFranBorjan(post.g.mp), bockade: s.bockadePass ? s.bockadePass(plan, foljd.gjorda, x.idag).gjorda : s.antalBockade(plan, foljd.gjorda) });
+  // Den nya sidan gör om passens nummer till passens platser när planen räknas (passensPlatser i src/scripts/planera.ts, med
+  // medPassensPlatser i standarden). Den utlagda koden har inte roten och sparar som den gör.
+  const { val, foljd } = s.medPassensPlatser ? s.medPassensPlatser(post.g.mp, x.val, { ...TOM_FOLJD(), ...(x.foljd ?? {}) }) : { val: x.val, foljd: { ...TOM_FOLJD(), ...(x.foljd ?? {}) } };
+  const plan = s.planera(post.g.mp, val);
+  return lagring.sparadPlan({ ...aktiv, val, foljd }, { id: m.id, titel: post.g.u.titel, uppdaterad: post.g.u.uppdaterad }, plan, { omrade: post.g.u.omrade, namn: x.namn ?? '', folj: x.folj ?? foljerFranBorjan(post.g.mp), bockade: s.bockadePass ? s.bockadePass(plan, foljd.gjorda, x.idag).gjorda : s.antalBockade(plan, foljd.gjorda) });
 }
 
 /** Det sidan gör av en sparad plan när den öppnas (aktivUr i planera.ts och lardig.ts): valen ur länkens form och det införda. */
@@ -353,7 +414,12 @@ async function denNyaLaser(Rn, Rg, m, allaNya, mapp, nyMapp) {
     if (omsparad.fel) iFallet(nyckel, 'planen sparad igen av den nya sidan', [`Den nya koden kastar: ${omsparad.fel}`]);
     else {
       const d = planskillnad(gammal.lasta[f.id], omsparad), femte = d.nytt.filter((v) => /^schema\.pass\[\d+\]\[[34]\]$/.test(v)), andra = d.nytt.filter((v) => !femte.includes(v));
-      if (d.borta.length) iFallet(nyckel, 'planen sparad igen av den nya sidan', d.borta.map((x) => `${x.vag}: ${kortText(x.fore)} → ${kortText(x.efter)}`));
+      // Passens platser i stället för passens nummer (raden passets plats i länken i AVSEDDA): länken skiljer bara i e och pt, och
+      // ett avslut som planen minns har platsen där det hade numret. Att planen är densamma prövar utfallet nedan.
+      const platser = d.borta.filter((x) => (x.vag === 'val' && typeof x.fore === 'string' && typeof x.efter === 'string' && platsernaILanken(x.fore, x.efter) > 0) || (/^foljd\.tidigareAvslut\[\d+\]\.pass$/.test(x.vag) && Number.isInteger(x.fore) && /^v\d+d\d$/.test(String(x.efter))));
+      const borta = d.borta.filter((x) => !platser.includes(x));
+      if (borta.length) iFallet(nyckel, 'planen sparad igen av den nya sidan', borta.map((x) => `${x.vag}: ${kortText(x.fore)} → ${kortText(x.efter)}`));
+      if (platser.length) iFallet(nyckel, 'planen sparad igen av den nya sidan', platser.map((x) => `${x.vag}: ${kortText(x.fore)} → ${kortText(x.efter)}`), 'passets plats i länken');
       if (femte.length) iFallet(nyckel, 'planen sparad igen av den nya sidan', [`Kopians pass har fått dagen före flytten: ${femte.join(', ')}`], 'kopians femte värde');
       if (andra.length) iFallet(nyckel, 'planen sparad igen av den nya sidan', [`Nya fält, som inte tar bort något: ${andra.join(', ')}`], 'nya fält');
     }
