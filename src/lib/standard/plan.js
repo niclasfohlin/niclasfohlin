@@ -3218,8 +3218,11 @@ export const arSlutet = (plan, hanvisning) => { if (!plan.slut) return false; co
 /**
  * Valen och det införda med passens platser, när planen öppnas: det som en plan eller en länk från före Planera 1.0 sparade
  * om ett pass med passets nummer, avslutet, passens egna tider och de tidigare avsluten, får passets plats, ur planen utan
- * avslut, där numren är de som sparades. Det som inte pekar på något pass i planen står kvar som det är och läses som förut,
- * så att inget som läraren har fört in försvinner. andrat säger om något gjordes om.
+ * avslut, där numren är de som sparades. Före Planera 1.0 kunde en dag ha två pass, ett flyttat och dagens eget (M5), och
+ * numren räknades med båda. Numret läses därför i planen som den räknades då, och platsen är passet på samma dag i planen
+ * nu, så att ett avslut eller en egen tid efter en sådan dag står kvar på sin dag (Codex 2026-12-03, C1). Det som inte pekar
+ * på något pass i planen står kvar som det är och läses som förut, så att inget som läraren har fört in försvinner. andrat
+ * säger om något gjordes om.
  * @param {Metodplan} mp
  * @param {Val} val
  * @param {Foljd} [foljd]
@@ -3229,9 +3232,11 @@ export function medPassensPlatser(mp, val, foljd) {
   const tider = rentaPasstider(val.passtider), avsluten = avslutenFore(foljd?.tidigareAvslut);
   const gamla = Number.isInteger(val.slut) || Object.values(tider).some((t) => Number.isInteger(t[2])) || avsluten.some((t) => Number.isInteger(t.pass));
   if (!gamla) return { val, foljd, andrat: false };
-  const hel = planera(mp, { ...val, slut: undefined });
-  const plats = (/** @type {unknown} */ x) => { const p = Number.isInteger(x) ? passetPa(hel, x) : undefined; return p ? passetsPlats(p) : x; };
-  const passtider = Object.fromEntries(Object.entries(tider).map(([dag, t]) => { const p = Number.isInteger(t[2]) ? hel.pass.find((x) => passetsDag(x) === dag && x.nr === t[2]) : undefined; return [dag, p ? [t[0], t[1], passetsPlats(p)] : t]; }));
+  const utan = { ...val, slut: undefined }, hel = planera(mp, utan);
+  const forr = Object.keys(val.flytta ?? {}).length ? planen(mp, utan, new Set(), null) : hel;
+  const nu = (/** @type {Pass | undefined} */ g) => (g ? hel.pass.find((x) => x.datum === g.datum && passetsDag(x) === passetsDag(g)) ?? hel.pass.find((x) => x.datum === g.datum) : undefined);
+  const plats = (/** @type {unknown} */ x) => { const p = Number.isInteger(x) ? nu(passetMedNr(forr, /** @type {number} */ (x))) : undefined; return p ? passetsPlats(p) : x; };
+  const passtider = Object.fromEntries(Object.entries(tider).map(([dag, t]) => { const p = Number.isInteger(t[2]) ? nu(forr.pass.find((x) => passetsDag(x) === dag && x.nr === t[2])) : undefined; return [dag, p ? [t[0], t[1], passetsPlats(p)] : t]; }));
   const nyaVal = { ...val, ...(val.slut !== undefined ? { slut: plats(val.slut) } : {}), ...(Object.keys(passtider).length ? { passtider } : {}) };
   const nyFoljd = foljd && avsluten.length ? { ...foljd, tidigareAvslut: avsluten.map((t) => ({ ...t, pass: plats(t.pass) })) } : foljd;
   return { val: nyaVal, foljd: nyFoljd, andrat: JSON.stringify([nyaVal.slut, nyaVal.passtider, nyFoljd?.tidigareAvslut]) !== JSON.stringify([val.slut, val.passtider, foljd?.tidigareAvslut]) };
@@ -4327,12 +4332,11 @@ export function planensDagar(val, pass) {
  * @returns {number[]}
  */
 export function passensMinuter(val, standard, plan) {
-  const langd = (t) => (t ? minuterMellan(t) : standard);
-  // Med planen räknas planens pass, också före ett byte av dagar (Codex 2026-10-25), med sin tid ur roten, så att ett pass
-  // med egen tid står med sin längd (passetsTid).
-  if (plan?.pass.length) return [...new Set(plan.pass.map((p) => langd(passetsTid(val, p))))].sort((a, b) => a - b);
+  // Med planen räknas planens pass, också före ett byte av dagar (Codex 2026-10-25), med varje pass längd ur roten
+  // passetsMinuter, så att ett pass med egen tid står med sin längd (Codex 2026-12-03, C7: regeln stod här en gång till).
+  if (plan?.pass.length) return [...new Set(plan.pass.map((p) => passetsMinuter(val, p, standard)))].sort((a, b) => a - b);
   const tider = rentaTider(val.tider);
-  return [...new Set([...new Set(val.dagar)].map((d) => langd(tider[String(d)])))].sort((a, b) => a - b);
+  return [...new Set([...new Set(val.dagar)].map((d) => { const t = tider[String(d)]; return t ? minuterMellan(t) : standard; }))].sort((a, b) => a - b);
 }
 /** "30", eller "30 eller 40" när dagarna har olika långa pass. @param {number[]} minuter */
 export const minuterText = (minuter) => (minuter.length <= 1 ? minuter.join('') : `${minuter.slice(0, -1).join(', ')} eller ${minuter[minuter.length - 1]}`);
@@ -5296,6 +5300,13 @@ export const AVSLUTANDE = Object.freeze(['avsluta', 'byt']);
 /** Dagarna efter sista passet då en insats avslutas av sig själv (Niclas 2026-10-25: "planen blir automatiskt avslutad 2 veckor efter sista datum"). */
 export const AVSLUTAS_EFTER = 14;
 /**
+ * Dagen då insatsen avslutas av sig själv: två veckor efter planens sista dag, som är sista passet eller uppföljningen efter
+ * insatsen när den kommer senare. En rot för läget (insatsenAvslutad) och planens besked om dagen (Codex 2026-12-03, C8: sidan
+ * räknade dagen själv). Ingen dag utan pass.
+ * @param {string | undefined} sistaPass @param {string | undefined} [sistaDag]
+ */
+export const avslutasAvSigSjalv = (sistaPass, sistaDag) => (sistaPass ? plusDagar(sistaDag && sistaDag > sistaPass ? sistaDag : sistaPass, AVSLUTAS_EFTER) : undefined);
+/**
  * Är insatsens pass slut: sista passets dag har varit. Då visar planen Efter insatsen, och texterna säger avslutet i dåtid.
  * På sista passets dag är passet kvar att hålla, också när läraren redan har avslutat insatsen (verifieringen 2026-10-25:
  * planen visade Efter insatsen och måndagens pass när onsdagens pass var det sista).
@@ -5326,7 +5337,7 @@ export const planensSistaDag = (plan) => [plan.sistaPass, ...plan.uppfoljning.fi
  * förlängningen är gjord, så att märket och texten säger samma sak överallt (verifieringen inför lanseringen, C15: märket bytte
  * till Pågående när Förläng insatsen var valt men inte längden)
  */
-export const insatsenAvslutad = (sistaPass, beslut, idag, oppen, sistaDag, iFortid = false) => !!sistaPass && ((idag >= sistaPass && (AVSLUTANDE.includes(beslut ?? '') || (iFortid && beslut === 'forlang'))) || (idag >= plusDagar(sistaDag && sistaDag > sistaPass ? sistaDag : sistaPass, AVSLUTAS_EFTER) && oppen !== sistaPass));
+export const insatsenAvslutad = (sistaPass, beslut, idag, oppen, sistaDag, iFortid = false) => !!sistaPass && ((idag >= sistaPass && (AVSLUTANDE.includes(beslut ?? '') || (iFortid && beslut === 'forlang'))) || (idag >= /** @type {string} */ (avslutasAvSigSjalv(sistaPass, sistaDag)) && oppen !== sistaPass));
 /**
  * Insatsens läge, en rot för planens sida, sammanställningen och listorna med planerna (rotprovet inför Planera 1.0, nr 8:
  * regeln för avslutet anropades för hand med sex värden på fem ställen, från planen på sidan och från kopian i listorna, och

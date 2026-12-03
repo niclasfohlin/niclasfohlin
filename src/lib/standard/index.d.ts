@@ -801,6 +801,8 @@ export declare const BESLUTEN: Readonly<{ avstamning: readonly ('fortsatt' | 'ju
 export declare const AVSLUTANDE: readonly string[];
 /** Dagarna efter sista passet då en insats avslutas av sig själv. */
 export declare const AVSLUTAS_EFTER: number;
+/** Dagen då insatsen avslutas av sig själv: två veckor efter planens sista dag, eller ingen dag utan pass. */
+export declare function avslutasAvSigSjalv(sistaPass: string | undefined, sistaDag?: string): string | undefined;
 /** Är insatsens pass slut: sista passets dag har varit. */
 export declare const insatsenSlut: (sistaPass: string | undefined, idag: string) => boolean;
 /** Passet med ett nummer; numren kan ha en lucka i en plan som avslutas tidigare. */

@@ -298,14 +298,17 @@ export function nyasteAvVarje<T>(alla: T[], plan: (x: T) => SparadPlan = (x) => 
  */
 /**
  * Det fliken minns om sin plan: innehållet när den senast läste eller sparade den, som vidAndraFlikar jämför med, och att spara
- * den, i båda lagren (Codex 2026-10-31, fynd 2).
+ * den, i båda lagren (Codex 2026-10-31, fynd 2). sidans gör en sparad plan till planen i sidans form, som när Planera insatsen
+ * ger passen sina platser i en plan från före Planera 1.0: basen och den andra flikens plan läses i samma form som sidans, så
+ * att det sidan gör om när planen öppnas inte blir en ändring som vinner över den andra flikens (Codex 2026-12-03, C4: ett
+ * avslut som en annan flik hade ångrat kom tillbaka).
  */
-export function flikensPlan() {
+export function flikensPlan(sidans: (p: SparadPlan) => SparadPlan = (p) => p) {
   let senast = '', bas: SparadPlan | null = null;
   // Basen är en kopia av planen och aldrig sidans egen, så att det läraren för in efteråt, som sidan skriver in i samma följd,
   // inte blir basen också, och sammanslagningen då tar den andra flikens i stället (rotprovet 2026-10-31, R4: en mening om veckan
   // som väntade försvann när en annan flik förlängde planen, eftersom basen var sidans egen följd).
-  const kopia = (p: SparadPlan): SparadPlan => structuredClone(p);
+  const kopia = (p: SparadPlan): SparadPlan => structuredClone(sidans(p));
   return {
     senast: () => senast,
     minns: (p: SparadPlan) => { senast = planensInnehall(p); bas = kopia(p); },
@@ -316,7 +319,7 @@ export function flikensPlan() {
     // Planera insatsen inte tog den sammanslagna planen och kopian av datumen var den gamla).
     skriv: (p: SparadPlan, tillSidan: (sammanslagen: SparadPlan) => SparadPlan) => {
       const lagrad = lasPlaner().planer.find((x) => x.id === p.id);
-      const ny = lagrad && bas && planensInnehall(lagrad) !== senast ? tillSidan(slaSamman(bas, lagrad, p)) : p;
+      const ny = lagrad && bas && planensInnehall(lagrad) !== senast ? tillSidan(slaSamman(bas, sidans(lagrad), p)) : p;
       const ok = skrivPlanen(ny);
       if (ok) { senast = planensInnehall(ny); bas = kopia(ny); }
       return ok;
@@ -328,7 +331,7 @@ export function flikensPlan() {
     hamta: (p: SparadPlan, tillSidan: (sammanslagen: SparadPlan) => void) => {
       const lagrad = lasPlaner().planer.find((x) => x.id === p.id);
       if (!lagrad || !bas || planensInnehall(lagrad) === senast) return;
-      const ihop = slaSamman(bas, lagrad, p);
+      const ihop = slaSamman(bas, sidans(lagrad), p);
       senast = planensInnehall(lagrad); bas = kopia(lagrad);
       tillSidan(ihop);
     },
@@ -536,9 +539,14 @@ export function narText(datum: string, idag: string) {
 
 /**
  * Passen i kopian av planens datum, i datumordning, med dagen före en flytt, en rot för listorna (K-851; rotprovet nr 33: passens
- * datum ordnades på fyra ställen).
+ * datum ordnades på fyra ställen). En kopia från före Planera 1.0 har inte dagen före en flytt, och då läses den ur planens
+ * flyttade pass, så att ett flyttat pass som är bockat inte är nästa pass i listorna innan planen har öppnats (Codex 2026-12-03,
+ * C5).
  */
-export const kopiansPass = (p: SparadPlan) => iDatumordning(p.schema.pass.map(([datum, vecka, nr, tid, fran]) => ({ datum, vecka, nr, ...(tid ? { tid } : {}), ...(fran ? { flyttatFran: fran } : {}) })));
+export const kopiansPass = (p: SparadPlan) => {
+  const flyttade = Object.entries(lasVal(p.val)?.val.flytta ?? {});
+  return iDatumordning(p.schema.pass.map(([datum, vecka, nr, tid, fran]) => { const f = fran ?? flyttade.find(([, till]) => till === datum)?.[0]; return { datum, vecka, nr, ...(tid ? { tid } : {}), ...(f ? { flyttatFran: f } : {}) }; }));
+};
 type KopiansPass = ReturnType<typeof kopiansPass>[number];
 /** Nästa pass i kopian som inte är bockat, från och med i dag, med standardens nastaObockade som planens sida (K-851, Codex A14 och B6). */
 const kopiansNasta = (p: SparadPlan, idag: string) => nastaObockade({ pass: kopiansPass(p) } as unknown as Plan, idag, (x) => (p.foljd?.gjorda ?? []).includes(passetsDag(x))).pass as unknown as KopiansPass | null;
@@ -872,11 +880,13 @@ export async function planenUrFaltet(e: Event, nyckel: string, samling: Samling,
  * Planerna ur filerna sparas, och sidan laddas om med beskedet under nyckeln, en rot för metoden, bankerna och appens sida.
  * Beskedet säger listorna som planerna står under, efter planernas egna samlingar, så att en zip med båda samlingarna, som
  * Ladda ner planer på appens sida ger, nämner båda listorna (lagningen inför lanseringen, A1). Gick planerna inte att spara
- * laddas sidan inte om, så att det som inte är sparat på sidan står kvar, och visa visar beskedet (K-851, Codex A6).
+ * laddas sidan inte om, så att det som inte är sparat på sidan står kvar, och visa visar beskedet (K-851, Codex A6). Det gäller
+ * också när ingen plan behövde sparas, som när filernas planer redan stod här likadana: sidan har då inget nytt att visa
+ * (Codex 2026-12-03, C6: en anteckning som inte gick att spara försvann när sidan laddades om ändå).
  */
 export async function oppnaPlanerna(filer: File[], nyckel: string, samling: Samling | null = 'stodundervisning', visa: (text: string) => void = () => {}) {
-  const { text, ok } = oppnadePlaner(await lasPlanfilerna(filer), samling);
-  if (!ok) { visa(text); return; }
+  const { text, ok, sparade } = oppnadePlaner(await lasPlanfilerna(filer), samling);
+  if (!ok || !sparade) { visa(text); return; }
   try { sessionStorage.setItem(nyckel, text); } catch { /* utan lagring */ }
   location.reload();
 }
@@ -916,11 +926,11 @@ export function oppnaPaSinSida(p: SparadPlan, varningar: string[]): boolean {
  * formatet, så att samma fil ger samma besked oavsett om den öppnas för sig eller med flera (rotprovet 2026-10-31, Codex fynd 4:
  * zip-vägen tappade varningen och sa bara "med allt som förts in").
  */
-export function oppnadePlaner(l: { planer: { plan: SparadPlan; varningar: string[] }[]; inte: number; nyare?: number; aldre?: number; skadade?: number }, samling: Samling | null = 'stodundervisning'): { text: string; ok: boolean } {
+export function oppnadePlaner(l: { planer: { plan: SparadPlan; varningar: string[] }[]; inte: number; nyare?: number; aldre?: number; skadade?: number }, samling: Samling | null = 'stodundervisning'): { text: string; ok: boolean; sparade: number } {
   const samlingarna = SAMLINGAR.filter((s) => l.planer.some((x) => samlingen(x.plan) === s));
   const r = sparaPlanerna(l.planer.map((x) => x.plan));
   // De äldre är filerna som var äldre än planen här och filerna som var äldre än en annan fil med samma plan (lasPlanfilerna).
-  return { text: planernasBesked({ ...r, aldre: r.aldre + (l.aldre ?? 0) }, l.inte, samlingarna.length ? samlingarna : samling ?? 'stodundervisning', [...new Set(l.planer.flatMap((x) => x.varningar))], l.nyare ?? 0, l.skadade ?? 0), ok: r.ok };
+  return { text: planernasBesked({ ...r, aldre: r.aldre + (l.aldre ?? 0) }, l.inte, samlingarna.length ? samlingarna : samling ?? 'stodundervisning', [...new Set(l.planer.flatMap((x) => x.varningar))], l.nyare ?? 0, l.skadade ?? 0), ok: r.ok, sparade: r.sparade };
 }
 
 /**
