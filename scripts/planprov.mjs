@@ -310,7 +310,7 @@ if (tsMp) {
   // M9: det eleverna fyller i under passet säger hur långt passet behöver vara, ur metodens fält, och planen säger vilka pass
   // som behöver längre tid när den görs.
   {
-    const gaMp = s.metodplan(metod('gruppstarkande-aktiviteter')).plan, gaVal = { ...s.forval(gaMp, '2027-01-04'), minuter: 20, tider: { 3: ['13:00', '13:20'] } }, gaPlan = s.planera(gaMp, gaVal);
+    const gaMp = s.metodplan(metod('gruppstarkande-aktiviteter')).plan, gaVal = { ...s.forval(gaMp, '2027-01-04'), dagar: [3], minuter: 20, tider: { 3: ['13:00', '13:20'] } }, gaPlan = s.planera(gaMp, gaVal);
     const reflektion = gaPlan.uppfoljning.find((u) => u.typ === 'intervall'), forsta = gaPlan.pass.find((p) => p.datum === reflektion.tillfallen[0].datum), annat = gaPlan.pass.find((p) => !reflektion.tillfallen.some((t) => t.datum === p.datum));
     const langre = s.langrePass(gaPlan, gaVal, 20), gaIcs = s.kalenderfil({ titel: 'G', uppfoljning: metod('gruppstarkande-aktiviteter').uppfoljning.rader, fokus: [] }, gaPlan, { id: 'ab12cd', lank: () => 'https://niclasfohlin.se/x', nu: new Date(Date.UTC(2026, 11, 2, 12)), tider: gaVal.tider, minuter: 20 }).replace(/\r\n /g, '').split('\r\n');
     const dag = (d) => d.replace(/-/g, '');
@@ -1674,18 +1674,18 @@ if (tsMp) {
   {
     const gs = metod('gruppstarkande-aktiviteter');
     const taktval = { text: 'Gör en eller två aktiviteter i veckan så länge gruppen behöver det, och gärna två de första sex veckorna.', mer: 'Gruppen över tid', forval: 2 };
-    const med = { ...gs, plan: { ...gs.plan, taktval } }, ut = (x) => ({ ...med, plan: { ...med.plan, taktval: { ...taktval, ...x } } });
+    const med = { ...gs, plan: { ...gs.plan, taktval } }, utan = { ...gs, plan: { ...gs.plan, taktval: undefined } }, ut = (x) => ({ ...med, plan: { ...med.plan, taktval: { ...taktval, ...x } } });
     const forvalet = (d) => s.forval(s.metodplan(d).plan, '2026-12-03').dagar;
     // Sidans data bär stödet med länken som ett objekt, och sidans plan läser förvalet ur samma rot (planensMetodplan).
     const sidans = s.planensMetodplan({ grupp: { text: gs.grupp }, tid: gs.tid, period: gs.period, progression: gs.progression, uppfoljning: gs.uppfoljning, passen: gs.plan.passen, taktval: { text: taktval.text, mer: { namn: taktval.mer, adress: '#x' }, forval: 2 } });
     const sidan = readFileSync(join(rot, 'src/components/Planera.astro'), 'utf8'), data = readFileSync(join(rot, 'src/lib/insatsplan.ts'), 'utf8');
     ska('1.0, K-646 d1: förvalet av pass i veckan ur plan.taktval, inom faktarutans spann, och stödet under Dagar',
-      forvalet(gs).length === 1 && JSON.stringify(forvalet(med)) === '[2,4]' && sidans.forvaldTakt === 2 && s.forval(sidans, '2026-12-03').dagar.length === 2
+      forvalet(utan).length === 1 && JSON.stringify(gs.plan.taktval) === JSON.stringify(taktval) && JSON.stringify(forvalet(gs)) === '[2,4]' && JSON.stringify(forvalet(med)) === '[2,4]' && sidans.forvaldTakt === 2 && s.forval(sidans, '2026-12-03').dagar.length === 2
         && !s.taktvaletsFel(med).length && !s.planFel(med).length && s.taktvaletsFel(ut({ forval: 3 })).length === 1
         && s.taktvaletsFel({ ...med, tid: '30 minuter per pass, tre pass i veckan' }).length === 1 && s.planFel(ut({ text: 'Gör alltid tre aktiviteter i veckan.' })).length > 0
         && s.planFel(ut({ mer: 'Finns inte' })).some((x) => x.startsWith('plan.taktval.mer'))
         && /<StodForValet id="pl-taktstod" stod=\{data\.taktval\}/.test(sidan) && /const taktstod = stodet\(d\.plan\?\.taktval, d, m\.id\);/.test(data),
-      { utan: forvalet(gs), med: forvalet(med), fel: s.taktvaletsFel(med), planFel: s.planFel(med) });
+      { utan: forvalet(utan), med: forvalet(med), metoden: gs.plan.taktval, fel: s.taktvaletsFel(med), planFel: s.planFel(med) });
   }
   // Det eleverna fyller i under ett pass, som gruppreflektionen, görs i veckans längsta pass efter lärarens tider, och i
   // veckans sista när passen är lika långa (K-562; verifieringen av K-559 2026-10-26).
@@ -1900,7 +1900,7 @@ for (const f of former) {
     ska('period i pass: de fasta passen räknas först efter ett byte', iPassByte.pass.length === 8 && iPassByte.pass.map((x) => x.nr).sort((a, b) => a - b).join() === '1,2,3,4,5,6,7,8' && iPassByte.pass.find((x) => x.flyttatFran === '2026-11-26')?.nr === 8, iPassByte.pass.map((x) => `${x.nr}:${x.datum}`));
   }
   if (f.id === 'gruppstarkande-aktiviteter') {
-    ska('period utan slut: tolv veckor, ett pass i veckan', mp.period.mer && p.veckor.length === 12 && p.pass.length === 12, [p.veckor.length, p.pass.length]);
+    ska('period utan slut: tolv veckor, två pass i veckan som metoden föreslår (taktval.forval)', mp.period.mer && p.veckor.length === 12 && p.pass.length === 24, [p.veckor.length, p.pass.length]);
     ska('varannan vecka ger sex tillfällen och vecka 1–4 fyra', p.uppfoljning[1].tillfallen.length === 6 && p.uppfoljning[2].tillfallen.length === 4);
     ska('villkoren har inga datum', p.uppfoljning.slice(3).every((u) => u.typ === 'villkor' && !u.tillfallen.length));
   }
@@ -6444,6 +6444,7 @@ try {
     const lagringen = await import('../src/scripts/insatser-lagring.ts');
     // Fynd 1 i telefonen: Bea blir Fia och Cem blir Cemal, och Elsa tas bort i samma ändring, med frågan längst ned på skärmen.
     // Beskedet om Elsa täcker inte frågorna, och inte heller beskedet om Bea efter Ny elev, när frågan om Cem står kvar.
+    // Sedan UT2 (K-851) står den första frågan också i beskedet när läraren lämnar listan, med sina svar, och de andra under listan.
     const tf = await flik(false, Date.UTC(2026, 10, 25, 9, 0, 0), false);
     await tf.bredd(360);
     const p0 = slutlagrat.planer[0], v4 = slutVeckor[3];
@@ -6462,7 +6463,7 @@ try {
     await tf.tryck('#pl-elever-fraga [data-ny-elev]');
     await vanta(400);
     const telNy = { besked: await synligtBesked(tf), tacker: await beskedetTacker(tf), fragor: await tf.kor(`document.querySelectorAll('#pl-elever-fraga [data-ny-elev]').length`) };
-    sant('verifieringen 4, fynd 1: i telefonen täcker beskedet inte frågornas knappar, när listan blir klar och efter Ny elev', telKlar.besked.startsWith('Elsa är borttagen ur elevlistan.') && !/Bea|Cem/.test(telKlar.besked) && telKlar.fragor === 2 && !telKlar.tacker
+    sant('verifieringen 4, fynd 1: i telefonen täcker beskedet inte frågornas knappar, när listan blir klar och efter Ny elev', telKlar.besked.startsWith('Elsa är borttagen ur elevlistan.') && !/(Bea|Cem) är borttagen ur elevlistan/.test(telKlar.besked) && telKlar.besked.includes('Är Fia samma elev som Bea, med rättat namn?') && telKlar.besked.endsWith('Fler frågor står under elevlistan.') && telKlar.fragor === 2 && !telKlar.tacker
       && telNy.besked.startsWith('Bea är borttagen ur elevlistan.') && telNy.fragor === 1 && !telNy.tacker, { telKlar, telNy });
     sant('verifieringen 4, fynd 1: inga fel i telefonen', !tf.undantag.length && !(await tf.kor('window.__fel.length')), tf.undantag);
     await tf.oppna('about:blank');

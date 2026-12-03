@@ -336,6 +336,12 @@ plan:
     - "Mallen Bråkstavar att klippa är två sidor i planeringsmallarna. Skriv ut båda på tjockt papper, en av varje per elev, färglägg varje rad i en egen färg och klipp isär raderna och bitarna. Gör också en sats till dig. Det tar ungefär en kvart per sats, och satserna räcker hela kursen. Eleverna kan färglägga raderna i sin egen sats efter kartläggningen, men bitarna klipper du själv, gärna med en pappersskärare, så att delarna blir lika stora. Stavarna är 2,4 cm höga, så att eleverna kan hålla dem. Bråkstavar finns också att köpa, som bråktavla eller bråkstavar. Med en köpt sats per par gör paret bråket tillsammans. I vecka 2 går bråken förbi 1, och då behöver varje elev och du halvorna och fjärdedelarna ur en extra sats. De står på mallens första sida. Ett par med en köpt sats tar dem ur en till köpt sats av samma sort, så att det hela är lika långt."
     - "Skriv ut bråkstavarna, bråkplanket och tallinjerna på samma sorts papper, A4 eller A3 liggande, så att det hela är lika långt i allt. En köpt sats har ofta en längsta stav på 20 cm. Då lägger eleverna stavarna mot tejpen och inte mot mallarna. På mallen Tomma tallinjer från 0 till 2 är det hela 13 cm, hälften så långt som staven. Där ritar och räknar eleverna, och stavarna läggs mot tejpen."
     - "Affischen är ett stort papper på väggen vid bordet, där du skriver veckans mening varje vecka. Sätt upp den före första passet."
+  # Stödet för antalet pass i veckan (sajtens K-646 d1 och K-599 d4, Planera 1.0): vad det tredje passet är, ordagrant ur
+  # inledningen, och tabellen för det. Inget förval: kursen har två pass i veckan och ett tredje när det går, och planen
+  # föreslår då två.
+  taktval:
+    text: "I ett tredje pass, när det går, repeterar gruppen veckan med ett spel och ett problem."
+    mer: "Pass 3, när det går: spel och problem"
   # Beslutet efter kartläggningen efter kursen (passgenomgången 2026-10-26: ingen regel för när ett mål är nått).
   utvardering:
     - "Ett mål är nått när båda uppgifterna för målet är rätt, med R+ där uppgiften frågar hur eleven vet."
@@ -464,8 +470,10 @@ plan:
       text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”När vi tar tre fjärdedelar av ett antal delar vi antalet i fyra lika stora delar och tar tre av dem.” Det sista bråket: 3/4 av 16 med knappar i pass 1, som blir 12, och 5/6 av 30 med en stapel i pass 2, som blir 25. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen."
     # Rutan På tallinjen i vecka 5 i Fyra sätt i båda passen, ordagrant ur ramen Vecka 5, som tallinjen i vecka 1. Raden har
     # inte nar: vecka 5, eftersom pass 3 inte har delen Fyra sätt (granskningen 2026-12-03, fynd 7, och sajtens ja samma kväll).
+    # Raden står sist i delen, efter kortet med bråket som eleven sätter ut (sajtens P3 samma kväll).
     - nar: veckans första pass i vecka 5
       del: Fyra sätt
+      sist: true
       text: "I rutan På tallinjen på bladet Bråket på fyra sätt sätter eleven ut bråket mellan 0 och 1, som förut, och skriver antalet för det hela under ettan och för delen under bråket."
     - nar: veckans andra pass i vecka 5
       del: Första bråket
@@ -477,6 +485,7 @@ plan:
       text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”När vi tar tre fjärdedelar av ett antal delar vi antalet i fyra lika stora delar och tar tre av dem.” Det sista bråket: 3/4 av 16 med knappar i pass 1, som blir 12, och 5/6 av 30 med en stapel i pass 2, som blir 25. Låt eleverna visa och berätta."
     - nar: veckans andra pass i vecka 5
       del: Fyra sätt
+      sist: true
       text: "I rutan På tallinjen på bladet Bråket på fyra sätt sätter eleven ut bråket mellan 0 och 1, som förut, och skriver antalet för det hela under ettan och för delen under bråket."
     # Diplomet sist i Veckans mening i kursens sista pass, ordagrant ur ramen Vecka 5. Tabellen för pass 3 har också delen
     # Veckans mening, så raden står rätt också när kursens sista pass är ett pass 3 (granskningen 2026-12-03, fynd 6, och
@@ -522,6 +531,12 @@ plan:
     - nar: veckans andra pass i vecka 5
       del: Före passet
       text: "Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2."
+    # Diplomet i Före passet i kursens sista pass, ordagrant ur fältet Material i ramen Vecka 5, så att läraren har
+    # skrivit ut och fyllt i diplomen före passet (sajtens P2 2026-12-03 kväll). Planen visar raden först i Före passet,
+    # eftersom sista passet är det mest bestämda (narensVikt).
+    - nar: sista passet
+      del: Före passet
+      text: "Diplomet till kursens sista pass, ett per elev, ifyllt med elevens namn, datum och din underskrift."
     # Veckans vanliga fel i Korten, i passet där de hörs, ordagrant ur fältet Lyssna efter i veckans ruta Till
     # läraren. Det är dem läraren antecknar efter passet. Felet i pass 1 i vecka 4 är nytt i K-596, nr 3, och raden för det
     # står här sedan 2026-12-03 (granskningen av sajtens beställning efter K-851).
@@ -865,7 +880,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Material
-              text: Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2. Spelkorten till Ta din del av 24, en kopia per par, klippta.
+              text: Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2. Spelkorten till Ta din del av 24, en kopia per par, klippta. Diplomet till kursens sista pass, ett per elev, ifyllt med elevens namn, datum och din underskrift.
             - rubrik: Pass 1 · Visa först och säg
               text: "”Det hela är 12 knappar. Jag ska ta 1/3. Nämnaren säger tre lika stora delar, så jag lägger knapparna i tre högar, en i taget, tills alla är slut.” Räkna högt medan du lägger. ”Fyra i varje hög. En tredjedel av 12 är 4.” Peka på två högar: ”Två tredjedelar är två högar, 8.”"
             - rubrik: Pass 2 · Visa först och säg

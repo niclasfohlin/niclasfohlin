@@ -32,7 +32,7 @@ material:
   - ett exemplar av boken per elev
   - bokens tavla
   - post-it och ett frågekort
-uppdaterad: 2026-11-01
+uppdaterad: 2026-12-03
 relaterade:
   - textsamtal-i-grupp
   - faktatextsamtal-i-grupp
@@ -611,6 +611,11 @@ plan:
     text: "Räkna med omkring en fjärdedel fler läspass än listan säger, och två pass till för bokvalet och slutet. Ha två pass i veckan när listan säger högst tolv läspass, och annars tre. Boka passen efter den längre av bokvalets två böcker."
     mer: Var hittar du böckerna och läsplanen?
     forval: 8
+  # Stödet för antalet pass i veckan (sajtens K-646 d1 och K-599 d4, Planera 1.0): metodens regel för två eller tre pass,
+  # som också står i veckovalet, eftersom veckorna räknas på den. Inget förval: takten beror på bokens lista.
+  taktval:
+    text: "Ha två pass i veckan när listan säger högst tolv läspass, och annars tre."
+    mer: Var hittar du böckerna och läsplanen?
   # Avstämningen mitt i boken, när protokollet skrivs (passgenomgången 2026-10-26). Elevhälsan lägger planen till själv.
   justera:
     - "Har det eleven säger i bokens mitt inte rört sig sedan början, ge hen en stund med dig varje vecka. Hen berättar då vid tavlan och visar i boken där hen har satt sin post-it."

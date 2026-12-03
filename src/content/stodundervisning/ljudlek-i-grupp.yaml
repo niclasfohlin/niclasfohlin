@@ -23,7 +23,7 @@ material:
   - lektionens material
   - snabbmallen
   - kartläggningen
-uppdaterad: 2026-11-17
+uppdaterad: 2026-12-03
 relaterade:
   - laslistor-i-grupp
   - til-i-grupp
@@ -445,6 +445,12 @@ plan:
   langdval:
     text: "Passet tar 30 minuter när ni ses tre eller fyra gånger i veckan. Ses ni varje dag, eller orkar eleverna inte så länge, som ofta i förskoleklass, räcker 20 minuter."
     mer: Ett pass på 30 minuter
+  # Stödet för antalet pass i veckan (sajtens K-646 d1 och K-599 d4, Planera 1.0): helst fler än tre för en grupp som har
+  # kommit kortast, ur Så fungerar insatsen, och vad fyra eller fem pass ger, ur lektionsbankens not, där resten står.
+  # Inget förval: metoden vill ha fler pass för vissa grupper, inte för alla, så planen föreslår tre.
+  taktval:
+    text: "Insatsen pågår i 4–12 veckor med tre till fem pass i veckan, helst fler än tre för en grupp som har kommit kortast. Med fyra eller fem pass i veckan blir en grupp som börjar i Räkna ljud oftast klar med Från ord till mening på en period."
+    mer: "Lektionsbanken: förmågorna och lektionerna"
   veckoval:
     text: "På 4–12 veckor kommer gruppen så långt den hinner från sin ingång. Välj tolv veckor, eller åtta till tolv från Räkna ljud med fem pass i veckan. En kortare period, fyra till sju veckor, passar en grupp som bara har de sista lektionerna kvar."
     mer: "Lektionsbanken: förmågorna och lektionerna"

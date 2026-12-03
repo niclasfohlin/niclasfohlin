@@ -390,6 +390,12 @@ plan:
   langdval:
     text: "En eller två gånger i veckan gör ni en aktivitet på 10–30 minuter i fem delar: Förklara, Modellera, Genomför, Återkoppla och Tacka. Varannan vecka leder du en gruppreflektion på 20–30 minuter efter en aktivitet på omkring tio minuter."
     mer: Gruppreflektion
+  # Stödet för antalet pass i veckan (sajtens K-646 d1 och K-599 d4, Planera 1.0): faktarutans en eller två gånger i
+  # veckan, och Gruppen över tid säger gärna två de första sex veckorna, så planen föreslår två pass i stället för ett.
+  taktval:
+    text: "Gör en eller två aktiviteter i veckan så länge gruppen behöver det, och gärna två de första sex veckorna."
+    mer: Gruppen över tid
+    forval: 2
   # Antalet veckor och beslutet efter perioden (passgenomgången 2026-10-26, sajtens K-572): tolv veckor är diagrammets
   # period, och linjen och Vår grupp avgör om ni avslutar, fortsätter en period till eller tar upp gruppen med elevhälsan.
   # Avslutningen kommer efter beslutet, så den står sist i utvärderingen (den andra passgenomgången samma dag).

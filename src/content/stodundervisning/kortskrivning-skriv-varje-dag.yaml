@@ -26,7 +26,7 @@ material:
   - klocka som alla ser
   - lösa papper
   - blad på väggen
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 publicerad: 2026-10-14
 relaterade:
   - texttyper-i-grupp
@@ -426,6 +426,12 @@ plan:
   langdval:
     text: Skrivtiden börjar på tre minuter, och passet är då omkring tio minuter. Skriver de flesta fortfarande när klockan ringer, lägger du till en minut nästa pass, upp till åtta. Slutar de flesta före klockan, tar du bort en minut, som lägst till tre.
     mer: Passet, del för del
+  # Stödet för antalet pass i veckan (sajtens K-646 d1 och K-599 d4, Planera 1.0): faktarutans varje dag eller minst tre
+  # gånger i veckan, och Tre saker att hålla fast vid säger helst varje dag, så planen föreslår fem pass i stället för tre.
+  taktval:
+    text: "Ni skriver varje gång ni ses, helst varje dag, för det är vanan som gör att fler börjar direkt."
+    mer: Tre saker att hålla fast vid
+    forval: 5
   veckoval:
     text: Du stämmer av målen, elev för elev. Den som inte har nått dem fortsätter sex veckor till, och efter vecka 12 stämmer du av igen. Gruppen fortsätter så länge den vill.
     mer: Så växer det över sex veckor
