@@ -360,7 +360,7 @@ function obesvaradRuta(o: PlanVecka): string {
 // stunden är kort (granskningen 2026-10-30; K-845: rubriken Det du tänker med sa inte vad som stod under den).
 const stodet = (j: number) => (j === 0 ? { rubrik: 'Kärnan, att tänka med', rader: data.karna.flatMap((k) => (k.kryss ? [k.kryss] : [])) } : { rubrik: data.larandet.rubrik, rader: data.larandet.rader });
 
-function skattningen(j: number, w: LarDigSammanstallning['veckor'][number], i: number, s: LarDigSammanstallning, o: Set<string>, medGick: boolean): string {
+function skattningen(j: number, w: LarDigSammanstallning['veckor'][number], i: number, s: LarDigSammanstallning, o: Set<string>): string {
   const sk = data.skattningar[j], linje = s.linjer[j], egen = mp.skattningar[j];
   if (!sk || !linje || !egen) return '';
   const g = { namn: sk.namn, skala: linje.skala, regler: linje.regler };
@@ -401,7 +401,7 @@ function stunden(w: LarDigSammanstallning['veckor'][number], i: number, s: LarDi
   // Vad linjerna säger, för båda skattningarna i en rad sist i stunden (byggstenarna).
   const regelRader = [...new Set(s.linjer.flatMap((l) => l.regler.map((r) => r.rad)))];
   const reglerna = regelRader.length && s.linjer.some(linjenRitas) ? linjensRegler('linjerna', 'Vad linjerna säger', o.has('linjerna'), regelRader.map((r) => ({ etikett: rader[r]?.nar ?? '', html: esc(mening(rader[r]?.vad ?? '')) }))) : '';
-  return `<section class="ld-stund" id="ld-stund" aria-labelledby="ld-stund-rubrik">${rubrik}<p class="pl-hjalp">Några minuter i slutet av veckan. Inget måste fyllas i.</p>${inlagdaRuta(w)}${gick}${vantar}${fortsatter}${mal}${data.skattningar.map((_, j) => skattningen(j, w, i, s, o, medGick)).join('')}${kommentar}${klassrader}${reglerna}</section>`;
+  return `<section class="ld-stund" id="ld-stund" aria-labelledby="ld-stund-rubrik">${rubrik}<p class="pl-hjalp">Några minuter i slutet av veckan. Inget måste fyllas i.</p>${inlagdaRuta(w)}${gick}${vantar}${fortsatter}${mal}${data.skattningar.map((_, j) => skattningen(j, w, i, s, o)).join('')}${kommentar}${klassrader}${reglerna}</section>`;
 }
 
 // En klass i veckans stund, som fälls ut (K-631; Niclas 2026-10-30: "skatta hur det gick för olika grupperna från 1-5 (om
@@ -552,7 +552,6 @@ function renderaVecka(nr: number, s: LarDigSammanstallning, o: Set<string>): str
   if (!v) return renderaFore(o);
   const i = s.veckor.findIndex((x) => x.mandag === v.mandag && !x.efter);
   const w = s.veckor[i];
-  const rad = stegRad(v);
   const namn = planveckansNamn(plan, v);
   const igen = gangen(plan, v);
   const forra = nr > 1 ? `<button type="button" class="pl-textknapp" data-vy="${nr - 1}">‹ ${esc(planveckansNamn(plan, plan.veckor[nr - 2]).Text)}</button>` : '<button type="button" class="pl-textknapp" data-vy="fore">‹ Före</button>';

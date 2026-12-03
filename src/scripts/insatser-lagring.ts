@@ -35,7 +35,7 @@ export interface SparadPlan {
   /** Metodens datum när planen gjordes, så att planen kan säga till när metoden har ändrats efteråt. */
   uppdaterad?: string;
   /** Passen (dag, vecka, nummer, tiden när läraren har satt en eller tomt, och för ett flyttat pass dagen före flytten, som bocken sparas under), veckorna (nummer, metodens vecka, upprepad, första och sista dagen), planens sista dag, när uppföljningen efter kommer efter sista passet, och veckan efter stegen, som läget i Lär dig metoden läser (larDigetsLaget). */
-  schema: { pass: ([string, number, number] | [string, number, number, string] | [string, number, number, string, string])[]; veckor: [number, number, number, string, string, number?][]; sista?: string; efter?: string };
+  schema: { pass: ([string, number, number] | [string, number, number, string] | [string, number, number, string, string])[]; veckor: [number, number, number, string, string, number?][]; sista?: string; efter?: string; slut?: boolean };
   /** Hur många av planens pass som är bockade, till Dina insatser (Codex 2026-10-24: bockar på dagar som inte längre har pass räknades med). */
   bockade?: number;
 }
@@ -104,7 +104,7 @@ export function rensaPlan(x: unknown): SparadPlan | null {
   return {
     id: p.id, metod: p.metod, samling: samlingen(p), titel: rentText(p.titel, 160), ...(typeof p.omrade === 'string' ? { omrade: rentText(p.omrade, 40) } : {}),
     namn: rentText(p.namn, 40), val: typeof p.val === 'string' ? p.val.slice(0, 20000) : '', folj: p.folj === true, foljd: rensaFoljd(p.foljd),
-    ...(kopia ? { kopia } : {}), andrad: tidpunkt(p.andrad) ?? '', ...(arDatum(p.skapad) ? { skapad: p.skapad } : {}), ...(uppdaterad ? { uppdaterad } : {}), schema: { pass, veckor, ...(arDatum(schema.sista) ? { sista: schema.sista } : {}), ...(arDatum(schema.efter) ? { efter: schema.efter } : {}) },
+    ...(kopia ? { kopia } : {}), andrad: tidpunkt(p.andrad) ?? '', ...(arDatum(p.skapad) ? { skapad: p.skapad } : {}), ...(uppdaterad ? { uppdaterad } : {}), schema: { pass, veckor, ...(arDatum(schema.sista) ? { sista: schema.sista } : {}), ...(arDatum(schema.efter) ? { efter: schema.efter } : {}), ...(typeof schema.slut === 'boolean' ? { slut: schema.slut } : {}) },
     ...(heltal(p.bockade) ? { bockade: p.bockade } : {}),
   };
 }
@@ -521,6 +521,9 @@ export const schemaAv = (plan: Plan, val?: Val): SparadPlan['schema'] => ({
   veckor: ((st) => plan.veckor.map((v): SparadPlan['schema']['veckor'][number] => { const d = veckansDagar(plan, v); const n = st.antal ? st.nummer(v) : 0; return n ? [v.nr, planvecka(plan, v), v.igen ? 1 : 0, d.fran, d.till, n] : [v.nr, planvecka(plan, v), v.igen ? 1 : 0, d.fran, d.till]; }))(larDigetsSteg(plan)),
   ...(planensSistaDag(plan) && planensSistaDag(plan) !== plan.sistaPass ? { sista: planensSistaDag(plan) } : {}),
   ...(plan.efter ? { efter: plan.efter } : {}),
+  // Har planen ett slut i förtid, som motorn räknar det (plan.slut), så att listan säger samma läge som sidan utan att räkna fram
+  // slutet ur kopian (sammanslagningen inför 1.0: ett slut på planens sista pass gav Avslutad i listan och Pågående på sidan).
+  slut: !!plan.slut,
 });
 
 /** "i dag", "i morgon" eller "onsdag 18 november". */
@@ -617,7 +620,8 @@ export function statusAv(p: SparadPlan, idag: string): Status {
   // och då säger listan samma sak som sidan.
   const pass = kopiansPass(p), slut = lasVal(p.val)?.val.slut;
   const kopian = { pass, veckor: [...p.schema.veckor].sort((a, b) => a[0] - b[0]).map(([nr, , , fran]) => ({ nr, mandag: mandagen(fran) })) } as unknown as Plan;
-  const harSlut = !!slut && (!!passetPa(kopian, slut) || (arPlats(slut) && !!platsensDag(kopian, slut)));
+  // En kopia från 1.0 har motorns svar (schemaAv); en äldre räknas fram tills planen öppnas och kopian görs om (friskaUppKopiorna).
+  const harSlut = typeof p.schema.slut === 'boolean' ? p.schema.slut : !!slut && (!!passetPa(kopian, slut) || (arPlats(slut) && !!platsensDag(kopian, slut)));
   return insatsensLage({ forstaPass: pass[0]?.datum, sistaPass: pass[pass.length - 1]?.datum, sistaDag: p.schema.sista, slut: harSlut }, p.foljd, idag).lage;
 }
 const STATUSORDNING: Record<Status, number> = { pagaende: 0, kommande: 1, avslutad: 2 };

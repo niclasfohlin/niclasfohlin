@@ -2917,6 +2917,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     // Codex A14 och buggjakten: nästa pass i listorna är nästa pass som inte är bockat, som på planens sida.
     const lage = lager.lageAv(sparadMed(v6, { gjorda: ['2026-11-04'] }), '2026-11-04'), lageUtan = lager.lageAv(sparadMed(v6, {}), '2026-11-04');
     ska('K-851, Codex A14: listans nästa pass hoppar över ett bockat pass', /pass 3 fredag 6 november/.test(lage.text) && /pass 2 i dag/.test(lageUtan.text), [lage.text, lageUtan.text]);
+    // Sammanslagningen inför 1.0: kopian bär motorns svar på om planen har ett slut i förtid, så att listan säger samma läge som
+    // sidan; ett slut på planens sista pass är inget slut för motorn, och då inte för listan heller. En äldre kopia räknas fram.
+    const medSlut = s.planera(tsMp, { ...v6, slut: 5 }), slutSist = s.planera(tsMp, { ...v6, slut: s.planera(tsMp, v6).pass.length });
+    const kopiaMed = lager.schemaAv(medSlut, { ...v6, slut: 5 }), kopiaSist = lager.schemaAv(slutSist, { ...v6, slut: slutSist.pass.length });
+    const aldre = { ...sparadMed(v6, { utvardering: { beslut: 'forlang' } }), schema: { ...kopiaSist } };
+    delete aldre.schema.slut;
+    ska('K-851: kopian bär motorns slut, och listan läser det', !!medSlut.slut && kopiaMed.slut === true && !slutSist.slut && kopiaSist.slut === false && lager.statusAv({ ...aldre, schema: kopiaSist }, '2026-12-14') === 'pagaende', [kopiaMed.slut, kopiaSist.slut, lager.statusAv({ ...aldre, schema: kopiaSist }, '2026-12-14')]);
     // Codex A9 och B2: lovknappen prövar spärren igen i ändringen, efter att en annan fliks plan har hämtats, i båda lagren,
     // och en ändring som inte går ritar om sidan.
     const lovSparr = (k) => /andra\(\(\) => \{ if \(lovknappLast\(b, aktiv\.foljd, plan\)\) return false;/.test(k) && /if \(\w+\(\) === false\) \{ rendera\(\); return; \}/.test(k);
