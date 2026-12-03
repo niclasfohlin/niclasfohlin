@@ -383,6 +383,52 @@ export function namnetsForstaOrdFel(d) {
   return fel;
 }
 /**
+ * Formen på de fält i en undervisningsmetod som spärrarna och Lär dig metoden läser (metodfuzzen 2026-12-02: en lista som var
+ * ett tal, en rad som var null eller en text som var ett tal gav ett TypeError i spärren, och en rad i uppföljningen utan
+ * `nar` eller `vad` gick igenom och gav en rad med en lucka i Lär dig metoden). `[]` står för varje rad i listan. listor är
+ * listor med objekt, texter listor med texter, text en text när fältet finns, krav en text som inte är tom, och kravListor en
+ * lista som inte är tom, som delarna i en variant av lektionens tider.
+ */
+export const UNDERVISNINGSMETODENS_FORM = Object.freeze({
+  kravListor: Object.freeze(['tidsschema.varianter[].delar']),
+  listor: Object.freeze(['steg.rader', 'tidsschema.rader', 'tidsschema.varianter', 'tidsschema.varianter[].delar', 'progression.rader', 'uppfoljning.rader', 'rutiner.rader', 'plan.skattningar', 'plan.skattningar[].regler', 'plan.passen', 'karna.komponenter', 'kallor', 'varianter', 'varianter[].uppfoljning', 'fallgropar.rader', 'hallFast.rader', 'lasMer', 'filmer', 'tabeller', 'larandet.omraden']),
+  texter: Object.freeze(['material', 'checklista.punkter', 'plan.fore', 'plan.utvardering', 'rutiner.rader[].steg', 'uppdrag.forbered.fragor']),
+  text: Object.freeze(['titel', 'tid', 'period', 'progression.rader[].rubrik', 'progression.rader[].eleverna', 'progression.rader[].roll', 'progression.rader[].fraga', 'progression.rader[].vidare', 'tidsschema.rader[].tid', 'tidsschema.rader[].vad', 'tidsschema.varianter[].text', 'rutiner.rader[].namn', 'rutiner.rader[].vad', 'plan.passen[].nar', 'plan.passen[].text']),
+  krav: Object.freeze(['uppfoljning.rader[].nar', 'uppfoljning.rader[].vad', 'varianter[].uppfoljning[].nar', 'varianter[].uppfoljning[].vad', 'tidsschema.rader[].fas', 'tidsschema.varianter[].nar', 'tidsschema.varianter[].delar[].fas', 'tidsschema.varianter[].delar[].tid']),
+});
+/**
+ * Värdena på en väg i metodens fil, med vägen till vart och ett: "uppfoljning.rader[].nar" ger varje rads nar med radens nummer.
+ * `[]` går bara in i raderna som är objekt, eftersom en rad som inte är det redan är ett fel i listan.
+ * @param {unknown} d
+ * @param {string} vag
+ * @returns {[string, unknown][]}
+ */
+const vardenPa = (d, vag) => vag.split('.').reduce((/** @type {[string, unknown][]} */ ut, del) => ut.flatMap(([v, x]) => {
+  const obj = (/** @type {unknown} */ z) => !!z && typeof z === 'object' && !Array.isArray(z);
+  const varje = del.endsWith('[]'), namn = varje ? del.slice(0, -2) : del, vn = v ? `${v}.${namn}` : namn;
+  const y = obj(x) ? /** @type {Record<string, unknown>} */ (x)[namn] : undefined;
+  return !varje ? [/** @type {[string, unknown]} */ ([vn, y])] : Array.isArray(y) ? y.flatMap((z, i) => (obj(z) ? [/** @type {[string, unknown]} */ ([`${vn}[${i}]`, z])] : [])) : [];
+}), [['', d]]);
+/**
+ * Fälten som har en annan form än formen säger, med vägen och vad som är fel, en rot för spärrarna som läser metodens fil, så
+ * att riggens leveransprov, som kör standarden utan sajtens schema, får ett fel om metoden och inget TypeError. Tom när formen
+ * stämmer.
+ * @param {unknown} d metodens fil, läst
+ * @param {{ listor: readonly string[], texter: readonly string[], text: readonly string[], krav: readonly string[], kravListor?: readonly string[] }} form
+ * @returns {string[]}
+ */
+export function formensFel(d, form) {
+  const obj = (/** @type {unknown} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const finns = (/** @type {unknown} */ x) => x !== undefined && x !== null;
+  return [
+    ...form.listor.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) ? [] : !Array.isArray(x) ? [`${v} är inte en lista.`] : x.flatMap((y, i) => (obj(y) ? [] : [`${v}[${i}] är inte ett objekt med fält.`]))))),
+    ...form.texter.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) ? [] : !Array.isArray(x) ? [`${v} är inte en lista.`] : x.flatMap((y, i) => (typeof y === 'string' ? [] : [`${v}[${i}] är inte en text.`]))))),
+    ...form.text.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) || typeof x === 'string' ? [] : [`${v} är inte en text.`]))),
+    ...form.krav.flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (typeof x === 'string' && x.trim() ? [] : [`${v} saknas eller är tom.`]))),
+    ...(form.kravListor ?? []).flatMap((vag) => vardenPa(d, vag).flatMap(([v, x]) => (!finns(x) || (Array.isArray(x) && !x.length) ? [`${v} saknas eller är tom.`] : []))),
+  ];
+}
+/**
  * Det som saknas eller har fel form i en undervisningsmetods fil för att sajten ska kunna visa den: fälten som metodens
  * sida, metodkortet och Lär dig metoden läser, källorna som kortet nämner, stegen med de tre rutorna och beslutsstället,
  * frågan Gick det? för varje vecka, lärarens två skattningar med regler i formen "under X i N veckor i rad" mot en rad i
@@ -393,6 +439,10 @@ export function namnetsForstaOrdFel(d) {
  * @returns {string[]}
  */
 export function undervisningsmetodensFel(d) {
+  // Formen först: ett fält med en annan form säger fältet och stoppar där, så att spärrarna nedan aldrig stannar på ett
+  // TypeError i stället för att säga vad som är fel i metoden (metodfuzzen 2026-12-02).
+  const formen = formensFel(d, UNDERVISNINGSMETODENS_FORM);
+  if (formen.length) return formen;
   /** @type {string[]} */
   const fel = [];
   const finns = (/** @type {unknown} */ v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length);
@@ -632,7 +682,7 @@ export const LAGRETS_VAR = Object.freeze(['i början', 'mitt i', 'i slutet']);
  * @param {Record<string, any>} d metodens fil
  * @returns {Record<string, any>[]}
  */
-const lektionensDelar = (d) => (d?.tidsschema?.rader ?? []).filter((/** @type {any} */ r) => !/^(före|efter)\b/i.test(String(r?.tid ?? '').trim()));
+const lektionensDelar = (d) => somLista(d?.tidsschema?.rader).filter((/** @type {any} */ r) => !/^(före|efter)\b/i.test(String(r?.tid ?? '').trim()));
 
 /**
  * Minuterna i en dels tid i tidsschemat, den kortaste och den längsta: "5 min" 5 och 5, "5–⁠7 min" 5 och 7, "1 min och sedan
@@ -722,6 +772,15 @@ export function lagretsSkala(lagret, valda) {
     max: stallen.reduce((s, x) => s + x.max, 0),
   };
 }
+/**
+ * Lektionens längd som läraren kan skriva under Före i ett lager i Lär dig metoden, i minuter: den kortaste rymmer alla ställen
+ * så långa de kan bli (lagretsSkala, max) och fem minuter av lärarens egen, och aldrig under 20, och den längsta är 120. En rot
+ * för fältet och prövningen av det läraren skriver (Codex 2026-12-02, B9: sidan räknade ställenas minuter en gång till själv;
+ * rotprovet nr 36: 120 stod på två ställen).
+ * @param {{ minuter: number, ram: string, stallen: { namn: string, var: string, min: number, max: number }[], grepp?: string[] }} lagret lagretAv
+ * @returns {{ min: number, max: number }}
+ */
+export const lektionensGranser = (lagret) => ({ min: Math.max(20, lagretsSkala(lagret).max + 5), max: 120 });
 
 /** Minuterna som ett tal eller ett spann: "5" eller "5–⁠7". @param {{ min: number, max: number }} x */
 const minuternasSpann = (x) => (x.min === x.max ? String(x.min) : `${x.min}–⁠${x.max}`);
@@ -788,9 +847,12 @@ export const lagretsNya = (lagret, vecka, forra) => (vecka === undefined || forr
  * riggens fil utan sajtens datafil när filen har fälten (kodgranskningen 2026-11-09).
  * @param {Record<string, any>} d metodens fil
  */
-export const lagretIFilen = (d) => lektionensDelar(d).some((/** @type {any} */ r) => r?.ram !== undefined || r?.var !== undefined) || d?.tidsschema?.minuter !== undefined || (d?.progression?.rader ?? []).some((/** @type {any} */ v) => v?.stallen !== undefined);
+export const lagretIFilen = (d) => lektionensDelar(d).some((/** @type {any} */ r) => r?.ram !== undefined || r?.var !== undefined) || d?.tidsschema?.minuter !== undefined || somLista(d?.progression?.rader).some((/** @type {any} */ v) => v?.stallen !== undefined);
 export function lagretsFel(d, bro) {
   if (d?.slag !== 'strategier') return bro ? ['Sajtens datafil för lagret, src/data/lagret.json, har metoden, fast den inte är av slaget strategier.'] : [];
+  // Formen först, som undervisningsmetodensFel, så att spärren säger fältet i stället för ett TypeError (metodfuzzen 2026-12-02).
+  const formen = formensFel(d, UNDERVISNINGSMETODENS_FORM);
+  if (formen.length) return formen;
   /** @type {Record<string, any>[]} */
   const delar = lektionensDelar(d);
   /** @type {Record<string, any>[]} */
@@ -868,7 +930,7 @@ export const slagensOrd = (d) => {
   // lektionen (andra ögat på Testbaserat lärande 2026-11-02: Läs in dig sa vecka 1, och metoden säger före första mötet).
   if (d?.slag !== 'strategier') return form;
   const kortet = lagretIDinLektion(d) ? 'I din lektion' : form.kortet;
-  const lasning = (d?.checklista?.punkter ?? []).some((/** @type {unknown} */ p) => /\bunder\s+vecka\s+1\s+läser du\b/i.test(String(p))) ? form.lasning : SLAGENS_FORM.lektionsforlopp.lasning;
+  const lasning = somLista(d?.checklista?.punkter).some((/** @type {unknown} */ p) => /\bunder\s+vecka\s+1\s+läser du\b/i.test(String(p))) ? form.lasning : SLAGENS_FORM.lektionsforlopp.lasning;
   return kortet === form.kortet && lasning === form.lasning ? form : { ...form, kortet, lasning };
 };
 /**
@@ -894,9 +956,25 @@ export const planerasRad = (d) => (d?.slag === 'strategier' && d.tidsschema?.rad
 export const planerasNamn = (d) => slagensOrd(d).planera;
 /**
  * Dagen planen börjar på i Lär dig metoden, efter metodens slag: första lektionen, och i strukturerna det första samarbetet,
- * eftersom första hela lektionen kommer senare (granskningen inför lanseringen, F1). @param {Record<string, any>} d
+ * eftersom första hela lektionen kommer senare (granskningen inför lanseringen, F1). En variant med egna veckor börjar med
+ * första lektionen, eftersom klasserna i Äldre med yngre möts först i steg 3 (Samma sak överallt 2026-12-02, P2), en rot för
+ * sidans data och baslinjen. @param {Record<string, any>} d @param {{ progression?: unknown }} [variant] lärarens variant
  */
-export const planensStart = (d) => (/** @type {Record<string, { start: string }>} */ (SLAGENS_FORM)[d?.slag] ?? SLAGENS_FORM.lektionsforlopp).start;
+export const planensStart = (d, variant) => (variant?.progression ? SLAGENS_FORM.lektionsforlopp : /** @type {Record<string, { start: string }>} */ (SLAGENS_FORM)[d?.slag] ?? SLAGENS_FORM.lektionsforlopp).start;
+/**
+ * Gäller en rad i planen eller en variant i tidsschemat första lektionen, `nar: första lektionen`? En rot för mönstret, som
+ * Lär dig metoden, lagret och vägen till måndag läser (rotprovet 2026-12-02, nr 36). @param {unknown} nar
+ */
+export const arForstaLektionen = (nar) => /^första lektionen$/i.test(String(nar ?? '').trim());
+/**
+ * Etiketten på planens rad om en lektion i Lär dig metoden: första lektionen med startens namn efter metodens slag
+ * (planensStart), andra lektioner med radens när, och passets korta namn efter ett kolon: "Första samarbetet med eleverna:
+ * Rollerna och trappan" (Lär dig metoden 2026-12-02 och K-845: veckans rad stod före det korta namnet, "Vecka 1, Träningen:
+ * Rollerna och platserna: Rollerna och trappan", med två kolon, direkt under stegets egen rubrik).
+ * @param {{ nar: string, kort?: string }} p
+ * @param {string} start startens namn (planensStart)
+ */
+export const passetsEtikett = (p, start) => `${arForstaLektionen(p.nar) ? start : stor(p.nar)}${p.kort ? `: ${p.kort}` : ''}`;
 /**
  * Den första hela lektionen när den kommer efter vecka 1, som i strukturerna: namnet, metodens egen mening om den
  * (tidsschemats variant för första lektionen) och veckan meningen nämner först, som Lär dig metoden visar i den veckan. Inget
@@ -906,7 +984,7 @@ export const planensStart = (d) => (/** @type {Record<string, { start: string }>
  */
 export function forstaHelaLektionen(d) {
   const namn = forstaLektionensForm(d).namn;
-  const text = (d?.tidsschema?.varianter ?? []).find((/** @type {{ nar?: string }} */ v) => /^första lektionen$/i.test(String(v.nar ?? '').trim()))?.text;
+  const text = somLista(d?.tidsschema?.varianter).find((/** @type {{ nar?: string }} */ v) => arForstaLektionen(v?.nar))?.text;
   const vecka = Number(/\bvecka[\s⁠]+(\d+)/i.exec(String(text ?? ''))?.[1]);
   return namn !== forstaLektionensForm({}).namn && text && vecka > 1 ? { namn, text: String(text), vecka } : null;
 }
@@ -918,6 +996,17 @@ export function forstaHelaLektionen(d) {
  * @param {string} [variant] variantens id, när veckan hör till variantens egna veckor
  */
 export const veckansAnkare = (vecka, variant) => `${variant ? `${variant}-` : ''}vecka-${vecka}`;
+/**
+ * Rutinerna i ett steg i Lär dig metoden: de som metoden lägger i stegets vecka i progressionen, i varje vecka steget pågår, så
+ * att stegets andra vecka och en vecka till har dem, en rot för veckans steg och lagrets lektion (Codex 2026-12-02, B3: veckan
+ * läste veckans nummer i planen, så att rutinen försvann i andra veckan av ett steg på två veckor, och knappen Veckan i metoden
+ * ledde till ett ankare som inte fanns). Knappens ankare tar samma vecka (veckansAnkare).
+ * @template {{ vecka: number | string }} R
+ * @param {R[]} rutiner
+ * @param {string | number | undefined} vecka stegets vecka i progressionen, som stegets rad har den
+ * @returns {R[]}
+ */
+export const stegetsRutiner = (rutiner, vecka) => (vecka === undefined ? [] : rutiner.filter((r) => String(r.vecka) === String(vecka)));
 /** Ankaret på metodens sida för en variant av lektionens tider, ur dess `nar`: "variant-ett-samarbete-i-en-vanlig-lektion". @param {string} nar */
 export const variantensAnkare = (nar) => `variant-${slugAv(String(nar ?? ''))}`;
 /**
@@ -937,7 +1026,7 @@ export function vagenTillMandag(d) {
   const lista = (/** @type {unknown} */ x) => /** @type {any[]} */ (Array.isArray(x) ? x : x ? [x] : []);
   // En variants längd: minuten där dess sista del slutar.
   const slut = (/** @type {{ delar?: { tid?: string }[] }} */ v) => Math.max(0, ...lista(v.delar).map((x) => Number(/(\d+)\D*$/.exec(String(x.tid ?? '').replace(/\s*min\s*$/, ''))?.[1] ?? 0)));
-  const kort = lista(d.tidsschema?.varianter).filter((v) => !/^första lektionen$/i.test(String(v.nar ?? '').trim()) && lista(v.delar).length).sort((a, b) => slut(a) - slut(b))[0];
+  const kort = lista(d.tidsschema?.varianter).filter((v) => !arForstaLektionen(v.nar) && lista(v.delar).length).sort((a, b) => slut(a) - slut(b))[0];
   return {
     vecka1: meningarna(lista(d.forsta?.text)[0])[0] ?? '',
     kort: kort ? { nar: String(kort.nar), rubrik: stor(String(kort.nar)), ankare: variantensAnkare(kort.nar), minuter: forstaLektionensMinuter(d, kort.nar) } : null,
@@ -975,13 +1064,6 @@ export function veckansRubrik(r, { vecka = true, nummer = true } = {}) {
   if (!vecka) return `${r.vecka}. ${led ? `${led}: ` : ''}${rubrik}`;
   return led ? `Vecka ${r.vecka}, ${led}: ${rubrik}` : `Vecka ${r.vecka}: ${rubrik}`;
 }
-/**
- * Namnet på rutan med planens rad om första lektionen, i veckan med den i Lär dig metoden: Första lektionen, och i en metod
- * där första hela lektionen kommer senare, som strukturerna, veckans rad i progressionen, "Vecka 1, Klimatet: …", så att
- * vecka 1 inte heter Den första hela lektionen (granskningen inför lanseringen, B5).
- * @param {Record<string, any>} d
- */
-export const forstaVeckansNamn = (d) => (forstaLektionensForm(d).namn === forstaLektionensForm({}).namn || !d.progression?.rader?.[0] ? forstaLektionensForm(d).namn : veckansRubrik(d.progression.rader[0]));
 /** Det svåraste i kort form (hinder.kort), som lathunden visar: risken och vad läraren gör (sajtens K-632, Niclas 2026-10-30). */
 export const HINDRETS_KORT = Object.freeze({ meningar: 2, tecken: 220 });
 /**
