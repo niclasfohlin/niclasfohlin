@@ -425,6 +425,9 @@ function klassensRad(k: { id: string; namn: string }, mandag: string, o: Set<str
 // läraren bör göra för att lyckas bättre med den klassen med hänvisning till metoden (om lämpligt)"): i veckan mitt i
 // (larDigetsMittI i standarden) klassen med lägst snitt i veckorna före, med lärarens rader om den, frågan med ett fält som
 // sparas i planen, och metodens När det glider och stöd när metoden har dem. Svaret står i sammanställningen.
+// Mitt i står överst i veckan, före stundens fält, men efter skattningen i Planera insatsen, och det är inget fel (K-851, K-647 d e):
+// här är Mitt i en uppmaning om klassen som har gått sämst, som läraren ska se innan hen skattar veckan och inför veckans
+// lektioner, och där är det avstämningen, ett beslut som fattas när veckans skattning är införd. Olika innehåll och olika stund.
 function mittIRuta(s: LarDigSammanstallning, nr: number): string {
   const k = aktiv.sparad && s.mitt?.nr === nr && s.mitt.mandag <= idag ? s.mitt.klass : null;
   if (!k) return '';

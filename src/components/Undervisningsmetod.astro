@@ -17,7 +17,7 @@ import { skyltText } from '../lib/nivaer';
 import Umfilknappar from './Umfilknappar.astro';
 import UmFriaTabeller from './UmFriaTabeller.astro';
 import { metodensKortAdress, provaMetodensKort, slagensStil, bildensAdress, strukturensAdress, TVA_PA_A4, type ImporteradStruktur } from '../lib/strukturer';
-import { mening, lagretsMening, lagretsSkala, lagretsSkalaHtml, stalletsTid, GREPPETS_TID, metodensStrategiblad, rutinensRubrik, utfallsord, veckansAnkare } from '../lib/standard/index.js';
+import { KNAPPENS_KLASS, mening, lagretsMening, lagretsSkala, lagretsSkalaHtml, stalletsTid, GREPPETS_TID, metodensStrategiblad, rutinensRubrik, utfallsord, veckansAnkare } from '../lib/standard/index.js';
 import Vavruta from './Vavruta.astro';
 import Bladkort from './Bladkort.astro';
 import { metodensBladkort, bladkortensStycke, EFTER_KARNAN } from '../lib/bladkort';
@@ -591,8 +591,8 @@ const moten = arbetslagetsMoten(d);
         ))}
       </ol>
       <p class="um-strukturknappar">
-        <a class="knapp" href={metodensKortAdress(id)} target="_blank" rel="noopener" data-skriv-ut-pdf data-goatcounter-click={`utskrift:${id}/strukturkort`} data-goatcounter-title={`${d.titel}: strukturkorten`}><span data-direkt={`Skriv ut de ${talText(strukturer.length)} korten`}>De {talText(strukturer.length)} korten som pdf</span></a>
-        <a class="knapp sekundar" href="/strukturer">Alla strukturer</a>
+        <a class={KNAPPENS_KLASS.fil} href={metodensKortAdress(id)} target="_blank" rel="noopener" data-skriv-ut-pdf data-goatcounter-click={`utskrift:${id}/strukturkort`} data-goatcounter-title={`${d.titel}: strukturkorten`}><span data-direkt={`Skriv ut de ${talText(strukturer.length)} korten`}>De {talText(strukturer.length)} korten som pdf</span></a>
+        <a class={KNAPPENS_KLASS.sida} href="/strukturer">Alla strukturer</a>
       </p>
       <p class="st-utskriftsrad">{TVA_PA_A4}</p>
     </section>
@@ -615,9 +615,9 @@ const moten = arbetslagetsMoten(d);
         ))}
       </ol>
       <p class="um-strukturknappar">
-        <a class="knapp" href={metodensStrategikortAdress(id)} target="_blank" rel="noopener" data-skriv-ut-pdf data-goatcounter-click={`utskrift:${id}/strategikort`} data-goatcounter-title={`${d.titel}: strategikorten`}>{strategierna.length === 1 ? <span data-direkt="Skriv ut kortet">Kortet som pdf</span> : <span data-direkt={`Skriv ut de ${talText(strategierna.length)} korten`}>De {talText(strategierna.length)} korten som pdf</span>}</a>
+        <a class={KNAPPENS_KLASS.fil} href={metodensStrategikortAdress(id)} target="_blank" rel="noopener" data-skriv-ut-pdf data-goatcounter-click={`utskrift:${id}/strategikort`} data-goatcounter-title={`${d.titel}: strategikorten`}>{strategierna.length === 1 ? <span data-direkt="Skriv ut kortet">Kortet som pdf</span> : <span data-direkt={`Skriv ut de ${talText(strategierna.length)} korten`}>De {talText(strategierna.length)} korten som pdf</span>}</a>
         {d.strategikort?.blad && <a class="knapp sekundar" href={`/strategier/kort/${metodensStrategiblad(id).fil}`} target="_blank" rel="noopener" data-goatcounter-click={`fil:${metodensStrategiblad(id).fil}`} data-goatcounter-title={`${d.titel}: ${d.strategikort.blad}`}>{d.strategikort.blad}</a>}
-        <a class="knapp sekundar" href={STRATEGIERNAS_ADRESS}>Alla strategier</a>
+        <a class={KNAPPENS_KLASS.sida} href={STRATEGIERNAS_ADRESS}>Alla strategier</a>
       </p>
       <p class="st-utskriftsrad">{TVA_PA_A4}</p>
     </section>

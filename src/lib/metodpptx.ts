@@ -29,7 +29,7 @@ import { filmbildNamn, sidetikett, umLathundHuvud, umLathundSpalter, UM_MINUTERN
 import TECKENBREDD from '../data/teckenbredd.json';
 import { lathundFakta, arbetsformRad, etikettOchText, lathundForm, passOrd, passTextKort } from './metod';
 import type { MetodData } from './metod';
-import { lathundensSidor, utanRadbrytning, UTFALLEN, type LathundDel, type LathundFakta, type LathundSida } from './standard/index.js';
+import { lathundensSidor, RUTORNAS_RUBRIKER, utanRadbrytning, UTFALLEN, type LathundDel, type LathundFakta, type LathundSida } from './standard/index.js';
 import { bladetsOrd, bladetsLista, bladetsRad, planensAmne, metodensAdress, planeringsbladet, utfalletsGrans, type Um } from './undervisningsmetod';
 
 export const PPTX_TYP = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
@@ -141,8 +141,9 @@ function bilder(d: MetodData) {
     kallorEfter: l.material.var.efter,
     bord: l.material.bordet,
     checklista: d.checklista?.punkter ?? [],
-    // Rubriken ur metoden, som på sidan och i Word: Skrivkurs: sagoboken heter Checklista inför kursen (K-173).
-    checklistaRubrik: versaler(d.checklista?.rubrik ?? 'Checklista inför passet'),
+    // Rubriken ur metoden, som på sidan och i Word: Skrivkurs: sagoboken heter Checklista inför kursen (K-173). Metoder utan egen
+    // rubrik har standardens, som sidan och Word läser (RUTORNAS_RUBRIKER; K-851, K-788 d2).
+    checklistaRubrik: versaler(d.checklista?.rubrik ?? RUTORNAS_RUBRIKER.checklista),
     uppfoljning: [
       ...(l.material.uppfoljning ?? d.uppfoljning?.rader ?? []).map((r) => `**${r.nar}:** ${r.vad}`),
       ...(l.material.varjePass ? [`**Varje pass:** ${l.material.varjePass}`] : []),

@@ -1134,6 +1134,8 @@ export declare function hanvisadeMetodersFel(d: { relaterade?: string[]; passar?
 /** Var en fri tabell står i en undervisningsmetod: sist i del 1, efter veckorna eller, annars, sist i bilaga A. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function friTabellensPlats(t: { plats?: string }, d: Record<string, any>): string;
+/** Tabellerna som en tabellfil gäller: tabellen med filens namn och de som börjar med namnet och ett kolon (K-851, K-694 d6). */
+export declare const tabellfilensTabeller: (rubriker: string[], namn: string) => string[];
 /** Lektionen som minuterna och den grå planen gäller, med namnet i en mening, minuternas rubrik och raden ovanför planen. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export declare function forstaLektionensForm(d: Record<string, any>): { namn: string; din: string; minuterna: string; forlagan: string };

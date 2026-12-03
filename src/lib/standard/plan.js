@@ -2435,8 +2435,9 @@ export function planensDelarFel(d) {
     if (x.vem === 'eleverna' && !b?.google) fel.push(`plan.skattningar: bladet "${x.namn}" fylls i av eleverna och har inget formulär (fältet google på bladet), så planen kan inte leda till det.`);
   }
   // Stödet för ett val leder till en tabell, ett avsnitt eller en ram i metoden, så att länken leder dit (K-557). Standarden
-  // prövar text och längd (nivavaletsFel och de andra).
-  for (const falt of ['nivaval', 'langdval', 'veckoval', 'lektionsval']) {
+  // prövar text och längd (nivavaletsFel och de andra). Versionsvalet är ett val som de andra och leder till sitt stöd på samma
+  // sätt (K-851, K-788 d1: stodetsPlats prövade inte plan.versionsval.mer).
+  for (const falt of ['nivaval', 'langdval', 'veckoval', 'lektionsval', 'versionsval']) {
     const n = d.plan?.[falt];
     if (n && !stodetsPlats(d, n.mer)) fel.push(`plan.${falt}.mer säger "${n.mer}", som inte är en tabell, ett avsnitt eller en ram i metoden. Skriv rubriken som den står i metoden, som Så skiljer sig nivåerna.`);
   }

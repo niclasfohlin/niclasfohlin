@@ -3450,35 +3450,6 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
-// Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
-// webbläsarens rot, och planprovet har kört den, så att en rot som alla vyer hämtar ur alltid räknar rätt (Niclas 2026-10-25:
-// "och att denna funktion måste fungera korrekt"). Det som har körts räknas genom importerna, så att ett namn i en
-// kommentar inte räknas som ett prov (Codex samma dag). Kontrollen står sist bland motorns prov.
-{
-  const lagring = await import('../src/scripts/insatser-lagring.ts');
-  const webb = await import('../src/scripts/webblasaren.ts');
-  const bygg = await import('../src/scripts/byggstenar.ts');
-  const skatt = await import('../src/scripts/skattning.ts');
-  // Det minsta som appens skript läser utan standarden (lagringens nyckel och knapparnas namn, Planera 1.0).
-  const minsta = await import('../src/scripts/raknare.ts');
-  const sparren = (readFileSync(join(rot, 'PLANERA.md'), 'utf8').replace(/\r\n/g, '\n').split('\n## Spärren mot drift\n')[1] ?? '').split('\n## ')[0];
-  const rotter = [...new Set(sparren.split('\n').filter((r) => /^\| [^|]+ \| .*`/.test(r)).flatMap((r) => [...r.split('|')[2].matchAll(/`([\p{L}_$][\p{L}\p{N}_$]*)`/gu)].map((m) => m[1])))];
-  const saknas = rotter.filter((n) => !(n in s) && !(n in lagring) && !(n in webb) && !(n in bygg) && !(n in skatt) && !(n in minsta));
-  const utanProv = rotter.filter((n) => !anvanda.has(n));
-  ska(`rötterna i PLANERA.md finns (${rotter.length} st)`, rotter.length >= 40 && !saknas.length, saknas);
-  ska('rötterna i PLANERA.md har körts av planprovet', !utanProv.length, utanProv);
-}
-// Scenarierna (K-518): varje fall i tabellen under Scenarierna i PLANERA.md har sina prov här, så att det som händer en
-// lärare med en grupp prövas vid varje validering och inte bara står i en lista. Ett prov som byter namn eller tas bort
-// stannar provet, så att tabellen och proven följs åt.
-{
-  const planeraMd = readFileSync(join(rot, 'PLANERA.md'), 'utf8').replace(/\r\n/g, '\n');
-  const fallen = (planeraMd.split('\n## Scenarierna\n')[1] ?? '').split('\n## ')[0].split('\n').filter((r) => /^\| S\d+ \|/.test(r));
-  const kallan = readFileSync(fileURLToPath(import.meta.url), 'utf8');
-  const utan = fallen.flatMap((r) => { const [, fall, , prov] = r.split('|').map((c) => c.trim()); const namn = [...prov.matchAll(/`([^`]+)`/g)].map((m) => m[1]); return [...(namn.length ? [] : [`${fall}: inget prov`]), ...namn.filter((n) => !kallan.includes(`ska('${n}'`) && !kallan.includes(`sant('${n}'`)).map((n) => `${fall}: ${n}`)]; });
-  ska(`scenarierna i PLANERA.md har sina prov (${fallen.length} fall)`, fallen.length >= 15 && !utan.length, utan);
-}
-
 // Resten inför Planera 1.0 i Lär dig metoden (K-851, uppdraget Lär dig metoden i underlag/prov/planera-1-0/rest/): varje prov hör
 // till en rad i avstämningen och stannar om felet kommer tillbaka. Pdf:erna byggs ur alla tio metoderna i Metoder, med inga,
 // korta och långa svar och en avslutad plan, och läses med pdftotext.
@@ -3564,6 +3535,72 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   }
 }
 
+
+// Resten i Lär dig metoden, del 2 (K-851): läsvägen, knapparna och märkena på metodens sida, och versionerna i en kurs.
+{
+  const lasa = (fil) => readFileSync(join(rot, fil), 'utf8');
+  const um = join(rot, 'src/content/undervisningsmetoder'), stod = join(rot, 'src/content/stodundervisning');
+  const iMapp = (mapp) => readdirSync(mapp).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).map((f) => ({ id: f.replace(/\.yaml$/, ''), d: parseYaml(readFileSync(join(mapp, f), 'utf8')) }));
+  const metoderIMetoder = iMapp(um), metoderIStod = iMapp(stod);
+  // K-766 d9: Läs in dig räknar de fria tabellerna som står i del 1 till 3, och inte de i bilaga A, som läsvägen inte går till.
+  // Tabellens ord läses som metodens andra texter, 180 ord i minuten avrundat till fem.
+  const lasMed = (plats) => s.lasvagen({ inledning: 'ord '.repeat(180).trim(), tabeller: [{ rubrik: 'T', plats, kolumner: ['a'], rader: [['ord '.repeat(1800).trim()]] }] }).minuter;
+  const medTabeller = metoderIMetoder.filter(({ d }) => (d.tabeller ?? []).some((t) => s.friTabellensPlats(t, d) !== 'bilaga-a'));
+  ska('K-766 d9: Läs in dig räknar de fria tabellerna i del 1 till 3 men inte de i bilaga A, i varje metod i Metoder', lasMed('efter-inledning') === 10 && lasMed('fore-lektionen') === 5 && lasMed(undefined) === 5 && lasMed('efter-grund') === 5 && medTabeller.length >= 5 && medTabeller.every(({ d }) => s.lasvagen(d).minuter >= s.lasvagen({ ...d, tabeller: [] }).minuter) && medTabeller.filter(({ d }) => s.lasvagen(d).minuter > s.lasvagen({ ...d, tabeller: [] }).minuter).length >= 5, [lasMed('efter-inledning'), lasMed(undefined), medTabeller.map((m) => `${m.id} ${s.lasvagen(m.d).minuter}/${s.lasvagen({ ...m.d, tabeller: [] }).minuter}`)]);
+  // K-766 d9: märket på ett blad i en annan metod i verktyget säger vilken metod, och Alla strukturer och Alla strategier är sidor
+  // och blå (KNAPPENS_KLASS), som korten som pdf är filer och vita.
+  const tafram = lasa('src/components/TaFramRad.astro'), umAstro = lasa('src/components/Undervisningsmetod.astro');
+  ska('K-766 d9: länken till ett blad i en annan metod säger metodens namn, i texten och i namnet för skärmläsaren', /\{b\.slag\} i \{b\.metod\}<\/a>/.test(tafram) && /aria-label=\{`\$\{b\.slag\} i \$\{b\.metod\}: \$\{p\.titel\}`\}/.test(tafram));
+  ska('K-766 d9: Alla strukturer och Alla strategier är blå knappar till sidor, och korten som pdf är vita knappar till filer', /class=\{KNAPPENS_KLASS\.sida\} href="\/strukturer">Alla strukturer</.test(umAstro) && /class=\{KNAPPENS_KLASS\.sida\} href=\{STRATEGIERNAS_ADRESS\}>Alla strategier</.test(umAstro) && /class=\{KNAPPENS_KLASS\.fil\} href=\{metodensKortAdress\(id\)\}/.test(umAstro) && /class=\{KNAPPENS_KLASS\.fil\} href=\{metodensStrategikortAdress\(id\)\}/.test(umAstro) && !/<a class="knapp[^"]*" href=("\/strukturer"|\{STRATEGIERNAS_ADRESS\})/.test(umAstro));
+  // K-694 d6: knappen för en tabell som står i delar står under den sista delen, och en tabell med bara en del har den under sig.
+  const grov = metoderIMetoder.find((m) => m.id === 'testbaserat-larande').d.tabeller.map((t) => t.rubrik);
+  const grovDelar = s.tabellfilensTabeller(grov, 'Grovplaneringen');
+  const umTabeller = lasa('src/components/UmFriaTabeller.astro');
+  ska('K-694 d6: filen Grovplaneringen gäller alla fem delarna, och knappen står under den sista', grovDelar.length === 5 && grovDelar[0] === 'Grovplaneringen' && grovDelar.at(-1) === 'Grovplaneringen: till nästa termin' && s.tabellfilensTabeller(grov, 'Veckans träning').join() === 'Veckans träning' && s.tabellfilensTabeller(['Grov', 'Grovplaneringen'], 'Grov').join() === 'Grov' && /tabellfilensTabeller\(rubrikerna, f\.namn\)\.at\(-1\) === t\.rubrik/.test(umTabeller) && !/f\.namn === t\.rubrik/.test(umTabeller), grovDelar);
+  // K-788 d1: stödet för valet av version leder till en tabell, ett avsnitt eller en ram i metoden, som stödet för de andra valen.
+  const mVersion = metoderIStod.find((m) => m.d.plan?.versionsval?.mer).d;
+  const utanPlats = structuredClone(mVersion); utanPlats.plan.versionsval.mer = 'En rubrik som metoden inte har';
+  ska('K-788 d1: plan.versionsval.mer prövas som stödet för de andra valen, och varje metod med versionsval har ett stöd som leder dit', s.planFel(utanPlats).some((x) => x.startsWith('plan.versionsval.mer säger "En rubrik som metoden inte har"')) && !s.planFel(mVersion).some((x) => x.includes('plan.versionsval.mer')) && metoderIStod.filter((m) => m.d.plan?.versionsval).every((m) => !!s.stodetsPlats(m.d, m.d.plan.versionsval.mer)), s.planFel(utanPlats).filter((x) => x.includes('versionsval')));
+  // K-788 d2: PowerPointens checklista har standardens rubrik när metoden inte har någon, som sidan och Word.
+  const pptx = lasa('src/lib/metodpptx.ts');
+  ska('K-788 d2: lathundens pptx läser rubriken Checklista inför passet ur RUTORNAS_RUBRIKER och har ingen egen', /d\.checklista\?\.rubrik \?\? RUTORNAS_RUBRIKER\.checklista/.test(pptx) && !/'Checklista inför passet'/.test(pptx) && s.RUTORNAS_RUBRIKER.checklista === 'Checklista inför passet');
+  // K-788 d3: veckorna i en kurs med versioner räknas med versionernas delar, "Skattjakten vecka 3" som vecka 3 i Skattjakten.
+  const kurs = metoderIStod.find((m) => m.id === 'skrivkurs-vardeskapande').d;
+  const ramen = kurs.ramar.ramar.find((r) => r.lektioner);
+  const veckorna = (version) => s.versionensDelar(kurs, ramen, version).flatMap(({ led }) => s.veckorI(led) ?? []);
+  const saker = lasa('src/lib/metodsaker.ts');
+  ska('K-788 d3: veckorna i en kurs med versioner räknas ur versionens delar, och sidan läser dem så', s.versionernasNamn(kurs).length === 2 && s.versionernasNamn(kurs).every((v) => veckorna(v).length >= 5) && ramen.delar.every((del) => s.veckorI(s.forstaLed(del.rubrik)) === null) && /for \(const \{ del, di, led \} of versionensDelar\(d, r, version\)\) for \(const v of veckornaI\(led\)/.test(saker) && !/veckornaI\(forstaLed\(del\.rubrik\)\)/.test(saker), s.versionernasNamn(kurs).map((v) => veckorna(v).length));
+}
+
+
+// Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
+// webbläsarens rot, och planprovet har kört den, så att en rot som alla vyer hämtar ur alltid räknar rätt (Niclas 2026-10-25:
+// "och att denna funktion måste fungera korrekt"). Det som har körts räknas genom importerna, så att ett namn i en
+// kommentar inte räknas som ett prov (Codex samma dag). Kontrollen står sist bland motorns prov.
+{
+  const lagring = await import('../src/scripts/insatser-lagring.ts');
+  const webb = await import('../src/scripts/webblasaren.ts');
+  const bygg = await import('../src/scripts/byggstenar.ts');
+  const skatt = await import('../src/scripts/skattning.ts');
+  // Det minsta som appens skript läser utan standarden (lagringens nyckel och knapparnas namn, Planera 1.0).
+  const minsta = await import('../src/scripts/raknare.ts');
+  const sparren = (readFileSync(join(rot, 'PLANERA.md'), 'utf8').replace(/\r\n/g, '\n').split('\n## Spärren mot drift\n')[1] ?? '').split('\n## ')[0];
+  const rotter = [...new Set(sparren.split('\n').filter((r) => /^\| [^|]+ \| .*`/.test(r)).flatMap((r) => [...r.split('|')[2].matchAll(/`([\p{L}_$][\p{L}\p{N}_$]*)`/gu)].map((m) => m[1])))];
+  const saknas = rotter.filter((n) => !(n in s) && !(n in lagring) && !(n in webb) && !(n in bygg) && !(n in skatt) && !(n in minsta));
+  const utanProv = rotter.filter((n) => !anvanda.has(n));
+  ska(`rötterna i PLANERA.md finns (${rotter.length} st)`, rotter.length >= 40 && !saknas.length, saknas);
+  ska('rötterna i PLANERA.md har körts av planprovet', !utanProv.length, utanProv);
+}
+// Scenarierna (K-518): varje fall i tabellen under Scenarierna i PLANERA.md har sina prov här, så att det som händer en
+// lärare med en grupp prövas vid varje validering och inte bara står i en lista. Ett prov som byter namn eller tas bort
+// stannar provet, så att tabellen och proven följs åt.
+{
+  const planeraMd = readFileSync(join(rot, 'PLANERA.md'), 'utf8').replace(/\r\n/g, '\n');
+  const fallen = (planeraMd.split('\n## Scenarierna\n')[1] ?? '').split('\n## ')[0].split('\n').filter((r) => /^\| S\d+ \|/.test(r));
+  const kallan = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  const utan = fallen.flatMap((r) => { const [, fall, , prov] = r.split('|').map((c) => c.trim()); const namn = [...prov.matchAll(/`([^`]+)`/g)].map((m) => m[1]); return [...(namn.length ? [] : [`${fall}: inget prov`]), ...namn.filter((n) => !kallan.includes(`ska('${n}'`) && !kallan.includes(`sant('${n}'`)).map((n) => `${fall}: ${n}`)]; });
+  ska(`scenarierna i PLANERA.md har sina prov (${fallen.length} fall)`, fallen.length >= 15 && !utan.length, utan);
+}
 
 if (fel.length) { console.error(`planprov: ${fel.length} fel:\n  ${fel.join('\n  ')}`); process.exit(1); }
 console.log(`planprov: motorn, ${planbara.length} av ${alla.length} metoder med planens fält och ${former.length} former av metoder räknar rätt.`);
