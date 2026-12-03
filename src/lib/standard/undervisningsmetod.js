@@ -72,6 +72,16 @@ export const hanvisadeMetodersFel = (d, { stod, metoder }) => [
 export const friTabellensPlats = (t, d) => (t?.plats === 'efter-inledning' || (t?.plats === 'efter-progression' && d?.progression) || (t?.plats === 'fore-lektionen' && (d?.tidsschema?.rader ?? []).some((/** @type {any} */ r) => r?.fas === 'Före lektionen')) ? t.plats : 'bilaga-a');
 
 /**
+ * Tabellerna som en tabellfil gäller (K-684): tabellen som heter som filen och de som börjar med filens namn och ett kolon, som
+ * Grovplaneringen: områdena och Grovplaneringen: veckorna i Testbaserat lärande. Filen är mallen med alla delarna, så knappen
+ * står under den sista av dem (K-851, K-694 d6: den stod efter den första och såg ut att bara gälla den).
+ * @param {string[]} rubriker tabellernas rubriker i metodens ordning
+ * @param {string} namn filens namn, som tabellens rubrik
+ * @returns {string[]}
+ */
+export const tabellfilensTabeller = (rubriker, namn) => rubriker.filter((r) => r === namn || r.startsWith(`${namn}: `));
+
+/**
  * En dels rad och text med metodens tal: minuterna i en lektion, veckorna att komma igång i ord, huvudexemplets ämne och
  * antalet andra exempel. Del 3:s text är metodens egen (`progression.text`).
  * @param {{ id: string, rad: string, text: string }} del
@@ -578,12 +588,15 @@ const ordI = (v) => (typeof v === 'string' ? v.split(/\s+/).filter(Boolean).leng
 /**
  * Läsvägen före första lektionen, en rot för metodens sida (Vill du börja på måndag?) och Lär dig metoden (Läs in dig): del 1
  * till 3 och Det svåraste i del 4, med ankarna på metodens sida, och tiden i minuter, 180 ord i minuten avrundat till fem
- * (sajtens K-631; den kalla läsaren 2026-10-30: planen hade fem delar utan tid, och Det svåraste saknades).
+ * (sajtens K-631; den kalla läsaren 2026-10-30: planen hade fem delar utan tid, och Det svåraste saknades). De fria tabellerna som
+ * står i del 1 till 3 läses med delarna och räknas med, men inte de i bilaga A, som läsvägen inte går till (K-851, K-766 d9: i
+ * Tänkande klassrum stod 25 minuter mot omkring 30, eftersom tabellerna i delarna inte räknades).
  * @param {Record<string, any>} d metodens fil
  */
 export function lasvagen(d) {
   const delar = delarnaAv(d).slice(0, 3).map((x) => ({ namn: `Del ${x.nr}, ${x.namn}`, ankare: `del-${x.id}` }));
-  const ord = ordI([d.inledning, d.roll, d.karna?.komponenter?.map((k) => [k.namn, k.vad]), d.tidsschema, d.steg, d.fastnar, (d.amnesexempel ?? []).find((e) => e.huvud), d.stod, d.checklista, d.klassen, d.forsta?.text, d.progression, d.rutiner, d.uppfoljning, d.uppdrag, d.hinder]);
+  const tabellerna = (Array.isArray(d.tabeller) ? d.tabeller : []).filter((/** @type {any} */ t) => friTabellensPlats(t, d) !== 'bilaga-a');
+  const ord = ordI([tabellerna, d.inledning, d.roll, d.karna?.komponenter?.map((k) => [k.namn, k.vad]), d.tidsschema, d.steg, d.fastnar, (d.amnesexempel ?? []).find((e) => e.huvud), d.stod, d.checklista, d.klassen, d.forsta?.text, d.progression, d.rutiner, d.uppfoljning, d.uppdrag, d.hinder]);
   return { delar: [...delar, { namn: 'Det svåraste, i del 4', ankare: 'det-svaraste' }], minuter: Math.max(5, Math.round(ord / 180 / 5) * 5) };
 }
 

@@ -14,7 +14,7 @@ import { mallarnasAnkare, metodensAnkare, metodensAvsnitt } from './metodankare'
 import { metodensLektionskort } from './lektionskort';
 import { CENTRALA, lasbarAdress } from './centrala';
 import { metodensUppslag, UPPSLAGETS_ANKARE, uppslagsAdress } from './uppslag';
-import { arBaraHuvudord, arSaksord, forstaLed, forstaLedet, forstaOrdet, kursensVeckodelar, sakdelar, sakspann, slugAv, veckorI, versionernasNamn, versionsform } from './standard/index.js';
+import { arBaraHuvudord, arSaksord, forstaLedet, forstaOrdet, kursensVeckodelar, sakdelar, sakspann, slugAv, veckorI, versionensDelar, versionernasNamn, versionsform } from './standard/index.js';
 
 /**
  * En sak med sin adress. nivaer: adressen på varje nivå, när saken finns på bankens nivåer (kartläggningens text före).
@@ -136,8 +136,10 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
   ramar.forEach((r, ri) => {
     if (!r.lektioner) return;
     const veckor: Record<string, string> = {};
-    // Ett spann, som "Vecka 1–2 · Gemensam start", leder från var och en av sina veckor (Codex 2026-10-27).
-    r.delar.forEach((del, di) => { for (const v of veckornaI(forstaLed(del.rubrik)) ?? []) if (!veckor[v]) veckor[v] = `${sida}#${delAnkare[ri][di]}`; });
+    // Ett spann, som "Vecka 1–2 · Gemensam start", leder från var och en av sina veckor (Codex 2026-10-27). En del som gäller en
+    // version, som "Skattjakten vecka 3", räknas som veckan 3 för den versionen (versionensDelar, som kursens veckor och planen;
+    // K-851, K-788 d3: veckorna i en kurs med versioner räknades utan versionernas delar).
+    for (const { di, led } of versionensDelar(d, r, version)) for (const v of veckornaI(led) ?? []) if (!veckor[v]) veckor[v] = `${sida}#${delAnkare[ri][di]}`;
     if (Object.keys(veckor).length) lektionsveckor.set(`${sida}#${ramAnkare[ri]}`, veckor);
   });
   for (const [namn, platser] of perNamn) {

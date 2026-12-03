@@ -57,6 +57,8 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   const sidor: PDFPage[] = [sida];
   const ny = () => { sida = doc.addPage(A4); sidor.push(sida); y = A4[1] - KANT; };
   const plats = (h: number) => { if (y - h < KANT + 30) ny(); };
+  // Det som följer på h punkter står på sidan där det börjar, när det ryms på en sida (K-851, K-652 d4).
+  const halla = (h: number) => plats(Math.min(h, SIDANS_HOJD));
   // Raderna i en text som ryms inom bredden, en rot för texten, tabellernas celler och sidfoten. Ett ord som ensamt är
   // bredare än raden, som ett långt namn utan mellanslag, delas efter ett bindestreck eller där raden tar slut, så att det
   // aldrig går in i nästa kolumn eller utanför sidan (Codex 2026-12-02, svar-b nr 4).
@@ -97,6 +99,12 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
       y -= storlek * 1.4;
     }
     y -= o.luft ?? 0;
+  };
+  // Höjden en text tar, med samma radbrytning som text ritar, så att en rubrik kan få plats med allt som hör till den (K-851,
+  // K-652 d4: sista sidan i Lär dig metodens pdf bar bara noten).
+  const textHojd = (s: string, o: { storlek?: number; fet?: boolean; x?: number; bredd?: number; luft?: number } = {}) => {
+    const storlek = o.storlek ?? 10.5, x = o.x ?? KANT;
+    return brytt(s, o.fet ? fet : font, storlek, o.bredd ?? A4[0] - KANT - x).length * storlek * 1.4 + (o.luft ?? 0);
   };
   // En rubrik står aldrig ensam sist på en sida: den får plats med det som följer, behov punkter.
   const rubrik = (s: string, behov = 40) => { plats(Math.min(behov, SIDANS_HOJD) + 30); y -= 10; text(s, { storlek: 13, fet: true, luft: 4 }); };
@@ -205,19 +213,22 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   // Kolumnerna i tabellen med eleverna vecka för vecka: var veckorna börjar och hur breda de är, som diagrammen ovanför läser
   // när de står i samma pdf, så att veckorna står under varandra (svar-utskrifter 2026-12-02: vecka 1 stod under vecka 2).
   const NAMNET = 104, DEL = 16;
-  const kolumnerna = (n: number, sist: boolean) => (n > DEL ? undefined : { x0: KANT + NAMNET, steg: Math.min(34, (A4[0] - 2 * KANT - NAMNET - (sist ? 74 : 0)) / Math.max(n, 1)) });
-  const matris = (etiketter: Veckonamn[], rader: { namn: string; varden: (number | string | undefined)[]; sist?: string }[], o: { sist?: string; mitt?: number | null; efter?: number } = {}): void => {
+  // En kolumn före veckorna (forst), som klassens snitt i Lär dig metoden: sidan har den före veckorna (KLASSERNAS_TABELL i
+  // standarden), så pdf:en har den där också (K-851, K-846 n1: Snitt stod sist i pdf:en och först på sidan).
+  const FORST = 42;
+  const kolumnerna = (n: number, sist: boolean, forst = false) => (n > DEL ? undefined : { x0: KANT + NAMNET + (forst ? FORST : 0), steg: Math.min(34, (A4[0] - 2 * KANT - NAMNET - (forst ? FORST : 0) - (sist ? 74 : 0)) / Math.max(n, 1)) });
+  const matris = (etiketter: Veckonamn[], rader: { namn: string; varden: (number | string | undefined)[]; sist?: string; forst?: string }[], o: { sist?: string; forst?: string; namn?: string; mitt?: number | null; efter?: number } = {}): void => {
     // En lång plan står i flera tabeller med högst sexton veckor, så att veckorna aldrig står ovanpå varandra (Codex
-    // 2026-10-28), och den sista kolumnen står i den sista.
+    // 2026-10-28), och den sista kolumnen står i den sista och kolumnen före veckorna i den första.
     if (etiketter.length > DEL) {
       for (let i = 0; i < etiketter.length; i += DEL) {
-        const sist = i + DEL >= etiketter.length;
+        const sist = i + DEL >= etiketter.length, forst = i === 0;
         const mitt = o.mitt && o.mitt > i && o.mitt <= i + DEL ? o.mitt - i : null;
-        matris(etiketter.slice(i, i + DEL), rader.map((r) => ({ namn: r.namn, varden: r.varden.slice(i, i + DEL), ...(sist && r.sist ? { sist: r.sist } : {}) })), { ...(sist && o.sist ? { sist: o.sist } : {}), mitt });
+        matris(etiketter.slice(i, i + DEL), rader.map((r) => ({ namn: r.namn, varden: r.varden.slice(i, i + DEL), ...(sist && r.sist ? { sist: r.sist } : {}), ...(forst && r.forst ? { forst: r.forst } : {}) })), { ...(sist && o.sist ? { sist: o.sist } : {}), ...(forst && o.forst ? { forst: o.forst } : {}), ...(o.namn ? { namn: o.namn } : {}), mitt });
       }
       return;
     }
-    const n = etiketter.length, namnB = NAMNET, sistB = o.sist ? 74 : 0, { steg, x0 } = kolumnerna(n, !!o.sist) ?? { x0: KANT + namnB, steg: 34 };
+    const n = etiketter.length, namnB = NAMNET, forstB = o.forst ? FORST : 0, sistB = o.sist ? 74 : 0, { steg, x0 } = kolumnerna(n, !!o.sist, !!o.forst) ?? { x0: KANT + namnB + forstB, steg: 34 };
     const huvudH = 26, radH = 17;
     const radensHojd = (r: { namn: string }) => Math.max(radH, brytt(r.namn, fet, 9, namnB - 8).length * 11 + 6);
     const huvud = () => {
@@ -228,6 +239,9 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
         sida.drawText(kal, { x: cx - font.widthOfTextAtSize(kal, 6.5) / 2, y: y - 21, size: 6.5, font, color: farg.svag });
       });
       if (o.sist) sida.drawText(ren(o.sist), { x: x0 + n * steg + 6, y: y - 16, size: 7.5, font: fet, color: farg.text });
+      // Rubrikerna över namnen och kolumnen före veckorna, som sidans tabellhuvud (K-851, K-846 n1).
+      if (o.namn) sida.drawText(ren(o.namn), { x: KANT, y: y - 16, size: 7.5, font: fet, color: farg.text });
+      if (o.forst) sida.drawText(ren(o.forst), { x: KANT + namnB + 2, y: y - 16, size: 7.5, font: fet, color: farg.text });
       y -= huvudH;
     };
     // Tabellen står hel på en sida när den ryms där, med det som hör till den under, som skalan (svar-utskrifter 2026-12-02: den
@@ -252,6 +266,7 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
         } else sida.drawLine({ start: { x: x + steg / 2 - 3, y: y - 9 }, end: { x: x + steg / 2 + 3, y: y - 9 }, thickness: 0.6, color: farg.kant });
       });
       if (r.sist) sida.drawText(ren(r.sist), { x: x0 + n * steg + 6, y: y - 12, size: 8.5, font, color: farg.text });
+      if (r.forst) sida.drawText(ren(r.forst), { x: KANT + namnB + 2, y: y - 12, size: 8.5, font, color: farg.text });
       y -= h;
       sida.drawLine({ start: { x: KANT, y }, end: { x: x0 + n * steg + sistB, y }, thickness: 0.4, color: farg.kant });
     }
@@ -330,7 +345,7 @@ export async function dokument(titel: string, upphov = 'Planera insatsen, niclas
   // Radbrytningen och bredden som en text får, så att planprovet kan pröva att ingen rad går utanför sin bredd.
   const rader = (s: string, storlek: number, bredd: number, fetStil = false) => brytt(s, fetStil ? fet : font, storlek, bredd);
   const bredden = (s: string, storlek: number, fetStil = false) => (fetStil ? fet : font).widthOfTextAtSize(s, storlek);
-  return { text, rubrik, huvudet, not, staplar, namnMedStaplar, linje, antalsstaplar, avsluta, tabell, rubrikOchTabell, matris, kolumnerna, farg, rader, bredden };
+  return { text, rubrik, huvudet, not, staplar, namnMedStaplar, linje, antalsstaplar, avsluta, tabell, rubrikOchTabell, matris, kolumnerna, farg, rader, bredden, halla, textHojd };
 }
 
 const veckoetiketter = (s: Sammanstallning) => s.veckor.map(veckansNamn);

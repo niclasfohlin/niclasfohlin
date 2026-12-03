@@ -4,7 +4,7 @@
 // sak"). Här räknas inget: det som räknas och de texter som visas på flera ställen står i standarden
 // (src/lib/standard/plan.js), och det som sparas i src/scripts/insatser-lagring.ts. Varje sida anropar byggstenen med sina
 // egna element och ord.
-import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, esc, isoVecka, kalendervecka, kalenderveckaUtskriven, lovetLast, sistaInfort, PLANKNAPPAR, skolveckansDagar, stor, utanFogar, veckonyckel } from '../lib/standard/index.js';
+import { ANLEDNINGENS_LANGD, AVSLUTETS_ANLEDNINGAR, RADET_I_FOLJD, esc, isoVecka, kalendervecka, kalenderveckaUtskriven, lovetLast, sistaInfort, PLANKNAPPAR, skolveckansDagar, stor, utanFogar, veckonyckel } from '../lib/standard/index.js';
 import { APPENS_PLANER, BESKEDETS_NYCKEL, filenErsatterNyare, filensFraga, horTill, lagringenArNyare, lasPlaner, LISTANS_KNAPPAR, NYARE_VERSION, oppnaPaSinSida, planenUrFaltet, PLANEN_SOM_FIL, STATUSNAMN, type Samling, type SparadPlan, type Status } from './insatser-lagring.ts';
 import { iAppen, vagenUt, webblasaren, webblasarensBesked } from './webblasaren.ts';
 
@@ -235,7 +235,7 @@ export const etikettlista = (rader: { etikett?: string; html?: string; efter?: s
 /** En ruta som fälls ut och står kvar utfälld när sidan ritas om (data-ruta). Rubriken är text och det som står i rutan HTML. */
 export const fallut = (ruta: string, rubrik: string, inne: string, oppen: boolean) => `<details class="pl-fallut" data-ruta="${esc(ruta)}"${oppen ? ' open' : ''}><summary>${esc(rubrik)}</summary>${inne}</details>`;
 /** Vad linjen säger: skattningens regler med uppföljningens råd, i en ruta som fälls ut, och hur veckorna räknas. */
-export const linjensRegler = (ruta: string, rubrik: string, oppen: boolean, rader: { etikett: string; html: string }[]) => fallut(ruta, rubrik, `<p class="pl-hjalp">Veckorna räknas i följd, och en vecka utan skattning bryter följden.</p>${etikettlista(rader)}`, oppen);
+export const linjensRegler = (ruta: string, rubrik: string, oppen: boolean, rader: { etikett: string; html: string }[]) => fallut(ruta, rubrik, `<p class="pl-hjalp">${esc(RADET_I_FOLJD.regel)}</p>${etikettlista(rader)}`, oppen);
 
 // ---------- Avslutet ----------
 // Formuläret Avsluta, raden överst och rutan med bocken, i båda lagren (Planera insatsen K-542; Lär dig metoden K-631, Niclas

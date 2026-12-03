@@ -1545,6 +1545,14 @@ export function larDigetsLaget(p, idag) {
  * @param {{ lov: boolean, nummer: number, antal?: number, namn?: string, mandag: string }} o mandag är stegets måndag
  */
 export const nastaStegetsText = (o) => `${o.lov ? 'Lov' : 'Uppehåll'} nu. Steg ${o.nummer}${o.antal ? ` av ${o.antal}` : ''}${o.namn ? `, ${o.namn},` : ''} börjar ${kalendervecka(isoVecka(o.mandag).vecka)}.`;
+/**
+ * Var läraren är i stegen, i en rad, en rot för raden överst på sidan, rubriken över veckan och listan med planerna (K-851, R23b:
+ * listan sa "Steg 2, en vecka till" och sidan "steg 2 av 5, Träningen: Hjälpens trappa, en vecka till", byggda på tre ställen): "Steg
+ * 2", "Steg 2 av 5" och "Steg 2 av 5, Träningen: Hjälpens trappa, en vecka till". Antalet och namnet står när lagret har dem; listan
+ * läser kopian av planen och har bara numret.
+ * @param {{ nummer: number, antal?: number, namn?: string, igen?: boolean }} o igen: veckan är en vecka till för steget
+ */
+export const stegetsLage = (o) => `Steg ${o.nummer}${o.antal ? ` av ${o.antal}` : ''}${o.namn ? `, ${o.namn}` : ''}${o.igen ? ', en vecka till' : ''}`;
 /** Läget ur planen. @param {Plan} plan @param {string} idag @param {boolean} [avslutad] */
 export const larDigetsLagetFor = (plan, idag, avslutad = false) => larDigetsLaget({ forsta: forstaLektionen(plan), mandagar: plan.veckor.map((v) => v.mandag), efter: plan.efter, avslutad }, idag);
 /** Hur ofta läraren skattar efter stegen, i ord, ur EFTER_STEGEN_VAR (granskningen rot-3, fynd 19). */
@@ -1557,6 +1565,12 @@ export const efterStegensTakt = () => (EFTER_STEGEN_VAR === 1 ? 'varje vecka' : 
  * @param {boolean} [utanUpprepa]
  */
 export const stegensGang = (utanUpprepa = false) => `Sitter ett steg inte, svarar du Inte än, så ${utanUpprepa ? 'följer det med in i nästa vecka, och veckorna efter ligger kvar' : 'får det en vecka till'}.`;
+/**
+ * Hur reglerna räknar veckorna, en rot för Vad linjerna säger och raden under Veckans stund (K-851, K-690 e: "Inget måste fyllas i"
+ * stod i veckan, och att rådet bara kommer när veckorna är skattade i följd stod bara i Vad linjerna säger, så en lärare som skattade
+ * varannan vecka fick aldrig rådet utan att veta varför). `regel` är regelns villkor och `stund` det läraren behöver veta när hen skattar.
+ */
+export const RADET_I_FOLJD = Object.freeze({ regel: 'Veckorna räknas i följd, och en vecka utan skattning bryter följden.', stund: 'Rådet kommer när du har skattat veckorna i följd.' });
 /**
  * Uppföljningens rader i datumordning efter första tillfället, och i metodens ordning när dagen är densamma. Med start i
  * november kommer Nästa termin före Sex veckor senare (andra ögat, den kalla läsaren och riggen på Reciprok undervisning
@@ -1948,6 +1962,13 @@ export function stallenasTabell(veckor, f) {
  * inte metodens ord ställena, som den som får pdf:en inte känner (Lär dig metoden 2026-12-02, P3).
  */
 export const STALLENAS_TABELL = Object.freeze({ rubrik: 'Klasserna där det kom in', text: 'Ja betyder att det som veckans stund frågade om kom in i klassens lektioner den veckan. En tom ruta betyder att du inte tryckte på klassen.', tom: 'inget svar' });
+/**
+ * Kolumnerna i tabellerna vecka för vecka i sammanställningen (Klasserna vecka för vecka och Klasserna där det kom in), i den
+ * ordning sidan och pdf:en ritar dem (K-851, K-846 n1: Snitt stod först på sidan och sist i pdf:en, och pdf:en saknade rubriken
+ * Klassen): klassen, klassens snitt och sedan veckorna. Snittet står före veckorna (snittForst), så att det syns utan att
+ * tabellen rullas i sidled i en smal telefon.
+ */
+export const KLASSERNAS_TABELL = Object.freeze({ rubrik: 'Klasserna vecka för vecka', klassen: 'Klassen', snitt: 'Snitt', snittForst: true });
 /**
  * Raden Klasserna i sammanställningen, på sidan och i pdf:en, med det tabellen visar (B11): klasserna i listan, och de
  * borttagna, som står kvar med det läraren förde in (klasserUrText). Tom utan klasser.
@@ -2438,8 +2459,9 @@ export function planensDelarFel(d) {
     if (x.vem === 'eleverna' && !b?.google) fel.push(`plan.skattningar: bladet "${x.namn}" fylls i av eleverna och har inget formulär (fältet google på bladet), så planen kan inte leda till det.`);
   }
   // Stödet för ett val leder till en tabell, ett avsnitt eller en ram i metoden, så att länken leder dit (K-557). Standarden
-  // prövar text och längd (nivavaletsFel och de andra).
-  for (const falt of ['nivaval', 'langdval', 'taktval', 'veckoval', 'lektionsval']) {
+  // prövar text och längd (nivavaletsFel och de andra). Versionsvalet är ett val som de andra och leder till sitt stöd på samma
+  // sätt (K-851, K-788 d1: stodetsPlats prövade inte plan.versionsval.mer).
+  for (const falt of ['nivaval', 'langdval', 'taktval', 'veckoval', 'lektionsval', 'versionsval']) {
     const n = d.plan?.[falt];
     if (n && !stodetsPlats(d, n.mer)) fel.push(`plan.${falt}.mer säger "${n.mer}", som inte är en tabell, ett avsnitt eller en ram i metoden. Skriv rubriken som den står i metoden, som Så skiljer sig nivåerna.`);
   }

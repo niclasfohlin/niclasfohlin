@@ -4913,7 +4913,8 @@ button.pl-passroll { min-height: 2.75rem; }
 /* Stegen i sammanställningen, en rad per steg med samma mening som i pdf:en (stegetsRad). */
 .ld-stegen { list-style: none; padding: 0; margin: 0.3rem 0 0.5rem; max-width: 32rem; }
 .ld-stegen li { padding: 0.45rem 0; border-bottom: 1px solid var(--farg-kant); }
-/* Klasserna vecka för vecka: talen i cellerna, klassen först och snittet sist. Tabellen rullar i sidled i sin ruta. */
+/* Klasserna vecka för vecka: talen i cellerna, klassen först och snittet efter klassen, så att det syns utan att tabellen rullas
+   (KLASSERNAS_TABELL i standarden; K-851, K-846 n1). Tabellen rullar i sidled i sin ruta. */
 .ld-tabellruta { max-width: 100%; overflow-x: auto; }
 .ld-klasstabell { width: auto; max-width: none; }
 .ld-klasstabell th, .ld-klasstabell td { text-align: center; padding: 0.4rem 0.5rem; white-space: nowrap; }

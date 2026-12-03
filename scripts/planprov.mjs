@@ -1513,8 +1513,8 @@ if (tsMp) {
     // F1, F3 och F5 (läsare E): startens namn och den första hela lektionen ur metodens slag, stegets saker som knappar och
     // snittet efter klassen. Prövade åt andra hållet.
     ska('F1: startens namn och den första hela lektionen efter metodens slag', s.planensStart(koop) === 'Första samarbetet med eleverna' && s.planensStart(eu) === 'Första lektionen med eleverna' && s.forstaHelaLektionen(koop)?.namn === 'Den första hela lektionen' && s.forstaHelaLektionen(koop)?.vecka === 2 && s.forstaHelaLektionen(koop)?.text.startsWith('Den första hela lektionen, i vecka') && s.forstaHelaLektionen(eu) === null, [s.planensStart(koop), s.forstaHelaLektionen(koop)]);
-    const fSparr = (ld) => /for="ld-start">\$\{esc\(data\.startNamn\)\}/.test(ld) && /\$\{hela\}\$\{knappar\}/.test(ld) && /stegetsTexter = \[rad\.rubrik/.test(ld) && /veckansSaker\(v, stegetsTexter\)/.test(ld) && /<p>\$\{medSaker\(rad\.eleverna/.test(ld) && /Klassen<\/th>\$\{o\.extra \? `<th scope="col" class="ld-snitt">\$\{esc\(o\.extra\)\}<\/th>` : ''\}\$\{huvud\}/.test(ld) && /extra: 'Snitt'/.test(ld);
-    ska('F1, F3 och F5: spärren i koden', fSparr(ldKod) && !fSparr(ldKod.replace('${hela}${knappar}', '${knappar}')) && !fSparr(ldKod.replace('<p>${medSaker(rad.eleverna', '<p>${esc(rad.eleverna')) && !fSparr(ldKod.replace("Klassen</th>${o.extra ? `<th scope=\"col\" class=\"ld-snitt\">${esc(o.extra)}</th>` : ''}${huvud}", "Klassen</th>${huvud}${o.extra ? `<th scope=\"col\" class=\"ld-snitt\">${esc(o.extra)}</th>` : ''}")));
+    const fSparr = (ld) => /for="ld-start">\$\{esc\(data\.startNamn\)\}/.test(ld) && /\$\{hela\}\$\{knappar\}/.test(ld) && /stegetsTexter = \[rad\.rubrik/.test(ld) && /veckansSaker\(v, stegetsTexter\)/.test(ld) && /<p>\$\{medSaker\(rad\.eleverna/.test(ld) && /\$\{esc\(KLASSERNAS_TABELL\.klassen\)\}<\/th>\$\{forst \? extraHuvud : ''\}\$\{huvud\}\$\{forst \? '' : extraHuvud\}/.test(ld) && /extra: KLASSERNAS_TABELL\.snitt/.test(ld);
+    ska('F1, F3 och F5: spärren i koden', fSparr(ldKod) && !fSparr(ldKod.replace('${hela}${knappar}', '${knappar}')) && !fSparr(ldKod.replace('<p>${medSaker(rad.eleverna', '<p>${esc(rad.eleverna')) && !fSparr(ldKod.replace("${forst ? extraHuvud : ''}${huvud}${forst ? '' : extraHuvud}", '${huvud}${extraHuvud}')));
     ska('F4: ordet skattning i Vad linjen säger', bygg.linjensRegler('l', 'Vad linjen säger', false, []).includes('en vecka utan skattning bryter följden') && !/utan kryss/.test(byggKod));
     // Lär dig metoden 2026-12-02 (P1): ett eget mål byttes mot kärnans text utan ett ord. Målet efter trycket och det som trycket
     // tog bort kommer ur roten, och sidan säger det med Ångra. Prövat åt andra hållet.
@@ -3585,6 +3585,129 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
   }
   // (slut på sidan B: nästa lagning står ovanför den här raden)
 }
+// Resten inför Planera 1.0 i Lär dig metoden (K-851, uppdraget Lär dig metoden i underlag/prov/planera-1-0/rest/): varje prov hör
+// till en rad i avstämningen och stannar om felet kommer tillbaka. Pdf:erna byggs ur alla tio metoderna i Metoder, med inga,
+// korta och långa svar och en avslutad plan, och läses med pdftotext.
+{
+  // Pdf:en läses in som baslinjen gör, med kroken som lägger till .ts på importer utan filändelse. Baslinjen sätter svensk tid
+  // när den läses in, och provet ställer tillbaka tiden efter sig.
+  const tidigareTid = process.env.TZ;
+  const { laddaRotterna } = await import('./planera/baslinje.mjs');
+  const { ldpdf } = await laddaRotterna();
+  if (tidigareTid === undefined) delete process.env.TZ; else process.env.TZ = tidigareTid;
+  const um = join(rot, 'src/content/undervisningsmetoder');
+  const metoderna = readdirSync(um).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).map((f) => ({ id: f.replace(/\.yaml$/, ''), d: parseYaml(readFileSync(join(um, f), 'utf8')) }));
+  const lasning = (bytes, argument = []) => {
+    const fil = join(tmpdir(), `planprov-${process.pid}-${Math.random().toString(36).slice(2)}.pdf`);
+    writeFileSync(fil, bytes);
+    try { return execFileSync('pdftotext', [...argument, '-enc', 'UTF-8', fil, '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } finally { rmSync(fil, { force: true }); }
+  };
+  // Sidorna som text, en post per sida utan sidfotens sidnummer. Pdftotext skriver ett sidbyte efter varje sida.
+  const sidorna = (bytes) => (lasning(bytes) ?? '').split('\f').slice(0, -1).map((x) => x.replace(/\s+/g, ' ').trim());
+  // Sammanställningen som pdf i en metod, med det läraren för in i längden som provet ber om.
+  const sammanstallningen = async (d, langd) => {
+    const mp = s.larDigetsMetodplan({ tid: d.tid, period: d.period, progression: d.progression, uppfoljning: d.uppfoljning, passen: d.plan?.passen, skattningar: d.plan?.skattningar }).plan;
+    if (!mp) return null;
+    let val = s.larDigetsStart(s.larDigetsForval(mp, '2026-11-04'), '2026-11-09');
+    let plan = s.planera(mp, val);
+    const idag = s.plusDagar(plan.veckor[Math.min(5, plan.veckor.length) - 1].mandag, 2);
+    const mittLast = s.larDigetsMittLast(plan, idag);
+    if (mittLast) { val = { ...val, mitt: mittLast }; plan = s.planera(mp, val); }
+    const varit = plan.veckor.filter((v) => v.mandag <= idag);
+    const svar = { inga: undefined, kort: 'Bra.', avslutad: 'Bra.', lang: 'En lång rad som beskriver vad som hände i klassen den veckan och vad jag gör annorlunda nästa gång. '.repeat(6).trim() }[langd];
+    const mitt = s.larDigetsMitt(plan);
+    const foljd = s.rensaFoljd({
+      klasser: [{ id: 'k1', namn: '7A' }, { id: 'k2', namn: '7B' }, { id: 'k3', namn: '9C', borta: true }],
+      matt: Object.fromEntries((mp.skattningar ?? []).map((x, j) => [x.namn, Object.fromEntries(varit.map((v, i) => [v.mandag, j ? Math.min(10, 4 + i) : Math.max(1, 4 - (i % 2))]))])),
+      klassvarden: Object.fromEntries(varit.map((v, i) => [v.mandag, { k1: Math.min(5, 3 + (i % 2)), k2: Math.max(1, 3 - (i % 3)), ...(i === 0 ? { k3: 2 } : {}) }])),
+      ...(svar ? { kommentar: Object.fromEntries(varit.map((v) => [v.mandag, svar])), noter: Object.fromEntries(varit.map((v) => [v.mandag, { k1: svar, k2: svar }])) } : {}),
+      ...(svar && mitt && plan.veckor[mitt - 1].mandag <= idag ? { mittI: { k2: svar } } : {}),
+      ...(langd === 'avslutad' ? { avslut: { datum: s.plusDagar(plan.veckor[Math.min(3, plan.veckor.length) - 1].mandag, 2) } } : {}),
+    });
+    const sm = s.larDigSammanstallning(plan, val, foljd, idag);
+    const rubriker = d.progression.rader.map((r) => s.veckansRubrik(r, { vecka: false, nummer: false }));
+    const info = { metod: d.titel, steg: rubriker, fragor: d.progression.rader.map((r) => r.fraga ?? ''), reflektera: s.arbetslagetsMoten(d)?.moten.find((x) => x.id === 'mote-2')?.fragor ?? [], uppfoljning: d.uppfoljning.rader };
+    return { bytes: await ldpdf.larDigPdf(sm, info, idag), sm, info };
+  };
+  // K-652 d4: pdf:ens sista sida bar bara noten (19 ord) i fem metoder, och frågorna på mötet delades mellan två sidor. Prövat
+  // åt båda hållen: en sida med bara noten, eller ett möte som delas, stoppar provet.
+  const noten = s.SKATTNINGARNAS_GRANS.replace(/\s+/g, ' ');
+  const fel652 = [];
+  let antal652 = 0;
+  for (const { id, d } of metoderna) {
+    for (const langd of ['inga', 'kort', 'avslutad', 'lang']) {
+      const x = await sammanstallningen(d, langd);
+      if (!x) continue;
+      const sidor = sidorna(x.bytes);
+      antal652++;
+      if (!sidor.length) { fel652.push(`${id}/${langd}: pdf:en gick inte att läsa`); continue; }
+      const sista = sidor[sidor.length - 1];
+      if (sidor.length > 1 && sista.startsWith(noten.slice(0, 40))) fel652.push(`${id}/${langd}: sista sidan börjar med noten`);
+      if (x.info.reflektera.length) {
+        const motet = sidor.findIndex((t) => t.includes('Frågorna på mötet'));
+        const sistaFragan = `${x.info.reflektera.length}. ${x.info.reflektera[x.info.reflektera.length - 1]}`.replace(/\s+/g, ' ').slice(0, 30);
+        if (motet < 0 || !sidor[motet].includes(sistaFragan) || !sidor[motet].includes(noten.slice(0, 40))) fel652.push(`${id}/${langd}: mötets frågor och noten står inte på en sida`);
+      }
+    }
+  }
+  ska('K-652 d4: Lär dig metodens pdf har aldrig noten ensam på sista sidan och mötets frågor på en sida, i alla metoder i Metoder med inga, korta och långa svar och en avslutad plan', antal652 >= 30 && !fel652.length, [antal652, fel652.slice(0, 6)]);
+  // K-846 n1: Snitt står före veckorna i pdf:ens tabell Klasserna vecka för vecka, som på sidan, och kolumnen med klassernas namn har
+  // rubriken Klassen. Ordningen kommer ur KLASSERNAS_TABELL, som sidan och pdf:en läser.
+  {
+    const x = await sammanstallningen(metoderna.find((m) => m.id === 'explicit-undervisning').d, 'kort');
+    // Tabellens huvud som pdftotext läser det med -layout: "Klassen  Snitt  1  2  3 ..." med veckornas nummer efter Snitt.
+    const huvud = (lasning(x.bytes, ['-layout']) ?? '').split('\n').filter((r) => r.startsWith(s.KLASSERNAS_TABELL.klassen));
+    ska('K-846 n1: i pdf:ens klasstabell står Klassen först, Snitt efter klassen och före veckorna, som på sidan', s.KLASSERNAS_TABELL.snittForst === true && huvud.length >= 1 && huvud.every((r) => new RegExp(`^${s.KLASSERNAS_TABELL.klassen}\\s+${s.KLASSERNAS_TABELL.snitt}\\s+1\\s+2\\b`).test(r) && !r.trimEnd().endsWith(s.KLASSERNAS_TABELL.snitt)), huvud);
+    const ldKod = readFileSync(join(rot, 'src/scripts/lardig.ts'), 'utf8'), pdfKod = readFileSync(join(rot, 'src/scripts/lardigpdf.ts'), 'utf8');
+    ska('K-846 n1: sidan och pdf:en läser Snitt och Klassen ur KLASSERNAS_TABELL, i klasstabellen och i tabellen med ställena', /esc\(KLASSERNAS_TABELL\.klassen\)/.test(ldKod) && /KLASSERNAS_TABELL\.snittForst/.test(ldKod) && /extra: KLASSERNAS_TABELL\.snitt/.test(ldKod) && !/extra: 'Snitt'/.test(ldKod) && (pdfKod.match(/namn: K\.klassen|namn: KLASSERNAS_TABELL\.klassen/g) ?? []).length === 2 && /K\.snittForst/.test(pdfKod) && !/sist: 'Snitt'/.test(pdfKod));
+    // R23b: raden överst, rubriken över veckan och listan med planerna säger läget med samma mening, ur stegetsLage.
+    const insKod = readFileSync(join(rot, 'src/scripts/insatser-lagring.ts'), 'utf8');
+    ska('R23b: läget i stegen är en mening ur stegetsLage, med antalet och namnet när lagret har dem', s.stegetsLage({ nummer: 2 }) === 'Steg 2' && s.stegetsLage({ nummer: 2, antal: 5 }) === 'Steg 2 av 5' && s.stegetsLage({ nummer: 2, antal: 5, namn: 'Träningen: Hjälpens trappa', igen: true }) === 'Steg 2 av 5, Träningen: Hjälpens trappa, en vecka till' && s.stegetsLage({ nummer: 3, igen: true }) === 'Steg 3, en vecka till');
+    ska('R23b: raden överst, rubriken över veckan och listan med planerna bygger inte läget själva', (ldKod.match(/stegetsLage\(/g) ?? []).length === 2 && /stegetsLage\(\{ nummer: v\[5\] \?\? v\[1\], igen: !!v\[2\] \}\)/.test(insKod) && !/\? ', en vecka till' : ''/.test(ldKod) && !/\? ', en vecka till' : ''/.test(insKod));
+    // K-690 e: vad som krävs för rådet står under raden om att inget måste fyllas i, och i rutan Vad linjerna säger, ur samma rot.
+    const bygg = readFileSync(join(rot, 'src/scripts/byggstenar.ts'), 'utf8');
+    ska('K-690 e: rådet kräver veckor i följd, och det står under "Inget måste fyllas i" ur samma rot som Vad linjerna säger', /i följd/.test(s.RADET_I_FOLJD.regel) && /i följd/.test(s.RADET_I_FOLJD.stund) && /\$\{esc\(RADET_I_FOLJD\.regel\)\}/.test(bygg) && !/Veckorna räknas i följd/.test(bygg) && !/Veckorna räknas i följd|Rådet kommer när/.test(ldKod) && /Inget måste fyllas i\.\$\{harRegler \? ` \$\{esc\(RADET_I_FOLJD\.stund\)\}` : ''\}/.test(ldKod));
+  }
+}
+
+
+// Resten i Lär dig metoden, del 2 (K-851): läsvägen, knapparna och märkena på metodens sida, och versionerna i en kurs.
+{
+  const lasa = (fil) => readFileSync(join(rot, fil), 'utf8');
+  const um = join(rot, 'src/content/undervisningsmetoder'), stod = join(rot, 'src/content/stodundervisning');
+  const iMapp = (mapp) => readdirSync(mapp).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).map((f) => ({ id: f.replace(/\.yaml$/, ''), d: parseYaml(readFileSync(join(mapp, f), 'utf8')) }));
+  const metoderIMetoder = iMapp(um), metoderIStod = iMapp(stod);
+  // K-766 d9: Läs in dig räknar de fria tabellerna som står i del 1 till 3, och inte de i bilaga A, som läsvägen inte går till.
+  // Tabellens ord läses som metodens andra texter, 180 ord i minuten avrundat till fem.
+  const lasMed = (plats) => s.lasvagen({ inledning: 'ord '.repeat(180).trim(), tabeller: [{ rubrik: 'T', plats, kolumner: ['a'], rader: [['ord '.repeat(1800).trim()]] }] }).minuter;
+  const medTabeller = metoderIMetoder.filter(({ d }) => (d.tabeller ?? []).some((t) => s.friTabellensPlats(t, d) !== 'bilaga-a'));
+  ska('K-766 d9: Läs in dig räknar de fria tabellerna i del 1 till 3 men inte de i bilaga A, i varje metod i Metoder', lasMed('efter-inledning') === 10 && lasMed('fore-lektionen') === 5 && lasMed(undefined) === 5 && lasMed('efter-grund') === 5 && medTabeller.length >= 5 && medTabeller.every(({ d }) => s.lasvagen(d).minuter >= s.lasvagen({ ...d, tabeller: [] }).minuter) && medTabeller.filter(({ d }) => s.lasvagen(d).minuter > s.lasvagen({ ...d, tabeller: [] }).minuter).length >= 5, [lasMed('efter-inledning'), lasMed(undefined), medTabeller.map((m) => `${m.id} ${s.lasvagen(m.d).minuter}/${s.lasvagen({ ...m.d, tabeller: [] }).minuter}`)]);
+  // K-766 d9: märket på ett blad i en annan metod i verktyget säger vilken metod, och Alla strukturer och Alla strategier är sidor
+  // och blå (KNAPPENS_KLASS), som korten som pdf är filer och vita.
+  const tafram = lasa('src/components/TaFramRad.astro'), umAstro = lasa('src/components/Undervisningsmetod.astro');
+  ska('K-766 d9: länken till ett blad i en annan metod säger metodens namn, i texten och i namnet för skärmläsaren', /\{b\.slag\} i \{b\.metod\}<\/a>/.test(tafram) && /aria-label=\{`\$\{b\.slag\} i \$\{b\.metod\}: \$\{p\.titel\}`\}/.test(tafram));
+  ska('K-766 d9: Alla strukturer och Alla strategier är blå knappar till sidor, och korten som pdf är vita knappar till filer', /class=\{KNAPPENS_KLASS\.sida\} href="\/strukturer">Alla strukturer</.test(umAstro) && /class=\{KNAPPENS_KLASS\.sida\} href=\{STRATEGIERNAS_ADRESS\}>Alla strategier</.test(umAstro) && /class=\{KNAPPENS_KLASS\.fil\} href=\{metodensKortAdress\(id\)\}/.test(umAstro) && /class=\{KNAPPENS_KLASS\.fil\} href=\{metodensStrategikortAdress\(id\)\}/.test(umAstro) && !/<a class="knapp[^"]*" href=("\/strukturer"|\{STRATEGIERNAS_ADRESS\})/.test(umAstro));
+  // K-694 d6: knappen för en tabell som står i delar står under den sista delen, och en tabell med bara en del har den under sig.
+  const grov = metoderIMetoder.find((m) => m.id === 'testbaserat-larande').d.tabeller.map((t) => t.rubrik);
+  const grovDelar = s.tabellfilensTabeller(grov, 'Grovplaneringen');
+  const umTabeller = lasa('src/components/UmFriaTabeller.astro');
+  ska('K-694 d6: filen Grovplaneringen gäller alla fem delarna, och knappen står under den sista', grovDelar.length === 5 && grovDelar[0] === 'Grovplaneringen' && grovDelar.at(-1) === 'Grovplaneringen: till nästa termin' && s.tabellfilensTabeller(grov, 'Veckans träning').join() === 'Veckans träning' && s.tabellfilensTabeller(['Grov', 'Grovplaneringen'], 'Grov').join() === 'Grov' && /tabellfilensTabeller\(rubrikerna, f\.namn\)\.at\(-1\) === t\.rubrik/.test(umTabeller) && !/f\.namn === t\.rubrik/.test(umTabeller), grovDelar);
+  // K-788 d1: stödet för valet av version leder till en tabell, ett avsnitt eller en ram i metoden, som stödet för de andra valen.
+  const mVersion = metoderIStod.find((m) => m.d.plan?.versionsval?.mer).d;
+  const utanPlats = structuredClone(mVersion); utanPlats.plan.versionsval.mer = 'En rubrik som metoden inte har';
+  ska('K-788 d1: plan.versionsval.mer prövas som stödet för de andra valen, och varje metod med versionsval har ett stöd som leder dit', s.planFel(utanPlats).some((x) => x.startsWith('plan.versionsval.mer säger "En rubrik som metoden inte har"')) && !s.planFel(mVersion).some((x) => x.includes('plan.versionsval.mer')) && metoderIStod.filter((m) => m.d.plan?.versionsval).every((m) => !!s.stodetsPlats(m.d, m.d.plan.versionsval.mer)), s.planFel(utanPlats).filter((x) => x.includes('versionsval')));
+  // K-788 d2: PowerPointens checklista har standardens rubrik när metoden inte har någon, som sidan och Word.
+  const pptx = lasa('src/lib/metodpptx.ts');
+  ska('K-788 d2: lathundens pptx läser rubriken Checklista inför passet ur RUTORNAS_RUBRIKER och har ingen egen', /d\.checklista\?\.rubrik \?\? RUTORNAS_RUBRIKER\.checklista/.test(pptx) && !/'Checklista inför passet'/.test(pptx) && s.RUTORNAS_RUBRIKER.checklista === 'Checklista inför passet');
+  // K-788 d3: veckorna i en kurs med versioner räknas med versionernas delar, "Skattjakten vecka 3" som vecka 3 i Skattjakten.
+  const kurs = metoderIStod.find((m) => m.id === 'skrivkurs-vardeskapande').d;
+  const ramen = kurs.ramar.ramar.find((r) => r.lektioner);
+  const veckorna = (version) => s.versionensDelar(kurs, ramen, version).flatMap(({ led }) => s.veckorI(led) ?? []);
+  const saker = lasa('src/lib/metodsaker.ts');
+  ska('K-788 d3: veckorna i en kurs med versioner räknas ur versionens delar, och sidan läser dem så', s.versionernasNamn(kurs).length === 2 && s.versionernasNamn(kurs).every((v) => veckorna(v).length >= 5) && ramen.delar.every((del) => s.veckorI(s.forstaLed(del.rubrik)) === null) && /for \(const \{ di, led \} of versionensDelar\(d, r, version\)\) for \(const v of veckornaI\(led\)/.test(saker) && !/veckornaI\(forstaLed\(del\.rubrik\)\)/.test(saker), s.versionernasNamn(kurs).map((v) => veckorna(v).length));
+}
+
+
 // Rötterna har prov: varje funktion i tabellen under Spärren mot drift i PLANERA.md finns i standarden, i lagringen eller i
 // webbläsarens rot, och planprovet har kört den, så att en rot som alla vyer hämtar ur alltid räknar rätt (Niclas 2026-10-25:
 // "och att denna funktion måste fungera korrekt"). Det som har körts räknas genom importerna, så att ett namn i en

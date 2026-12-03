@@ -13,7 +13,7 @@
 // någon länk eller statistik. Det som båda sidorna ritar lika, beskedet, lovknapparna, listorna, raden överst och avslutet,
 // står i src/scripts/byggstenar.ts (K-630).
 import {
-  arForstaLektionen, inlagdaFragan, lektionensGranser, passetsEtikett, stegetsRutiner, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, vaxlaInlagt, taBortFragan, infort, skolveckansDagar, ANLEDNINGENS_LANGD, veckansRubrik, arDatum, arStartdatum, startdatumetsBesked, datumspann, efterSkattningensText, forensMening, forstaLektionensMening, julensText, julveckorna, efterStegensTakt, uppfoljningIDatumordning, gickDetsFoljd, GICK_LAST, fragarGickDet, fragarGickDetNu, stegetsSistaVecka, lovveckornaAttValja, lovetsEtikett, forensFlytt, klassernasOrd, linjenRitas, linjensText, medDecimaler, veckansKommentarer, veckornaMedDatum, infordaDatum, klassenHarNagot, borttagnasBesked, planveckansKort, sistaInfort, klassernasSkalaText, larDigetsLagetFor, larDigetsMittLast, larDigetsSteg, larDigetsStart, klasslistansBesked, sakdelar, veckorI, periodensText, regelnIVeckan, skolveckan, skolveckansText, stegetsRad, SKATTNINGARNAS_GRANS, dagarMellan, dagOchManad, dagText, esc, filnamnet, forstaLektionen, gangen, larDigetsForval, harInfortEfter, isoVecka, kalendervecka, klassensFraga, KLASSERNAS_SKALA, klasserUrText, larDigetsAvslutText, larDigetsKvar, larDigetsMetodplan, larDigetsRegler, larDigSammanstallning, lasVal, liten, lovetsText, malEfterKarnan, mandagen, medVardet, mening, nastaStegetsText, stegensGang, mittIFragan, mittIText, MITT_I_LANGD, passetsLage, passetTraffas, planera, planveckansNamn, plusDagar, PLANERA, rensaFoljd, rentMal, rentText, sakernasText, bockaPunkt, rutinensRubrik, stor, talText, uppraknat, veckansPass, veckonyckel, vidareMening, granslinjensText, obesvaradVecka, skalansAndar, svaraGickDet, KLASSLISTANS_LANGD, KLASSNOTENS_LANGD, KOMMENTARENS_LANGD, type Foljd, type LarDigSammanstallning, type Plan, type PlanVecka, type Val,
+  arForstaLektionen, inlagdaFragan, lektionensGranser, passetsEtikett, stegetsRutiner, veckansAnkare, skolveckanHarVarit, lagretsMening, lagretsRutiner, lagretsNya, lagretsSkala, lagretsSkalaHtml, MINA_LEKTIONER, stalletsTid, GREPPETS_TID, LARARENS_TID, LAGRETS_VAR, STALLENAS_TABELL, KLASSERNAS_TABELL, RADET_I_FOLJD, stegetsLage, vaxlaInlagt, taBortFragan, infort, skolveckansDagar, ANLEDNINGENS_LANGD, veckansRubrik, arDatum, arStartdatum, startdatumetsBesked, datumspann, efterSkattningensText, forensMening, forstaLektionensMening, julensText, julveckorna, efterStegensTakt, uppfoljningIDatumordning, gickDetsFoljd, GICK_LAST, fragarGickDet, fragarGickDetNu, stegetsSistaVecka, lovveckornaAttValja, lovetsEtikett, forensFlytt, klassernasOrd, linjenRitas, linjensText, medDecimaler, veckansKommentarer, veckornaMedDatum, infordaDatum, klassenHarNagot, borttagnasBesked, planveckansKort, sistaInfort, klassernasSkalaText, larDigetsLagetFor, larDigetsMittLast, larDigetsSteg, larDigetsStart, klasslistansBesked, sakdelar, veckorI, periodensText, regelnIVeckan, skolveckan, skolveckansText, stegetsRad, SKATTNINGARNAS_GRANS, dagarMellan, dagOchManad, dagText, esc, filnamnet, forstaLektionen, gangen, larDigetsForval, harInfortEfter, isoVecka, kalendervecka, klassensFraga, KLASSERNAS_SKALA, klasserUrText, larDigetsAvslutText, larDigetsKvar, larDigetsMetodplan, larDigetsRegler, larDigSammanstallning, lasVal, liten, lovetsText, malEfterKarnan, mandagen, medVardet, mening, nastaStegetsText, stegensGang, mittIFragan, mittIText, MITT_I_LANGD, passetsLage, passetTraffas, planera, planveckansNamn, plusDagar, PLANERA, rensaFoljd, rentMal, rentText, sakernasText, bockaPunkt, rutinensRubrik, stor, talText, uppraknat, veckansPass, veckonyckel, vidareMening, granslinjensText, obesvaradVecka, skalansAndar, svaraGickDet, KLASSLISTANS_LANGD, KLASSNOTENS_LANGD, KOMMENTARENS_LANGD, type Foljd, type LarDigSammanstallning, type Plan, type PlanVecka, type Val,
 } from '../lib/standard/index.js';
 import type { LarDigData } from '../lib/lardig';
 import { BESKEDETS_NYCKEL, lamnatBesked, metodensPlaner, EJ_SPARAT_NYARE, oppnadUrFilen, PLANEN_SOM_FIL, friskaUppKopiorna, laggTillbaka, NYARE_SEDAN, skrivMetodensPlan, taBortPlanen, idagLokalt, kopiansAlder, kopiansText, lagringenArNyare, lasPlaner, NYARE_VERSION, nyttId, planfilen, schemaAv, sparadPlan, bytPlanen, flikensPlan, vidAndraFlikar, vidNyttDygn, SAMLINGENS_ORD, type SparadPlan } from './insatser-lagring';
@@ -175,7 +175,8 @@ function renderaLage(s: LarDigSammanstallning) {
   const text = s.fas === 'fore' && forsta ? forstaLektionensMening(data.startNamn, forsta, idag)
     // En vecka utan steg, som ett lov, säger steget som kommer och när (nastaStegetsText; K-648).
     : s.fas === 'under' && nu && laget?.mellan ? `${nastaStegetsText({ lov: plan.lovveckor.includes(mandagen(idag)), nummer: steg().nummer(nu), antal: steg().antal, namn: stegNamn(nu), mandag: nu.mandag })}${saknas}`
-    : s.fas === 'under' && nu ? `Nu: steg ${steg().nummer(nu)} av ${steg().antal}, ${stegNamn(nu)}${gangen(plan, nu) ? ', en vecka till' : ''}.${saknas}`
+    // Läget i en rad ur stegetsLage, som rubriken över veckan och listan med planerna (K-851, R23b).
+    : s.fas === 'under' && nu ? `Nu: ${liten(stegetsLage({ nummer: steg().nummer(nu), antal: steg().antal, namn: stegNamn(nu), igen: !!gangen(plan, nu) }))}.${saknas}`
     : s.fas === 'efter' ? `Nu: efter stegen. Du skattar ${efterStegensTakt()}.${saknas}` : '';
   const kanAvsluta = lage === 'pagaende';
   if (!kanAvsluta) avslutaOppen = false;
@@ -400,8 +401,11 @@ function stunden(w: LarDigSammanstallning['veckor'][number], i: number, s: LarDi
   const klassrader = klasser.length ? `<div class="ld-klasser"><p class="pl-etikett">${klassernasOrd(klasser.length)}, om du vill</p><ul class="ld-klasslista">${klasser.map((k) => klassensRad(k, w.mandag, o, s.veckor[i - 1]?.mandag)).join('')}</ul></div>` : '<p class="pl-not">Skriv in dina klasser under Före, så kan du skatta och skriva en rad om varje klass. <button type="button" class="pl-textknapp" data-vy="fore">Till Före</button></p>';
   // Vad linjerna säger, för båda skattningarna i en rad sist i stunden (byggstenarna).
   const regelRader = [...new Set(s.linjer.flatMap((l) => l.regler.map((r) => r.rad)))];
-  const reglerna = regelRader.length && s.linjer.some(linjenRitas) ? linjensRegler('linjerna', 'Vad linjerna säger', o.has('linjerna'), regelRader.map((r) => ({ etikett: rader[r]?.nar ?? '', html: esc(mening(rader[r]?.vad ?? '')) }))) : '';
-  return `<section class="ld-stund" id="ld-stund" aria-labelledby="ld-stund-rubrik">${rubrik}<p class="pl-hjalp">Några minuter i slutet av veckan. Inget måste fyllas i.</p>${inlagdaRuta(w)}${gick}${vantar}${fortsatter}${mal}${data.skattningar.map((_, j) => skattningen(j, w, i, s, o)).join('')}${kommentar}${klassrader}${reglerna}</section>`;
+  const harRegler = regelRader.length > 0 && s.linjer.some(linjenRitas);
+  const reglerna = harRegler ? linjensRegler('linjerna', 'Vad linjerna säger', o.has('linjerna'), regelRader.map((r) => ({ etikett: rader[r]?.nar ?? '', html: esc(mening(rader[r]?.vad ?? '')) }))) : '';
+  // Under raden om att inget måste fyllas i står vad som krävs för rådet, ur samma rot som Vad linjerna säger (K-851, K-690 e:
+  // rådet kommer bara när veckorna är skattade i följd, och det stod bara längst ner i en nedfälld ruta).
+  return `<section class="ld-stund" id="ld-stund" aria-labelledby="ld-stund-rubrik">${rubrik}<p class="pl-hjalp">Några minuter i slutet av veckan. Inget måste fyllas i.${harRegler ? ` ${esc(RADET_I_FOLJD.stund)}` : ''}</p>${inlagdaRuta(w)}${gick}${vantar}${fortsatter}${mal}${data.skattningar.map((_, j) => skattningen(j, w, i, s, o)).join('')}${kommentar}${klassrader}${reglerna}</section>`;
 }
 
 // En klass i veckans stund, som fälls ut (K-631; Niclas 2026-10-30: "skatta hur det gick för olika grupperna från 1-5 (om
@@ -421,6 +425,9 @@ function klassensRad(k: { id: string; namn: string }, mandag: string, o: Set<str
 // läraren bör göra för att lyckas bättre med den klassen med hänvisning till metoden (om lämpligt)"): i veckan mitt i
 // (larDigetsMittI i standarden) klassen med lägst snitt i veckorna före, med lärarens rader om den, frågan med ett fält som
 // sparas i planen, och metodens När det glider och stöd när metoden har dem. Svaret står i sammanställningen.
+// Mitt i står överst i veckan, före stundens fält, men efter skattningen i Planera insatsen, och det är inget fel (K-851, K-647 d e):
+// här är Mitt i en uppmaning om klassen som har gått sämst, som läraren ska se innan hen skattar veckan och inför veckans
+// lektioner, och där är det avstämningen, ett beslut som fattas när veckans skattning är införd. Olika innehåll och olika stund.
 function mittIRuta(s: LarDigSammanstallning, nr: number): string {
   const k = aktiv.sparad && s.mitt?.nr === nr && s.mitt.mandag <= idag ? s.mitt.klass : null;
   if (!k) return '';
@@ -560,7 +567,7 @@ function renderaVecka(nr: number, s: LarDigSammanstallning, o: Set<string>): str
   // En vecka med lektioner vid jul och nyår säger det i veckan, med samma mening som Din plan under Före (julveckorna och
   // julensText; K-752 och buggjakten 2026-12-02: varningen stod bara under Före, långt från veckan).
   const julen = aktiv.foljd.avslut ? '' : julensText(julveckorna(veckansPass(plan, v).map((p) => p.datum), idag), 'lektioner', 'under När du börjar i Före');
-  const huvud = `<p class="ld-stegnr">${esc(`Steg ${steg().nummer(v)} av ${steg().antal}${igen ? ', en vecka till' : ''}`)}</p><h2 id="ld-vy-rubrik" tabindex="-1">${esc(stegNamn(v) || namn.Text)}</h2><p class="ld-veckans-tid">${esc(`${stor(namn.text)}, ${skolveckansDagar(v.mandag)}.`)}</p>${julen ? `<p class="pl-varning">${esc(julen)}</p>` : ''}${tillSamman(s)}`;
+  const huvud = `<p class="ld-stegnr">${esc(stegetsLage({ nummer: steg().nummer(v), antal: steg().antal, igen: !!igen }))}</p><h2 id="ld-vy-rubrik" tabindex="-1">${esc(stegNamn(v) || namn.Text)}</h2><p class="ld-veckans-tid">${esc(`${stor(namn.text)}, ${skolveckansDagar(v.mandag)}.`)}</p>${julen ? `<p class="pl-varning">${esc(julen)}</p>` : ''}${tillSamman(s)}`;
   // Veckan med ett steg utan svar står överst i veckan läraren är i, tills den har svar.
   const o2 = obesvarad();
   const iVeckan = s.fas === 'under' && s.nu === v.nr;
@@ -617,20 +624,24 @@ function renderaSamman(s: LarDigSammanstallning) {
 }
 
 // Klasserna vecka för vecka (klassernasTabell i standarden): en rad per klass i listan och per borttagen klass med
-// skattningar, märkt borttagen, veckorna med någon skattning som kolumner, och klassens snitt först. Talen står i cellerna, så att inget sägs bara med färg, och tabellen rullar i sidled i
+// skattningar, märkt borttagen, veckorna med någon skattning som kolumner, och klassens snitt där KLASSERNAS_TABELL har det, som
+// pdf:en läser också. Talen står i cellerna, så att inget sägs bara med färg, och tabellen rullar i sidled i
 // sin ruta i en smal telefon, utan att sidan gör det.
 // En tabell vecka för vecka i sammanställningen, en rot för Klasserna vecka för vecka och Lektionerna med ställena (K-741):
-// veckornas namn som kolumner, en rad per klass och en kolumn efter namnet när tabellen har en, som klassens snitt.
+// veckornas namn som kolumner, en rad per klass och en kolumn vid namnet när tabellen har en, som klassens snitt. Kolumnens plats
+// och namnet över klasserna står i KLASSERNAS_TABELL (K-851, K-846 n1), så att sidan och pdf:en ritar samma ordning.
 function veckotabellen(s: LarDigSammanstallning, o: { rubrik: string; not: string; veckor: number[]; extra?: string; rader: { etikett: string; extra?: string; celler: string[] }[] }): string {
   const huvud = o.veckor.map((i) => s.veckor[i].namn).map((n) => `<th scope="col"><span aria-hidden="true">${esc(n.kort)}<small>${esc(n.kalender)}</small></span><span class="visually-hidden">${esc(n.Text)}</span></th>`).join('');
-  const raderna = o.rader.map((r) => `<tr><th scope="row">${esc(r.etikett)}</th>${o.extra ? `<td class="ld-snitt">${r.extra ?? ''}</td>` : ''}${r.celler.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('');
-  return `<section class="pl-block"><h3>${esc(o.rubrik)}</h3><p class="pl-not">${esc(o.not)}</p><div class="ld-tabellruta"><table class="ld-tabell ld-klasstabell"><thead><tr><th scope="col">Klassen</th>${o.extra ? `<th scope="col" class="ld-snitt">${esc(o.extra)}</th>` : ''}${huvud}</tr></thead><tbody>${raderna}</tbody></table></div></section>`;
+  const forst = KLASSERNAS_TABELL.snittForst;
+  const extraHuvud = o.extra ? `<th scope="col" class="ld-snitt">${esc(o.extra)}</th>` : '';
+  const raderna = o.rader.map((r) => { const extra = o.extra ? `<td class="ld-snitt">${r.extra ?? ''}</td>` : ''; return `<tr><th scope="row">${esc(r.etikett)}</th>${forst ? extra : ''}${r.celler.map((x) => `<td>${x}</td>`).join('')}${forst ? '' : extra}</tr>`; }).join('');
+  return `<section class="pl-block"><h3>${esc(o.rubrik)}</h3><p class="pl-not">${esc(o.not)}</p><div class="ld-tabellruta"><table class="ld-tabell ld-klasstabell"><thead><tr><th scope="col">${esc(KLASSERNAS_TABELL.klassen)}</th>${forst ? extraHuvud : ''}${huvud}${forst ? '' : extraHuvud}</tr></thead><tbody>${raderna}</tbody></table></div></section>`;
 }
 function klasstabellen(s: LarDigSammanstallning): string {
   const t = s.klasstabell;
   if (!t.rader.length) return '';
   const inte = '<span class="visually-hidden">inte skattad</span>';
-  return veckotabellen(s, { rubrik: 'Klasserna vecka för vecka', not: klassernasSkalaText(), veckor: t.veckor, extra: 'Snitt', rader: t.rader.map((r) => ({ etikett: r.etikett, extra: r.snitt === null ? inte : esc(medDecimaler(r.snitt)), celler: r.varden.map((x) => (x === undefined ? inte : String(x))) })) });
+  return veckotabellen(s, { rubrik: KLASSERNAS_TABELL.rubrik, not: klassernasSkalaText(), veckor: t.veckor, extra: KLASSERNAS_TABELL.snitt, rader: t.rader.map((r) => ({ etikett: r.etikett, extra: r.snitt === null ? inte : esc(medDecimaler(r.snitt)), celler: r.varden.map((x) => (x === undefined ? inte : String(x))) })) });
 }
 // Lektionerna med ställena (stallenasTabell i standarden): Ja i veckan när läraren lade in något av veckans ställen i klassens
 // lektioner, och Mina lektioner när läraren svarade utan klasser.
