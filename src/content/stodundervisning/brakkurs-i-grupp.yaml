@@ -26,7 +26,7 @@ material:
   - mallar och blad
   - veckans kort
   - knappar och tärning
-uppdaterad: 2026-10-31
+uppdaterad: 2026-12-03
 relaterade:
   - antalsuppfattning-i-grupp
   - problemlosning-i-grupp
@@ -362,6 +362,14 @@ plan:
       del: Samma bråk
       istallet: true
       text: "Gör bråket du just visade en gång till, nu samtidigt som eleverna och ett handgrepp i taget. Säg vad ni gör och räkna delarna i kör. Vänta tills alla är klara innan nästa handgrepp."
+    # Fyra sätt i pass 2 utan meningen ”I pass 1 gör eleven bråket på bordet och ritar det i rutan Med material.”, som
+    # gäller pass 1, ordagrant ur tidsschemat (sajtens beställning 2026-12-03 efter K-851). Raden står i stället för delens
+    # text och tar bort delens tre fraser i pass 2 (sajtens regel för istallet). Pass 1 har tidsschemats hela text, där
+    # alla meningarna gäller.
+    - nar: veckans andra
+      del: Fyra sätt
+      istallet: true
+      text: "Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. Sedan ritar eleven bråket som bild, från vecka 2 på en egen liten tallinje, och med siffror. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till."
     - nar: veckans tredje
       kort: "Spel och problem"
       ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
@@ -370,6 +378,11 @@ plan:
     # Veckans egna rader i pass 1 och 2, i delarna de gäller: det du visar först och säger, ur veckans ruta Till läraren, i
     # Första bråket, veckans mening med det sista bråket i Veckans mening, och i vecka 1 att tallinjen kommer i vecka 2 i
     # Fyra sätt (Rimligheten 2026-10-26; den stängda frågan samma kväll: överst i passet sa delen under emot dem).
+    # En mening om det andra passet står bara i det passet, så Veckans mening i pass 1 i vecka 2 och 4 säger inte vad ni
+    # gör i pass 2, och pass 2 inte det sista bråket i pass 1. ”Båda blir 5/4” i vecka 4 pekar på båda uträkningarna och
+    # säger inget när raden bara har den ena, så den står inte i något av passen. En mening om båda passen, som ”Det
+    # sista bråket: 5/8 med stavarna i pass 1 och 5/6 som stapel i pass 2”, står i båda (sajtens beställning 2026-12-03
+    # efter K-851).
     - nar: veckans första pass i vecka 1
       del: Första bråket
       istallet: true
@@ -400,7 +413,7 @@ plan:
     - nar: veckans första pass i vecka 2
       del: Veckans mening
       istallet: true
-      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Ett bråk är ett tal med en egen plats på tallinjen.” Det sista bråket: 7/4 med stavarna på din tallinje i pass 1. I pass 2 sätter ni ut 3/2 på en tom tallinje från 0 till 2. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen."
+      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Ett bråk är ett tal med en egen plats på tallinjen.” Det sista bråket: 7/4 med stavarna på din tallinje i pass 1. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen."
     - nar: veckans andra pass i vecka 2
       del: Första bråket
       istallet: true
@@ -408,7 +421,7 @@ plan:
     - nar: veckans andra pass i vecka 2
       del: Veckans mening
       istallet: true
-      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Ett bråk är ett tal med en egen plats på tallinjen.” Det sista bråket: 7/4 med stavarna på din tallinje i pass 1. I pass 2 sätter ni ut 3/2 på en tom tallinje från 0 till 2. Låt eleverna visa och berätta."
+      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Ett bråk är ett tal med en egen plats på tallinjen.” I pass 2 sätter ni ut 3/2 på en tom tallinje från 0 till 2. Låt eleverna visa och berätta."
     - nar: veckans första pass i vecka 3
       del: Första bråket
       istallet: true
@@ -432,7 +445,7 @@ plan:
     - nar: veckans första pass i vecka 4
       del: Veckans mening
       istallet: true
-      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Vi räknar delar som är lika stora: tre åttondelar och två åttondelar är fem åttondelar.” Det sista bråket: 1/2 + 3/4 med stavarna i pass 1, med den längsta staven under. I pass 2 räknar ni 2 − 3/4 på en tom tallinje från 0 till 2. Båda blir 5/4. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen."
+      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Vi räknar delar som är lika stora: tre åttondelar och två åttondelar är fem åttondelar.” Det sista bråket: 1/2 + 3/4 med stavarna i pass 1, med den längsta staven under. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen."
     - nar: veckans andra pass i vecka 4
       del: Första bråket
       istallet: true
@@ -440,7 +453,7 @@ plan:
     - nar: veckans andra pass i vecka 4
       del: Veckans mening
       istallet: true
-      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Vi räknar delar som är lika stora: tre åttondelar och två åttondelar är fem åttondelar.” Det sista bråket: 1/2 + 3/4 med stavarna i pass 1, med den längsta staven under. I pass 2 räknar ni 2 − 3/4 på en tom tallinje från 0 till 2. Båda blir 5/4. Låt eleverna visa och berätta."
+      text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”Vi räknar delar som är lika stora: tre åttondelar och två åttondelar är fem åttondelar.” I pass 2 räknar ni 2 − 3/4 på en tom tallinje från 0 till 2. Låt eleverna visa och berätta."
     - nar: veckans första pass i vecka 5
       del: Första bråket
       istallet: true
@@ -459,9 +472,14 @@ plan:
       text: "Alla gör ett sista bråk tillsammans och säger veckans mening. ”När vi tar tre fjärdedelar av ett antal delar vi antalet i fyra lika stora delar och tar tre av dem.” Det sista bråket: 3/4 av 16 med knappar i pass 1, som blir 12, och 5/6 av 30 med en stapel i pass 2, som blir 25. Låt eleverna visa och berätta."
     # Veckans material i Före passet, ordagrant ur fältet Material i veckans ruta Till läraren, så att läraren
     # förbereder passet ur planen och mallarna blir länkar (K-596).
+    # Det eleverna gör i pass 2 står inte i förberedelsen till pass 1, och papperet till ett kort i pass 1 inte i
+    # förberedelsen till pass 2. Material till pass 2 står i båda, så att du kan ta fram veckans material på en gång. I
+    # vecka 4 står meningen ”Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1.” i
+    # båda passen, eftersom stavarna och tallinjen gäller båda och meningen inte går att dela (sajtens beställning
+    # 2026-12-03).
     - nar: veckans första pass i vecka 1
       del: Före passet
-      text: "Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet fyra remsor per elev, sax och en tärning per par. I pass 2 ritar eleverna runt den längsta staven och delar stapeln med stavarna."
+      text: "Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet fyra remsor per elev, sax och en tärning per par."
     - nar: veckans andra pass i vecka 1
       del: Före passet
       text: "Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet fyra remsor per elev, sax och en tärning per par. I pass 2 ritar eleverna runt den längsta staven och delar stapeln med stavarna."
@@ -476,7 +494,7 @@ plan:
       text: "Bråkstavar, en sats per elev, och tallinjen på bordet. Ett A4 per elev till kort 5 i pass 1. Mallen Tallinjer i delar och linjal till pass 2."
     - nar: veckans andra pass i vecka 3
       del: Före passet
-      text: "Bråkstavar, en sats per elev, och tallinjen på bordet. Ett A4 per elev till kort 5 i pass 1. Mallen Tallinjer i delar och linjal till pass 2."
+      text: "Bråkstavar, en sats per elev, och tallinjen på bordet. Mallen Tallinjer i delar och linjal till pass 2."
     - nar: veckans första pass i vecka 4
       del: Före passet
       text: "Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2."
@@ -490,7 +508,8 @@ plan:
       del: Före passet
       text: "Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2."
     # Veckans vanliga fel i Korten, i passet där de hörs, ordagrant ur fältet Lyssna efter i veckans ruta Till
-    # läraren. Det är dem läraren antecknar efter passet. Felet i pass 1 i vecka 4 är nytt i K-596, nr 3, och sajten citerar det.
+    # läraren. Det är dem läraren antecknar efter passet. Felet i pass 1 i vecka 4 är nytt i K-596, nr 3, och raden för det
+    # står här sedan 2026-12-03 (granskningen av sajtens beställning efter K-851).
     - nar: veckans första pass i vecka 1
       del: Korten
       text: "Eleven som kallar tre olika stora bitar för tredjedelar (pass 1, kort 3).\nEleven som säger att 1/5 är större än 1/3 eftersom 5 är större än 3 (pass 1, kort 4)."
@@ -509,6 +528,9 @@ plan:
     - nar: veckans andra pass i vecka 3
       del: Korten
       text: "Eleven som dubblar bara täljaren eller bara nämnaren (pass 2, kort 2)."
+    - nar: veckans första pass i vecka 4
+      del: Korten
+      text: "Eleven som säger att 1/4 och 1/8 blir två åttondelar (pass 1, kort 4)."
     - nar: veckans andra pass i vecka 4
       del: Korten
       text: "Eleven som lägger ihop både täljarna och nämnarna, så att 3/8 + 4/8 blir 7/16 (pass 2, kort 1).\nSamma fel gör att 3/4 + 3/4 blir 6/8 (pass 2, kort 6). Fråga: ”Blev summan större än talen du lade ihop?”"

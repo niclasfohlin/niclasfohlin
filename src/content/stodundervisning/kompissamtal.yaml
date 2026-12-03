@@ -27,7 +27,7 @@ material:
   - bladet Vår överenskommelse
   - penna och papper
   - lappar hem
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-03
 publicerad: 2026-10-03
 relaterade: [seriesamtal]
 utkast: false
@@ -478,6 +478,83 @@ plan:
     - nar: pass 4 till det sista
       kort: "Vid behov"
       ur: { tabell: "Tre samtal: ramarna, det vi har sett och det som håller", rad: "4–5" }
+    # Delarna i samtal 1 och i samtalen efter, så att en mening om samtal 1 bara står i samtal 1 och meningen om samtal 2
+    # och 3 inte står i samtal 1 (sajtens beställning 2026-12-03 efter K-851). Samtal 1 har tidsschemats text i Starta,
+    # Rundan och Avsluta, där meningarna om samtal 1 gäller och ”Från samtal 2” säger själv när något börjar. Reda ut i
+    # samtal 1 har tidsschemats två första meningar och stegets två första, eftersom raden tar bort delens fraser och
+    # frågorna annars inte står där (granskningen 2026-12-03). Noten under tidsschemat, Mer om passet, går inte att byta ut
+    # med en rad, så meningen där om samtal 1 står i alla samtal (brevet till sajten 2026-12-03).
+    - nar: första passet
+      del: Reda ut
+      istallet: true
+      text: "Lägg talpinnen mitt på bordet. Nicka åt den som har sagt minst av dem som räcker upp handen. Fråga vad som hände och hur det kändes. Säg med egna ord det eleven sa, och fråga om det stämmer."
+    # Starta, Rundan och Avsluta i samtal 2 och senare, ordagrant ur tidsschemat utan meningarna om samtal 1. Det du gör
+    # i samtal 1 med reglerna, du-⁠budskapet och jag-⁠budskapet står också överst i samtal 1, ur tabellen Tre samtal.
+    # Planen visar bara raderna med samtalets närmaste nar, så varje nar ovan får sina tre rader, och raderna med pass 4
+    # till det sista når planen bara när samtalen blir fler än fem. Avsluta i samtal 3 och det sista samtalet har också
+    # meningen ur tabellen Tre samtal om när du inte vet om ni ses igen, som står överst där. Reda ut har tidsschemats text
+    # i samtal 2–5: meningen om samtal 2 och 3 gäller där, och samtal 4 och 5 följer upp som samtal 2 eller avslutar som
+    # samtal 3 (tabellen Tre samtal, rad 4–5).
+    - nar: pass 2
+      del: Starta
+      istallet: true
+      text: "Hälsa välkommen, och gruppen säger de fyra samtalsreglerna. Säg varje gång att det ni berättar stannar i rummet, men att du inte kan lova att hålla tyst om någon far illa. Från samtal 2 läser ni sedan upp förra överenskommelsen på bladet Vår överenskommelse, och du säger kort vad de vuxna har sett."
+    - nar: pass 2
+      del: Rundan
+      istallet: true
+      text: "Säg rundans mening, som står i tabellen Tre samtal, och gör den färdig själv först. Håll ditt svar kort. Den som står över får frågan igen när varvet är klart."
+    - nar: pass 2
+      del: Avsluta
+      istallet: true
+      text: "Var och en säger vad hen själv ska göra till nästa gång och tackar någon, och du skriver det på bladet Vår överenskommelse tillsammans med tiden för nästa samtal. Se till att alla får ett tack."
+    - nar: pass 3
+      del: Starta
+      istallet: true
+      text: "Hälsa välkommen, och gruppen säger de fyra samtalsreglerna. Säg varje gång att det ni berättar stannar i rummet, men att du inte kan lova att hålla tyst om någon far illa. Från samtal 2 läser ni sedan upp förra överenskommelsen på bladet Vår överenskommelse, och du säger kort vad de vuxna har sett."
+    - nar: pass 3
+      del: Rundan
+      istallet: true
+      text: "Säg rundans mening, som står i tabellen Tre samtal, och gör den färdig själv först. Håll ditt svar kort. Den som står över får frågan igen när varvet är klart."
+    - nar: pass 3
+      del: Avsluta
+      istallet: true
+      text: "Var och en säger vad hen själv ska göra till nästa gång och tackar någon, och du skriver det på bladet Vår överenskommelse tillsammans med tiden för nästa samtal. Se till att alla får ett tack. Vet du inte än om ni ses igen, säger du i Avsluta att du berättar det om några dagar, och att var och en fortsätter att lägga märke till sin kamrat."
+    - nar: näst sista passet efter pass 3
+      del: Starta
+      istallet: true
+      text: "Hälsa välkommen, och gruppen säger de fyra samtalsreglerna. Säg varje gång att det ni berättar stannar i rummet, men att du inte kan lova att hålla tyst om någon far illa. Från samtal 2 läser ni sedan upp förra överenskommelsen på bladet Vår överenskommelse, och du säger kort vad de vuxna har sett."
+    - nar: näst sista passet efter pass 3
+      del: Rundan
+      istallet: true
+      text: "Säg rundans mening, som står i tabellen Tre samtal, och gör den färdig själv först. Håll ditt svar kort. Den som står över får frågan igen när varvet är klart."
+    - nar: näst sista passet efter pass 3
+      del: Avsluta
+      istallet: true
+      text: "Var och en säger vad hen själv ska göra till nästa gång och tackar någon, och du skriver det på bladet Vår överenskommelse tillsammans med tiden för nästa samtal. Se till att alla får ett tack."
+    - nar: sista passet efter pass 3
+      del: Starta
+      istallet: true
+      text: "Hälsa välkommen, och gruppen säger de fyra samtalsreglerna. Säg varje gång att det ni berättar stannar i rummet, men att du inte kan lova att hålla tyst om någon far illa. Från samtal 2 läser ni sedan upp förra överenskommelsen på bladet Vår överenskommelse, och du säger kort vad de vuxna har sett."
+    - nar: sista passet efter pass 3
+      del: Rundan
+      istallet: true
+      text: "Säg rundans mening, som står i tabellen Tre samtal, och gör den färdig själv först. Håll ditt svar kort. Den som står över får frågan igen när varvet är klart."
+    - nar: sista passet efter pass 3
+      del: Avsluta
+      istallet: true
+      text: "Var och en säger vad hen själv ska göra till nästa gång och tackar någon, och du skriver det på bladet Vår överenskommelse tillsammans med tiden för nästa samtal. Se till att alla får ett tack. Vet du inte än om ni ses igen, säger du i Avsluta att du berättar det om några dagar, och att var och en fortsätter att lägga märke till sin kamrat."
+    - nar: pass 4 till det sista
+      del: Starta
+      istallet: true
+      text: "Hälsa välkommen, och gruppen säger de fyra samtalsreglerna. Säg varje gång att det ni berättar stannar i rummet, men att du inte kan lova att hålla tyst om någon far illa. Från samtal 2 läser ni sedan upp förra överenskommelsen på bladet Vår överenskommelse, och du säger kort vad de vuxna har sett."
+    - nar: pass 4 till det sista
+      del: Rundan
+      istallet: true
+      text: "Säg rundans mening, som står i tabellen Tre samtal, och gör den färdig själv först. Håll ditt svar kort. Den som står över får frågan igen när varvet är klart."
+    - nar: pass 4 till det sista
+      del: Avsluta
+      istallet: true
+      text: "Var och en säger vad hen själv ska göra till nästa gång och tackar någon, och du skriver det på bladet Vår överenskommelse tillsammans med tiden för nästa samtal. Se till att alla får ett tack."
   justera:
     - "Går det åt rätt håll men inte för alla, eller håller överenskommelsen inte än, boka ett samtal till. Boka två när gruppen behöver ändra överenskommelsen och pröva den igen."
     - "Är siffrorna och det du räknar på rasten som före samtal 1 eller sämre, efter samtal 3 eller efter det sista samtalet, avsluta serien och ta upp gruppen med elevhälsan."

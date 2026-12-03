@@ -771,6 +771,12 @@ plan:
       del: Samtala om texten
       istallet: true
       text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Ta sedan frågorna på raderna, mellan raderna med ”Hur vet du det?” och bortom raderna. I pass 1 säger du före frågorna om svaret står i texten eller om ni listar ut det, och frågan du tänkte högt om tar ni kort, med frågan ”Vem tänker annorlunda?” Är ni fler än fyra samtalar paren först om mellan raderna-frågorna. Välkomna olika svar som texten stöder, och ställ sist alltid minst en av textens öppna frågor."
+    # Efter passet i pass 1 utan meningen om pass 2 och 3, ordagrant ur passrutinen (sajtens beställning 2026-12-03 efter
+    # K-851). Pass 2 och 3 har passrutinens hela text, där meningen gäller och ”efter pass 3” säger själv när.
+    - nar: veckans första
+      del: Efter passet
+      istallet: true
+      text: "Efter varje pass skriver du på passets rad i Veckans cykel det eleverna sa och vad som händer nästa gång."
     # Stegen för veckans samtalsdrag i delen där du visar draget med en elev, ordagrant ur tabellen Samtalet: tänkandet
     # mellan er (K-596). I vecka 6–8 väljer eleverna själva sina drag.
     - nar: veckans första pass i vecka 1–5
