@@ -548,7 +548,8 @@ export declare const metodveckan: (innehall: number) => string;
 export declare function veckornaIPlanen(text: string, borja?: number): string;
 export declare const planveckan: (innehall: number, gang?: number) => string;
 export declare const planveckanKort: (innehall: number, gang?: number) => { tal: string; om: string };
-export type Veckonamn = { plan: string; kort: string; kalender: string; text: string; Text: string };
+/** En vecka med sina namn. vecka och Vecka är veckan med ordet men utan kalenderveckan, "vecka 3 igen" och "Vecka 3 igen" (K-851, R21). */
+export type Veckonamn = { plan: string; kort: string; kalender: string; vecka: string; Vecka: string; text: string; Text: string };
 export declare const veckansNamn: (v: { innehall: number; gang?: number; vecka: number }) => Veckonamn;
 export declare const planveckansNamn: (plan: Plan, v: PlanVecka) => Veckonamn;
 export declare const larDigetsNamn: (v: { innehall: number; gang?: number; vecka: number; efter?: boolean }) => Veckonamn;
@@ -633,6 +634,8 @@ export declare const dagOchManad: (s: string) => string;
 export declare const dagText: (s: string) => string;
 export declare function spannKort(fran: string, till: string): string;
 export declare const uppraknat: (ord: string[]) => string;
+/** Ett pass med sitt nummer, "pass 4" och "Pass 4" (K-851, R22). Flera pass skrivs med passnummerText. */
+export declare const passetsNamn: (nr: number | string) => { text: string; Text: string };
 /** Passens nummer i en text, "Pass 4–6" eller "Pass 4 och 6" när ett pass är struket däremellan. */
 export declare const passnummerText: (nr: number[]) => string;
 export declare function veckansDagar(plan: { pass: Pass[] }, v: PlanVecka): { fran: string; till: string };

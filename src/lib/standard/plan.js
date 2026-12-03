@@ -3328,11 +3328,15 @@ export const planveckanKort = (innehall, gang = 0) => ({ tal: String(innehall), 
 /**
  * En vecka med sina namn: veckan i planen, den korta formen till diagrammen, kalenderveckan, och veckan i en text,
  * "vecka 6 (v. 50)" och med stor bokstav först i en mening. Diagrammen har den korta formen och kalenderveckan på var sin rad.
+ * Veckan med ordet men utan kalenderveckan, "vecka 3 igen" och "Vecka 3 igen", står i vecka och Vecka: rubrikerna, remsan,
+ * beskeden, listorna med planerna och kalenderfilen läser dem, så att ingen skriver ordet före numret själv (K-851, R21;
+ * rotprovet inför 1.0, nr 21: formen skrevs för hand på ett tiotal ställen).
  * @param {{ innehall: number, gang?: number, vecka: number }} v en vecka i sammanställningen
  */
 export const veckansNamn = (v) => {
   const plan = planveckan(v.innehall, v.gang ?? 0), k = planveckanKort(v.innehall, v.gang ?? 0), kalender = kalendervecka(v.vecka);
-  return { plan, kort: k.om ? `${k.tal} ${k.om}` : k.tal, kalender, text: `vecka ${plan} (${kalender})`, Text: `Vecka ${plan} (${kalender})` };
+  const vecka = `vecka ${plan}`, Vecka = `Vecka ${plan}`;
+  return { plan, kort: k.om ? `${k.tal} ${k.om}` : k.tal, kalender, vecka, Vecka, text: `${vecka} (${kalender})`, Text: `${Vecka} (${kalender})` };
 };
 /**
  * Namnen för en vecka i planen.
@@ -3348,7 +3352,7 @@ export const planveckansNamn = (plan, v) => veckansNamn({ innehall: planvecka(pl
  * "efter" under krysset.
  * @param {{ innehall: number, gang?: number, vecka: number, efter?: boolean }} v
  */
-export const larDigetsNamn = (v) => (v.efter ? { plan: 'efter stegen', kort: 'efter', kalender: kalendervecka(v.vecka), text: `efter stegen (${kalendervecka(v.vecka)})`, Text: `Efter stegen (${kalendervecka(v.vecka)})` } : veckansNamn(v));
+export const larDigetsNamn = (v) => (v.efter ? { plan: 'efter stegen', kort: 'efter', kalender: kalendervecka(v.vecka), vecka: 'efter stegen', Vecka: 'Efter stegen', text: `efter stegen (${kalendervecka(v.vecka)})`, Text: `Efter stegen (${kalendervecka(v.vecka)})` } : veckansNamn(v));
 
 /**
  * Var ett pass står i planen, som en rad i planens `passen` och en variant av passet läser det, en rot för båda (riggens
@@ -4223,7 +4227,7 @@ export function dagarText(val, plan) {
   // Ett pass med egen tid står efter dagarna, med sin dag och tid, så att sammanfattningen och texten till
   // åtgärdsprogrammet säger det som kalendern och veckan (Codex 2026-10-28; Niclas samma dag: "att denna ändring syns
   // överallt så alla läser från en rot").
-  const egna = (plan?.pass ?? []).flatMap((p) => { const t = passetsEgenTid(val, p); return t ? [`pass ${p.nr}, ${dagText(p.datum)}, kl. ${tidsspann(t)}`] : []; });
+  const egna = (plan?.pass ?? []).flatMap((p) => { const t = passetsEgenTid(val, p); return t ? [`${passetsNamn(p.nr).text}, ${dagText(p.datum)}, kl. ${tidsspann(t)}`] : []; });
   const text = dagarnasText(val, plan);
   return egna.length ? `${text}, och ${uppraknat(egna)}` : text;
 }
@@ -4456,13 +4460,20 @@ export const passetBehoverText = (behover, langd, nr) => (nr
   ? `${passnummerText(nr)} behöver minst ${behover} minuter, och ${nr.length === 1 ? 'passet' : 'passen'} är ${langd}. Boka längre tid ${nr.length === 1 ? 'den dagen' : 'de dagarna'}.`
   : `Det här passet behöver minst ${behover} minuter, och passet är ${langd}. Boka längre tid den dagen.`);
 /**
+ * Ett pass med sitt nummer, "pass 4", och med stor bokstav först i en mening och som etikett, "Pass 4": en rot för sidan,
+ * listorna med planerna, kalenderfilen och texterna, så att ingen skriver ordet före numret själv (K-851, R22; rotprovet inför
+ * 1.0, nr 22: formen skrevs för hand på ett tjugotal ställen). Flera pass skrivs med passnummerText.
+ * @param {number | string} nr passets nummer, eller numren som de står i en text, som "4–6"
+ */
+export const passetsNamn = (nr) => ({ text: `pass ${nr}`, Text: `Pass ${nr}` });
+/**
  * Passens nummer i en text, "Pass 4–6", och med luckan när ett pass är struket före ett pass som står kvar: "Pass 4 och 6".
  * Passen behåller sina nummer när insatsen avslutas tidigare (Codex 2026-10-25), så numren läses aldrig som ett spann.
  * @param {number[]} nr
  */
 export const passnummerText = (nr) => {
   const delar = foljderna([...new Set(nr)].sort((a, b) => a - b), (a, b) => b === a + 1);
-  return delar.length ? `Pass ${uppraknat(delar.map((d) => (d.length === 1 ? `${d[0]}` : `${d[0]}–${d[d.length - 1]}`)))}` : '';
+  return delar.length ? passetsNamn(uppraknat(delar.map((d) => (d.length === 1 ? `${d[0]}` : `${d[0]}–${d[d.length - 1]}`)))).Text : '';
 };
 /** Veckans första och sista dag i planen: passens, eller måndag till fredag. @param {{ pass: Pass[] }} plan @param {PlanVecka} v */
 export function veckansDagar(plan, v) {
@@ -4898,7 +4909,7 @@ export function installtPass(plan, val, dag) {
  * inför lanseringen, fynd 7).
  * @param {{ fore?: Pass, avslutet?: boolean }} inst
  */
-export const installtBesked = (inst) => (inst.fore ? `Passet är inställt. Insatsen slutar nu med pass ${inst.fore.nr}, ${dagText(inst.fore.datum)}${inst.avslutet ? ', och passen som avslutet strök kommer inte tillbaka' : ''}.` : 'Passet är inställt.');
+export const installtBesked = (inst) => (inst.fore ? `Passet är inställt. Insatsen slutar nu med ${passetsNamn(inst.fore.nr).text}, ${dagText(inst.fore.datum)}${inst.avslutet ? ', och passen som avslutet strök kommer inte tillbaka' : ''}.` : 'Passet är inställt.');
 
 /**
  * Skalan när läraren följer insatsen (Niclas 2026-10-24: "skatta enkelt 1-5 hur väl den nu klarar av metodens centrala
@@ -5882,7 +5893,7 @@ export function kalenderfil(info, plan, o) {
     const forlangs = !!tid && forLangt && o.minuter !== undefined && behover > o.minuter;
     const bokad = tid && forlangs ? /** @type {[string, string]} */ ([tid[0], plusMinuter(tid[0], behover)]) : tid;
     const langre = !forLangt ? '' : forlangs ? `\nPasset behöver ${behover} minuter den här dagen. Händelsen är så lång.` : `\nPasset behöver minst ${behover} minuter. Boka längre tid den dagen.`;
-    handelse(`${o.id}-${passetsPlats(p)}`, p.datum, `${info.titel}, pass ${p.nr} av ${hogstaPassnr(plan)}${vem}`, `Vecka ${planveckansNamn(plan, v).plan} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), bokad);
+    handelse(`${o.id}-${passetsPlats(p)}`, p.datum, `${info.titel}, ${passetsNamn(p.nr).text} av ${hogstaPassnr(plan)}${vem}`, `${planveckansNamn(plan, v).Vecka} i planen.${langre}${fokus}${passet ? `\n${passet}` : ''}\nVeckan i planen: ${o.lank(v.nr)}`, o.lank(v.nr), bokad);
   }
   // En versions extra pass före pass 1, med passets klockslag den dagen (extraPassetsDag).
   if (info.extraPass) handelse(`${o.id}-extra`, info.extraPass.datum, `${info.titel}: det extra passet före pass 1${vem}`, `${hel(info.extraPass.text)}\nFöre första passet i planen: ${o.lank('fore')}`, o.lank('fore'), rentaTider(o.tider)[String(veckodag(info.extraPass.datum))]);
