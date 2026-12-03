@@ -484,6 +484,16 @@ if (tsMp) {
   // 26 november räknade om alla pass från starten).
   const byte = { ...val, start: '2026-11-23', dagar: [3, 4], langd: 6, fore: [{ till: '2026-11-26', dagar: [2, 4] }] };
   const datumen = (v) => s.planera(tsMp, v).pass.slice(0, 6).map((x) => x.datum.slice(5)).join();
+  // Verifieringen av 1.0, P2: tisdagens pass flyttat till onsdag, och sedan blir onsdag passdag. En dag har ett pass, så veckan
+  // får ett pass mindre, och sidan säger det med passen ur roten (flyttadePaNyDag), bara för den nya dagen och från bytets dag.
+  {
+    const flyttVal = { start: '2026-12-14', dagar: [2, 4], langd: 6, upprepa: [], lov: [], stryk: [], flytta: { '2026-12-15': '2026-12-16' } };
+    const forut = s.planera(tsMp, flyttVal), efter = s.planera(tsMp, s.bytDagar(flyttVal, [2, 3, 4], undefined, forut));
+    const sidanFlytt = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
+    ska('en ny passdag där ett pass ligger flyttat: veckan får ett pass mindre, och sidan säger det', efter.pass.slice(0, 2).map((x) => `${x.nr}:${x.datum}`).join() === '1:2026-12-16,2:2026-12-17'
+      && JSON.stringify(s.flyttadePaNyDag(efter, 3).map((x) => x.nr)) === '[1]' && !s.flyttadePaNyDag(efter, 3, '2026-12-20').length && !s.flyttadePaNyDag(efter, 4).length
+      && /flyttadePaNyDag\(plan, dag, franIdag \? idag : ''\)/.test(sidanFlytt) && /\[forst, utanTid\(\), flyttatPaDagen\(\)\]/.test(sidanFlytt), efter.pass.slice(0, 3).map((x) => `${x.nr}:${x.datum}`));
+  }
   ska('ett byte av dagar gäller från bytets dag, och passen före står kvar', datumen(byte) === '11-24,11-26,12-02,12-03,12-09,12-10' && datumen({ ...byte, dagar: [1, 3] }) === '11-24,11-26,11-30,12-02,12-07,12-09' && s.planera(tsMp, byte).pass[1].nr === 2, [datumen(byte), datumen({ ...byte, dagar: [1, 3] })]);
   // K-595: tisdag och torsdag byts mot tisdag och fredag på torsdagen, och veckan får inte ett tredje pass; en dag som
   // läggs till samma dag ger veckan ett pass till.
@@ -895,6 +905,15 @@ if (tsMp) {
     const bockat = s.sammanstallning(p, { ...f, gjorda: [...f.gjorda, '2026-11-18'] }, '2026-11-18'), dagenEfter = s.sammanstallning(p, f, '2026-11-19');
     ska('M12: dagens pass har varit när det är bockat, och annars först i morgon', s.passetHarVarit('2026-11-17', '2026-11-18', false) && !s.passetHarVarit('2026-11-18', '2026-11-18', false) && s.passetHarVarit('2026-11-18', '2026-11-18', true) && !s.passetHarVarit('2026-11-19', '2026-11-18', true)
       && sm.veckor[2].varit === 1 && bockat.varit === 8 && bockat.gjordaVarit === 4 && bockat.veckor[2].varit === 2 && dagenEfter.varit === 8 && dagenEfter.gjordaVarit === 3 && s.passensLage(sm) === '3 av de 7 pass som har varit är bockade. Planen har 18 pass.' && s.passensLage(bockat) === '4 av de 8 pass som har varit är bockade. Planen har 18 pass.', [sm.varit, bockat.varit, dagenEfter.varit, s.passensLage(sm)]);
+  }
+  // Verifieringen av 1.0, P3: med en skattning per elev finns ingen första och senaste att jämföra, och texten säger det.
+  // Prövat åt andra hållet med två skattningar, där jämförelsen står kvar.
+  {
+    const enSkattning = { gjorda: [], elever: [{ id: 'a1', namn: 'Ali' }], franvaro: {}, vecka: {}, skattning: { '2026-11-02': { a1: 3 } } };
+    const tvaSkattningar = { ...enSkattning, skattning: { '2026-11-02': { a1: 3 }, '2026-11-09': { a1: 4 } } };
+    const tinfo = { titel: ts.titel, uppfoljning: ts.uppfoljning.rader };
+    const en = s.sammanstallningstext(tinfo, p, s.sammanstallning(p, enSkattning, '2026-11-18')), tva = s.sammanstallningstext(tinfo, p, s.sammanstallning(p, tvaSkattningar, '2026-11-18'));
+    ska('sammanställningen säger en skattning per elev när det inte finns något att jämföra', en.includes('medel 3, en skattning per elev.') && !en.includes('vid första skattningen') && tva.includes('medel 3 vid första skattningen och 4 vid den senaste. 1 av 1 elev med två skattningar eller fler har gått framåt.'), [en.split('\n').find((r) => /medel/.test(r)), tva.split('\n').find((r) => /medel/.test(r))]);
   }
   ska('närvaron räknas inte när läraren inte noterar den', sm.elever.every((e) => e.narvaro === null) && !sm.narvaro);
   // Ett avslut i förtid stryker aldrig ett bockat pass: ett pass före det senast bockade kan inte bli det sista, och inte heller

@@ -28,6 +28,15 @@ export const foljderna = (lista, foljer) => lista.reduce((ut, x) => { const f = 
 export const plusDagar = (s, n) => tillText(tillTid(s) + n * DAG);
 /** Veckodagen, 1 för måndag till 7 för söndag. @param {string} s */
 export const veckodag = (s) => ((new Date(tillTid(s)).getUTCDay() + 6) % 7) + 1;
+/**
+ * Passen som ligger flyttade till en veckodag som har blivit passdag, från en dag: den dagen hade fått ett eget pass, men en dag
+ * har ett pass, så veckan får ett pass mindre, och sidan säger det (verifieringen av Planera 1.0, P2: Textsamtals tredje pass i
+ * vecka 1 föll bort utan en mening, när tisdagens pass var flyttat till onsdag och onsdag blev passdag).
+ * @param {{ pass: { datum: string, nr: number, flyttatFran?: string }[] }} plan
+ * @param {number} dag veckodagen, 1 för måndag
+ * @param {string} [fran] dagen bytet gäller från; tomt för hela planen
+ */
+export const flyttadePaNyDag = (plan, dag, fran = '') => plan.pass.filter((p) => !!p.flyttatFran && p.datum >= fran && veckodag(p.datum) === dag && veckodag(p.flyttatFran) !== dag);
 /** Måndagen i samma vecka. @param {string} s */
 export const mandagen = (s) => plusDagar(s, 1 - veckodag(s));
 /** Är texten ett riktigt datum i formen ÅÅÅÅ-MM-DD? @param {unknown} s */
@@ -6132,7 +6141,10 @@ export function sammanstallningstext(info, plan, s) {
       // en som står still (buggjakten 2026-10-25: "0 av 1 elever" med fyra elever i listan).
       const jamforda = skattade.filter((e) => riktning(e) !== null);
       const upp = jamforda.filter((e) => riktning(e) === 'upp').length;
-      rader.push(`${stor(skattningenText('eleverna'))}: medel ${decimal(fore)} vid första skattningen och ${decimal(sedan)} vid den senaste.${jamforda.length ? ` ${upp} av ${jamforda.length} ${jamforda.length === 1 ? 'elev' : 'elever'} med två skattningar eller fler har gått framåt.` : ''}`);
+      // Med en skattning per elev finns ingen första och senaste att jämföra (verifieringen av 1.0, P3: "medel 3 vid första
+      // skattningen och 3 vid den senaste" efter en enda skattning).
+      rader.push(!jamforda.length ? `${stor(skattningenText('eleverna'))}: medel ${decimal(fore)}, en skattning per elev.`
+        : `${stor(skattningenText('eleverna'))}: medel ${decimal(fore)} vid första skattningen och ${decimal(sedan)} vid den senaste. ${upp} av ${jamforda.length} ${jamforda.length === 1 ? 'elev' : 'elever'} med två skattningar eller fler har gått framåt.`);
     }
   }
   const gruppen = s.grupp ? null : s.elever.find((e) => e.id === GRUPPEN && e.skattningar.length);

@@ -20,7 +20,7 @@ import {
 import type { PlanData, PlanSkattning } from '../lib/insatsplan';
 // Lektionerna i en serie med lektionsbank (K-551).
 import { bortfallnaPlatser, varSittInnehallText, justeraMedFlerPass, FLER_PASS_I_JUSTERA, ovningensBock, ovningensRad, ovningensVeckor, RAKNAS_FORE, rentText, resultatenFoljerFore, VALETS_LANGD, infort } from '../lib/standard/index.js';
-import { bockadePass, kanBliSista, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
+import { bockadePass, kanBliSista, flyttadePaNyDag, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, ORDNINGSTAL, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
 // Ett pass med sitt nummer, "pass 4" och "Pass 4", ur roten (K-851, R22). Veckan med ordet, "Vecka 3 igen", står i veckans namn (R21).
 import { forlangningarna, passetsNamn } from '../lib/standard/index.js';
@@ -518,6 +518,9 @@ for (const b of dagknappar) b.addEventListener('click', () => {
   // En ny dag utan tid, när de andra dagarna har olika tider, sägs i beskedet, så att klockslagen inte försvinner tyst
   // (verifieringen 2026-10-26: efter ett byte till måndag och onsdag stod passen utan tid).
   const utanTid = () => (!har && Object.keys(rentaTider(aktiv.val.tider)).length > 0 && !rentaTider(aktiv.val.tider)[String(dag)] ? `${stor(VECKODAGAR[dag - 1])} har ingen tid än. Välj den under Tid, om du vill.` : '');
+  // En ny dag där ett pass redan ligger flyttat får inget eget pass den veckan, eftersom en dag har ett pass, och beskedet säger
+  // det, som vid en röd dag (verifieringen av 1.0, P2: veckans tredje pass föll bort utan en mening).
+  const flyttatPaDagen = () => (har ? '' : flyttadePaNyDag(plan, dag, franIdag ? idag : '').map((p) => `${stor(dagText(p.datum))} har redan ${passetsNamn(p.nr).text}, som är flyttat dit, så den veckan får inget pass till den dagen.`).join(' '));
   andra(() => {
     // Tiden som dagarna har, när de har samma (en tid för en dag före ett byte räknas inte).
     const forsta = forstaTiden();
@@ -525,7 +528,7 @@ for (const b of dagknappar) b.addEventListener('click', () => {
     // En ny dag får samma tid som de andra, när de har samma. En dag som har en tid sedan förut, före ett byte, behåller
     // den, så att passen som har varit behåller sina klockslag (Codex 2026-10-25).
     if (!har && forsta && !olikaTider && !rentaTider(aktiv.val.tider)[String(dag)]) aktiv.val.tider = { ...rentaTider(aktiv.val.tider), [String(dag)]: forsta };
-  }, nyPlan(() => [forst, utanTid()].filter(Boolean).join(' ') || undefined), franIdag || flyttar());
+  }, nyPlan(() => [forst, utanTid(), flyttatPaDagen()].filter(Boolean).join(' ') || undefined), franIdag || flyttar());
 });
 const valjLangd = (b: HTMLButtonElement) => andra(() => { aktiv.val.langd = Number(b.dataset.langd); }, nyPlan(flyttar() ? 'Antalet veckor är ändrat.' : undefined), flyttar());
 for (const b of langdknappar) b.addEventListener('click', () => valjLangd(b));
