@@ -1,5 +1,13 @@
 # Ändringar i standarden
 
+## 0.74.0, 2026-12-04
+
+Den sista omgången efter Planera 1.0.1, ur länkgranskningen och verifieringen (Planera 1.0.2; Niclas 2026-12-04: "Du jobbar autonomt tills kön är ton och du och riggen har Pratat").
+
+- `plan.js`, veckans pass på veckornas sidor (sajtens K-879: modulprovets baslinje räknade passen utan veckans fält): `veckornasPass(d, version, adress)` och `passensVeckor(d, version)` ger fälten Pass N och Dag N som sidan har dem, och `medVeckansFalt(plan, mp, p, roller, veckansPass, varianter, minuter)` lägger fältet till passets rader. Sidan och baslinjen läser samma rot. Ett fält med kursens nummer heter efter namnet, "Tidningens pass" för "Pass 24: Tidningens pass", eftersom planens nummer räknar passen som blir av; ett fält med veckans plats heter som det står, "Dag 2: Läsarens prov".
+- `plan.js`, förvalet (verifieringen av 1.0.1, P3, sajtens K-878: Skrivkursens Före hamnade i en vecka som hade varit): `forval` börjar så många veckor senare som metoden behöver före (`foreVeckor`), räknat förbi lärarens lov, så att Före börjar den här veckan eller senare. En vanlig metod börjar som förut nästa måndag.
+- `plan.js`, kalenderfilen (samma verifiering: det du gör före första passet stod inte i kalendern): med `info.fore` är Före en heldagshändelse i Före-veckan, med samma dagar som uppföljningens händelse före första passet, när uppföljningen inte redan har en händelse där.
+
 ## 0.73.0, 2026-12-04
 
 Lagningarna efter Planera 1.0, ur granskningarna av riggens sista leveranser och omtagen (Planera 1.0.1).

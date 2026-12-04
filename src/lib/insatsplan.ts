@@ -3,7 +3,7 @@
 // vid bygget. Planen räknas fram i webbläsaren av standardens planmotor (src/lib/standard/plan.js) ur samma fält, så att
 // sidan, riggen och provet räknar lika. Hur fälten skrivs står i METODER.md under Planera insatsen.
 import type { CollectionEntry } from 'astro:content';
-import { talText, arDelensTid, dagAv, utanFogar, faltetIVersionen, passfaltet, veckansPassRam, skyddaRegex, stor, faltetsDelar, faltetsSkillnader, forstaLed, iVersionen, iVersionensKolumner, passetsDelnamn, forstaLedet, mening, meningarna, gruppensElever, kortnamn, lektionsvaletsFel, metodensSkattningar, metodensTabell, minuterISpann, nivavaletsFel, olankadeSaker, planensInledning, planensTexter, planFel, postensRad, radensVeckor, rollensRad, rollensVeckor, skattningensBlad, slugAv, stegetsNamnIPlanen, stodetsPlats, tabellensDelar, VECKANS_RAD, versionensDelar, versionernasNamn, visadeTexter } from './standard/index.js';
+import { veckornasPass as standardensVeckornasPass, passensVeckor, talText, arDelensTid, dagAv, utanFogar, faltetIVersionen, passfaltet, veckansPassRam, skyddaRegex, stor, faltetsDelar, faltetsSkillnader, forstaLed, iVersionen, iVersionensKolumner, passetsDelnamn, forstaLedet, mening, meningarna, gruppensElever, kortnamn, lektionsvaletsFel, metodensSkattningar, metodensTabell, minuterISpann, nivavaletsFel, olankadeSaker, planensInledning, planensTexter, planFel, postensRad, radensVeckor, rollensRad, rollensVeckor, skattningensBlad, slugAv, stegetsNamnIPlanen, stodetsPlats, tabellensDelar, VECKANS_RAD, versionensDelar, versionernasNamn, visadeTexter } from './standard/index.js';
 import { bankAv, nivaFarger } from './bank';
 import { lektionsnamn } from './serie';
 import { harTaFram, taFramAv } from './tafram';
@@ -105,7 +105,7 @@ export interface PlanData {
   /** Vad som skiljer passen åt (plan.passen): rollens citat ur metoden och raden ur metodens tabell som den hämtar sin text
    * ur (K-520), och adressen till metodens tabell för ett pass som går till på ett eget sätt med tabellens delar, när den
    * har en rad per del med tiden under delens namn (Seriesamtals pass 1). */
-  passen?: { nar: string; text?: string; rad?: { kolumn: string; text: string }[]; veckor?: Record<string, { kolumn: string; text: string }[]>; kort?: string; utanTidsschema?: boolean; del?: string; istallet?: boolean; sist?: boolean; tabell?: { namn: string; adress: string; sida?: boolean; efter?: string; slag?: string; skillnad?: { texter: string[]; iDelar: { del: string; text: string }[]; ovrigt: { etikett: string; text: string }[] }; delar?: { tid: string; fas: string; vad: string; mer?: { etikett: string; text: string }[] }[]; fore?: { namn: string; nar: string; vad: string; mer?: { etikett: string; text: string }[] }[] } }[];
+  passen?: { nar: string; text?: string; rad?: { kolumn: string; text: string }[]; veckor?: Record<string, { kolumn: string; text: string }[]>; kort?: string; utanTidsschema?: boolean; del?: string; istallet?: boolean; sist?: boolean; tabell?: { namn: string; adress: string; kolumn?: string; sida?: boolean; efter?: string; slag?: string; skillnad?: { texter: string[]; iDelar: { del: string; text: string }[]; ovrigt: { etikett: string; text: string }[] }; delar?: { tid: string; fas: string; vad: string; mer?: { etikett: string; text: string }[] }[]; fore?: { namn: string; nar: string; vad: string; mer?: { etikett: string; text: string }[] }[] } }[];
   /** Metodens rutor överst, som planen visar eller leder till: principerna, gruppen och Hem och skola. */
   principer?: { rubrik: string; text: string; adress: string };
   gruppen?: { rubrik: string; text: string; adress: string };
@@ -309,72 +309,18 @@ function passetsTabell(d: Metod['data'], id: string, namn: string, kolumn?: stri
   const delar = t ? tabellensDelar(t, kolumn) : null;
   if (!delar) return { namn, adress };
   const iVersionen = <T extends { vad: string; mer: { etikett: string; text: string }[] }>(x: T) => medMer({ ...x, vad: iV(x.vad), mer: x.mer.map((y) => ({ ...y, text: iV(y.text) })).filter((y) => y.text) });
-  return { namn, adress, delar: delar.delar.map(iVersionen), fore: delar.fore.map(iVersionen).filter((x) => x.vad), ...(delar.efter ? { efter: delar.efter } : {}) };
+  return { namn, adress, ...(kolumn ? { kolumn } : {}), delar: delar.delar.map(iVersionen), fore: delar.fore.map(iVersionen).filter((x) => x.vad), ...(delar.efter ? { efter: delar.efter } : {}) };
 }
 
 // Passens delar ur veckornas sidor (plan.veckansPass, K-553; riggens förslag 2026-10-27): ramen med lektioner har en del
 // per vecka, och varje pass ett fält "Pass N" med en rad per del, som standardens faltetsDelar läser. Nyckeln är kursens
 // passnummer.
-// Metodens vecka för kursens pass, ur fälten Pass N på veckornas sidor, så att länken till veckans manus följer passet när
-// ett lov eller en röd dag har flyttat det (Rimligheten 2026-10-27: Sagobokens pass 26–27 hör till metodens vecka 9).
-function passensVeckor(d: Metod['data'], version?: string): Record<string, number> | undefined {
-  const ram = veckansPassRam(d);
-  if (!ram) return undefined;
-  const ut: Record<string, number> = {};
-  for (const { del, led } of versionensDelar(d, ram, version)) {
-    const vecka = led.match(/^vecka (\d+)$/i)?.[1];
-    if (!vecka) continue;
-    for (const fa of del.falt ?? []) { const p = passfaltet(faltetIVersionen(fa.rubrik, version)?.rubrik ?? ''); const nr = p?.slag === 'pass' ? String(p.nr) : undefined; if (nr && !ut[nr]) ut[nr] = Number(vecka); }
-  }
-  return Object.keys(ut).length ? ut : undefined;
-}
+// Veckans pass på veckornas sidor ur standardens rot (veckornasPass), med fältets ankare på metodens sida (K-879: en rot för
+// sidan och modulprovets baslinje).
 function veckornasPass(d: Metod['data'], id: string, version?: string): Record<string, PassTabell> | undefined {
-  const ramen = veckansPassRam(d);
-  if (!ramen) return undefined;
-  const ramar = d.ramar?.ramar ?? [];
-  const ri = ramar.indexOf(ramen);
+  if (!veckansPassRam(d)) return undefined;
   const { delAnkare } = sidansAnkare(d);
-  const ut: Record<string, PassTabell> = {};
-  // Passets delar, som ett fält som bara säger det som skiljer står i: tidsschemats och tabellernas som planens rader leder
-  // till (K-585: Sagobokens skrivpass och bokpass).
-  const delnamn = passetsDelnamn(d);
-  // I en metod med versioner i planens val (K-576) gäller en veckosida som "Skattjakten vecka 3" sin version, och ett fält
-  // utan rader som hör till en annan version. Fältet "Dag N" är veckans pass N, med nyckeln vecka.N (Värdeskapande).
-  const alla = versionernasNamn(d);
-  // En del som bara säger "som i tabellen Dag 2" får tabellens rad med samma namn, så att läraren ser vad delen är utan att
-  // lämna planen (Rimligheten 2026-10-27: Värdeskapandes Hitta draget och Jämför stod bara som hänvisningar).
-  const tabellerna = [
-    ...(d.tidsschema ? [{ rubrik: d.tidsschema.rubrik, delar: d.tidsschema.rader }] : []),
-    ...d.tabeller.flatMap((t) => { const x = tabellensDelar(t); return x ? [{ rubrik: t.rubrik, delar: x.delar }] : []; }),
-  ];
-  const somITabellen = <T extends { fas: string; vad: string }>(x: T): T => {
-    const namn = x.vad.match(/^som i tabellen (.+?)\.?$/iu)?.[1]?.toLocaleLowerCase('sv');
-    const t = namn ? tabellerna.find((y) => y.rubrik.toLocaleLowerCase('sv') === namn || y.rubrik.toLocaleLowerCase('sv').startsWith(`${namn},`)) : undefined;
-    const rad = t?.delar.find((y) => y.fas.toLocaleLowerCase('sv') === x.fas.toLocaleLowerCase('sv'));
-    return rad ? { ...x, vad: rad.vad } : x;
-  };
-  const versionensEgna = new Set<string>();
-  for (const { del, di, led } of versionensDelar(d, ramar[ri], version)) {
-    const vecka = led.match(/^vecka (\d+)$/i)?.[1];
-    for (const f of del.falt ?? []) {
-      // Ett fält som "Pass 9 i sex steg" är passet i den versionen och står i stället för "Pass 9" (K-576, Sagoboken).
-      const iv = faltetIVersionen(f.rubrik, version);
-      if (!iv) continue;
-      // Fältets namn ur standardens rot (passfaltet), med ett namn efter kolon som "Dag 2: Läsarens prov" (K-872).
-      const p = passfaltet(iv.rubrik);
-      const dag = vecka && p?.slag === 'dag' && !p.version ? p.nr : undefined;
-      const nr = dag ? `${vecka}.${dag}` : p?.slag === 'pass' && !p.version ? String(p.nr) : undefined;
-      if (!nr || (!iv.egen && versionensEgna.has(nr))) continue;
-      if (iv.egen) versionensEgna.add(nr);
-      const text = iVersionen(f.text, version, alla);
-      const delar = faltetsDelar(text);
-      const bas = { namn: `${forstaLed(del.rubrik)}, ${f.rubrik}`, adress: `/stodundervisning/${id}#${delAnkare[ri][di]}`, sida: true };
-      if (delar) { ut[nr] = { ...bas, ...(delar.slag ? { slag: delar.slag } : {}), ...(delar.efter ? { efter: delar.efter } : {}), delar: delar.delar.map(somITabellen).map(medMer), fore: delar.fore.map(medMer) }; continue; }
-      const sk = faltetsSkillnader(text, delnamn);
-      if (sk) ut[nr] = { ...bas, ...(sk.slag ? { slag: sk.slag } : {}), skillnad: { texter: sk.texter, iDelar: sk.iDelar, ovrigt: sk.ovrigt } };
-    }
-  }
-  return ut;
+  return standardensVeckornasPass(d, version, (ri, di) => `/stodundervisning/${id}#${delAnkare[ri][di]}`) as Record<string, PassTabell> | undefined;
 }
 
 // En tabell med en rad för varje vecka och en kolumn för varje nivå (Talen och bladen i veckorna i De fyra räknesätten,

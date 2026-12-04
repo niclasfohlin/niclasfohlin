@@ -3,12 +3,19 @@
 // länk till mer info om valet"): metodens text om valet under en nerpil, och länken till metodens rubrik med mer. Nivåvalet
 // (K-557) och passets längd (K-564) har det, och planens veckor kopierar nivåvalets stöd till sina nivåval (planera.ts).
 import type { PlanStod } from '../lib/insatsplan';
+import type { MetodSak } from '../lib/metodsaker';
+import { esc, sakernasText } from '../lib/standard/index.js';
 
-interface Props { id: string; stod: PlanStod; metod: { id: string; titel: string }; slag: string; vad: string }
+interface Props { id: string; stod: PlanStod; metod: { id: string; titel: string; saker?: MetodSak[] }; slag: string; vad: string }
 const { id, stod, metod, slag, vad } = Astro.props;
+// Metodens saker i stödets text är länkar till sina platser på metodens sida, som i planens andra texter, en gång var
+// (sakernasText i standarden; omtagets länkgranskning för 1.0.1: lyssningsbladet i Textsamtals stöd var ingen länk, fast
+// bladet är en länk överallt annars i planen, K-877). En sak som bara finns i vissa veckor länkas inte utanför veckorna.
+const saker = (metod.saker ?? []).filter((s) => !s.baraVeckorna);
+const texten = sakernasText(stod.text, saker, (s, t) => `<a href="${esc(s.adress)}">${esc(t)}</a>`, esc, { enAdress: true });
 ---
 <details class="pl-stod" id={id}>
   <summary data-goatcounter-click={`planera:${metod.id}:${slag}`} data-goatcounter-title={`${metod.titel}: stödet för ${vad}`}>Stöd för valet</summary>
-  <p>{stod.text}</p>
+  <p set:html={texten} />
   <p class="pl-hjalp">Mer i metoden: <a href={stod.mer.adress} data-goatcounter-click={`planera:${metod.id}:${slag}-mer`} data-goatcounter-title={`${metod.titel}: ${stod.mer.namn} från stödet för ${vad}`}>{stod.mer.namn}</a></p>
 </details>

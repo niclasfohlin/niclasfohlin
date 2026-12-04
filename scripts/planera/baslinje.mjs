@@ -203,6 +203,8 @@ export function stodetsUnderlag(R, id, d, alla, version) {
     ...(d.progression ? { progression: { enhet: d.progression.enhet, rader: d.progression.rader.map((r) => ({ ...r, kort: s.stegetsNamnIPlanen(r, r.rubrik ?? (String(r.fokus ?? '').match(/^([^:.!?]{3,40}):\s/u)?.[1] || s.postensRad(r.fokus, Infinity))) })) } } : {}),
     uppfoljning: { rader: uppfRader },
     ...(passen ? { passen } : {}), ...(passet ? { passet } : {}),
+    // Veckans pass på veckornas sidor ur samma rot som sidan (veckornasPass, K-879).
+    ...(s.veckornasPass(d, version, () => `/stodundervisning/${id}`) ? { veckansPass: s.veckornasPass(d, version, () => `/stodundervisning/${id}`) } : {}),
     skattningar: s.metodensSkattningar(d).skattningar,
     nivaer: (d.nivaer ?? []).map((n) => ({ namn: n.namn, slug: slug(R, n.namn) })),
     ...(d.plan?.versionsval?.versioner ? { versionsval: { versioner: d.plan.versionsval.versioner.map((v) => ({ namn: v.namn, slug: slug(R, v.namn), ...(v.veckor ? { veckor: v.veckor } : {}) })) }, ...(versionen ? { version: { namn: versionen.namn, slug: slug(R, versionen.namn), ...(versionen.veckor ? { veckor: versionen.veckor } : {}) } } : {}) } : {}),
@@ -296,9 +298,10 @@ async function stodetsFall(R, u, mp, f, o) {
   };
   const atgardsunderlag = () => [{ titel: metodensNamn, undertitel: u.undertitel, ...(u.atgard ? { atgard: u.atgard } : {}), adress: u.adress, mal: u.mal, steg: (u.progression?.rader ?? []).map(s.stegetsInnehall), uppfoljning: u.uppfoljning.rader, nivaNamn, ...(valetsVarden.length ? { valet: { varden: valetsVarden } } : {}) }, plan, val,
     { minuter, folj, avstamning: foljd.avstamning, utvardering: foljd.utvardering, elever: s.elevernasNamn(foljd), pagar: !!plan.sistaPass && !avslutad(), ...(folj && foljd.gjorda.length ? { passen: s.bockadePass(plan, foljd.gjorda, idag) } : {}), ...lektionernasText(), ...(plan.extraDag ? { extraPass: { datum: plan.extraDag } } : {}), tidigareAvslut: foljd.tidigareAvslut, resultat: s.resultatensNycklar(foljd) }];
-  // Passet som rutan och kalendern visar det (rollerFor, passetFor och passetIKalendern i planera.ts), utan veckans fält och bankens post.
+  // Passet som rutan och kalendern visar det (rollerFor, passetFor och passetIKalendern i planera.ts), med veckans fält ur
+  // standardens rot (medVeckansFalt, K-879), och utan bankens post.
   const passetsMinuter = (p) => { const t = s.passetsTid(val, p); return t ? s.minuterAv(t[1]) - s.minuterAv(t[0]) : minuter; };
-  const passetFor = (p) => s.passetsBeskrivning(s.passetsVisadeRoller(plan, p, mp.passen, u.passet?.varianter).map((r) => u.passen[r]), u.passet, s.passetsLage(plan, p, passetsMinuter(p)));
+  const passetFor = (p) => s.passetsBeskrivning(s.medVeckansFalt(plan, mp, p, s.passetsVisadeRoller(plan, p, mp.passen, u.passet?.varianter).map((r) => u.passen[r]), u.veckansPass, u.passet?.varianter, passetsMinuter(p)), u.passet, s.passetsLage(plan, p, passetsMinuter(p)));
   const efterPasset = (b) => [...(b.efterForst ?? []).map(s.radText), b.tabell?.efter ?? '', u.passet?.efter && (!b.egenOrdning || b.delar.length) && !b.efterIstallet && !(b.tabell?.efter && !b.tabell.sida) ? u.passet.efter : ''].filter(Boolean);
   const passetsText = (p) => {
     const b = passetFor(p);

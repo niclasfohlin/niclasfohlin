@@ -439,6 +439,128 @@ export function passfaltet(rubrik) {
 }
 
 /**
+ * Metodens vecka för kursens pass, ur fälten Pass N på veckornas sidor, så att länken till veckans manus följer passet när
+ * ett lov eller en röd dag har flyttat det (sajtens Rimligheten 2026-10-27: Sagobokens pass 26–27 hör till metodens vecka 9).
+ * I standarden med veckornasPass, som läser samma fält (sajtens K-879).
+ * @param {Record<string, any>} d metodens fil
+ * @param {string} [version]
+ * @returns {Record<string, number> | undefined}
+ */
+export function passensVeckor(d, version) {
+  const ram = veckansPassRam(d);
+  if (!ram) return undefined;
+  /** @type {Record<string, number>} */
+  const ut = {};
+  for (const { del, led } of versionensDelar(d, ram, version)) {
+    const vecka = led.match(/^vecka (\d+)$/i)?.[1];
+    if (!vecka) continue;
+    for (const fa of del.falt ?? []) { const p = passfaltet(faltetIVersionen(fa.rubrik, version)?.rubrik ?? ''); const nr = p?.slag === 'pass' ? String(p.nr) : undefined; if (nr && !ut[nr]) ut[nr] = Number(vecka); }
+  }
+  return Object.keys(ut).length ? ut : undefined;
+}
+
+/**
+ * Veckans pass på veckornas sidor (plan.veckansPass, sajtens K-553): fälten "Pass N", "Dag N" i en vecka, "Pass N i
+ * <version>" och med ett namn efter kolon (passfaltet), med fältets delar som ett pass med egen tabell, eller det som
+ * skiljer (faltetsSkillnader). Nyckeln är kursens nummer, "24", eller veckan och dagen, "3.2". En rot för sidan och
+ * modulprovets baslinje, som räknade passen utan veckans fält (sajtens K-879).
+ * @param {Record<string, any>} d metodens fil
+ * @param {string | undefined} version planens version (K-576)
+ * @param {(ri: number, di: number) => string} adress fältets adress, ramens del på metodens sida
+ * @returns {Record<string, any> | undefined}
+ */
+export function veckornasPass(d, version, adress) {
+  const ramen = veckansPassRam(d);
+  if (!ramen) return undefined;
+  const ramar = d.ramar?.ramar ?? [];
+  const ri = ramar.indexOf(ramen);
+  /** @type {Record<string, any>} */
+  const ut = {};
+  const medMer = ({ mer, ...x }) => ({ ...x, ...(mer?.length ? { mer } : {}) });
+  // Passets delar, som ett fält som bara säger det som skiljer står i: tidsschemats och tabellernas som planens rader leder
+  // till (K-585: Sagobokens skrivpass och bokpass).
+  const delnamn = passetsDelnamn(d);
+  // I en metod med versioner i planens val (K-576) gäller en veckosida som "Skattjakten vecka 3" sin version, och ett fält
+  // utan rader som hör till en annan version. Fältet "Dag N" är veckans pass N, med nyckeln vecka.N (Värdeskapande).
+  const alla = versionernasNamn(d);
+  // En del som bara säger "som i tabellen Dag 2" får tabellens rad med samma namn, så att läraren ser vad delen är utan att
+  // lämna planen (Rimligheten 2026-10-27: Värdeskapandes Hitta draget och Jämför stod bara som hänvisningar).
+  const tabellerna = [
+    ...(d.tidsschema ? [{ rubrik: d.tidsschema.rubrik, delar: d.tidsschema.rader }] : []),
+    ...(d.tabeller ?? []).flatMap((t) => { const x = tabellensDelar(t); return x ? [{ rubrik: t.rubrik, delar: x.delar }] : []; }),
+  ];
+  const somITabellen = (x) => {
+    const namn = x.vad.match(/^som i tabellen (.+?)\.?$/iu)?.[1]?.toLocaleLowerCase('sv');
+    const t = namn ? tabellerna.find((y) => y.rubrik.toLocaleLowerCase('sv') === namn || y.rubrik.toLocaleLowerCase('sv').startsWith(`${namn},`)) : undefined;
+    const rad = t?.delar.find((y) => y.fas.toLocaleLowerCase('sv') === x.fas.toLocaleLowerCase('sv'));
+    return rad ? { ...x, vad: rad.vad } : x;
+  };
+  const versionensEgna = new Set();
+  for (const { del, di, led } of versionensDelar(d, ramar[ri], version)) {
+    const vecka = led.match(/^vecka (\d+)$/i)?.[1];
+    for (const f of del.falt ?? []) {
+      // Ett fält som "Pass 9 i sex steg" är passet i den versionen och står i stället för "Pass 9" (K-576, Sagoboken).
+      const iv = faltetIVersionen(f.rubrik, version);
+      if (!iv) continue;
+      // Fältets namn ur standardens rot (passfaltet), med ett namn efter kolon som "Dag 2: Läsarens prov" (K-872).
+      const p = passfaltet(iv.rubrik);
+      const dag = vecka && p?.slag === 'dag' && !p.version ? p.nr : undefined;
+      const nr = dag ? `${vecka}.${dag}` : p?.slag === 'pass' && !p.version ? String(p.nr) : undefined;
+      if (!nr || (!iv.egen && versionensEgna.has(nr))) continue;
+      if (iv.egen) versionensEgna.add(nr);
+      const text = iVersionen(f.text, version, alla);
+      const delar = faltetsDelar(text);
+      const bas = { namn: `${forstaLed(del.rubrik)}, ${f.rubrik}`, adress: adress(ri, di), sida: true };
+      if (delar) { ut[nr] = { ...bas, ...(delar.slag ? { slag: delar.slag } : {}), ...(delar.efter ? { efter: delar.efter } : {}), delar: delar.delar.map(somITabellen).map(medMer), fore: delar.fore.map(medMer) }; continue; }
+      const sk = faltetsSkillnader(text, delnamn);
+      if (sk) ut[nr] = { ...bas, ...(sk.slag ? { slag: sk.slag } : {}), skillnad: { texter: sk.texter, iDelar: sk.iDelar, ovrigt: sk.ovrigt } };
+    }
+  }
+  return ut;
+}
+
+/**
+ * Passets rader med veckans fält (plan.veckansPass), när varken en rad med tabell eller en variant gäller passet: kursens
+ * pass N i veckans fält "Pass N", och veckans pass N i fältet "Dag N". Sidan, kalendern och modulprovets baslinje får samma
+ * delar ur den här roten (sajtens K-553 och K-879). Ett fält som bara säger det som skiljer gäller också under en variant.
+ * Fältets namn efter kolon är passets namn före planens rader: "Dag 2: Läsarens prov" som det står, och ett fält med kursens
+ * nummer efter namnet, "Tidningens pass" för "Pass 24: Tidningens pass", eftersom planens nummer räknar passen som blir av
+ * (sajtens K-872; riggens 8ee907fc: tidningens pass är pass 23 av 23 när ett pass har fallit bort). Passets slag ur fältets
+ * första mening är passets namn när planens rader inte ger något (K-585), och utan slag och namn heter passet som fältet.
+ * @template R
+ * @param {Plan} plan
+ * @param {Metodplan} mp
+ * @param {Pass} p
+ * @param {R[]} roller passets visade rader (passetsVisadeRoller)
+ * @param {Record<string, any> | undefined} veckansPass
+ * @param {Variant[] | undefined} varianter tidsschemats varianter
+ * @param {number} minuter passets längd i planen
+ * @returns {R[]}
+ */
+export function medVeckansFalt(plan, mp, p, roller, veckansPass, varianter, minuter) {
+  if (!veckansPass) return roller;
+  const iVarianten = !!variantenFor(varianter, passetsLage(plan, p, minuter));
+  const nr = kursensPassnummer(plan, mp.takt.min, p, mp.period.enhet === 'veckor' ? mp.period.max ?? mp.period.min : undefined);
+  const lage = passetsLage(plan, p);
+  const tabell = (lage.vecka && lage.plats ? veckansPass[`${lage.vecka}.${lage.plats}`] : undefined) ?? (nr !== null ? veckansPass[String(nr)] : undefined);
+  if (!tabell || (iVarianten && !tabell.skillnad)) return roller;
+  /** @type {any[]} */
+  const rr = roller;
+  const faltetsNamn = String(tabell.namn).split(', ').pop() ?? '';
+  const faltet = passfaltet(faltetsNamn);
+  const forst = faltet?.namn ? [{ nar: '', kort: faltet.slag === 'pass' ? faltet.namn : faltetsNamn }] : [];
+  const slag = tabell.slag ? [{ nar: '', kort: tabell.slag }] : rr.some((r) => r.kort) || forst.length ? [] : [{ nar: '', kort: faltetsNamn }];
+  // Ett fält som bara säger det som skiljer står överst och i passets delar, också i ett pass som planens rad leder till en
+  // tabell, som Sagobokens bokpass, och leder till veckans sida (K-585).
+  if (tabell.skillnad) {
+    const sidan = rr.some((r) => r.tabell) ? [] : [{ nar: '', tabell: { namn: tabell.namn, adress: tabell.adress, sida: true } }];
+    return /** @type {R[]} */ ([...forst, ...rr, ...slag, ...sidan, ...tabell.skillnad.texter.map((t) => ({ nar: '', text: t })), ...tabell.skillnad.iDelar.map((r) => ({ nar: '', del: r.del, text: r.text })), ...tabell.skillnad.ovrigt.map((o) => ({ nar: '', text: `${o.etikett}: ${o.text}` }))]);
+  }
+  if (rr.some((r) => r.tabell?.delar?.length)) return roller;
+  return /** @type {R[]} */ ([...forst, ...rr, ...slag, { nar: '', tabell }]);
+}
+
+/**
  * Fälten på veckans sida som är veckans pass (plan.veckansPass): "Pass N", "Dag N", "Pass N i <version>" och med ett namn
  * efter kolon (passfaltet), med delen de står i. En rot för planens texter och spärren i planensDelarFel (K-585, K-576,
  * K-779, K-872).
@@ -2586,7 +2708,7 @@ export const planFel = (d) => { const form = planensFormFel(d); return form.leng
  */
 // Märket Beta står så länge modulens version börjar med 0 (PLANERA.md under Tre slags arbete); version 1.0 kom efter genomgången
 // inför 1.0 (K-851; Niclas 2026-12-02: "Jobba tills du kan garantera en version 1.0 och gå ut beta").
-const PLANERAS_VERSION = '1.0.1';
+const PLANERAS_VERSION = '1.0.2';
 export const PLANERA = Object.freeze({ namn: 'Planera', version: PLANERAS_VERSION, beta: PLANERAS_VERSION.startsWith('0.') });
 
 // Filnamnen på det som laddas ner ur planen, lika för alla metoder (sajtens K-519; Niclas 2026-10-25: "Kan du standardisera
@@ -2680,7 +2802,16 @@ export function forval(mp, idag, lov = []) {
   // Räknar läraren veckan före start om en elev (K-815) börjar planen en vecka senare, så att hela den veckan är kvar att räkna
   // (användbarheten 2026-11-23: Före hamnade i veckan där läraren planerade).
   const raknasFore = (mp.skattningar ?? []).some((s) => s.vem === 'eleven' && s.fore !== undefined);
-  return { start: forbiLangaLov(plusDagar(mandagen(idag), raknasFore ? 14 : 7)), dagar: FORVALDA_DAGAR[ganger], langd: forvaldLangd(mp), lov: Array.isArray(lov) ? [...lov] : [], upprepa: [], flytta: {}, stryk: [] };
+  // Före börjar tidigast den här veckan, och med veckan före start räknad nästa vecka. En metod vars förberedelser tar flera
+  // skolveckor (foreVeckor), som Skrivkurs: värdeskapande skrivande där läsarna bokas tre veckor före, börjar så många veckor
+  // senare, räknat förbi lärarens lov som planen räknar Före, så att Före inte hamnar i en vecka som har varit (verifieringen
+  // av Planera 1.0.1, P3, sajtens K-878: Före hamnade i v. 48, "vars skolvecka är slut").
+  const tidigast = plusDagar(mandagen(idag), raknasFore ? 7 : 0);
+  const lovet = new Set(Array.isArray(lov) ? lov : []);
+  const foreFran = (start) => { let m = mandagen(start); for (let kvar = mp.foreVeckor ?? 1, i = 0; kvar > 0 && i < 53; i++) { m = plusDagar(m, -7); if (!lovet.has(veckonyckel(m))) kvar--; } return m; };
+  let start = forbiLangaLov(plusDagar(tidigast, 7 * Math.max(1, mp.foreVeckor ?? 1)));
+  for (let i = 0; i < 12 && foreFran(start) < tidigast; i++) start = forbiLangaLov(plusDagar(start, 7));
+  return { start, dagar: FORVALDA_DAGAR[ganger], langd: forvaldLangd(mp), lov: Array.isArray(lov) ? [...lov] : [], upprepa: [], flytta: {}, stryk: [] };
 }
 /**
  * Lovveckorna som läraren har valt i sina planer och som inte har varit, till en ny plans förval: skolans lov är desamma i
@@ -4064,7 +4195,7 @@ export function kursensPassnummer(plan, takt, p, veckor) {
  * del står i den delen (forst), eller i förberedelsen när delen är Före passet (foreForst), och med istallet i stället för
  * delens vanliga text, tabellens andra kolumner och fraserna; utanDel är delarna som passet inte har.
  * @template {{ tid: string, fas: string, vad: string }} D
- * @param {{ text?: string, rad?: { kolumn: string, text: string }[], veckor?: Record<string, { kolumn: string, text: string }[]>, kort?: string, utanTidsschema?: boolean, del?: string, istallet?: boolean, tabell?: { namn: string, adress: string, delar?: D[], fore?: { namn: string, nar: string, vad: string }[] } }[]} roller
+ * @param {{ text?: string, rad?: { kolumn: string, text: string }[], veckor?: Record<string, { kolumn: string, text: string }[]>, kort?: string, utanTidsschema?: boolean, del?: string, istallet?: boolean, tabell?: { namn: string, adress: string, kolumn?: string, delar?: D[], fore?: { namn: string, nar: string, vad: string }[] } }[]} roller
  * @param {{ delar: D[], fore?: string, varianter?: (Variant & { delar: D[] })[] } | undefined} passet passet ur tidsschemat
  * @param {PassetsLage} [lage] passets läge i planen (passetsLage), med passets minuter
  */
@@ -6358,7 +6489,7 @@ export function extraPassetsDag(plan, val) {
  * 2026-10-24). Det som görs före första passet är en händelse över hela veckan före.
  * Ett pass som behöver mer tid än planens pass, som ett pass med egen tabell (info.minuter), säger det i händelsen (K-595:
  * Kortskrivnings första pass på 25 minuter bokades på 15).
- * @param {{ titel: string, uppfoljning: { nar: string }[], fokus: (string | null)[], passet?: (p: Pass) => string, minuter?: (p: Pass) => number, langd?: (p: Pass) => number, extraPass?: { datum: string, text: string } }} info
+ * @param {{ titel: string, uppfoljning: { nar: string }[], fokus: (string | null)[], passet?: (p: Pass) => string, minuter?: (p: Pass) => number, langd?: (p: Pass) => number, extraPass?: { datum: string, text: string }, fore?: string }} info
  * @param {Plan} plan
  * @param {{ id: string, lank: (vecka?: number | 'fore' | 'efter') => string, namn?: string, nu: Date, tider?: Val['tider'], passtider?: Val['passtider'], elever?: { namn: string, fran?: string }[], minuter?: number, idag?: string }} o minuter: planens passlängd utan klockslag; idag: dagen filen görs, i lärarens tid
  */
@@ -6424,6 +6555,19 @@ export function kalenderfil(info, plan, o) {
     const dagar = kvar ? dagarMellan(borjan, borjan < lordag && lordag < forsta ? lordag : forsta) : veckan ? 5 : 1;
     handelse(`${o.id}-u${u.rad}-${i + 1}`, borjan, `${info.titel}: ${fore ? `före första passet, ${nar}` : `uppföljning, ${nar}`}${vem}`, `${fore ? 'Före första passet' : 'Uppföljningen'} i planen: ${o.lank(vy)}`, o.lank(vy), undefined, dagar);
   });
+  // Det som görs före första passet, som att boka läsarna tre veckor före i Skrivkurs: värdeskapande skrivande, är en
+  // heldagshändelse i Före-veckan när metoden har något att göra före (info.fore) och uppföljningen inte redan har en händelse
+  // där, med samma dagar som uppföljningens händelse före första passet (verifieringen av Planera 1.0.1, P3, sajtens K-878:
+  // det du gör före första passet stod inte i kalendern).
+  const foreFinns = plan.uppfoljning.some((u) => !u.period && u.typ !== 'extra' && u.tillfallen.some((t) => t.vecka === 0));
+  if (info.fore && plan.forstaPass && plan.fore && !foreFinns) {
+    const forsta = plan.forstaPass;
+    const kvar = !!o.idag && o.idag > plan.fore.mandag && o.idag < forsta;
+    const borjan = kvar ? /** @type {string} */ (o.idag) : plan.fore.mandag;
+    const lordag = plusDagar(mandagen(borjan), 5);
+    const dagar = dagarMellan(borjan, borjan < lordag && lordag < forsta ? lordag : forsta);
+    if (dagar > 0) handelse(`${o.id}-fore`, borjan, `${info.titel}: före första passet${vem}`, `${hel(info.fore)}\nFöre första passet i planen: ${o.lank('fore')}`, o.lank('fore'), undefined, dagar);
+  }
   rader.push('END:VCALENDAR');
   return rader.map(vik).join('\r\n') + '\r\n';
 }
