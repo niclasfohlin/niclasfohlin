@@ -106,7 +106,7 @@ tabeller:
     not: Du gör kartläggningen före vecka 1 och efter vecka 5. Hinner gruppen inte pass 3 en vecka spelar paren veckans spel när de blir klara tidigt i pass 1 och 2.
   - rubrik: "Pass 3, när det går: spel och problem"
     plats: efter-tidsschema
-    text: I pass 3 repeterar gruppen veckan. Paren spelar först veckans spel, och sedan löser gruppen ett problem med samma fokus. Problemet står på ett eget kort efter veckans kort. Spelets regler och problemets lösning står i rutan Till läraren om pass 3 i veckans ram under Kursens material.
+    text: I pass 3 repeterar gruppen veckan. Paren spelar först veckans spel, och sedan löser gruppen ett problem med samma fokus. Problemet står på ett eget kort efter veckans kort. Spelets regler och problemets lösning står i rutan Till läraren om pass 3 i veckans ram under Kursens material. Har gruppen fler än tre pass i veckan, tar ni pass 3 igen i de passen med ett nytt problem. Paren spelar veckans spel med en ny kamrat. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus.
     kolumner:
       - Del och tid
       - Så leder du den
@@ -384,13 +384,17 @@ plan:
     # Kursen har två pass i veckan och ett tredje när det går. Planerar läraren fyra eller fem pass i veckan, repeterar
     # gruppen veckan också i de passen, med tabellen för det tredje passet. Raderna har inte meningen ”I pass 3 repeterar
     # gruppen veckan”, och passen visar inte Fyra sätt med ”i pass 1” och ”i pass 2” (riggens planprov med fem pass i
-    # veckan, sajtens P3 före 1.0, 2026-12-03).
+    # veckan, sajtens P3 före 1.0, 2026-12-03). Kortet säger vad som ändras, ett nytt problem med andra tal och en ny
+    # kamrat i spelet, ordagrant ur tabellen Pass 3, så att eleverna inte löser samma problem tre gånger (sajtens omtag
+    # av acf34dc2, 2026-12-04).
     - nar: veckans fjärde
-      kort: "Spel och problem"
+      kort: "Spel och nytt problem"
+      text: "Paren spelar veckans spel med en ny kamrat. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus."
       ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
       tabell: "Pass 3, när det går: spel och problem"
     - nar: veckans femte
-      kort: "Spel och problem"
+      kort: "Spel och nytt problem"
+      text: "Paren spelar veckans spel med en ny kamrat. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus."
       ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
       tabell: "Pass 3, när det går: spel och problem"
     # Veckans egna rader i pass 1 och 2, i delarna de gäller: det du visar först och säger, ur veckans ruta Till läraren, i

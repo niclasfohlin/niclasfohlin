@@ -4942,20 +4942,20 @@
     "datum": "2026-12-03"
   },
   "brakkurs-i-grupp": {
-    "word": "3e0b6d555602fc1af0544cff7b0886522ee3f47d2db725b5d22618156784dc59",
+    "word": "79eddd8a4e6ad2ec30450c290497ef961d84f4520e67afefd19adb64d2e08e50",
     "packare": "da4966c04520cb79",
-    "pdf": "e6d6accc16222792cab5a983179fe83d4775d24336918a6eac44e007e26652c5",
-    "sidor": 57,
-    "kB": 767,
-    "datum": "2026-12-03"
+    "pdf": "32050bc08fa2deb0ef3e481c5686cb83c1348f97f0cf4b818128337dbb2e18b4",
+    "sidor": 56,
+    "kB": 768,
+    "datum": "2026-12-04"
   },
   "brakkurs-i-grupp-metoden": {
-    "word": "c7006e298c40cf1a2065561d20a3a0925fbba0420fd5937d077608d212dfdaf3",
+    "word": "7d22745610606a687b0e5fe4fdb8cd0821365e321c06c727bf368b6bfadfa7ed",
     "packare": "da4966c04520cb79",
-    "pdf": "dd6df6fe6a8d4e035840a9c3fcbbb1254d7eb6986ed9f3d986e8203affbb7517",
-    "sidor": 14,
-    "kB": 443,
-    "datum": "2026-12-03"
+    "pdf": "d28b957c76fd7a8900273031ec6d73476bc8df67633a45b3527076cce8494ed7",
+    "sidor": 13,
+    "kB": 441,
+    "datum": "2026-12-04"
   },
   "faktatextsamtal-i-grupp": {
     "word": "eb0d1762597cc7298e18009613c7045350dad92eeb9921d9c6f3e0addcad540e",
@@ -5246,20 +5246,20 @@
     "datum": "2026-12-03"
   },
   "textsamtal-i-grupp": {
-    "word": "eb41665a2a751c19acda771d4448a4122717169cb0443dc770f3045c8b415d80",
+    "word": "e6df538c024e1ff3439fe92e0cce97545272bbfbc625d5b82478e75509753b51",
     "packare": "da4966c04520cb79",
-    "pdf": "d0904524186b7f7ecfee46b3e1d9e34eec0aa372e595e95ddb32d9d0ae37c45b",
+    "pdf": "f108fb55d0dc6e89824e32e9d82c53c6681dfc38435fe5b528d54792bc63a0dd",
     "sidor": 223,
-    "kB": 2354,
-    "datum": "2026-12-03"
+    "kB": 2355,
+    "datum": "2026-12-04"
   },
   "textsamtal-i-grupp-metoden": {
-    "word": "c80ffb7c187da5f6a502c308ccecc964877c86982b83364f725f4b169b82bcbb",
+    "word": "cd50788653a4d1bebe72cd18389d0bf0fc4247285385961847c15707f17a988e",
     "packare": "da4966c04520cb79",
-    "pdf": "2ae01312484de3d24c466ceee5e1cda7f480265dbab8bc9ca8e35ccc3a54b069",
+    "pdf": "4078834166c00177a8f568c5237daf0c21ab5760c2e63dba7e0b1d4de307203f",
     "sidor": 24,
-    "kB": 810,
-    "datum": "2026-12-03"
+    "kB": 811,
+    "datum": "2026-12-04"
   },
   "texttyp-argumenterande-text": {
     "word": "99f71a1c1bf70110d36c6c90fa10830471af7d62cb211af020a97d3d378f03b2",
@@ -10465,12 +10465,12 @@
     "datum": "2026-11-10"
   },
   "brakkurs-i-grupp-tabell-pass-3-nar-det-gar-spel-och-problem": {
-    "word": "3d53928888f9035246e58beb3f63f8dc9fc0efa8e8cbc96b224bc2b2ff499581",
+    "word": "a0cfb5e06f476603b43e661e2b92bf13e9f391bb68988e5bba13a4e3c28a3400",
     "packare": "da4966c04520cb79",
-    "pdf": "a7dfa0c9b96c89983ba36b4535d4cf2c7ac0c3c833cc5718e67e7bb7b496b08d",
+    "pdf": "07165ca793ee30f859fbd5831f33acfa3777d776bf06b5801c3207c917822dc7",
     "sidor": 1,
-    "kB": 214,
-    "datum": "2026-11-10"
+    "kB": 215,
+    "datum": "2026-12-04"
   },
   "faktatextsamtal-i-grupp-tabell-karnan-det-viktigaste-med-hogst-tio-ord": {
     "word": "92ba001f79b815202a5dcf4b64326cfff2d65d4898880b95ca8d3f539361b48c",
