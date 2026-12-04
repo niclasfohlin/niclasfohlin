@@ -343,7 +343,7 @@ plan:
     # K-585: planen sa aldrig vad veckan handlar om eller vilket skrivdrag gruppen lånar). Fältet börjar med projektets märke,
     # "I Skattjakten vecka 1 …", så att raden bara står i sitt projekt.
     - nar: veckans första pass i vecka 1
-      text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är inbjudan på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta."
+      text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är att bjuda in laget på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta."
     - nar: veckans första pass i vecka 1
       text: "I Guideboken vecka 1 beskriver eleven sitt ställe med detaljer och lånar draget ”Det som bara finns här” ur mentortexten Torget. Skrivhandlingen är att beskriva. Uppgiften är texten om stället, på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren ser just det här stället."
     - nar: veckans första pass i vecka 2
@@ -416,7 +416,7 @@ plan:
           # Med fler än åtta elever bokar läraren 70 minuter, ur Skattjaktsdagen, fältet Tiden (riggens K-596, K-605).
           - "Bestäm i god tid jaktens dag, tid och lag med klassläraren i åk 2, och planera kursen så att jakten blir dag 2 i vecka 5. Med tio elever tar jakten omkring 50–70 minuter, med fyra eller fem minuter per plats. Är ni fler än åtta, kan jakten bli längre än passet. Boka då 70 minuter med klassläraren i åk 2 och med elevernas lärare, så att alla lag hinner till skattkistan."
           - "På en skola utan åk 2 går jakten på besöksdagen, som tabellen Läsarna och tillfället säger."
-          - "Boka provläsarna och en vuxen eller en äldre elev per lag, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger."
+          - "Boka provläsarna till Läsarens prov i vecka 3, och en vuxen eller en äldre elev per lag till jakten, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger. Faller passet bort, flyttar du provet till nästa pass och bokar om barnen."
           # Platserna med när fotona används, ur Projekt 1, fältet Platserna (K-596).
           - "Fotografera fler platser på skolan än gruppen har elever. Promenaden i vecka 1 går till dem, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona."
       - namn: Guideboken
@@ -503,7 +503,7 @@ ramar:
         - rubrik: Före kursen
           falt:
             - rubrik: Jakten och lagen
-              text: "Bestäm i god tid jaktens dag, tid och lag med klassläraren i åk 2, och planera kursen så att jakten blir dag 2 i vecka 5. Boka provläsarna och en vuxen eller en äldre elev per lag, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger."
+              text: "Bestäm i god tid jaktens dag, tid och lag med klassläraren i åk 2, och planera kursen så att jakten blir dag 2 i vecka 5. Boka provläsarna till Läsarens prov i vecka 3, och en vuxen eller en äldre elev per lag till jakten, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger."
             - rubrik: Platserna
               text: "Fotografera fler platser på skolan än gruppen har elever. Promenaden i vecka 1 går till dem, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona."
     - rubrik: "Projekt 2: Guidebok för dem som är nya på skolan"
@@ -536,11 +536,11 @@ ramar:
         - rubrik: "Skattjakten vecka 1 · Inbjudan"
           falt:
             - rubrik: Fokus
-              text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är inbjudan på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta."
+              text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är att bjuda in laget på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta."
             - rubrik: Dag 1
-              text: "0–⁠12 min. Projektet: berätta om projektet, läsarna och skattjaktsdagen, som Projekt 1: Skattjakt för yngre barn säger, och ge var och en sitt lag.\n12–⁠20 min. Läs: ta fram Frågebanken och läs mentortexten Kalaset högt.\n20–⁠28 min. Hitta draget: läs Kalaset igen som skribent och fråga ”Vad gör den första meningen med dig som läser?” Fråga sist ”Vad kallar vi det?”\n28–⁠36 min. Läraren skriver: säg vem ni skriver till, och skriv uppgiften. Skriv din inbjudan på tavlan med draget, och tänk högt. Eleven får Mina drag.\n36–⁠52 min. Eleverna skriver: som i tabellen Dag 1.\n52–⁠60 min. Jämför: eleven får Kortet till skribenten. På din inbjudan visar du hur skribenten ringar in raden där läsaren kan stanna och sätter ett streck där läsaren stannar. En kamrat som inte har hört texten läser sedan som läsaren. Vet kamraten vad, när och var?"
+              text: "0–⁠12 min. Projektet: berätta om projektet, läsarna och skattjaktsdagen, som Projekt 1: Skattjakt för yngre barn säger, och ge var och en sitt lag.\n12–⁠20 min. Läs: ta fram Frågebanken och läs mentortexten Kalaset högt.\n20–⁠28 min. Hitta draget: läs Kalaset igen som skribent och fråga ”Vad gör den första meningen med dig som läser?” Fråga sist ”Vad kallar vi det?”\n28–⁠36 min. Läraren skriver: säg vem ni skriver till, och skriv uppgiften. Skriv din egen inbjudningstext på tavlan med draget, och tänk högt. Eleven får Mina drag.\n36–⁠52 min. Eleverna skriver: som i tabellen Dag 1.\n52–⁠60 min. Jämför: eleven får Kortet till skribenten. På din text på tavlan visar du hur skribenten ringar in raden där läsaren kan stanna och sätter ett streck där läsaren stannar. En kamrat som inte har hört texten läser sedan som läsaren. Vet kamraten vad, när och var?"
             - rubrik: Dag 2
-              text: "0–⁠8 min. Läs: ni läser Kalaset högt igen. I Starterna läser var och en sin början, och de andra svarar som läsaren.\n8–⁠17 min. Eleverna skriver: eleven skriver klart.\n17–⁠22 min. Jämför: eleven jämför sin inbjudan med Kalaset och skriver en rad på Mina drag. Samtidigt stryker du under felstavade ord.\n22–⁠33 min. Renskriv: eleven renskriver på bladet Inbjudan.\n33–⁠43 min. Den korta texten före: en ledtråd till en åttaåring om en plats på skolan.\n43–⁠60 min. Promenaden till platserna: var och en väljer sin plats och viskar den till dig.\nEfter passet. Lämna inbjudningarna till lagens klasslärare."
+              text: "0–⁠8 min. Läs: ni läser Kalaset högt igen. I Starterna läser var och en sin början, och de andra svarar som läsaren.\n8–⁠17 min. Eleverna skriver: eleven skriver klart.\n17–⁠22 min. Jämför: eleven jämför sitt utkast med Kalaset och skriver en rad på Mina drag. Samtidigt stryker du under felstavade ord.\n22–⁠33 min. Renskriv: eleven renskriver på bladet Inbjudan.\n33–⁠43 min. Den korta texten före: en ledtråd till en åttaåring om en plats på skolan.\n43–⁠60 min. Promenaden till platserna: var och en väljer sin plats och viskar den till dig.\nEfter passet. Lämna inbjudningarna till lagens klasslärare."
             - rubrik: Lägg märke till
               text: "Eleven som skriver när och var utan att du frågar.\nEleven som skriver platsens namn i den korta texten."
         - rubrik: "Skattjakten vecka 2 · Ledtråden"
@@ -835,7 +835,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Före provet
-              text: "Boka barnen före kursen. De kommer helst från en parallellklass eller åk 1 och ska inte gå jakten. Kommer provläsarna ur samma klass som lagen, blir de kistans vakter på dagen och går inte i något lag."
+              text: "Boka barnen före kursen. De kommer helst från en parallellklass eller åk 1 och ska inte gå jakten. Kommer provläsarna ur samma klass som lagen, blir de kistans vakter på dagen och går inte i något lag. Faller passet bort, flyttar du provet till nästa pass och bokar om barnen."
             - rubrik: Provet
               text: "Barnen kommer vid minut 17, och du ropar fram en skribent till varje barn. Skribenten läser ledtråden högt, eftersom åk 1 inte läser handskrift på hösten. Hen sätter ett streck i texten där barnet gissar fel eller frågar."
             - rubrik: Frågorna

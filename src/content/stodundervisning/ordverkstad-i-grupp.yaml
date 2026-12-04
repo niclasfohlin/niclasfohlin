@@ -295,7 +295,7 @@ tabeller:
         - "Gruppen gör som i pass 2, med två nya ord."
       - - "Förlagan\n5–⁠15 min"
         - "Gruppen läser förlagan i kör, och alla drar en ram runt början, en runt mitten och en runt slutet på sin förlaga. Du visar på din, gärna förstorad till A3. Du påminner om vem som ska läsa texten och vad eleverna ska skriva. Paren skriver på skrivplanen vad texten ska handla om, vem som läser den och ramarnas namn vid Början, Mitten och Slutet. Från vecka 5 gör var och en det själv."
-        - "Paret läser sin text högt, jämför den med planen och förlagan och säger vad som är kvar."
+        - "Paret läser sin text högt, jämför den med skrivplanen och förlagan och säger vad som är kvar."
       - - "Din text\n15–⁠25 min"
         - "Du skriver din plan på blädderblocket och tänker högt. Sedan skriver du början och mitten av din text. Varje elev föreslår i tur och ordning ett ord eller en mening. Ett långt ord skriver du en del i taget, och du säger delarna medan du skriver."
         - "Du läser din text högt, lägger till en mening som läsaren behöver och skriver slutet."
@@ -306,8 +306,8 @@ tabeller:
         - "Två par, från vecka 5 två elever, läser det de har skrivit för gruppen."
         - "Varje par, från vecka 5 varje elev, läser sin text för gruppen, och lyssnarna säger vad som var bäst och vilket långt ord de hörde. Du lägger sidorna i tidningens mapp."
       - - Efter passet
-        - "Skriv i protokollet vad varje elev läste, skrev och förklarade. I vecka 3 och 4 skriver du också om kamraten fick vänta när eleven var sekreterare."
-        - "Skriv också om texten har en början, en mitt och ett slut, och vad paret lade till efter lyssnarnas fråga."
+        - "Skriv i protokollet vad varje elev läste, skrev och förklarade. I vecka 3 och vecka 4 skriver du också om kamraten fick vänta när eleven var sekreterare."
+        - "Skriv i protokollet vad varje elev läste, skrev och förklarade, om texten har en början, en mitt och ett slut, och vad paret lade till efter lyssnarnas fråga."
     not: "Från vecka 5 skriver var och en i pass 2 några ord om början, mitten och slutet på sin skrivplan och minst tre långa ord i delar. Sedan berättar eleven texten för kamraten, som säger vad hen vill veta mer om, och eleven skriver det på planen. Till sist skriver eleven på tidningens sida och säger varje mening högt innan hen skriver den. Pass 3 står då i tabellen Pass 3 från vecka 5: skrivpasset med kontrollanten. Hinner ett par före de andra, läser paret texten för dig. Sedan skriver paret vidare i pass 2 och ritar mer till bilden i pass 3. I vecka 8 skriver eleverna klart i pass 2, och pass 3 är tidningens pass, som står under Pass 24 på veckans sida."
   - rubrik: "Pass 3 från vecka 5: skrivpasset med kontrollanten"
     plats: efter-arbetsform
@@ -321,7 +321,7 @@ tabeller:
       - - "Ordstarten\n0–⁠5 min"
         - "Gruppen läser delarna på planschen Delarna i kör och tar stegen på två nya ord."
       - - "Förlagan\n5–⁠10 min"
-        - "Eleven läser sin text högt för kamraten, jämför den med planen och förlagan och säger vad som är kvar."
+        - "Eleven läser sin text högt för kamraten, jämför den med skrivplanen och förlagan och säger vad som är kvar."
       - - "Din text\n10–⁠15 min"
         - "Du läser din text högt, lägger till en mening som läsaren behöver och skriver slutet."
       - - "Skriva\n15–⁠50 min"
@@ -554,7 +554,7 @@ progression:
       eleverna: "Att läsa och förklara ett nytt ord ur delarna, bakifrån, och säga när delarna inte räcker, som i hjärnröta. Har veckan tre pass, skriver eleven en artikel om vad hens nya ord betyder och är byggt av."
 
 uppfoljning:
-  text: "Kartläggningen visar hur eleven läser, delar, stavar och förklarar långa ord och skriver dem i en text, före och efter kursen. Protokollet samlar det eleven läste, skrev och förklarade, vecka för vecka. Läser eleven efter kursen minst 14 av 16 ord rätt i uppgift 1, stavar minst 6 av 8 ord rätt i uppgift 3 och har minst 6 av 8 poäng i uppgift 4, avslutar du insatsen. Når eleven den gränsen redan före kursen, behöver hen inte gå kursen. Har eleven inte fler poäng än före kursen, sammanlagt i uppgift 1–4 och för delarna i uppgift 3, tar du upp det med elevhälsan och ser efter om eleven först behöver läsa korta ord säkrare, till exempel i TIL i grupp. Annars går eleven en period till med de veckor som tar upp de delar hen fortfarande gör fel på, som fogen i vecka 2 och 7 eller förstavelserna i vecka 5. Varje vecka har samma tre pass, förlaga och ordkort som i kursen, men du väljer andra ord till Ordstarten, Nya ord och Diktamen efter de tre kraven för egna ord. Eleven skriver en ny text efter veckans uppgift. Eleverna som behöver samma veckor går perioden tillsammans. Går en elev den ensam, är du kamraten i paret. Efter perioden gör du kartläggningen igen och beslutar på samma sätt, men jämför poängen med den förra kartläggningen."
+  text: "Kartläggningen visar hur eleven läser, delar, stavar och förklarar långa ord och skriver dem i en text, före och efter kursen. Protokollet samlar det eleven läste, skrev och förklarade, vecka för vecka. Läser eleven efter kursen minst 14 av 16 ord rätt i uppgift 1, stavar minst 6 av 8 ord rätt i uppgift 3 och har minst 6 av 8 poäng i uppgift 4, avslutar du insatsen. Når eleven den gränsen redan före kursen, behöver hen inte gå kursen. Har eleven inte fler poäng än före kursen, sammanlagt i uppgift 1–4 och för delarna i uppgift 3, tar du upp det med elevhälsan och ser efter om eleven först behöver läsa korta ord säkrare, till exempel i TIL i grupp. Annars går eleven en period till med de veckor som tar upp de delar hen fortfarande gör fel på, som fogen i vecka 2 och vecka 7 eller förstavelserna i vecka 5. Varje vecka har samma tre pass, förlaga och ordkort som i kursen, men du väljer andra ord till Ordstarten, Nya ord och Diktamen efter de tre kraven för egna ord. Kraven står under Var hittar du förlagorna och orden? Eleven skriver en ny text efter veckans uppgift. Eleverna som behöver samma veckor går perioden tillsammans. Går en elev den ensam, är du kamraten i paret. Efter perioden gör du kartläggningen igen och beslutar på samma sätt, men jämför poängen med den förra kartläggningen."
   rader:
     - nar: Före kursen
       tid: "före"
@@ -566,12 +566,12 @@ uppfoljning:
       vad: Skriv i protokollet.
     - nar: Efter vecka 4
       tid: "vecka 4"
-      vad: Läs texterna från vecka 1 och 4, och ta felstavade ord till Ordstarten. Fick kamraten ofta vänta när eleven var sekreterare i vecka 3 och 4, eller kunde eleven inte läsa sin mening, får hen en sekreterare från vecka 5, som i tabellen När eleven fastnar i skrivandet.
+      vad: Läs texterna från vecka 1 och vecka 4, och ta felstavade ord till Ordstarten. Fick kamraten ofta vänta när eleven var sekreterare i vecka 3 och vecka 4, eller kunde eleven inte läsa sin mening, får hen en sekreterare från vecka 5, som i tabellen När eleven fastnar i skrivandet.
       resultat: "sekreterare från vecka 5: ja/nej"
     - nar: Efter kursen
       tid: "efter"
       perElev: 5
-      vad: "Gör kartläggningen igen veckan efter kursen, med samma ord och i samma ordning som före kursen. Först gör ni uppgift 2, 3 och 5 i hela gruppen, och en annan dag gör du uppgift 1 och 4 med en elev i taget, omkring fem minuter per elev. Jämför poängen och svaren med dem före kursen, och skriv vad eleven behöver nu. Ge klassläraren resultatet."
+      vad: "Gör kartläggningen igen veckan efter kursen, med elevens ordlista, bladen Kartläggning: dela orden och Kartläggning: diktamen och tidningens sida, och med samma ord i samma ordning som före kursen. Först gör ni uppgift 2, 3 och 5 i hela gruppen, och en annan dag gör du uppgift 1 och 4 med en elev i taget, omkring fem minuter per elev. Jämför poängen och svaren i lärarens protokoll med dem före kursen, och skriv vad eleven behöver nu. Ge klassläraren resultatet."
       resultat: "uppgift 1: ord av 16; 2: poäng av 8; 3: ord av 8; 3: delar av 19; 4: poäng av 8"
 
 plan:
@@ -745,8 +745,8 @@ plan:
     - "Skriv ut tidningens sida och Tidningens sida: fortsättning varje vecka, till varje par i vecka 1–4 och till varje elev i vecka 5–8."
   # Metodens sätt att justera vid avstämningen, ur uppföljningens rad Efter vecka 4 (K-596).
   justera:
-    - "Läs texterna från vecka 1 och 4, och ta felstavade ord till Ordstarten."
-    - "Fick kamraten ofta vänta när eleven var sekreterare i vecka 3 och 4, eller kunde eleven inte läsa sin mening, får hen en sekreterare från vecka 5, som i tabellen När eleven fastnar i skrivandet."
+    - "Läs texterna från vecka 1 och vecka 4, och ta felstavade ord till Ordstarten."
+    - "Fick kamraten ofta vänta när eleven var sekreterare i vecka 3 och vecka 4, eller kunde eleven inte läsa sin mening, får hen en sekreterare från vecka 5, som i tabellen När eleven fastnar i skrivandet."
   # Kursen har bokade läsare i vecka 2 och 8, leken som en annan grupp prövar och avstämningen efter vecka 4, och
   # metodens svar på mer tid är en period till efter kursen (K-596).
   utanUpprepa: true
@@ -755,8 +755,8 @@ plan:
   utvardering:
     - "Läser eleven efter kursen minst 14 av 16 ord rätt i uppgift 1, stavar minst 6 av 8 ord rätt i uppgift 3 och har minst 6 av 8 poäng i uppgift 4, avslutar du insatsen."
     - "Har eleven inte fler poäng än före kursen, sammanlagt i uppgift 1–4 och för delarna i uppgift 3, tar du upp det med elevhälsan och ser efter om eleven först behöver läsa korta ord säkrare, till exempel i TIL i grupp."
-    - "Annars går eleven en period till med de veckor som tar upp de delar hen fortfarande gör fel på, som fogen i vecka 2 och 7 eller förstavelserna i vecka 5."
-    - "Varje vecka har samma tre pass, förlaga och ordkort som i kursen, men du väljer andra ord till Ordstarten, Nya ord och Diktamen efter de tre kraven för egna ord."
+    - "Annars går eleven en period till med de veckor som tar upp de delar hen fortfarande gör fel på, som fogen i vecka 2 och vecka 7 eller förstavelserna i vecka 5."
+    - "Varje vecka har samma tre pass, förlaga och ordkort som i kursen, men du väljer andra ord till Ordstarten, Nya ord och Diktamen efter de tre kraven för egna ord. Kraven står under Var hittar du förlagorna och orden?"
 mal:
   overgripande: "kunna läsa och stava långa ord genom att dela dem i sina delar."
   punkter:
@@ -873,7 +873,7 @@ ramar:
             - rubrik: Din text
               text: "Sängcykelförare sökes\nVi behöver en förare som provar vår nya sängcykel. Som förare cyklar du till skolan varje morgon och berättar vad som är bra och dåligt. Du ska vara pigg, tycka om att cykla och vara en duktig berättare. Du får en hjälm av vår uppfinnare. Så söker du: skriv en mening om din bästa morgon."
             - rubrik: Pass 2 och 3, skrivpassen
-              text: "Ordstarten: molnräknare och läsaren i pass 2, fotbollsspelare och dammsugaren i pass 3.\nFörlagan: dra ramarna i en annons, som Molnräknare sökes.\nEfter veckan: läs parens texter från vecka 1 och 4, ta felstavade ord till Ordstarten och bestäm vem som behöver en sekreterare från vecka 5."
+              text: "Ordstarten: molnräknare och läsaren i pass 2, fotbollsspelare och dammsugaren i pass 3.\nFörlagan: dra ramarna i en annons, som Molnräknare sökes.\nEfter veckan: läs parens texter från vecka 1 och vecka 4, ta felstavade ord till Ordstarten och bestäm vem som behöver en sekreterare från vecka 5."
             - rubrik: Lyssna efter
               text: "Eleven som tappar ett m, som ”simare”.\nEleven som skriver ”fotbollspelare” med ett s.\nEleven som säger att en dammsugare är en person.\nEleven som delar spelarna i spel och arna. Visa att ordet är spelare och -⁠na, och att e:t i spelare faller bort.\nEleven som tror att snabbare är en person. Säg att snabbare används när man jämför, som mysigare."
         - rubrik: "Vecka 5 · Förstavelser"
@@ -946,7 +946,7 @@ ramar:
               text: "Rastregn\nMitt nya ord är rastregn. Det är ett regn som kommer på rasten, ofta precis när hela klassen har gått ut på skolgården. Ordet är byggt av rast och regn, och bakifrån är det ett regn. Exempel: Det blev rastregn igen, så fotbollsmatchen fick vänta."
             - rubrik: Pass 2, skrivpasset
               text: "Ordstarten: vänskapsbänken och balkongkraftverket i pass 2.\nFörlagan: dra ramarna i ett av styckena, som det om vänskapsbänk. I din text skriver du slutet, en mening med ditt nya ord.\nTexten är kort, och eleven skriver den klart i pass 2. Sist i Skriva är kamraten kontrollant. I Läsa upp läser varje elev hela sin text."
-            - rubrik: Pass 24
+            - rubrik: "Pass 24: Tidningens pass"
               text: "Det här är kursens sista pass, tidningens pass, och alla texter kommer med. Lägg fram tidningens mapp, några tomma ark och ett diplom till varje elev.\n0–⁠5 min. Ordstarten: alla tar fotbollsplanen och molnräknare med stegen.\n5–⁠40 min. Tidningen: ni skriver en innehållsförteckning med en rad för varje avdelning, och två elever gör omslaget medan de andra skriver varje avdelnings namn på ett eget ark.\n40–⁠60 min. Läsa upp: varje elev läser en av sina texter för den inbjudna läsaren, och du delar ut diplomen sist.\nEfter passet. Innan du kopierar tidningen skriver du rätt stavning med blyerts ovanför de övade ord som fortfarande är fel. Kopiera två sidor på varje ark, och dela ut tidningen när du har gjort kartläggningen efter kursen."
             - rubrik: Lyssna efter
               text: "Eleven som inte börjar bakifrån och säger att en vänskapsbänk är en vän.\nEleven som läser säkerhetsregler som säkerhetsregel.\nEleven som inte märker att delarna inte räcker i hjärnröta."
@@ -1616,7 +1616,7 @@ lathund:
       - nar: "Efter varje pass"
         vad: "Skriv i protokollet."
       - nar: "Efter vecka 4"
-        vad: "Läs texterna från vecka 1 och 4. Ta felstavade ord till Ordstarten, och bestäm vem som behöver en sekreterare från vecka 5."
+        vad: "Läs texterna från vecka 1 och vecka 4. Ta felstavade ord till Ordstarten, och bestäm vem som behöver en sekreterare från vecka 5."
       - nar: "Efter kursen"
         vad: "Gör kartläggningen igen. Ge klassläraren resultatet och vad eleven behöver nu."
 film:

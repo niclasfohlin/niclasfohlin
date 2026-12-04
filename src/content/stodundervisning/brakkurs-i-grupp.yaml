@@ -43,7 +43,7 @@ upplagg:
   text: "Insatsen pågår i fem veckor med två pass i veckan och ett tredje när det går. Varje pass är 60 minuter, och gruppen har två till tio elever i åk 4–6. Varje vecka har ett fokus. I pass 1 arbetar ni med material, i pass 2 med bild, tallinje och räkning, och i pass 3 med ett spel och ett problem. I pass 1 och 2 visar du Första bråket, och sedan gör ni Samma bråk tillsammans, Korten i par och Fyra sätt var för sig, tills alla säger Veckans mening. Hela gruppen har samma kort oavsett årskurs, och det blir ingen läxa. Före och efter kursen gör du samma kartläggning och jämför uppgift för uppgift."
 gruppen:
   rubrik: Så sätter du ihop gruppen
-  text: "Välj elever som behöver stöd i att förstå bråk. Några tror att 1/5 är större än 1/3, några räknar med regler de inte förstår, och några blandar ihop bråk och decimaltal. Det klassläraren vet om eleverna hjälper dig att välja, och kartläggningen visar var varje elev börjar. Gruppen har två till tio elever och kan blanda åk 4, 5 och 6, eftersom alla börjar med det hela och de lika stora delarna. Eleverna arbetar i par, och med ett udda antal blir det en trio. Kalla gruppen bråkkursen. Den har en början och ett slut, och eleverna vet vad de ska kunna efteråt."
+  text: "Välj elever som behöver stöd i att förstå bråk. Några tror att 1/5 är större än 1/3, några räknar med regler de inte förstår, och några blandar ihop bråk och decimaltal. Det klassläraren vet om eleverna hjälper dig att välja, och Kartläggning före och efter kursen visar var varje elev börjar. Gruppen har två till tio elever och kan blanda åk 4, 5 och 6, eftersom alla börjar med det hela och de lika stora delarna. Eleverna arbetar i par, och med ett udda antal blir det en trio. Kalla gruppen bråkkursen. Den har en början och ett slut, och eleverna vet vad de ska kunna efteråt."
 principer:
   rubrik: Tre saker att hålla fast vid
   text: "Visa först och säg bråket i ord: du viker, lägger och pekar framför eleverna och berättar vad du gör, och du säger alltid bråket med ord, som tre fjärdedelar. Fråga efter det hela: vad är det hela, och hur många lika stora delar är det delat i? Det hela är lika långt i remsan, i staven och på tallinjen. Och gå från material till siffror varje vecka: i pass 1 arbetar eleverna med material och i pass 2 med bild, tallinje och räkning, och materialet ligger kvar på bordet."
@@ -106,7 +106,7 @@ tabeller:
     not: Du gör kartläggningen före vecka 1 och efter vecka 5. Hinner gruppen inte pass 3 en vecka spelar paren veckans spel när de blir klara tidigt i pass 1 och 2.
   - rubrik: "Pass 3, när det går: spel och problem"
     plats: efter-tidsschema
-    text: I pass 3 repeterar gruppen veckan. Paren spelar först veckans spel, och sedan löser gruppen ett problem med samma fokus. Problemet står på ett eget kort efter veckans kort. Spelets regler och problemets lösning står i rutan Till läraren om pass 3 i veckans ram under Kursens material. Har gruppen fler än tre pass i veckan, tar ni pass 3 igen i de passen med ett nytt problem. Paren spelar veckans spel med en ny kamrat. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus.
+    text: I pass 3 repeterar gruppen veckan. Paren spelar först veckans spel, och sedan löser gruppen ett problem med samma fokus. Problemet står på ett eget kort efter veckans kort. Spelets regler och problemets lösning står i rutan Till läraren om pass 3 i veckans ram under Kursens material. Har gruppen fler än tre pass i veckan, tar ni pass 3 igen i de passen med ett nytt problem. Paren spelar veckans spel, med en ny kamrat när gruppen har fler än två elever. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus. Läs ditt nya problem högt.
     kolumner:
       - Del och tid
       - Så leder du den
@@ -141,7 +141,7 @@ tidsschema:
   rader:
     - tid: Före passet
       fas: Förberedelse
-      vad: Ta fram materialet som står under Material i veckans ram och ett blad Bråket på fyra sätt per elev. Från vecka 2 tejpar du en tallinje per elev längs bordskanten. Kopiera korten till dagens pass i veckans ram, en kopia per par, och klipp dem. Det första bråket är det du visar under Visa först och säg i rutan Till läraren, och det sista står under Veckans mening. Gör båda och säg orden högt.
+      vad: Ta fram materialet som står under Material i veckans ram och ett blad Bråket på fyra sätt per elev. Från vecka 2 tejpar du en tallinje per elev längs bordskanten. Kopiera dagens kort, en kopia per par, och klipp dem. Korten står i veckans ram under rubriken med veckan och dagens pass, som Vecka 2 · Pass 1. Det första bråket är det du visar under Visa först och säg i rutan Till läraren, och det sista står under Veckans mening. Gör båda och säg orden högt.
     - tid: 0–8 min
       fas: Första bråket
       vad: Visa bråket långsamt och tänk högt. Säg vad det hela är, hur du delar det, vad du pekar på och vad bråket heter, och skriv bråket samtidigt som du säger det.
@@ -153,7 +153,7 @@ tidsschema:
       vad: Läs det första kortet högt. I paret gör den ena kortet och berättar vad hen gör, och den andra kontrollerar med materialet eller tallinjen. De byter roller efter varje kort. Gå mellan paren och lyssna efter veckans vanliga fel. De står under Lyssna efter i rutan Till läraren i veckans ram.
     - tid: 38–50 min
       fas: Fyra sätt
-      vad: Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. I pass 1 gör eleven bråket på bordet och ritar det i rutan Med material. Sedan visar eleven bråket som bild och med siffror. Från vecka 2 ritar hen det också på en egen liten tallinje. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till.
+      vad: Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. I pass 1 gör eleven bråket på bordet och ritar det i rutan Med material. Sedan visar eleven bråket som bild och med siffror på bladet Bråket på fyra sätt. Från vecka 2 ritar hen det också på en egen liten tallinje. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till.
     - tid: 50–60 min
       fas: Veckans mening
       vad: Gör det sista bråket med bitar från flera satser, och från vecka 2 på din tallinje. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen.
@@ -269,7 +269,7 @@ urval:
     - Mallen Bråkstavar att klippa är två sidor i planeringsmallarna. Skriv ut båda på tjockt papper, en av varje per elev, färglägg varje rad i en egen färg och klipp isär raderna och bitarna. Gör också en sats till dig. Det tar ungefär en kvart per sats, och satserna räcker hela kursen. Eleverna kan färglägga raderna i sin egen sats efter kartläggningen, men bitarna klipper du själv, gärna med en pappersskärare, så att delarna blir lika stora. Stavarna är 2,4 cm höga, så att eleverna kan hålla dem. Bråkstavar finns också att köpa, som bråktavla eller bråkstavar. Med en köpt sats per par gör paret bråket tillsammans. I vecka 2 går bråken förbi 1, och då behöver varje elev och du halvorna och fjärdedelarna ur en extra sats. De står på mallens första sida. Ett par med en köpt sats tar dem ur en till köpt sats av samma sort, så att det hela är lika långt. Mallen Bråkplanket visar samma stavar på en sida, som eleverna kan ha framför sig. I mallen Bråkplanket att fylla i skriver eleverna själva bråket i en bit på varje rad.
     - Remsorna klipper du av A4-ark, fyra på längden ur varje ark, eller av A3-ark om du skriver ut mallarna på A3. Klipp dem lika långa som den längsta staven, så att det hela är lika långt i allt material.
     - Från vecka 2 tejpar du en tallinje per elev med maskeringstejp längs bordskanten där eleven sitter. Tejpa också en till dig, där alla ser den när du visar. Det är en stavlängd från 0 till 1 och en från 1 till 2, så att eleverna kan lägga stavarna mot linjen och skriva på tejpen. I pass 2 använder eleverna mallarna Tallinjer i delar och Tomma tallinjer från 0 till 1, där det hela är lika långt som i bråkplanket och bitarna går att lägga mot linjen. På A4 är det hela 26 cm.
-    - Skriv ut bråkstavarna, bråkplanket och tallinjerna på samma sorts papper, A4 eller A3 liggande, så att det hela är lika långt i allt. En köpt sats har ofta en längsta stav på 20 cm. Då lägger eleverna stavarna mot tejpen och inte mot mallarna. På mallen Tomma tallinjer från 0 till 2 är det hela 13 cm, hälften så långt som staven. Där ritar och räknar eleverna, och stavarna läggs mot tejpen.
+    - Skriv ut bråkstavarna, mallen Bråkplanket och tallinjerna på samma sorts papper, A4 eller A3 liggande, så att det hela är lika långt i allt. En köpt sats har ofta en längsta stav på 20 cm. Då lägger eleverna stavarna mot tejpen och inte mot mallarna. På mallen Tomma tallinjer från 0 till 2 är det hela 13 cm, hälften så långt som staven. Där ritar och räknar eleverna, och stavarna läggs mot tejpen.
     - Bladet Bråket på fyra sätt finns i planeringsmallarna och på lathundens tredje sida, Mallen. Stavarna är längre än rutorna, så i pass 1 gör eleven bråket på bordet och ritar det i rutan Med material. I rutan På tallinjen ritar eleven en egen liten tallinje med 0 och 1, och till 2 när bråket är större än 1.
     - Bladet Stapelrutan, med Jag vet, Jag söker och plats för stapeln, står under Kursens material och i planeringsmallarna och används i vecka 5 och till problemen i pass 3. Kopiera en per elev.
     - Affischen är ett stort papper på väggen vid bordet, där du skriver veckans mening varje vecka. Sätt upp den före första passet.
@@ -291,7 +291,7 @@ progression:
   # beslutet efter kursen säger det (out/planera-r/brakkurs-i-grupp-4.md).
   rader:
     - vecka: "1"
-      fokus: "Lika delar: eleverna delar det hela i lika stora delar och lär sig orden nämnare och täljare. Du gör kartläggningen före första passet."
+      fokus: "Lika delar: eleverna delar det hela i lika stora delar och lär sig orden nämnare och täljare. Du gör kartläggningen före första passet, med uppgifterna under Kartläggning före och efter kursen."
       roll: Du viker först och säger varje del.
       eleverna: "Att dela det hela i lika stora delar och säga vad nämnaren och täljaren betyder."
       vidare: "de flesta i gruppen visar att delarna är lika stora och säger vad nämnaren och täljaren betyder, i pass 1 och pass 2"
@@ -311,7 +311,7 @@ progression:
       eleverna: "Att först uppskatta om svaret blir mer eller mindre än 1 och sedan räkna delar som är lika stora, också när de byter en del mot mindre delar."
       vidare: "de flesta i gruppen uppskattar först och räknar sedan delarna utan att lägga ihop nämnarna, i pass 1 och pass 2"
     - vecka: "5"
-      fokus: "Bråk av antal: eleverna delar i lika stora grupper och hittar det hela när en del är känd. Du gör kartläggningen efter sista passet."
+      fokus: "Bråk av antal: eleverna delar i lika stora grupper och hittar det hela när en del är känd. Du gör kartläggningen efter sista passet, med uppgifterna under Kartläggning före och efter kursen."
       roll: Du visar kort, och eleverna berättar mer själva.
       eleverna: "Att dela ett antal i lika stora delar och ta så många delar som täljaren säger, och att hitta det hela när en del är känd."
 uppfoljning:
@@ -325,7 +325,7 @@ uppfoljning:
       vad: Vem kunde det gruppen tränar i veckan, och vem gjorde veckans vanliga fel?
     - nar: Efter fem veckor
       tid: "efter"
-      vad: Gör samma kartläggning igen och anteckna i kolumnen Efter på samma kopia. Uppgifterna står under Kartläggning före och efter kursen. Jämför uppgift för uppgift och berätta för klassläraren vad som behöver mer träning. Ett mål är nått när båda uppgifterna för målet är rätt, med R+ där uppgiften frågar hur eleven vet. Har eleven nått alla målen, är eleven klar med bråkkursen. Saknar eleven ett eller flera mål men har nått fler än före kursen, gör ni veckorna med de målen en gång till, tillsammans med dem i gruppen som saknar samma mål. Målet att jämföra bråk hör till vecka 2. Sedan gör ni målens uppgifter i kartläggningen igen. Saknar bara en elev målet, är du elevens kamrat i Korten. Har eleven inte nått fler mål än före kursen, eller saknar eleven ett mål också andra gången, tar du upp det med elevhälsan.
+      vad: Gör samma kartläggning igen och anteckna i kolumnen Efter på samma kopia. Uppgifterna står under Kartläggning före och efter kursen. Jämför uppgift för uppgift och berätta för klassläraren vad som behöver mer träning. Ett mål är nått när båda uppgifterna för målet är rätt, med R+ där uppgiften frågar hur eleven vet. Har eleven nått alla målen, är eleven klar med bråkkursen. Saknar eleven ett eller flera mål men har nått fler än före kursen, gör ni veckorna med de målen en gång till, tillsammans med dem i gruppen som saknar samma mål. Målet att jämföra bråk hör till vecka 2. Sedan gör ni målens uppgifter i Kartläggning före och efter kursen igen. Saknar bara en elev målet, är du elevens kamrat i Korten. Har eleven inte nått fler mål än före kursen, eller saknar eleven ett mål också andra gången, tar du upp det med elevhälsan.
       resultat: "mål nådda av 6: båda uppgifterna rätt, med R+ där det frågas hur eleven vet"
 plan:
   utan:
@@ -334,7 +334,7 @@ plan:
     # Hur kartläggningen görs, så att före och efter går att jämföra, och mallarna till uppgift 3 och 4 (K-596).
     - "Läs varje uppgift högt och hjälp inte till. Eleverna svarar på eget papper och får rita. Till uppgift 3 och 4 får varje elev mallarna Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2."
     - "Mallen Bråkstavar att klippa är två sidor i planeringsmallarna. Skriv ut båda på tjockt papper, en av varje per elev, färglägg varje rad i en egen färg och klipp isär raderna och bitarna. Gör också en sats till dig. Det tar ungefär en kvart per sats, och satserna räcker hela kursen. Eleverna kan färglägga raderna i sin egen sats efter kartläggningen, men bitarna klipper du själv, gärna med en pappersskärare, så att delarna blir lika stora. Stavarna är 2,4 cm höga, så att eleverna kan hålla dem. Bråkstavar finns också att köpa, som bråktavla eller bråkstavar. Med en köpt sats per par gör paret bråket tillsammans. I vecka 2 går bråken förbi 1, och då behöver varje elev och du halvorna och fjärdedelarna ur en extra sats. De står på mallens första sida. Ett par med en köpt sats tar dem ur en till köpt sats av samma sort, så att det hela är lika långt."
-    - "Skriv ut bråkstavarna, bråkplanket och tallinjerna på samma sorts papper, A4 eller A3 liggande, så att det hela är lika långt i allt. En köpt sats har ofta en längsta stav på 20 cm. Då lägger eleverna stavarna mot tejpen och inte mot mallarna. På mallen Tomma tallinjer från 0 till 2 är det hela 13 cm, hälften så långt som staven. Där ritar och räknar eleverna, och stavarna läggs mot tejpen."
+    - "Skriv ut bråkstavarna, mallen Bråkplanket och tallinjerna på samma sorts papper, A4 eller A3 liggande, så att det hela är lika långt i allt. En köpt sats har ofta en längsta stav på 20 cm. Då lägger eleverna stavarna mot tejpen och inte mot mallarna. På mallen Tomma tallinjer från 0 till 2 är det hela 13 cm, hälften så långt som staven. Där ritar och räknar eleverna, och stavarna läggs mot tejpen."
     - "Affischen är ett stort papper på väggen vid bordet, där du skriver veckans mening varje vecka. Sätt upp den före första passet."
   # Stödet för antalet pass i veckan (sajtens K-646 d1 och K-599 d4, Planera 1.0): vad det tredje passet är, ordagrant ur
   # inledningen, och tabellen för det. Inget förval: kursen har två pass i veckan och ett tredje när det går, och planen
@@ -348,7 +348,7 @@ plan:
     # Vilka uppgifter som hör till vilket mål, ur ramen Kartläggning före och efter kursen (K-596).
     - "Uppgift 1–2 prövar lika delar, 3–4 tallinjen, 5–6 att jämföra, 7–8 samma tal, decimaltal och procent, 9–10 att räkna och uppskatta, och 11–12 bråk av antal."
     - "Har eleven nått alla målen, är eleven klar med bråkkursen."
-    - "Saknar eleven ett eller flera mål men har nått fler än före kursen, gör ni veckorna med de målen en gång till, tillsammans med dem i gruppen som saknar samma mål. Målet att jämföra bråk hör till vecka 2. Sedan gör ni målens uppgifter i kartläggningen igen."
+    - "Saknar eleven ett eller flera mål men har nått fler än före kursen, gör ni veckorna med de målen en gång till, tillsammans med dem i gruppen som saknar samma mål. Målet att jämföra bråk hör till vecka 2. Sedan gör ni målens uppgifter i Kartläggning före och efter kursen igen."
     - "Har eleven inte nått fler mål än före kursen, eller saknar eleven ett mål också andra gången, tar du upp det med elevhälsan."
   passen:
     - nar: veckans första
@@ -375,7 +375,7 @@ plan:
     - nar: veckans andra
       del: Fyra sätt
       istallet: true
-      text: "Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. Sedan visar eleven bråket som bild och med siffror. Från vecka 2 ritar hen det också på en egen liten tallinje. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till."
+      text: "Ge varje elev ett kort med ett bråk, gärna ett som hen läste för kamraten men inte gjorde själv. Sedan visar eleven bråket som bild och med siffror på bladet Bråket på fyra sätt. Från vecka 2 ritar hen det också på en egen liten tallinje. Lyssna på en elev i taget. Har gruppen fler än sex elever lyssnar du på halva gruppen i pass 1 och på resten i pass 2. Den som är klar får ett kort till."
     - nar: veckans tredje
       kort: "Spel och problem"
       ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
@@ -389,14 +389,22 @@ plan:
     # av acf34dc2, 2026-12-04).
     - nar: veckans fjärde
       kort: "Spel och nytt problem"
-      text: "Paren spelar veckans spel med en ny kamrat. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus."
+      text: "Paren spelar veckans spel, med en ny kamrat när gruppen har fler än två elever. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus."
+      ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
+      tabell: "Pass 3, när det går: spel och problem"
+    - nar: veckans fjärde
+      del: Förstå och planera
+      istallet: true
+      text: "Läs ditt nya problem högt. En elev berättar problemet med egna ord, och gruppen ringar in frågan och säger vad det hela är. Skriv upp det ni vet och det ni söker, gärna i Stapelrutan. Bestäm tillsammans hur ni visar problemet, med material, en bild eller tallinjen. Ingen räknar än."
+    - nar: veckans femte
+      kort: "Spel och nytt problem"
+      text: "Paren spelar veckans spel, med en ny kamrat när gruppen har fler än två elever. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus."
       ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
       tabell: "Pass 3, när det går: spel och problem"
     - nar: veckans femte
-      kort: "Spel och nytt problem"
-      text: "Paren spelar veckans spel med en ny kamrat. Före passet skriver du veckans problem med andra tal, så att svaret blir ett annat bråk med samma fokus."
-      ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
-      tabell: "Pass 3, när det går: spel och problem"
+      del: Förstå och planera
+      istallet: true
+      text: "Läs ditt nya problem högt. En elev berättar problemet med egna ord, och gruppen ringar in frågan och säger vad det hela är. Skriv upp det ni vet och det ni söker, gärna i Stapelrutan. Bestäm tillsammans hur ni visar problemet, med material, en bild eller tallinjen. Ingen räknar än."
     # Veckans egna rader i pass 1 och 2, i delarna de gäller: det du visar först och säger, ur veckans ruta Till läraren, i
     # Första bråket, veckans mening med det sista bråket i Veckans mening, och i vecka 1 att tallinjen kommer i vecka 2 i
     # Fyra sätt (Rimligheten 2026-10-26; den stängda frågan samma kväll: överst i passet sa delen under emot dem).
@@ -525,34 +533,34 @@ plan:
     # 2026-12-03).
     - nar: veckans första pass i vecka 1
       del: Före passet
-      text: "Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet fyra remsor per elev, sax och en tärning per par."
+      text: "Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet Fyll det hela fyra remsor per elev, sax och en tärning per par."
     - nar: veckans andra pass i vecka 1
       del: Före passet
-      text: "Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet fyra remsor per elev, sax och en tärning per par. I pass 2 ritar eleverna runt den längsta staven och delar stapeln med stavarna."
+      text: "Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet Fyll det hela fyra remsor per elev, sax och en tärning per par. I pass 2 ritar eleverna runt den längsta staven och delar stapeln med stavarna."
     - nar: veckans första pass i vecka 2
       del: Före passet
-      text: "En tallinje per elev, tejpad längs bordskanten från 0 till 2, med en stavlängd mellan 0 och 1 och mellan 1 och 2. Bråkstavar, en sats per elev, och halvorna och fjärdedelarna ur en extra sats till varje elev och till dig, så att de räcker förbi 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2."
+      text: "En tallinje per elev, tejpad längs bordskanten från 0 till 2, med en stavlängd mellan 0 och 1 och mellan 1 och 2. Bråkstavar, en sats per elev, och halvorna och fjärdedelarna ur en extra sats till varje elev och till dig, så att de räcker förbi 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Kopiera korten till spelet Högst vinner, en kopia per par, och klipp dem."
     - nar: veckans andra pass i vecka 2
       del: Före passet
-      text: "En tallinje per elev, tejpad längs bordskanten från 0 till 2, med en stavlängd mellan 0 och 1 och mellan 1 och 2. Bråkstavar, en sats per elev, och halvorna och fjärdedelarna ur en extra sats till varje elev och till dig, så att de räcker förbi 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2."
+      text: "En tallinje per elev, tejpad längs bordskanten från 0 till 2, med en stavlängd mellan 0 och 1 och mellan 1 och 2. Bråkstavar, en sats per elev, och halvorna och fjärdedelarna ur en extra sats till varje elev och till dig, så att de räcker förbi 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Kopiera korten till spelet Högst vinner, en kopia per par, och klipp dem."
     - nar: veckans första pass i vecka 3
       del: Före passet
-      text: "Bråkstavar, en sats per elev, och tallinjen på bordet. Ett A4 per elev till kort 5 i pass 1. Mallen Tallinjer i delar och linjal till pass 2."
+      text: "Bråkstavar, en sats per elev, och tallinjen på bordet. Ett A4 per elev till kort 5 i pass 1. Mallen Tallinjer i delar och linjal till pass 2. Kopiera korten till spelet Memory med samma tal, en kopia per par på tjockt papper, och klipp dem."
     - nar: veckans andra pass i vecka 3
       del: Före passet
-      text: "Bråkstavar, en sats per elev, och tallinjen på bordet. Mallen Tallinjer i delar och linjal till pass 2."
+      text: "Bråkstavar, en sats per elev, och tallinjen på bordet. Mallen Tallinjer i delar och linjal till pass 2. Kopiera korten till spelet Memory med samma tal, en kopia per par på tjockt papper, och klipp dem."
     - nar: veckans första pass i vecka 4
       del: Före passet
-      text: "Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2."
+      text: "Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Kopiera korten till spelet Närmast en hel, en kopia per par, och klipp dem."
     - nar: veckans andra pass i vecka 4
       del: Före passet
-      text: "Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2."
+      text: "Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Kopiera korten till spelet Närmast en hel, en kopia per par, och klipp dem."
     - nar: veckans första pass i vecka 5
       del: Före passet
-      text: "Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2."
+      text: "Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2. Kopiera korten till spelet Ta din del av 24, en kopia per par, och klipp dem."
     - nar: veckans andra pass i vecka 5
       del: Före passet
-      text: "Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2."
+      text: "Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2. Kopiera korten till spelet Ta din del av 24, en kopia per par, och klipp dem."
     # Diplomet i Före passet i kursens sista pass, ordagrant ur fältet Material i ramen Vecka 5, så att läraren har
     # skrivit ut och fyllt i diplomen före passet (sajtens P2 2026-12-03 kväll). Planen visar raden först i Före passet,
     # eftersom sista passet är det mest bestämda (narensVikt).
@@ -709,7 +717,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Material
-              text: Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet fyra remsor per elev, sax och en tärning per par. I pass 2 ritar eleverna runt den längsta staven och delar stapeln med stavarna.
+              text: Remsor, två ark per elev och pass, klippta i fyra. Bråkstavar, en sats per elev och en för dig. Mallen Bråkplanket att fylla i, en per elev till pass 2, och färgpennor. Till spelet Fyll det hela fyra remsor per elev, sax och en tärning per par. I pass 2 ritar eleverna runt den längsta staven och delar stapeln med stavarna.
             - rubrik: Pass 1 · Visa först och säg
               text: "”Den här remsan är det hela. Jag viker den så att kanterna möts. De två delarna ligger precis på varandra, så de är lika stora. Varje del är en halv.” Vik igen och vik upp remsan: ”Nu är det fyra lika stora delar.” Peka på vikarna. ”Jag skriver bråkstrecket på remsan och fyran under: det hela är delat i fyra lika stora delar. Jag färglägger tre delar och skriver trean över: vi har tre sådana delar. Tre fjärdedelar.” Riv en remsa i tre olika långa bitar: ”Tre delar. Är det tredjedelar? Jag lägger bitarna under varandra, med kanterna mot samma linje. De är olika långa, så det är inga tredjedelar.”"
             - rubrik: Pass 2 · Visa först och säg
@@ -752,7 +760,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Material
-              text: En tallinje per elev, tejpad längs bordskanten från 0 till 2, med en stavlängd mellan 0 och 1 och mellan 1 och 2. Bråkstavar, en sats per elev, och halvorna och fjärdedelarna ur en extra sats till varje elev och till dig, så att de räcker förbi 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Spelkorten till Högst vinner, en kopia per par, klippta.
+              text: En tallinje per elev, tejpad längs bordskanten från 0 till 2, med en stavlängd mellan 0 och 1 och mellan 1 och 2. Bråkstavar, en sats per elev, och halvorna och fjärdedelarna ur en extra sats till varje elev och till dig, så att de räcker förbi 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Kopiera korten till spelet Högst vinner, en kopia per par, och klipp dem.
             - rubrik: Pass 1 · Visa först och säg
               text: "”Den här staven är det hela. Den börjar vid 0 och slutar vid 1.” Lägg en fjärdedel från 0, sätt ett streck där den slutar och skriv 1/4 vid strecket: ”Här är en fjärdedel. Talet står vid strecket, där delen slutar.” Lägg fjärdedelar en i taget, sätt ett streck där varje fjärdedel slutar och räkna: ”Två fjärdedelar, tre fjärdedelar, fyra fjärdedelar. Fyra fjärdedelar är 1.” Ta en fjärdedel till ur den andra satsen och lägg den efter 1: ”Fem fjärdedelar. Nu är vi förbi 1. Fem fjärdedelar är en och en fjärdedel.”"
             - rubrik: Pass 2 · Visa först och säg
@@ -801,7 +809,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Material
-              text: Bråkstavar, en sats per elev, och tallinjen på bordet. Ett A4 per elev till kort 5 i pass 1. Mallen Tallinjer i delar och linjal till pass 2. Memorykorten, en kopia per par på tjockt papper, klippta.
+              text: Bråkstavar, en sats per elev, och tallinjen på bordet. Ett A4 per elev till kort 5 i pass 1. Mallen Tallinjer i delar och linjal till pass 2. Kopiera korten till spelet Memory med samma tal, en kopia per par på tjockt papper, och klipp dem.
             - rubrik: Pass 1 · Visa först och säg
               text: "Lägg en tredjedel mot tallinjen. ”Här är en tredjedel. Den slutar här.” Lägg två sjättedelar under: ”Två sjättedelar slutar på samma ställe. Lika långt, samma punkt. En tredjedel och två sjättedelar är samma tal.” Skriv 1/3 = 2/6. ”Varje tredjedel är delad i två sjättedelar. Det hela har dubbelt så många delar, och jag har dubbelt så många. Delarna är hälften så stora, så längden är densamma.” Lägg fyra tolftedelar under: ”Fyra tolftedelar slutar också där. Tre namn på samma tal.”"
             - rubrik: Pass 2 · Visa först och säg
@@ -851,7 +859,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Material
-              text: Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Spelkorten till Närmast en hel, en kopia per par, klippta.
+              text: Bråkstavar, en sats per elev, tallinjen på bordet och remsor och sax till kort 2 i pass 1. Mallarna Tallinjer i delar, Tomma tallinjer från 0 till 1 och Tomma tallinjer från 0 till 2 till pass 2. Kopiera korten till spelet Närmast en hel, en kopia per par, och klipp dem.
             - rubrik: Pass 1 · Visa först och säg
               text: "”Jag lägger 3/8 mot tallinjen, tre åttondelar. Jag lägger 2/8 efter, två åttondelar till. Jag räknar delarna: fem åttondelar.” Skriv 3/8 + 2/8 = 5/8. ”Delarna är lika stora, så nämnaren är densamma. Täljaren räknar delarna.” Skriv 5/16 bredvid: ”Blir det fem sextondelar? En sextondel är hälften av en åttondel, så 5/16 är kortare än 3/8. Summan kan inte vara mindre än det jag började med.”"
             - rubrik: Pass 2 · Visa först och säg
@@ -902,7 +910,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Material
-              text: Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2. Spelkorten till Ta din del av 24, en kopia per par, klippta. Diplomet till kursens sista pass, ett per elev, ifyllt med elevens namn, datum och din underskrift.
+              text: Knappar eller centikuber, 24 per elev. Papper, linjal och bladet Stapelrutan till pass 2. Kopiera korten till spelet Ta din del av 24, en kopia per par, och klipp dem. Diplomet till kursens sista pass, ett per elev, ifyllt med elevens namn, datum och din underskrift.
             - rubrik: Pass 1 · Visa först och säg
               text: "”Det hela är 12 knappar. Jag ska ta 1/3. Nämnaren säger tre lika stora delar, så jag lägger knapparna i tre högar, en i taget, tills alla är slut.” Räkna högt medan du lägger. ”Fyra i varje hög. En tredjedel av 12 är 4.” Peka på två högar: ”Två tredjedelar är två högar, 8.”"
             - rubrik: Pass 2 · Visa först och säg
