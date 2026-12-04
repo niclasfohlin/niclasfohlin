@@ -1211,7 +1211,7 @@ ramar:
       delar:
         - rubrik: Till läraren
           falt:
-            - rubrik: Till läraren
+            - rubrik: Så används kortet
               text: "Ett kort per elev, i mappen. Eleven har kortet framme i Jämför dag 1 och vid läsarens prov i Skattjakten vecka 3 och Guideboken vecka 4."
       listor:
         - rubrik: När läsaren prövar din text
@@ -1228,7 +1228,7 @@ ramar:
       delar:
         - rubrik: Till läraren
           falt:
-            - rubrik: Till läraren
+            - rubrik: Så används kortet
               text: "Skriv ut ett kort per par. Frågorna gäller effekt, struktur och språk. Kortet ligger framme i varje pass, och ni använder frågorna om och om igen när ni läser mentortexten."
       listor:
         - rubrik: Frågebanken

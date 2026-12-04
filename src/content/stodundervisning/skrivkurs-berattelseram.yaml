@@ -28,7 +28,7 @@ material:
   - blädderblock
   - skylt och diplom
   - häftapparat
-uppdaterad: 2026-12-03
+uppdaterad: 2026-12-04
 relaterade:
   - skrivkurs-vardeskapande
   - skrivkurs-sagoboken
@@ -1082,7 +1082,7 @@ ramar:
       delar:
         - rubrik: Till läraren
           falt:
-            - rubrik: Till läraren
+            - rubrik: Så används kortet
               text: "Skriv ut ett kort per par. Klipp längs de streckade linjerna, utom den i mitten, och vik där. Dagens fråga står på tavlan och på delens sida. Med baksidan svarar kamraten i fortsättningspassets Dela, när eleven har läst sin del."
       listor:
         - rubrik: "Berätta: kamraten frågar"

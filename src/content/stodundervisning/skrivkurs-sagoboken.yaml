@@ -29,7 +29,7 @@ material:
   - modellsagor
   - låda och lappar
   - blädderblock
-uppdaterad: 2026-10-28
+uppdaterad: 2026-12-04
 relaterade:
   - skrivkurs-berattelseram
   - texttyper-i-grupp
@@ -1127,7 +1127,7 @@ ramar:
       delar:
         - rubrik: Till läraren
           falt:
-            - { rubrik: Till läraren, text: "Varje par får ett kort. Svaren ligger i mappen till planeringspassen. Kan barnen inte komma, står det i pass 3 vad ni gör." }
+            - { rubrik: Så används kortet, text: "Varje par får ett kort. Svaren ligger i mappen till planeringspassen. Kan barnen inte komma, står det i pass 3 vad ni gör." }
       listor:
         - rubrik: Frågorna till barnet
           rader:
@@ -1607,7 +1607,7 @@ ramar:
       delar:
         - rubrik: Till läraren
           falt:
-            - { rubrik: Till läraren, text: "Skriv ut ett blad per par och klipp isär korten. I delen Läsarna lyssnar svarar gruppen på två av Läsarens frågor: var det blev mest spännande och om de undrade något. När en saga är klar svarar lyssnarparet på hela kortet, och i pass 22 frågar paret barnet med det. Lyssnarparet sätter ett frågetecken med blyerts där de undrade." }
+            - { rubrik: Så används korten, text: "Skriv ut ett blad per par och klipp isär korten. I delen Läsarna lyssnar svarar gruppen på två av Läsarens frågor: var det blev mest spännande och om de undrade något. När en saga är klar svarar lyssnarparet på hela kortet, och i pass 22 frågar paret barnet med det. Lyssnarparet sätter ett frågetecken med blyerts där de undrade." }
       listor:
         - rubrik: Kamratens frågor i fyra steg
           rader:
@@ -1632,7 +1632,7 @@ ramar:
       delar:
         - rubrik: Till läraren
           falt:
-            - { rubrik: Till läraren, text: "Skriv ut ett blad per par och klipp isär korten. I delen Läsarna lyssnar svarar gruppen på två av Läsarens frågor: var det blev mest spännande och om de undrade något. När en saga är klar svarar lyssnarparet på hela kortet, och i pass 22 frågar paret barnet med det. Lyssnarparet sätter ett frågetecken med blyerts där de undrade, och på dator skriver de en kommentar." }
+            - { rubrik: Så används korten, text: "Skriv ut ett blad per par och klipp isär korten. I delen Läsarna lyssnar svarar gruppen på två av Läsarens frågor: var det blev mest spännande och om de undrade något. När en saga är klar svarar lyssnarparet på hela kortet, och i pass 22 frågar paret barnet med det. Lyssnarparet sätter ett frågetecken med blyerts där de undrade, och på dator skriver de en kommentar." }
       listor:
         - rubrik: Kamratens frågor i sex steg
           rader:
@@ -1659,7 +1659,7 @@ ramar:
       delar:
         - rubrik: Till läraren
           falt:
-            - { rubrik: Till läraren, text: "Skriv ut den första sidan till varje par och den andra sidan till en trio, och klipp isär korten. Paren får korten i pass 7 och har dem på bordet i varje skrivpass. I en trio får den tredje eleven rollkortet Utbyggaren, och korten går runt efter varje mening." }
+            - { rubrik: Så används korten, text: "Skriv ut den första sidan till varje par och den andra sidan till en trio, och klipp isär korten. Paren får korten i pass 7 och har dem på bordet i varje skrivpass. I en trio får den tredje eleven rollkortet Utbyggaren, och korten går runt efter varje mening." }
       listor:
         - rubrik: Berättaren
           rader:
