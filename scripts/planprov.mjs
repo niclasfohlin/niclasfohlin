@@ -187,10 +187,18 @@ if (tsMp) {
   // metod börjar som förut, nästa måndag.
   {
     const mp878 = { ...tsMp, foreVeckor: 3 };
-    const fall878 = [['2026-12-07', []], ['2026-11-18', []], ['2027-02-01', ['2027-08']], ['2027-03-04', ['2027-10', '2027-11']]];
+    const fall878 = [['2026-12-07', []], ['2026-11-18', []], ['2027-02-01', ['2027-08']], ['2027-03-04', ['2027-10', '2027-11']], ['2027-06-07', []], ['2026-12-05', []]];
     const foren878 = fall878.map(([d, lov]) => s.planera(mp878, s.forval(mp878, d, lov)).fore.mandag);
-    ska('K-878: förvalet ger ett Före som börjar den här veckan eller senare, också med tre veckor före och lov emellan', foren878.every((m, i) => m >= s.mandagen(fall878[i][0]))
-      && s.forval(tsMp, '2026-12-07').start === '2026-12-14' && s.forval(tsMp, '2026-10-28').start === '2026-11-02' && s.planera(tsMp, s.forval(tsMp, '2026-12-07')).fore.mandag === '2026-12-07', foren878);
+    const starter878 = fall878.map(([d, lov]) => s.forval(mp878, d, lov).start);
+    // Varje Före-vecka är i dag eller senare och inte i julen eller på sommarlovet; starten är den tidigaste som räcker, så att
+    // ett förval som är en vecka för sent också stannar (granskaren av 1.0.2, P3). En lördag och en söndag börjar Före nästa
+    // vecka (P2), och en metod med en vecka före börjar som förut (M13).
+    const julOchSommar878 = (pl) => { const ut = []; for (let m = pl.fore.mandag; m < pl.veckor[0].mandag; m = s.plusDagar(m, 7)) ut.push(m); return ut.some((m) => s.iJulen(m) || s.iSommarlovet(m)); };
+    ska('K-878: förvalet ger ett Före som börjar den här veckan eller senare, inte i julen eller på sommarlovet, och helgen räknas till nästa vecka', foren878.every((m, i) => m >= s.mandagen(fall878[i][0]))
+      && fall878.every(([d, lov]) => !julOchSommar878(s.planera(mp878, s.forval(mp878, d, lov))))
+      && starter878.join() === '2027-02-01,2026-12-07,2027-02-22,2027-04-05,2027-09-06,2027-02-01'
+      && s.forval(tsMp, '2026-12-07').start === '2026-12-14' && s.forval(tsMp, '2026-10-28').start === '2026-11-02' && s.planera(tsMp, s.forval(tsMp, '2026-12-07')).fore.mandag === '2026-12-07'
+      && s.forval(tsMp, '2026-12-05').start === '2026-12-14' && s.forval(tsMp, '2026-12-06').start === '2026-12-14' && s.forval(tsMp, '2026-12-04').start === '2026-12-07', [starter878, foren878, s.forval(tsMp, '2026-12-05').start]);
   }
   // M11: startdatumets gränser står i en rot, som länken och fältet för första dagen i båda lagren läser, så att sidan aldrig
   // sparar ett datum som länken sedan inte läser. Ingen annan fil i modulen skriver gränserna.
@@ -289,6 +297,19 @@ if (tsMp) {
     const utanFore878 = { ...plan, uppfoljning: plan.uppfoljning.filter((u) => !(u.tillfallen ?? []).some((x) => x.vecka === 0)) };
     const ics878 = (pl) => s.kalenderfil({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader, fokus: [], fore: 'Boka läsarna.' }, pl, { id: 'ab12cd', lank: (v) => `https://niclasfohlin.se/x#${v ?? ''}`, nu: new Date(Date.UTC(2026, 9, 24, 12)) }).replace(/\r\n /g, '');
     const handelsen878 = ics878(utanFore878).split('BEGIN:VEVENT').find((x) => x.includes('UID:ab12cd-fore@')) ?? '';
+    // Mitt i Före står händelsen från i dag till veckans lördag, och en helg i ett Före på flera veckor till nästa veckas lördag,
+    // inte till första passet (granskaren av 1.0.2, P3: en helg gav 17 dagar). Med uppföljningen före första passet står
+    // Före-texten i dess första händelse.
+    const mpTre878 = { ...tsMp, foreVeckor: 3 };
+    const tre878 = s.planera(mpTre878, val);
+    const tre878utan = { ...tre878, uppfoljning: tre878.uppfoljning.filter((u) => !(u.tillfallen ?? []).some((x) => x.vecka === 0)) };
+    const iDag878 = (pl, idag) => (s.kalenderfil({ titel: ts.titel, uppfoljning: ts.uppfoljning.rader, fokus: [], fore: 'Boka läsarna.' }, pl, { id: 'ab12cd', lank: (v) => `https://niclasfohlin.se/x#${v ?? ''}`, nu: new Date(Date.UTC(2026, 9, 24, 12)), idag }).replace(/\r\n /g, '').split('BEGIN:VEVENT').find((x) => x.includes('UID:ab12cd-fore@')) ?? '');
+    const onsdag878 = iDag878(tre878utan, s.plusDagar(tre878.fore.mandag, 9));
+    const lordag878 = iDag878(tre878utan, s.plusDagar(tre878.fore.mandag, 5));
+    const medUppf878 = ics878(plan).split('BEGIN:VEVENT').filter((x) => x.includes('före första passet') && x.includes('Boka läsarna.'));
+    ska('K-878: kalenderns Före mitt i veckan och en helg, och Före-texten i uppföljningens händelse före första passet', onsdag878.includes(`DTSTART;VALUE=DATE:${s.plusDagar(tre878.fore.mandag, 9).replace(/-/g, '')}`) && onsdag878.includes(`DTEND;VALUE=DATE:${s.plusDagar(tre878.fore.mandag, 12).replace(/-/g, '')}`)
+      && lordag878.includes(`DTSTART;VALUE=DATE:${s.plusDagar(tre878.fore.mandag, 5).replace(/-/g, '')}`) && lordag878.includes(`DTEND;VALUE=DATE:${s.plusDagar(tre878.fore.mandag, 12).replace(/-/g, '')}`)
+      && medUppf878.length === 1 && medUppf878[0].includes('Boka läsarna.'), [onsdag878.slice(0, 200), lordag878.slice(0, 200), medUppf878.length]);
     ska('K-878: Före är en händelse i kalendern när metoden har något att göra före, och inte två gånger med uppföljningen före', plan.uppfoljning.some((u) => (u.tillfallen ?? []).some((x) => x.vecka === 0))
       && handelsen878.includes(`DTSTART;VALUE=DATE:${plan.fore.mandag.replace(/-/g, '')}`) && handelsen878.includes('Boka läsarna.') && !ics878(plan).includes('UID:ab12cd-fore@'), [handelsen878.slice(0, 300), plan.fore]);
   }
@@ -519,7 +540,7 @@ if (tsMp) {
     const sidanP3 = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
     ska('röda dagar före första passet, ett år fram och Före i julen sägs i sammanfattningen', JSON.stringify(s.rodaDagarForeForsta({ start: '2026-12-21', dagar: [5] }, '2027-01-08')) === '["2026-12-25","2027-01-01"]'
       && !s.rodaDagarForeForsta({ start: '2026-11-02', dagar: [1, 3] }, '2026-11-02').length && !s.rodaDagarForeForsta({ start: '2026-11-02', dagar: [5] }, '2026-11-06').length
-      && /\[redanVarit, langtFram, rodaForst, extraVarit, foreVarit, foreIJulen, farre,/.test(sidanP3) && sidanP3.includes("plan.forstaPass > plusDagar(idag, 365)"), s.rodaDagarForeForsta({ start: '2026-12-21', dagar: [5] }, '2027-01-08'));
+      && /\[redanVarit, langtFram, rodaForst, extraVarit, foreVarit, foreIJulen, foreISommaren, farre,/.test(sidanP3) && sidanP3.includes("plan.forstaPass > plusDagar(idag, 365)"), s.rodaDagarForeForsta({ start: '2026-12-21', dagar: [5] }, '2027-01-08'));
   }
   ska('ett byte av dagar gäller från bytets dag, och passen före står kvar', datumen(byte) === '11-24,11-26,12-02,12-03,12-09,12-10' && datumen({ ...byte, dagar: [1, 3] }) === '11-24,11-26,11-30,12-02,12-07,12-09' && s.planera(tsMp, byte).pass[1].nr === 2, [datumen(byte), datumen({ ...byte, dagar: [1, 3] })]);
   // K-595: tisdag och torsdag byts mot tisdag och fredag på torsdagen, och veckan får inte ett tredje pass; en dag som
@@ -884,9 +905,9 @@ if (tsMp) {
       const alla = readdirSync(join(rot, 'src/content/stodundervisning')).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).flatMap((f) => (metod(f.replace('.yaml', '')).plan?.justera ?? []).map((r) => ({ id: f.replace('.yaml', ''), r })));
       const med = alla.filter((x) => s.justeraMedFlerPass(x.r)).map((x) => x.id).sort();
       const sidanJ = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
-      const knappSparr = (sid) => /aktiv\.sparad && aktiv\.val\.dagar\.length < mp\.takt\.max && justeraMedFlerPass\(x\)/.test(sid) && /data-till-dagar>Ändra dagarna<\/button>/.test(sid) && /<li>\$\{lankad\(x\)\}\$\{fler\(x\)\}<\/li>/.test(sid) && /if \(mal\.hasAttribute\('data-till-dagar'\)\) \{ e\.preventDefault\(\); \(\$\('pl-andra'\) as HTMLDetailsElement\)\.open = true;/.test(sid);
+      const knappSparr = (sid) => /aktiv\.sparad && aktiv\.val\.dagar\.length < mp\.takt\.max && justeraMedFlerPass\(x\)/.test(sid) && /data-till-dagar>Ändra dagarna<\/button>/.test(sid) && /<li>\$\{lankad\(x, undefined, tagnaJustera\)\}\$\{fler\(x\)\}<\/li>/.test(sid) && /if \(mal\.hasAttribute\('data-till-dagar'\)\) \{ e\.preventDefault\(\); \(\$\('pl-andra'\) as HTMLDetailsElement\)\.open = true;/.test(sid);
       ska('K-855: raderna under Justera som lägger in fler pass i veckan får knappen Ändra dagarna, och andra rader om pass inte', ['brakkurs-i-grupp', 'fyra-raknesatten', 'laslistor-i-grupp'].every((id) => med.includes(id)) && !med.some((id) => ['problemlosning-i-grupp', 'skrivkurs-sagoboken', 'kortskrivning-skriv-varje-dag', 'faktatextsamtal-i-grupp', 'textsamtal-i-grupp', 'antalsuppfattning-i-grupp'].includes(id))
-        && knappSparr(sidanJ) && !knappSparr(sidanJ.replace('<li>${lankad(x)}${fler(x)}</li>', '<li>${lankad(x)}</li>')), med);
+        && knappSparr(sidanJ) && !knappSparr(sidanJ.replace('<li>${lankad(x, undefined, tagnaJustera)}${fler(x)}</li>', '<li>${lankad(x, undefined, tagnaJustera)}</li>')), med);
     }
     {
       const sidanB = readFileSync(join(rot, 'src/scripts/planera.ts'), 'utf8');
@@ -4436,7 +4457,13 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
         && kod877.includes('${rollRader(d.forst ?? [], tagnaDelen)}') && kod877.includes('lankad(mening(t), undefined, tagnaEfter)') && kod877.includes('lankad(mening(x), undefined, tagnaBeslut)')
         && kod877.includes('const roll = rollRader(b.texter, new Set<string>());') && kod877.includes('lankad(x, undefined, tagnaListan)')
         && /lankVecka = plan\.veckor\[0\]\?\.innehall;\n\s*lankarFore = true;/.test(kod877) && (kod877.match(/\n\s+lankarFore = false;/g) ?? []).length === 4
-        && !/\.map\(foreRaden\)|\.map\(rollRader\)|\.map\(merText\)/.test(kod877));
+        && !/\.map\(foreRaden\)|\.map\(rollRader\)|\.map\(merText\)/.test(kod877)
+        && kod877.includes('lankad(x, undefined, tagnaJustera)') && kod877.includes('lankad(mening(t), undefined, tagnaDetDuGor)') && kod877.includes('lankad(mening(x), undefined, tagnaBeslutet)')
+        && kod877.includes("if (tagna && !ut.includes('<a ')) tagna.delete(s.adress);") && kod877.includes('Passets delar står i metodens tabell <a href=')
+        && kod877.includes("const egenEtikett = andraPassets ? (b.tabell?.kolumn || (b.tabell?.namn ? forstaLedet(b.tabell.namn) : '') || b.namn || '') : '';")
+        && kod877.includes("$('pl-lov-andra').hidden = !veckor.some((m) => andrasLov.has(veckonyckel(m)) && lov.has(veckonyckel(m)));")
+        && kod877.includes('${uppfText(x.rad, undefined, tagnaDetDuGor)}') && readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8').includes("${p?.slag === 'pass' && p.namn ? p.namn : f.rubrik}")
+        && kod877.includes('foreVarit, foreIJulen, foreISommaren, farre,') && kod877.includes('...(foreIKalendern() ? { fore: foreIKalendern() } : {}),'));
     }
     // K-873: utanför veckorna leder en sak för några veckor till veckan som meningen säger, och utan vecka står den olänkad.
     // Roten säger veckan till den som ritar saken, mening för mening, och bara när meningen säger exakt en vecka.

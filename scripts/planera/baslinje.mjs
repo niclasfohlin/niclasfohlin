@@ -203,6 +203,8 @@ export function stodetsUnderlag(R, id, d, alla, version) {
     ...(d.progression ? { progression: { enhet: d.progression.enhet, rader: d.progression.rader.map((r) => ({ ...r, kort: s.stegetsNamnIPlanen(r, r.rubrik ?? (String(r.fokus ?? '').match(/^([^:.!?]{3,40}):\s/u)?.[1] || s.postensRad(r.fokus, Infinity))) })) } } : {}),
     uppfoljning: { rader: uppfRader },
     ...(passen ? { passen } : {}), ...(passet ? { passet } : {}),
+    // Det du gör före första passet, som sidans Före och kalenderns händelse för Före (K-878).
+    ...(d.plan?.fore || versionen?.fore ? { fore: [...(d.plan?.fore ?? []).map(iV).filter(Boolean), ...(versionen?.fore ?? [])] } : {}),
     // Veckans pass på veckornas sidor ur samma rot som sidan (veckornasPass, K-879).
     ...(s.veckornasPass(d, version, () => `/stodundervisning/${id}`) ? { veckansPass: s.veckornasPass(d, version, () => `/stodundervisning/${id}`) } : {}),
     skattningar: s.metodensSkattningar(d).skattningar,
@@ -364,7 +366,7 @@ async function stodetsFall(R, u, mp, f, o) {
     // Passets text står i varje fall under passen. I kalendern står den hel i de fall som prövar hur kalendern skriver den
     // (helKalender), och annars som en kontrollsumma, så att bilden inte bär samma text en gång per pass och fall. Kalendern är
     // det som tar längst tid att räkna, så metodfuzz, som bara kör kärnfallen, räknar den i fallen som prövar den eller pdf:en.
-    ...(o.fall === 'karna' && !f.helKalender && !f.pdf ? {} : { kalender: () => handelser(s.kalenderfil({ ...(plan.extraDag && u.extraPass ? { extraPass: { datum: plan.extraDag, text: [u.extraPass.rubrik, ...(u.extraPass.delar ?? []).map((x, _i, allaDelar) => `${x.fas} ${s.delensTidI(x.tid, allaDelar)}: ${x.vad}`), u.extraPass.delar?.length ? '' : u.extraPass.fore ?? ''].filter(Boolean).join('\n') } } : {}), titel: metodensNamn, uppfoljning: u.uppfoljning.rader, fokus: (u.progression?.rader ?? []).map((r) => r.fokus), passet: f.helKalender ? passetsText : (p) => `[passets text ${kort(passetsText(p))}]`, minuter: passetBehover, langd: passetsMinuter },
+    ...(o.fall === 'karna' && !f.helKalender && !f.pdf ? {} : { kalender: () => handelser(s.kalenderfil({ ...(plan.extraDag && u.extraPass ? { extraPass: { datum: plan.extraDag, text: [u.extraPass.rubrik, ...(u.extraPass.delar ?? []).map((x, _i, allaDelar) => `${x.fas} ${s.delensTidI(x.tid, allaDelar)}: ${x.vad}`), u.extraPass.delar?.length ? '' : u.extraPass.fore ?? ''].filter(Boolean).join('\n') } } : {}), titel: metodensNamn, ...(u.fore?.length ? { fore: u.fore.map(s.mening).join(' ') } : {}), uppfoljning: u.uppfoljning.rader, fokus: (u.progression?.rader ?? []).map((r) => r.fokus), passet: f.helKalender ? passetsText : (p) => `[passets text ${kort(passetsText(p))}]`, minuter: passetBehover, langd: passetsMinuter },
       plan, { id: 'bas001', lank: (v) => `https://niclasfohlin.se/stodundervisning/${u.id}/planera#p=bas001${v ? `&v=${v}` : ''}`, namn: namn || undefined, nu: new Date(), tider: val.tider, passtider: val.passtider, elever: foljd.elever, minuter, idag })) }),
     lagring: () => {
       const p = sparad(), status = lagring.statusAv(p, idag), lage = lagring.lageAv(p, idag);
@@ -849,7 +851,8 @@ async function main() {
 // Det bilden inte ser:
 //   - Det som sajten lägger till i bygget (src/lib/insatsplan.ts och src/lib/lardig.ts): sakernas länkar, bankens poster och
 //     taggar, veckans pass ur veckornas sidor (plan.veckansPass), kursveckornas titlar, stödens adresser och versionens namn
-//     utan märket. Sidans egen text i varje version läser scripts/plantext.mjs ur bygget.
+//     utan märket. Sidans egen text i varje version läser scripts/plantext.mjs ur bygget. Kalenderns händelse för Före har
+//     metodens rader för Före men inte checklistan före första passet, som sidan lägger till (foreIKalendern i planera.ts).
 //   - Sidornas egen kod (src/scripts/planera.ts och lardig.ts): det som ritas, beskeden, Ångra, elevlistans frågor, två
 //     flikar, lagringen i webbläsaren och telefonens bredd. Det prövar planprovet i Chrome.
 //   - Filerna från äldre versioner (scripts/planera/filer/), elevlistans rot (namnlistan) och appens listor, som inte beror

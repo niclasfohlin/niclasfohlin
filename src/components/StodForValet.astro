@@ -12,7 +12,8 @@ const { id, stod, metod, slag, vad } = Astro.props;
 // (sakernasText i standarden; omtagets länkgranskning för 1.0.1: lyssningsbladet i Textsamtals stöd var ingen länk, fast
 // bladet är en länk överallt annars i planen, K-877). En sak som bara finns i vissa veckor länkas inte utanför veckorna.
 const saker = (metod.saker ?? []).filter((s) => !s.baraVeckorna);
-const texten = sakernasText(stod.text, saker, (s, t) => `<a href="${esc(s.adress)}">${esc(t)}</a>`, esc, { enAdress: true });
+// Länkarna räknas i besöksstatistiken som planens andra länkar till metodens saker (granskaren av 1.0.2, P3).
+const texten = sakernasText(stod.text, saker, (s, t) => `<a href="${esc(s.adress)}" data-goatcounter-click="planera:${esc(metod.id)}:sak" data-goatcounter-title="${esc(`${metod.titel}: ${s.namn} från stödet för ${vad}`)}">${esc(t)}</a>`, esc, { enAdress: true });
 ---
 <details class="pl-stod" id={id}>
   <summary data-goatcounter-click={`planera:${metod.id}:${slag}`} data-goatcounter-title={`${metod.titel}: stödet för ${vad}`}>Stöd för valet</summary>

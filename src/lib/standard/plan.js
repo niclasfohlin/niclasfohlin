@@ -510,7 +510,9 @@ export function veckornasPass(d, version, adress) {
       if (iv.egen) versionensEgna.add(nr);
       const text = iVersionen(f.text, version, alla);
       const delar = faltetsDelar(text);
-      const bas = { namn: `${forstaLed(del.rubrik)}, ${f.rubrik}`, adress: adress(ri, di), sida: true };
+      // Ett fält med kursens nummer och ett namn heter efter namnet i länken, "Vecka 8, Tidningens pass", eftersom planens nummer
+      // räknar passen som blir av (länkgranskningen av Ordverkstad för 1.0.2, P3: "Vecka 8, Pass 24" under "Pass 23 av 23").
+      const bas = { namn: `${forstaLed(del.rubrik)}, ${p?.slag === 'pass' && p.namn ? p.namn : f.rubrik}`, adress: adress(ri, di), sida: true };
       if (delar) { ut[nr] = { ...bas, ...(delar.slag ? { slag: delar.slag } : {}), ...(delar.efter ? { efter: delar.efter } : {}), delar: delar.delar.map(somITabellen).map(medMer), fore: delar.fore.map(medMer) }; continue; }
       const sk = faltetsSkillnader(text, delnamn);
       if (sk) ut[nr] = { ...bas, ...(sk.slag ? { slag: sk.slag } : {}), skillnad: { texter: sk.texter, iDelar: sk.iDelar, ovrigt: sk.ovrigt } };
@@ -2806,11 +2808,19 @@ export function forval(mp, idag, lov = []) {
   // skolveckor (foreVeckor), som Skrivkurs: värdeskapande skrivande där läsarna bokas tre veckor före, börjar så många veckor
   // senare, räknat förbi lärarens lov som planen räknar Före, så att Före inte hamnar i en vecka som har varit (verifieringen
   // av Planera 1.0.1, P3, sajtens K-878: Före hamnade i v. 48, "vars skolvecka är slut").
-  const tidigast = plusDagar(mandagen(idag), raknasFore ? 7 : 0);
+  // En lördag eller söndag är veckans skoldagar slut, så Före börjar tidigast nästa vecka (granskaren av 1.0.2, P2: en lördag
+  // gav förvalet ett Före som hade varit).
+  const denna = mandagen(idag);
+  const tidigast = plusDagar(skolveckanHarVarit(denna, idag) ? plusDagar(denna, 7) : denna, raknasFore ? 7 : 0);
   const lovet = new Set(Array.isArray(lov) ? lov : []);
-  const foreFran = (start) => { let m = mandagen(start); for (let kvar = mp.foreVeckor ?? 1, i = 0; kvar > 0 && i < 53; i++) { m = plusDagar(m, -7); if (!lovet.has(veckonyckel(m))) kvar--; } return m; };
-  let start = forbiLangaLov(plusDagar(tidigast, 7 * Math.max(1, mp.foreVeckor ?? 1)));
-  for (let i = 0; i < 12 && foreFran(start) < tidigast; i++) start = forbiLangaLov(plusDagar(start, 7));
+  const veckorFore = Math.max(1, mp.foreVeckor ?? 1);
+  const foreVeckorna = (start) => { const ut = []; let m = mandagen(start); for (let kvar = veckorFore, i = 0; kvar > 0 && i < 53; i++) { m = plusDagar(m, -7); if (!lovet.has(veckonyckel(m))) { ut.push(m); kvar--; } } return ut; };
+  // Ett Före på flera veckor hamnar inte i julen eller på sommarlovet, när skolan är stängd (granskaren av 1.0.2, P2:
+  // Skrivkursens tre veckor före hamnade i v. 52, 53 och 1). Planen föreslår inget lov, så starten flyttas i stället. Ett Före på
+  // en vecka har som förut v. 1 före en start i januari och v. 32 före terminen, med planens mening om jullovet (M13).
+  const passar = (start) => foreVeckorna(start).every((m) => m >= tidigast && (veckorFore === 1 || (!iJulen(m) && !iSommarlovet(m))));
+  let start = forbiLangaLov(plusDagar(tidigast, 7 * veckorFore));
+  for (let i = 0; i < 20 && !passar(start); i++) start = forbiLangaLov(plusDagar(start, 7));
   return { start, dagar: FORVALDA_DAGAR[ganger], langd: forvaldLangd(mp), lov: Array.isArray(lov) ? [...lov] : [], upprepa: [], flytta: {}, stryk: [] };
 }
 /**
@@ -6537,8 +6547,13 @@ export function kalenderfil(info, plan, o) {
   }
   // En versions extra pass före pass 1, med passets klockslag den dagen (extraPassetsDag).
   if (info.extraPass) handelse(`${o.id}-extra`, info.extraPass.datum, `${info.titel}: det extra passet före pass 1${vem}`, `${hel(info.extraPass.text)}\nFöre första passet i planen: ${o.lank('fore')}`, o.lank('fore'), rentaTider(o.tider)[String(veckodag(info.extraPass.datum))]);
+  // Det du gör före första passet står också i uppföljningens första händelse före första passet, när den finns (granskaren av
+  // 1.0.2, P3: Sagoboken, Boksamtal och Ordverkstad fick inte Före-texten i kalendern).
+  let foreTexten = info.fore ?? '';
   for (const u of plan.uppfoljning.filter((x) => !x.period)) u.tillfallen.forEach((t, i) => {
     const fore = t.vecka === 0;
+    const medFore = fore && u.typ !== 'extra' && foreTexten ? `${hel(foreTexten)}\n` : '';
+    if (medFore) foreTexten = '';
     // Raden heter som på sidan, Efter insatsen för den första efter insatsen (buggjakten 2026-10-25: kalendern sa "efter sista
     // passet" där sidan sa Efter insatsen).
     const nar = uppfoljningensNamn(plan, info, u.rad).toLocaleLowerCase('sv');
@@ -6553,7 +6568,7 @@ export function kalenderfil(info, plan, o) {
     // Dagarna som är kvar: till och med veckans fredag, eller på helgen fram till första passet.
     const lordag = kvar ? plusDagar(mandagen(borjan), 5) : '', forsta = /** @type {string} */ (plan.forstaPass);
     const dagar = kvar ? dagarMellan(borjan, borjan < lordag && lordag < forsta ? lordag : forsta) : veckan ? 5 : 1;
-    handelse(`${o.id}-u${u.rad}-${i + 1}`, borjan, `${info.titel}: ${fore ? `före första passet, ${nar}` : `uppföljning, ${nar}`}${vem}`, `${fore ? 'Före första passet' : 'Uppföljningen'} i planen: ${o.lank(vy)}`, o.lank(vy), undefined, dagar);
+    handelse(`${o.id}-u${u.rad}-${i + 1}`, borjan, `${info.titel}: ${fore ? `före första passet, ${nar}` : `uppföljning, ${nar}`}${vem}`, `${medFore}${fore ? 'Före första passet' : 'Uppföljningen'} i planen: ${o.lank(vy)}`, o.lank(vy), undefined, dagar);
   });
   // Det som görs före första passet, som att boka läsarna tre veckor före i Skrivkurs: värdeskapande skrivande, är en
   // heldagshändelse i Före-veckan när metoden har något att göra före (info.fore) och uppföljningen inte redan har en händelse
@@ -6564,8 +6579,10 @@ export function kalenderfil(info, plan, o) {
     const forsta = plan.forstaPass;
     const kvar = !!o.idag && o.idag > plan.fore.mandag && o.idag < forsta;
     const borjan = kvar ? /** @type {string} */ (o.idag) : plan.fore.mandag;
-    const lordag = plusDagar(mandagen(borjan), 5);
-    const dagar = dagarMellan(borjan, borjan < lordag && lordag < forsta ? lordag : forsta);
+    // Veckans lördag, och en lördag eller söndag nästa veckas, så att ett Före på flera veckor inte blir en händelse till första
+    // passet (granskaren av 1.0.2, P3: en helg gav 17 dagar); en helg före första passet går till passet.
+    const lordag = plusDagar(mandagen(plusDagar(borjan, 2)), 5);
+    const dagar = dagarMellan(borjan, lordag < forsta ? lordag : forsta);
     if (dagar > 0) handelse(`${o.id}-fore`, borjan, `${info.titel}: före första passet${vem}`, `${hel(info.fore)}\nFöre första passet i planen: ${o.lank('fore')}`, o.lank('fore'), undefined, dagar);
   }
   rader.push('END:VCALENDAR');
