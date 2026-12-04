@@ -4942,17 +4942,17 @@
     "datum": "2026-12-03"
   },
   "brakkurs-i-grupp": {
-    "word": "4bb1bbb2aeda44881be377e82f25e4651327abb46c02fc0b836828bfa9105fe2",
+    "word": "3e0b6d555602fc1af0544cff7b0886522ee3f47d2db725b5d22618156784dc59",
     "packare": "da4966c04520cb79",
-    "pdf": "2205b53c7bb1e62202d49138cfe6d6e12716a205feb721f54bb26eeca79e09fb",
+    "pdf": "e6d6accc16222792cab5a983179fe83d4775d24336918a6eac44e007e26652c5",
     "sidor": 57,
     "kB": 767,
     "datum": "2026-12-03"
   },
   "brakkurs-i-grupp-metoden": {
-    "word": "6f1b8f73d109d6668d6ca9482a944e767854b2a6735a1c33e158b46dc0e8029c",
+    "word": "c7006e298c40cf1a2065561d20a3a0925fbba0420fd5937d077608d212dfdaf3",
     "packare": "da4966c04520cb79",
-    "pdf": "f7c0cf4e1bd1bbae5e144552a0f79a5e1f35de968178b44b42ead23f77ff0ac4",
+    "pdf": "dd6df6fe6a8d4e035840a9c3fcbbb1254d7eb6986ed9f3d986e8203affbb7517",
     "sidor": 14,
     "kB": 443,
     "datum": "2026-12-03"
@@ -5150,17 +5150,17 @@
     "datum": "2026-12-03"
   },
   "ordverkstad-i-grupp": {
-    "word": "3a3175847005006282c040657092ec23f141c6d7140a9d693ce1531dd396688a",
+    "word": "55cb12aba28a7a225498147e80d601e570246957200ff0fc8b6e4dfffdc40b5a",
     "packare": "da4966c04520cb79",
-    "pdf": "bc2be2fc1db31b9eda6b2862e4b6448ec805c4fab5f43cdef2be9c3b62efbdb9",
+    "pdf": "46a4a73372bfb1c5e308322a7c8569e2d1c4348ea040a6471efd39997d2f41d2",
     "sidor": 76,
-    "kB": 1418,
+    "kB": 1414,
     "datum": "2026-12-03"
   },
   "ordverkstad-i-grupp-metoden": {
-    "word": "e2185276bd15faa07badd839ca60ad609e538994e496dabca0a073eff72bc2ad",
+    "word": "d6d557d822fd5de19cf462f5f7b42619a387f06cb301e62c24661531befd8608",
     "packare": "da4966c04520cb79",
-    "pdf": "63416b8e224693bd6c4c0d913e62ef74cdafd32acea31e828db243aaf677bd09",
+    "pdf": "c9b7e6960f853e6bd3da55a11b2ec5d8d6f79d6e2c1a81766280ebee2cb3fa28",
     "sidor": 18,
     "kB": 564,
     "datum": "2026-12-03"
@@ -5230,33 +5230,33 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande": {
-    "word": "4e73072692607083b49829b083b1eba7c9c336eaf28b4eebbd3411e3192bdca0",
+    "word": "0bab8c3dca5289fd471224753f1bc18263ab3f6fecdb10d26ca2bd8dca162a1a",
     "packare": "da4966c04520cb79",
-    "pdf": "9d88cd06b8bffab9b6d7525c8f2e0f92ec3515c2f75eef62900e50930d1d1acf",
+    "pdf": "32f6d39f1dc629bdd19b7c8de9f392b6df2a24346879881ec46a93e223d30286",
     "sidor": 76,
     "kB": 1375,
     "datum": "2026-12-03"
   },
   "skrivkurs-vardeskapande-metoden": {
-    "word": "163231fccd577c531a675cd514e82c51cb21b12157482534e979943140568b7a",
+    "word": "a2a523b8ba4b8886f96e8f782cc810fdd5df4c5a44c45cee082c99e32fed48c6",
     "packare": "da4966c04520cb79",
-    "pdf": "7f5001669e744ba1646d31e87195d9ab97aab2df14408e5bf670085b3cc6c49b",
+    "pdf": "82d164a529274e0ceb6d4ec5253de1ef6957b0d48576a186310b52472c4085ab",
     "sidor": 11,
     "kB": 517,
     "datum": "2026-12-03"
   },
   "textsamtal-i-grupp": {
-    "word": "e37ff73d848b7e2380b072b7b17301924cff8e6e8c3cd89a702451a431632795",
+    "word": "eb41665a2a751c19acda771d4448a4122717169cb0443dc770f3045c8b415d80",
     "packare": "da4966c04520cb79",
-    "pdf": "0dc35eb4082f53a1b444dc2ec165e5ee574abee95cbfafe98e10e01763600879",
+    "pdf": "d0904524186b7f7ecfee46b3e1d9e34eec0aa372e595e95ddb32d9d0ae37c45b",
     "sidor": 223,
-    "kB": 2363,
+    "kB": 2354,
     "datum": "2026-12-03"
   },
   "textsamtal-i-grupp-metoden": {
-    "word": "e0fa658026d7ea4ab0a66f01b959b0ca7a2d4f6315f5d69a68f89392209b95b2",
+    "word": "c80ffb7c187da5f6a502c308ccecc964877c86982b83364f725f4b169b82bcbb",
     "packare": "da4966c04520cb79",
-    "pdf": "30d4de59b348ba0a7d6d9d890e49bb73a9e4918c4f8079104c36935978c63acf",
+    "pdf": "2ae01312484de3d24c466ceee5e1cda7f480265dbab8bc9ca8e35ccc3a54b069",
     "sidor": 24,
     "kB": 810,
     "datum": "2026-12-03"
@@ -11993,36 +11993,36 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-vecka-skattjakten-2": {
-    "word": "bbb4f1e6e8b589bff1db7413b0ee649dd728d113fa7229ee439fec1cc4beaa9f",
+    "word": "ec35551df07ef5a1438ac5c36ebdff59a60ddaee42b7a6ba52592f9d4714e2c4",
     "packare": "da4966c04520cb79",
-    "pdf": "94750b555d8e1dff72b5d420279395eaa13291b2b9f3352e1edd407f48f6e49e",
+    "pdf": "3a4d4651b404f3dd4986a00a2bd5bf6c78be717d9e1a7ff52001d2eb2099c3ca",
     "sidor": 1,
     "kB": 258,
-    "datum": "2026-11-10"
+    "datum": "2026-12-03"
   },
   "skrivkurs-vardeskapande-vecka-skattjakten-3": {
-    "word": "87bd27aa6915c73e2331f6e7c55a536a41eb04c232b6771d2bb83892150a321b",
+    "word": "7f92853cb8710e735b24ee5b8075b3a319afe2c2057b8105aa6a17d3aea63bf1",
     "packare": "da4966c04520cb79",
-    "pdf": "1c55a79174eae5eece3ca7886ed610eed20cae9cad528ed2aaee5b7777e166f7",
+    "pdf": "71acdf145e594d8eca4441dee962cd47c06bc8dd787794af16d1bf9c6f0b8950",
     "sidor": 1,
-    "kB": 260,
-    "datum": "2026-11-10"
+    "kB": 261,
+    "datum": "2026-12-03"
   },
   "skrivkurs-vardeskapande-vecka-skattjakten-4": {
-    "word": "9e113d7ea9aebbe64605d64ae373cbc79934cd682bf44bdbe8a0c5cf4814a9ce",
+    "word": "8972cf6bb4d84b6671ab9c49ff4c33f872f125c4b4a5e37836c1693a8940587f",
     "packare": "da4966c04520cb79",
-    "pdf": "7417a367718c5b3d493efb8a92d90a44299f1eb5488ce74d09c9b329b84724a0",
+    "pdf": "8e0d4bf8e00aa91f48160ed4fd08dc53c3d3c72456a923a03d84887a07623651",
     "sidor": 1,
     "kB": 279,
-    "datum": "2026-11-10"
+    "datum": "2026-12-03"
   },
   "skrivkurs-vardeskapande-vecka-skattjakten-5": {
-    "word": "62ca2488476a4e9b1f4136e95600c7455a5cb399d92e048ea2a07b8096e72446",
+    "word": "9b6f868b23c81a339a5e2293daa335f190df8d6f6c0a993452cd05a78eb39205",
     "packare": "da4966c04520cb79",
-    "pdf": "7be069304db8907d50ab2cb5125d403119f3f92caae87b5a18e287977e5d3d3e",
+    "pdf": "8fffa5e8b741de2e482bf9ff32849d45053b4e857707207975399737eac688fd",
     "sidor": 1,
     "kB": 213,
-    "datum": "2026-11-10"
+    "datum": "2026-12-03"
   },
   "skrivkurs-vardeskapande-vecka-guideboken-1": {
     "word": "52949334c8eeca2ac46250c94ee8b2276508b96b9bf44e0b35ea81dd6678f35f",
@@ -12049,12 +12049,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-vecka-guideboken-4": {
-    "word": "3a272d220410cdc49da656317745d18d5d934a0f56e19a218ad3af24d16281ed",
+    "word": "a3e6ffb5a1ed1e8adc1f60f67d38f2b41d7c467da1f4bce0b3e060dbe13b785f",
     "packare": "da4966c04520cb79",
-    "pdf": "8b3ca6eff7fe0e7fc49aabb402e3f5e8a5b7d1dae4cfb803e6f899bfacd23536",
+    "pdf": "e4283350752ac6166730124b561f36f9988b672a257fb12943821f4ad0ad094d",
     "sidor": 1,
     "kB": 276,
-    "datum": "2026-11-10"
+    "datum": "2026-12-03"
   },
   "skrivkurs-vardeskapande-vecka-guideboken-5": {
     "word": "976fd63e681ebd5c2991245098faa8023b5ace5de2933ae2cbe908a98b56bf7a",
@@ -12065,12 +12065,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-vecka-guideboken-6": {
-    "word": "d91efcab857ad5775a3295cca371a9b9184f7076db42dd265c8cdac1a3c2528f",
+    "word": "7404512e6f85796a4e1a571043724b5e9a350cdb97e9131c263cf84e1a03358c",
     "packare": "da4966c04520cb79",
-    "pdf": "aae674c7bcea7386a34145a25acbbbadc2260380c96fff0a53d425e2fdf527c4",
+    "pdf": "764c4c81b7bf5067818cd1430622bea10fa25fea5e8d9d905186872300e498d3",
     "sidor": 1,
     "kB": 210,
-    "datum": "2026-11-10"
+    "datum": "2026-12-03"
   },
   "skrivkurs-vardeskapande-blad-mentortext-skattjakten-vecka-1-kalaset": {
     "word": "270039acadf10676eac8eddf3bf1849bb035d0725454260df3516e16cfe3c768",

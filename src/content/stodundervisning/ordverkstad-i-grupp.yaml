@@ -28,7 +28,7 @@ material:
   - skrivplanen
   - tidningens sida
 
-uppdaterad: 2026-12-03
+uppdaterad: 2026-12-04
 publicerad: 2026-10-06
 relaterade:
   - laslistor-i-grupp
@@ -644,12 +644,14 @@ plan:
     - nar: veckans sista pass i vecka 1
       del: Läsa upp
       text: "Gruppen ger tidningen ett namn i vecka 1, och varje veckas texter blir en avdelning i den, som Uppfinningar, Lediga jobb och Djurlexikon."
-    - nar: veckans sista pass i vecka 2
+    - nar: veckans tredje pass i vecka 2
       del: Före passet
       text: "Paret ritar kartan i vecka 2 på ett tomt papper."
+    # Kartan står i veckans tredje pass, som raden säger, och inte i veckans sista, som med två pass i veckan är pass 2 och
+    # med fem pass pass 5 (riggens planprov, sajtens P3 före 1.0, 2026-12-03).
     # Kartan och kontrollanten för din text står efter delens text: paret ritar kartan sist i Skriva, och kontrollanten
     # läser din text när den är klar (K-596).
-    - nar: veckans sista pass i vecka 2
+    - nar: veckans tredje pass i vecka 2
       del: Skriva
       sist: true
       text: "Skriva i pass 3: paret ritar kartan i stället för bilden i rutan, med skyltarna på kartan."

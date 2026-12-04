@@ -29,7 +29,7 @@ material:
   - ledtrådsbladet
   - lyssningsbladet
   - kartläggningen
-uppdaterad: 2026-12-03
+uppdaterad: 2026-12-04
 relaterade:
   - reciprok-undervisning
   - boksamtal-i-grupp
@@ -902,6 +902,45 @@ plan:
       del: Samtala om texten
       istallet: true
       text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Ta sedan frågorna på raderna, mellan raderna med ”Hur vet du det?” och bortom raderna. I pass 2 och 3 frågar du eleverna vid den första frågan om svaret står i texten eller om ni listar ut det. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna. I pass 2 fyller paren i ledtrådsbladet medan de samtalar om en mellan raderna-fråga, och i pass 3 fyller varje elev i det medan du skriver det du hör på lyssningsbladet. Välkomna olika svar som texten stöder, och ställ sist alltid minst en av textens öppna frågor."
+    # Med fler än tre pass i veckan tar gruppen i vecka 1–5 det tredje passet igen med en ny text (noten under Veckans tre
+    # pass: vem som tänker). Veckans fjärde och femte pass får passets rader utan meningarna med passens nummer, som annars
+    # sa ”I pass 3” i pass 4 och 5 (riggens planprov med fem pass i veckan, sajtens P3 före 1.0, 2026-12-03).
+    - nar: veckans fjärde pass i vecka 1–5
+      kort: "Eleverna läser själva"
+      ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 3, kolumner: [Så läser ni, Du, Eleverna] }
+    - nar: veckans fjärde pass i vecka 1–5
+      del: Före passet
+      istallet: true
+      text: "Välj veckans tankesteg och samtalsdrag ur Veckans cykel och en text vars slag passar. Läs texten och sidan om den under Lärarens sidor, bestäm var du stannar och öva på att tänka högt. Bestäm paren och vem som är A och B, och skriv startmeningen. Kopiera texten till varje elev och till dig."
+    - nar: veckans fjärde pass i vecka 1–5
+      del: Läs och tänk
+      istallet: true
+      ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 3, kolumner: [Så läser ni] }
+    - nar: veckans fjärde pass i vecka 1–5
+      del: Samtala om texten
+      istallet: true
+      text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Ta sedan frågorna på raderna, mellan raderna med ”Hur vet du det?” och bortom raderna. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna. Välkomna olika svar som texten stöder, och ställ sist alltid minst en av textens öppna frågor."
+    - nar: veckans femte pass i vecka 1–5
+      kort: "Eleverna läser själva"
+      ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 3, kolumner: [Så läser ni, Du, Eleverna] }
+    - nar: veckans femte pass i vecka 1–5
+      del: Före passet
+      istallet: true
+      text: "Välj veckans tankesteg och samtalsdrag ur Veckans cykel och en text vars slag passar. Läs texten och sidan om den under Lärarens sidor, bestäm var du stannar och öva på att tänka högt. Bestäm paren och vem som är A och B, och skriv startmeningen. Kopiera texten till varje elev och till dig."
+    - nar: veckans femte pass i vecka 1–5
+      del: Läs och tänk
+      istallet: true
+      ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 3, kolumner: [Så läser ni] }
+    - nar: veckans femte pass i vecka 1–5
+      del: Samtala om texten
+      istallet: true
+      text: "Börja med en runda där var och en säger en tanke om texten, gärna något som frågorna inte frågar om. Den som inte är redo säger ”Pass” och får ordet sist. Ta sedan frågorna på raderna, mellan raderna med ”Hur vet du det?” och bortom raderna. Är ni fler än fyra samtalar paren först om mellan raderna-frågorna. Välkomna olika svar som texten stöder, och ställ sist alltid minst en av textens öppna frågor."
+    # I vecka 6–8 leder eleverna samtalet i passen mellan pass 1 och bänkboken, och förberedelsen står utan meningen om
+    # ledtrådsbladet i pass 2 och 3, som gäller vecka 1–5 (riggens planprov med fem pass i veckan).
+    - nar: veckans övriga pass i vecka 6–8
+      del: Före passet
+      istallet: true
+      text: "Välj veckans tankesteg och samtalsdrag ur Veckans cykel och en text vars slag passar. Läs texten och sidan om den under Lärarens sidor, bestäm var du stannar och öva på att tänka högt. Bestäm paren och vem som är A och B, och skriv startmeningen. Kopiera texten till varje elev och till dig."
     - nar: veckans tredje
       kort: "Eleverna läser själva"
       ur: { tabell: "Veckans tre pass: vem som tänker", rad: Pass 3, kolumner: [Du] }

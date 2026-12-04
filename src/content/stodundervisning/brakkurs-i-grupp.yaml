@@ -26,7 +26,7 @@ material:
   - mallar och blad
   - veckans kort
   - knappar och tärning
-uppdaterad: 2026-12-03
+uppdaterad: 2026-12-04
 relaterade:
   - antalsuppfattning-i-grupp
   - problemlosning-i-grupp
@@ -380,6 +380,18 @@ plan:
       kort: "Spel och problem"
       ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
       text: "I pass 3 repeterar gruppen veckan. Paren spelar först veckans spel, och sedan löser gruppen ett problem med samma fokus."
+      tabell: "Pass 3, när det går: spel och problem"
+    # Kursen har två pass i veckan och ett tredje när det går. Planerar läraren fyra eller fem pass i veckan, repeterar
+    # gruppen veckan också i de passen, med tabellen för det tredje passet. Raderna har inte meningen ”I pass 3 repeterar
+    # gruppen veckan”, och passen visar inte Fyra sätt med ”i pass 1” och ”i pass 2” (riggens planprov med fem pass i
+    # veckan, sajtens P3 före 1.0, 2026-12-03).
+    - nar: veckans fjärde
+      kort: "Spel och problem"
+      ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
+      tabell: "Pass 3, när det går: spel och problem"
+    - nar: veckans femte
+      kort: "Spel och problem"
+      ur: { tabell: "Veckan: från material till siffror", rad: veckans, kolumner: ["Pass 3, när det går: spel och problem"] }
       tabell: "Pass 3, när det går: spel och problem"
     # Veckans egna rader i pass 1 och 2, i delarna de gäller: det du visar först och säger, ur veckans ruta Till läraren, i
     # Första bråket, veckans mening med det sista bråket i Veckans mening, och i vecka 1 att tallinjen kommer i vecka 2 i
