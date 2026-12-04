@@ -3447,9 +3447,13 @@ export function tillbakaBesked(tillbaka) {
  * @param {Foljd} f följden, med de lämnade eleverna och dagen listan fick sin första elev (listan)
  * @param {number} fore hur många elever listan hade när läraren började skriva
  * @param {string} idag
+ * @param {{ uttryckligen?: boolean }} [o] uttryckligen: läraren har svarat Ny elev på frågan om en elev som togs bort. Eleven
+ * räknas då från i dag när ett pass före i dag är bockat, också i en lista som skrevs in i dag, så att hen inte får den
+ * borttagna elevens närvaro (den andra verifieringen av Planera 1.0.2, P1: Dina stod som med i tre pass som bockades innan hon
+ * fanns).
  * @returns {string | undefined}
  */
-export const nyaElevensDag = (f, fore, idag) => ((fore > 0 || (f.lamnade ?? []).length > 0 || !!f.listan) && (!f.listan || f.listan < idag) && (f.gjorda ?? []).some((d) => d < idag) ? idag : undefined);
+export const nyaElevensDag = (f, fore, idag, o = {}) => ((o.uttryckligen || ((fore > 0 || (f.lamnade ?? []).length > 0 || !!f.listan) && (!f.listan || f.listan < idag))) && (f.gjorda ?? []).some((d) => d < idag) ? idag : undefined);
 /** Har läraren fört in något om eleven: en skattning, ett resultat eller frånvaro. @param {Foljd} f @param {string} id */
 export const elevenHarInfort = (f, id) => Object.values(f.skattning ?? {}).some((v) => v?.[id] !== undefined) || Object.values(f.resultat ?? {}).some((v) => String(v?.[id] ?? '').trim() !== '') || Object.values(f.franvaro ?? {}).some((l) => (l ?? []).includes(id));
 /** Lärarens anledning till ett avslut i en mening, "Anledning: Gruppen har nått målet.", i båda lagren; tom utan (sajtens K-631). @param {string | undefined} not */
@@ -5481,10 +5485,15 @@ export const FLER_PASS_I_JUSTERA = 'Det gör du under Dagar i Ändra planen, och
  * veckan och beskedet efter Ställ in säger samma (K-855; Rimligheten 2026-10-26: Faktatextsamtals sista modellpass föll på
  * julafton utan ett ord). I beskedet efter Ställ in, med `o.angra`, säger meningen hur passet hålls en annan dag, med Ångra,
  * i stället för att säga det två gånger (genomgången i telefonen inför 1.0).
+ * Ett pass med eget namn, som Läsarens prov eller Tidningens pass (`o.helt`), är ett helt pass som inte får plats i nästa, så
+ * meningen säger bara att det hålls en annan dag (den andra verifieringen av Planera 1.0.2, P2: rådet om nästa pass gick emot
+ * Skrivkursens regel om ett extra pass före vecka 4).
  * @param {boolean} nastaFinns finns det ett pass efter i planen
- * @param {{ angra?: boolean }} [o]
+ * @param {{ angra?: boolean, helt?: boolean }} [o]
  */
-export const varSittInnehallText = (nastaFinns, o) => (o?.angra
+export const varSittInnehallText = (nastaFinns, o) => (o?.helt
+  ? `${VAR_SITT_INNEHALL}, så håll det en annan dag om ni kan.`
+  : o?.angra
   ? `${VAR_SITT_INNEHALL}. ${FLYTTA_MED_ANGRA}${nastaFinns ? '. Annars tar ni det som föll bort i nästa pass' : ''}.`
   : `${VAR_SITT_INNEHALL}, så håll det en annan dag i veckan om ni kan${nastaFinns ? ', eller ta det som föll bort i nästa pass' : ''}.`);
 const VAR_SITT_INNEHALL = 'Veckans pass har var sitt innehåll, och planen lägger inget pass i stället';

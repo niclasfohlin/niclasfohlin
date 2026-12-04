@@ -753,7 +753,7 @@ export declare const flyttatHit: (val: Val, datum: string) => string | undefined
 export declare function installtPass(plan: Plan, val: Val, dag: string): { val: Val; fore?: Pass; avslutet?: boolean } | null;
 /** Beskedet när läraren ställer in ett pass, ur installtPass: passet insatsen nu slutar med, och efter ett avslut att det som avslutet strök inte kommer tillbaka. */
 export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }, o?: { efter: Plan; stegEnhet?: string; dag: string; varSittInnehall?: boolean }) => string;
-export declare const varSittInnehallText: (nastaFinns: boolean, o?: { angra?: boolean }) => string;
+export declare const varSittInnehallText: (nastaFinns: boolean, o?: { angra?: boolean; helt?: boolean }) => string;
 export declare const justeraMedFlerPass: (rad: string) => boolean;
 export declare const FLER_PASS_I_JUSTERA: string;
 /** Ett avslut som ett annat beslut har kommit efter: platsen för passet insatsen slutade med, eller passets nummer ur en plan från före Planera 1.0, och lärarens anledning (Foljd.tidigareAvslut). */
@@ -910,7 +910,7 @@ export declare function tillbakaBesked(tillbaka: { namn: string; harInfort: bool
 /** Har läraren fört in något om eleven: en skattning, ett resultat eller frånvaro. */
 export declare const elevenHarInfort: (f: Foljd, id: string) => boolean;
 /** Dagen en ny elev kom till elevlistan, ur listans historia: i dag när gruppen har haft en lista före i dag och ett pass är bockat före i dag, annars ingen. */
-export declare const nyaElevensDag: (f: Foljd, fore: number, idag: string) => string | undefined;
+export declare const nyaElevensDag: (f: Foljd, fore: number, idag: string, o?: { uttryckligen?: boolean }) => string | undefined;
 /** Avstämningen mitt i insatsen som en rad, lika i sammanställningen och i texten till åtgärdsprogrammet. */
 export declare const avstamningensRad: (veckan: string, a: { beslut?: string; not?: string } | null | undefined) => { etikett: string; text: string } | null;
 /** Besluten i sammanställningen i ordning, avstämningen, förlängningen och utvärderingen, med etiketterna; med en elev står de andra elevernas namn som "en elev". */

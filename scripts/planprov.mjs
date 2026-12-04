@@ -904,7 +904,7 @@ if (tsMp) {
         && ts2 === 'Passet är inställt, och veckan har inga pass kvar. Veckan säger vart veckans innehåll går.' && ss1 === 'Passet är inställt. Passens innehåll flyttas fram ett pass, och planen slutar som förut, med ett pass mindre.'
         && br1 === `Passet är inställt. Passen efter flyttas fram ett pass, och kursens sista pass är nu ${s.dagText(brNy.sistaPass)}.` && brNy.sistaPass > brPlan.sistaPass && s.installtBesked(mitt) === 'Passet är inställt.', [ts1, ts2, ss1, br1, tsVar]);
       // Veckan säger samma om ett inställt pass som om en röd dag, ur samma rot, och beskedet får veta om veckans pass har var sitt innehåll.
-      const veckanSparr = (sid) => /b\.varfor === 'helgdag' \|\| b\.varfor === 'installt'\) && b\.datum >= idag\)/.test(sid) && /\$\{esc\(varSittInnehallText\(plan\.pass\.some\(\(x\) => x\.datum > rod\.datum\)\)\)\}<\/p>/.test(sid) && /varSittInnehall: veckansPassRaknas \}/.test(sid) && !/planen lägger inget pass i stället/.test(sid);
+      const veckanSparr = (sid) => /b\.varfor === 'helgdag' \|\| b\.varfor === 'installt'\) && b\.datum >= idag\)/.test(sid) && /\$\{esc\(varSittInnehallText\(plan\.pass\.some\(\(x\) => x\.datum > rod\.datum\), rodHelt \? \{ helt: true \} : undefined\)\)\}<\/p>/.test(sid) && /varSittInnehall: veckansPassRaknas \}/.test(sid) && !/planen lägger inget pass i stället/.test(sid);
       ska('K-855: veckan säger att ett inställt pass tar sin del av veckan, med samma mening som beskedet och en röd dag', veckanSparr(sidan) && !veckanSparr(sidan.replace("b.varfor === 'helgdag' || b.varfor === 'installt'", "b.varfor === 'helgdag'")));
     }
     // K-855 (Sonnet i slutrundan inför 1.0): en rad under Justera där metoden lägger in fler pass i veckan säger var det görs, med
@@ -3395,6 +3395,20 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('rotprovet, Codex fynd 2: en ny elev efter en tömd lista räknas från sin dag, och en lista som skrivs första gången är gruppen från början', dag === '2026-11-05' && bea?.passen === 0 && bea?.narvaro === 0
       && s.nyaElevensDag({ ...f0, lamnade: [], listan: undefined }, 0, '2026-11-05') === undefined && s.nyaElevensDag({ ...f0, listan: '2026-11-05' }, 1, '2026-11-05') === undefined
       && s.nyaElevensDag({ ...f0, lamnade: [], listan: undefined }, 2, '2026-11-05') === '2026-11-05' && s.nyaElevensDag({ ...f0, gjorda: ['2026-11-05'] }, 1, '2026-11-05') === undefined, [dag, bea]);
+    // Den andra verifieringen av 1.0.2, P1: en elev som läraren säger är ny, i stället för en borttagen, räknas från i dag också i
+    // en lista som skrevs in i dag, när ett pass före i dag är bockat, och sidan läser det ur roten när läraren svarar Ny elev.
+    // Prövat åt andra hållet: utan bockat pass före i dag är eleven med från början, och utan svaret gäller listans regel.
+    const iDag = { ...f0, listan: '2026-11-05' };
+    const dina = s.nyaElevensDag(iDag, 0, '2026-11-05', { uttryckligen: true });
+    const dinaSamman = s.sammanstallning(p, { ...iDag, elever: [{ id: 'e3', namn: 'Dina', ...(dina ? { fran: dina } : {}) }] }, '2026-11-05').elever.find((e) => e.id === 'e3');
+    ska('den andra verifieringen av 1.0.2, P1: en ny elev i stället för en borttagen räknas från i dag, också i en lista från i dag', dina === '2026-11-05' && dinaSamman?.passen === 0
+      && s.nyaElevensDag(iDag, 0, '2026-11-05') === undefined && s.nyaElevensDag({ ...iDag, gjorda: ['2026-11-05'] }, 0, '2026-11-05', { uttryckligen: true }) === undefined
+      && sidKod.includes('const fran = ny && !ny.fran ? nyaElevensDag(aktiv.foljd, 0, idag, { uttryckligen: true }) : undefined;'), [dina, dinaSamman]);
+    // Den andra verifieringen av 1.0.2, P2: ett pass med eget namn som faller bort hålls en annan dag, utan rådet om nästa pass,
+    // och ett vanligt pass har rådet som förut.
+    const helt = s.varSittInnehallText(true, { helt: true }), vanligt = s.varSittInnehallText(true);
+    ska('den andra verifieringen av 1.0.2, P2: ett pass med eget namn hålls en annan dag, utan nästa pass', !helt.includes('nästa pass') && helt.includes('en annan dag') && vanligt.includes('nästa pass')
+      && sidKod.includes('const rodHelt = !!rodFalt && (!!passfaltet(rodSista)?.namn || !passfaltet(rodSista));'), [helt, vanligt]);
     const dagSparr = (k) => /const dagen = nyaElevensDag\(\{ \.\.\.aktiv\.foljd, lamnade \}, r\.fore\.length, idag\);/.test(k) && /listan\.nya\.includes\(e\.id\) \? dagen :/.test(k) && !/r\.fore\.length > 0 &&/.test(k);
     ska('rotprovet, Codex fynd 2: sidan läser dagen ur roten', dagSparr(sidKod) && !dagSparr(sidKod.replace('listan.nya.includes(e.id) ? dagen :', 'listan.nya.includes(e.id) ? (r.fore.length > 0 && dagen) || undefined :')));
   }

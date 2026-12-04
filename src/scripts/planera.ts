@@ -841,6 +841,10 @@ function svaraElevFraga(nyId: string, forutId: string) {
     visaElevFraga();
     if (forutId) return;
     nyaBesvarade.set(aktiv.id, new Set([...(nyaBesvarade.get(aktiv.id) ?? []), x.ny.id]));
+    // Ny elev i stället för en elev som togs bort räknas från i dag när ett pass före i dag är bockat, också i en lista som skrevs
+    // in i dag, så att hen inte får den borttagna elevens närvaro (nyaElevensDag; den andra verifieringen av 1.0.2, P1).
+    const fran = ny && !ny.fran ? nyaElevensDag(aktiv.foljd, 0, idag, { uttryckligen: true }) : undefined;
+    if (ny && fran) { aktiv.foljd.elever = aktiv.foljd.elever.map((e) => (e.id === ny.id ? { ...e, fran } : e)); sparaTyst(); rendera(); }
     // Ny elev: frågan var beskedet om de borttagna, och nu kommer beskedet om dem, med Ångra som tar tillbaka dem.
     const plan = aktiv.id, ut = sagdaMedSvaret(x.kandidater);
     if (ut.length) visaBesked(bortasBesked(ut), { text: 'Ångra', kvar: true, gor: () => tillbakaIListan(plan, ut, x.ny.id) });
@@ -2291,7 +2295,11 @@ function veckansInnehall(v: PlanVecka, oppna: Set<string>): string[] {
   // Utan ett fält för veckans pass säger meningen passens namn för det som faller bort, ur samma rot som stödet under Dagar
   // (bortfalletsInnehall; Haiku som lärare inför 1.0, P3: meningen sa inte vilket innehåll det gällde).
   const rodInnehall = rod && !rodNamn && rodVecka ? bortfalletsInnehall(mp, data.passen ?? [], passen.length + v.bortfall.filter((b) => b.varfor === 'helgdag' || b.varfor === 'installt').length, passen.length, rodVecka) : [];
-  const bortNot = rod ? `<p class="pl-not">Passet ${esc(dagText(rod.datum))} ${rod.varfor === 'installt' ? 'är inställt' : `faller bort, ${esc(rod.namn ?? 'en röd dag')}`}${rodNamn ? `, och med det ${rodNamn}` : rodInnehall.length ? `, och med det ${esc(uppraknat(rodInnehall))}` : ''}. ${esc(varSittInnehallText(plan.pass.some((x) => x.datum > rod.datum)))}</p>` : '';
+  // Ett pass med eget namn, som Dag 2: Läsarens prov eller Tidningens pass, är ett helt pass som inte får plats i nästa
+  // (varSittInnehallText; den andra verifieringen av 1.0.2, P2).
+  const rodSista = rodFalt ? rodFalt.namn.split(', ').pop() ?? '' : '';
+  const rodHelt = !!rodFalt && (!!passfaltet(rodSista)?.namn || !passfaltet(rodSista));
+  const bortNot = rod ? `<p class="pl-not">Passet ${esc(dagText(rod.datum))} ${rod.varfor === 'installt' ? 'är inställt' : `faller bort, ${esc(rod.namn ?? 'en röd dag')}`}${rodNamn ? `, och med det ${rodNamn}` : rodInnehall.length ? `, och med det ${esc(uppraknat(rodInnehall))}` : ''}. ${esc(varSittInnehallText(plan.pass.some((x) => x.datum > rod.datum), rodHelt ? { helt: true } : undefined))}</p>` : '';
   const ovningen = ovningenIVeckan(v);
   delar.push(`<section class="pl-block" id="pl-passen"><h3>Veckans pass</h3><ol class="pl-passlista">${passrader.map((x) => x.html).join('')}${ovningen.rad}</ol>${ovningen.not}${bortNot}${alla}${flyttaForm}${hjalp}${foljtips}</section>`);
 

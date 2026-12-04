@@ -3804,7 +3804,8 @@ a.pl-versionsknapp > span:first-child { text-decoration: underline; }
    (verifieringen 2026-11-23: knappen såg ut som de andra och ett tryck gav inget). */
 .pl-lovchip:disabled { border-style: dashed; color: var(--farg-text-svag); cursor: not-allowed; }
 .pl-kryss { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
-.pl-kryss input { width: 1.35rem; height: 1.35rem; accent-color: var(--farg-accent); }
+/* Rutan krymper inte bredvid en lång rad, så att alla rutor i en lista är lika stora (den andra verifieringen av Planera 1.0.2, P3). */
+.pl-kryss input { flex: none; width: 1.35rem; height: 1.35rem; accent-color: var(--farg-accent); }
 .pl-elevruta { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--farg-kant); }
 .pl-elevruta[hidden] { display: none; }
 .pl-narvaroval { margin-top: 0.4rem; font-weight: 500; }
