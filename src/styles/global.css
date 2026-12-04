@@ -4109,6 +4109,9 @@ button.pl-veckoknapp:hover { background: var(--farg-ton-svag); }
 /* Beskedet efter ett tryck, längst ned på skärmen där läraren ser det, med Ångra när något går att ångra. */
 .pl-toast { position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 0.4rem 0.8rem; width: min(36rem, calc(100% - 2rem)); box-sizing: border-box; padding: 0.7rem 0.6rem 0.7rem 1rem; border-radius: 8px; background: #1d2731; color: #fff; font: 0.95rem/1.4 var(--typsnitt-ui); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
 .pl-toast[hidden] { display: none; }
+/* Medan beskedet syns får sidan luft längst ned, så att det sista på sidan, som kryssrutorna under Före, går att rulla fram
+   ovanför beskedet (Haiku som lärare på Planera 1.0.2, P3). */
+body:has(.pl-toast:not([hidden])) { padding-bottom: 7rem; }
 /* Beskedet överst, när det längst ned skulle täcka en fråga som läraren ska svara på (beskedet i byggstenar.ts). */
 .pl-toast.uppe { bottom: auto; top: max(1rem, env(safe-area-inset-top)); }
 /* Texten får en hel rad när knappen har en lång text, och knappen går under (K-523: "Kalendern och åtgärdsprogrammet"
