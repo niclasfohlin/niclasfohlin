@@ -262,6 +262,7 @@ Modulens prov i ett paket, som visar att en ändring inte har förstört någon 
 | Medan en ändring görs | `npm run modulprov -- --snabb`, omkring sex minuter, utan bygget |
 | Före uppladdningen | `npm run validera`, sedan `npm run modulprov`. Är valideringen grön för samma träd, räknas sidorna och appen som prövade där |
 | När en version är godkänd, som 1.0 | `npm run modulprov -- --referens` tar baslinjens bild som referens. Nästa körning jämför med den och säger varje skillnad per metod och fall. En skillnad som ändringen ska ge är ändringen; varje annan är ett fel. När ändringen är godkänd tas en ny referens |
+| Efter en push av main | Flytta `BASLINJEN_FOR_UTLAGDA` i `scripts/planera/uppgradering.mjs` till commiten som nu ligger ute, så att provet för gamla planer räknar den utlagda kodens planer med baslinjen som skrevs mot den. Med den gamla baslinjen kastar den utlagda koden på en rot som har bytt namn, och steget blir rött fast inget har ändrats (2026-12-04: `antalBockade` efter pushen av 1.0) |
 | Safari | Playwright med WebKit ligger utanför repot, i `planera-playwright` bredvid det eller där `PLAYWRIGHT_DIR` pekar: `npm i playwright` i mappen och sedan `npx playwright install webkit`, omkring 180 MB från Microsoft. Utan det hoppas steget över |
 
 Det paketet inte ser: en riktig telefon med hemskärmen och delningsmenyn, Word-filerna i Google Dokument (Kontroll före uppladdning i ARBETSSATT.md) och det en lärare inte förstår. Det prövar lärarna, som agenter efter Agenterna och uppdragen ovan.
