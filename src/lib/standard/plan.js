@@ -555,6 +555,19 @@ export function veckansFalt(plan, mp, p, veckansPass) {
   const lage = passetsLage(plan, p);
   return (lage.vecka && lage.plats ? veckansPass[`${lage.vecka}.${lage.plats}`] : undefined) ?? (nr !== null ? veckansPass[String(nr)] : undefined);
 }
+/**
+ * Är passets fält ett helt pass med eget namn, som "Dag 2: Läsarens prov" eller "Pass 24: Tidningens pass"? Ett sådant pass får
+ * inte plats i nästa, så veckan och beskedet efter Ställ in föreslår det inte (varSittInnehallText; den andra verifieringen av
+ * Planera 1.0.2 och Codex för 1.0.3). Fältets rubrik avgör, och utan den länkens text, där ett namn som inte är Pass N eller
+ * Dag N är ett eget namn, som förut.
+ * @param {{ namn: string, faltnamn?: string } | undefined} falt
+ */
+export function heltPass(falt) {
+  if (!falt) return false;
+  if (falt.faltnamn) return !!passfaltet(falt.faltnamn)?.namn;
+  const sista = String(falt.namn ?? '').split(', ').pop() ?? '';
+  return !!passfaltet(sista)?.namn || !passfaltet(sista);
+}
 export function medVeckansFalt(plan, mp, p, roller, veckansPass, varianter, minuter) {
   if (!veckansPass) return roller;
   const iVarianten = !!variantenFor(varianter, passetsLage(plan, p, minuter));

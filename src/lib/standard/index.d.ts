@@ -975,6 +975,8 @@ export declare function passfaltet(rubrik: string): { slag: 'pass' | 'dag'; ord:
 export declare function passensVeckor(d: unknown, version?: string): Record<string, number> | undefined;
 /** Veckans pass på veckornas sidor, med nyckeln kursens nummer eller veckan och dagen (sajtens K-553, K-879). */
 export declare function veckornasPass(d: unknown, version: string | undefined, adress: (ri: number, di: number) => string): Record<string, { namn: string; faltnamn?: string; adress: string; sida: true; slag?: string; efter?: string; delar?: { tid: string; fas: string; vad: string; mer?: { etikett: string; text: string }[] }[]; fore?: { namn: string; nar: string; vad: string; mer?: { etikett: string; text: string }[] }[]; skillnad?: { texter: string[]; iDelar: { del: string; text: string }[]; ovrigt: { etikett: string; text: string }[] } }> | undefined;
+/** Är passets fält ett helt pass med eget namn, som Dag 2: Läsarens prov (Codex för 1.0.3). */
+export declare function heltPass(falt: { namn: string; faltnamn?: string } | undefined): boolean;
 /** Passets fält på veckans sida, veckans pass N i "Dag N" eller kursens pass N i "Pass N" (Codex för 1.0.3). */
 export declare function veckansFalt(plan: Plan, mp: Metodplan, p: Pass, veckansPass: Record<string, unknown> | undefined): { namn: string; faltnamn?: string; adress: string } | undefined;
 /** Passets rader med veckans fält, en rot för sidan, kalendern och modulprovets baslinje (sajtens K-553, K-879). */

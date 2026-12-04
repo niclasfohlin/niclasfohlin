@@ -896,6 +896,9 @@ if (tsMp) {
     {
       const efterInst = (mp, val, dag, varSittInnehall = false) => { const i = s.installtPass(s.planera(mp, val), val, dag); return s.installtBesked(i, { efter: s.planera(mp, i.val), stegEnhet: mp.stegEnhet, dag, varSittInnehall }); };
       const tsVar = efterInst(tsMp, v7, '2026-11-18', true);
+      // Codex för 1.0.3: beskedet efter Ställ in för ett helt pass, med helt genom installtBesked, föreslår inte nästa pass.
+      const tsHelt = (() => { const i = s.installtPass(s.planera(tsMp, v7), v7, '2026-11-18'); return s.installtBesked(i, { efter: s.planera(tsMp, i.val), stegEnhet: tsMp.stegEnhet, dag: '2026-11-18', varSittInnehall: true, helt: true }); })();
+      ska('Codex för 1.0.3: beskedet efter Ställ in för ett helt pass föreslår inte nästa pass', tsHelt === 'Passet är inställt. Veckans pass har var sitt innehåll, och planen lägger inget pass i stället. Vill ni hålla passet en annan dag i veckan, tryck Ångra och flytta det.', tsHelt);
       const ts1 = efterInst(tsMp, v7, '2026-11-18');
       const ts2 = efterInst(tsMp, { ...v7, stryk: ['2026-11-16', '2026-11-20'] }, '2026-11-18');
       const ssMp = s.metodplan(metod('seriesamtal')).plan, ssVal = s.forval(ssMp, '2026-11-02');
@@ -3408,6 +3411,21 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       && s.nyaElevensDag(iDag, 0, '2026-11-05') === undefined && s.nyaElevensDag({ ...iDag, gjorda: ['2026-11-05'] }, 0, '2026-11-05', { uttryckligen: true }) === '2026-11-05'
       && s.nyaElevensDag({ ...iDag, gjorda: [] }, 0, '2026-11-05', { uttryckligen: true }) === '2026-11-05'
       && sidKod.includes('const fran = ny && !ny.fran ? nyaElevensDag(aktiv.foljd, 0, idag, { uttryckligen: true }) : undefined;'), [dina, dinaSamman]);
+    // Codex för 1.0.3: kedjan från fältet med riktiga fält. Skrivkursens Dag 2: Läsarens prov och Ordverkstads Pass 24: Tidningens
+    // pass är hela pass, Dag 1 är det inte, länkens text utan fältets rubrik räknas som förut, och Ordverkstads sista pass heter
+    // Tidningens pass ur fältets rubrik, också när ett pass har fallit bort.
+    {
+      const sk103 = metod('skrivkurs-vardeskapande'), ov103 = metod('ordverkstad-i-grupp');
+      const skP = s.veckornasPass(sk103, 'Skattjakten', () => '/x') ?? {}, ovP = s.veckornasPass(ov103, undefined, () => '/x') ?? {};
+      const las = Object.values(skP).find((f) => /Läsarens prov/.test(f.faltnamn ?? '')), dag1 = Object.values(skP).find((f) => (f.faltnamn ?? '') === 'Dag 1');
+      const tidn = Object.values(ovP).find((f) => /Tidningens pass/.test(f.faltnamn ?? ''));
+      const ovMp = s.metodplan(ov103).plan, ovPlan = s.planera(ovMp, { ...s.forval(ovMp, '2026-10-28'), start: '2026-11-02', dagar: [1, 3, 5] });
+      const sista103 = s.iDatumordning(ovPlan.pass).at(-1);
+      const kort103 = s.medVeckansFalt(ovPlan, ovMp, sista103, [], ovP, undefined, 60)[0]?.kort;
+      ska('Codex för 1.0.3: ett fält med eget namn är ett helt pass, och Ordverkstads sista pass heter Tidningens pass ur fältets rubrik', s.heltPass(las) && s.heltPass(tidn) && dag1 && !s.heltPass(dag1)
+        && s.heltPass({ namn: 'Vecka 8, Tidningens pass' }) && !s.heltPass({ namn: 'Vecka 8, Pass 24' }) && tidn?.namn === 'Vecka 8, Tidningens pass' && kort103 === 'Tidningens pass'
+        && ovPlan.pass.length < 24 && sidKod.includes('heltPass(veckansFalt(plan, mp, instPass, data.veckansPass))'), [las?.faltnamn, dag1?.faltnamn, tidn, kort103, ovPlan.pass.length]);
+    }
     // Den andra verifieringen av 1.0.2, P2: ett pass med eget namn som faller bort hålls en annan dag, utan rådet om nästa pass,
     // och ett vanligt pass har rådet som förut.
     // Den andra verifieringen av 1.0.2, P2: en metod med flera skolveckor före säger det under första passet.
