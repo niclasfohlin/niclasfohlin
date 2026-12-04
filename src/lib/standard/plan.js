@@ -2265,7 +2265,7 @@ export const fragarGickDet = (plan, v) => {
  * @param {{ nr?: number, steg?: number | null, mandag: string }} v
  * @param {string} idag
  */
-export const fragarGickDetNu = (plan, v, idag) => fragarGickDet(plan, v) && idag >= skolveckan(v.mandag).till;
+export const fragarGickDetNu = (plan, v, idag) => fragarGickDet(plan, v) && idag >= veckansSistaSkoldag(v.mandag);
 /**
  * Stegets sista vecka i planen, där Gick det? frågas (fragarGickDet).
  * @param {Plan} plan
@@ -4843,6 +4843,16 @@ export const skolveckan = (mandag) => ({ fran: mandag, till: plusDagar(mandag, 4
  * @param {string} mandag @param {string} idag
  */
 export const skolveckanHarVarit = (mandag, idag) => idag > skolveckan(mandag).till;
+/**
+ * Veckans sista skoldag: fredagen, eller dagen före när fredagen är en röd dag, som nyårsdagen eller långfredagen, så att
+ * veckans stund i Lär dig metoden inte står på en dag då skolan är stängd (verifieringen av Planera 1.0.1, P2: stunden stod
+ * på fredag 1 januari). En vecka där alla dagar är röda har fredagen kvar.
+ * @param {string} mandag
+ */
+export function veckansSistaSkoldag(mandag) {
+  for (let d = 4; d >= 0; d--) { const s = plusDagar(mandag, d); if (!helgdag(s)) return s; }
+  return plusDagar(mandag, 4);
+}
 /** Skolveckan i ord: "v. 47, 16–20 nov". @param {string} mandag */
 /** Första veckan efter en vecka som inte är lov: veckan efter planen, i planen och i kopian av den i lagringen. @param {string} mandag @param {Set<string>} lov veckonycklarna */
 export const forstaSkolveckanEfter = (mandag, lov) => { let e = plusDagar(mandag, 7); while (lov.has(veckonyckel(e))) e = plusDagar(e, 7); return e; };

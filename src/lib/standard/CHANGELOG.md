@@ -4,6 +4,7 @@
 
 Lagningarna efter Planera 1.0, ur granskningarna av riggens sista leveranser och omtagen (Planera 1.0.1).
 
+- `plan.js`, veckans sista skoldag (verifieringen av Planera 1.0.1, P2: veckans stund i Lär dig metoden stod på fredag 1 januari): `veckansSistaSkoldag(mandag)` ger fredagen, eller dagen före när fredagen är en röd dag, och `fragarGickDetNu` frågar från den dagen.
 - `plan.js`, fältets namn på veckans sida (sajtens K-872; riggens fråga 2026-12-04): `passfaltet(rubrik)` läser "Pass 9", "Dag 2", "Pass 9 i sex steg" och ett namn efter kolon, "Dag 2: Läsarens prov", och `veckansPassFalt`, `faltetIVersionen` och spärren läser ur den, så att namnet följer med i passets namn i planen och i meningen om ett pass som faller bort.
 - `saker.js`, en sak för några veckor utanför veckorna (sajtens K-873, länkgranskningen av Skrivkurs: värdeskapande skrivande: "i Kommunicera i vecka 2" i Före stod olänkad): `sakernasText` säger veckan som meningen säger till den som ritar saken, ur `meningensVecka(mening)`, som ger veckan när meningen säger exakt en, med ordfogen i ett spann borttagen och "till" som ett spann.
 

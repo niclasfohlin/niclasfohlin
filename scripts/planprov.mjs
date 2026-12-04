@@ -4420,6 +4420,11 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       && s.faltetIVersionen('Pass 9 i sex steg', 'Fem steg') === null
       && s.veckansPassFalt({ plan: { veckansPass: 'V' }, ramar: { ramar: [{ rubrik: 'V', delar: [{ rubrik: 'Vecka 3', falt: [{ rubrik: 'Dag 1', text: 'a' }, { rubrik: 'Dag 2: Läsarens prov', text: 'b' }, { rubrik: 'Pass 1, ordpasset', text: 'c' }] }] }] } }).map((x) => x.f.rubrik).join('|') === 'Dag 1|Dag 2: Läsarens prov',
       [pf('Dag 2: Läsarens prov'), pf('Pass 9 i sex steg: Jakten'), s.faltetIVersionen('Pass 9 i sex steg: Jakten', 'Sex steg')]);
+    // Veckans stund står på veckans sista skoldag, dagen före när fredagen är röd (verifieringen av 1.0.1, P2: fredag 1
+    // januari). Prövat åt andra hållet: en vanlig vecka har fredagen, och Lär dig metoden läser inte fredagen själv.
+    const lardig873 = readFileSync(join(rot, 'src/scripts/lardig.ts'), 'utf8');
+    ska('veckans sista skoldag: fredagen, dagen före en röd fredag, och Lär dig metodens stund ur roten', s.veckansSistaSkoldag('2026-12-07') === '2026-12-11' && s.veckansSistaSkoldag('2026-12-28') === '2026-12-30' && s.veckansSistaSkoldag('2027-03-22') === '2027-03-25'
+      && !/skolveckan\([wv]\.mandag\)\.till/.test(lardig873) && lardig873.includes('veckansSistaSkoldag('), [s.veckansSistaSkoldag('2026-12-28'), s.veckansSistaSkoldag('2027-03-22')]);
     const veckorna873 = [];
     const prov873 = [{ namn: 'Kommunicera', adress: '#kommunicera', veckor: { 2: '#kommunicera-v2' }, baraVeckorna: true }];
     s.sakernasText('Fotografera platserna, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona. Skriv sedan ut Kommunicera.', prov873, (x, t, o) => { veckorna873.push(o?.vecka); return t; }, (t) => t);
