@@ -5111,7 +5111,11 @@ export function forensFlytt(plan, val, fran, vad, idag) {
   const fore = plan.fore?.mandag, borjan = foreVeckanUtanLov(plan, val, fran);
   if (!fore || fore >= borjan) return '';
   const lov = new Set(val.lov ?? []);
-  const vilka = mandagarna(plusDagar(fore, 7), borjan).filter((m) => lov.has(veckonyckel(m))).map((m) => kalendervecka(isoVecka(m).vecka));
+  // Loven mellan Före och planens första vecka, också i ett Före på flera veckor och veckan närmast före start (verifieringen av
+  // Planera 1.0.2, P2: "eftersom är lov" utan veckor i Skrivkursens tre veckor före, och v. 1 saknades före en start 18 januari).
+  const start = plan.veckor[0]?.mandag ?? fran;
+  const vilka = mandagarna(fore, plusDagar(start, -7)).filter((m) => lov.has(veckonyckel(m))).map((m) => kalendervecka(isoVecka(m).vecka));
+  if (!vilka.length) return '';
   const varit = idag && skolveckanHarVarit(fore, idag) ? ', som redan har varit, så gör det så snart du kan' : '';
   return `${vad} står i ${skolveckansText(fore)}${varit}, eftersom ${uppraknat(vilka)} är lov.`;
 }

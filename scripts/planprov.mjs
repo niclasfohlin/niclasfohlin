@@ -291,6 +291,14 @@ if (tsMp) {
   ska('vikningen delar inget tecken', !ics.replace(/\r\n /g, '').includes('\uFFFD') && Buffer.from(ics.replace(/\r\n /g, ''), 'utf8').toString('utf8') === ics.replace(/\r\n /g, ''));
   // Ett pass per händelse också utan tider, och uppföljningen före och efter (buggjakten 2026-10-24).
   ska('kalenderfilen har en händelse per pass och uppföljningen', logiska.filter((r) => r === 'BEGIN:VEVENT').length === 20 && logiska.filter((r) => r === 'END:VEVENT').length === 20, logiska.filter((r) => r === 'BEGIN:VEVENT').length);
+  // Var Före hamnade när lov flyttar det, också i ett Före på tre veckor och med lov närmast före start (verifieringen av 1.0.2,
+  // P2: "eftersom är lov" utan veckor, och v. 1 saknades). Prövat åt andra hållet: utan lov står ingen mening.
+  {
+    const mpFlytt = { ...tsMp, foreVeckor: 3 };
+    const flytt = (start, lov) => { const v = { ...s.forval(mpFlytt, '2026-12-07'), start, lov }; return s.forensFlytt(s.planera(mpFlytt, v), v, s.mandagen(start), 'Det du gör före första passet'); };
+    const a = flytt('2027-01-11', ['2026-53', '2027-01']), b = flytt('2027-01-18', ['2026-52', '2026-53', '2027-01']), c = flytt('2027-02-15', []);
+    ska('var Före hamnade säger alla loven mellan Före och första veckan, också i ett Före på flera veckor', a.includes('eftersom v. 53 och v. 1 är lov') && b.includes('eftersom v. 52, v. 53 och v. 1 är lov') && c === '' && !/eftersom\s+är/.test(a + b), [a, b, c]);
+  }
   // K-878: det du gör före första passet är en händelse i Före-veckan när metoden har något att göra före och uppföljningen inte
   // redan har en händelse där (verifieringen av Planera 1.0.1, P3: Skrivkursens bokning av läsarna stod inte i kalendern).
   {
