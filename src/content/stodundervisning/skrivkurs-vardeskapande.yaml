@@ -373,16 +373,52 @@ plan:
       text: "Blir en elev över i triorna, får en trio två observatörer. Blir två över, är du observatör. Fyra elever blir två par, och i Jämför läser en ur det andra paret."
     - nar: veckans första pass i vecka 1–4
       kort: "Dag 1"
-      text: "Dag 1 läser gruppen en mentortext, du skriver din text och eleven börjar sin. På bordet ligger veckans mentortext, en kopia per par, och kortet Frågebanken."
+      text: "Dag 1 läser gruppen en mentortext, du skriver din text och eleven börjar sin."
     # I Guideboken är vecka 5 en vecka med en text, och sista veckan är vecka 6 (Rimligheten 2026-10-27, steg 4). Raden
     # börjar med projektets märke och står inte i Skattjakten, där vecka 5 är jaktens vecka. Dag 2 i Guidebokens vecka 5 är
     # gruppens text, och passet får sitt namn och sina delar ur veckans fält.
     - nar: veckans första pass i vecka 5
       kort: "Dag 1"
-      text: "I Guideboken skriver eleverna en ny text varje vecka till och med vecka 5, och i vecka 6 möter guiden de nya. Dag 1 läser gruppen en mentortext, du skriver din text och eleven börjar sin. På bordet ligger veckans mentortext, en kopia per par, och kortet Frågebanken."
+      text: "I Guideboken skriver eleverna en ny text varje vecka till och med vecka 5, och i vecka 6 möter guiden de nya. Dag 1 läser gruppen en mentortext, du skriver din text och eleven börjar sin."
     - nar: veckans andra pass i vecka 1–4
       kort: "Dag 2"
-      text: "Dag 2 läser ni mentortexten igen, och eleven får svar och skriver klart. På bordet ligger veckans mentortext, en kopia per par, och kortet Frågebanken."
+      text: "Dag 2 läser ni mentortexten igen, och eleven får svar och skriver klart."
+    # Veckans mentortext med sitt namn och Två texter i de veckor som har dem, ordagrant ur veckans Fokus, i varje projekt
+    # (sajtens omtag av 8ee907fc, 2026-12-04: ”veckans mentortext” var ett allmänt ord för en bestämd sak).
+    - nar: veckans första pass i vecka 1
+      text: "I Skattjakten vecka 1 ligger mentortexten Kalaset på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans första pass i vecka 1
+      text: "I Guideboken vecka 1 ligger mentortexten Torget på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Guideboken vecka 1: Parken."
+    - nar: veckans andra pass i vecka 1
+      text: "I Skattjakten vecka 1 ligger mentortexten Kalaset på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans andra pass i vecka 1
+      text: "I Guideboken vecka 1 ligger mentortexten Torget på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Guideboken vecka 1: Parken."
+    - nar: veckans första pass i vecka 2
+      text: "I Skattjakten vecka 2 ligger mentortexten Gåtan på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Skattjakten vecka 2: Fritids."
+    - nar: veckans första pass i vecka 2
+      text: "I Guideboken vecka 2 ligger mentortexten Lekplatsen på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Guideboken vecka 2: Vägen."
+    - nar: veckans andra pass i vecka 2
+      text: "I Skattjakten vecka 2 ligger mentortexten Gåtan på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Skattjakten vecka 2: Fritids."
+    - nar: veckans andra pass i vecka 2
+      text: "I Guideboken vecka 2 ligger mentortexten Lekplatsen på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Guideboken vecka 2: Vägen."
+    - nar: veckans första pass i vecka 3
+      text: "I Skattjakten vecka 3 ligger mentortexten Följa John på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Skattjakten vecka 3: Uppdraget."
+    - nar: veckans första pass i vecka 3
+      text: "I Guideboken vecka 3 ligger mentortexten Runstenen på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans andra pass i vecka 3
+      text: "I Skattjakten vecka 3 ligger mentortexten Följa John på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Skattjakten vecka 3: Uppdraget."
+    - nar: veckans andra pass i vecka 3
+      text: "I Guideboken vecka 3 ligger mentortexten Runstenen på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans första pass i vecka 4
+      text: "I Skattjakten vecka 4 ligger mentortexten Dörren på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans första pass i vecka 4
+      text: "I Guideboken vecka 4 ligger mentortexten Loppisen på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans andra pass i vecka 4
+      text: "I Skattjakten vecka 4 ligger mentortexten Dörren på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans andra pass i vecka 4
+      text: "I Guideboken vecka 4 ligger mentortexten Loppisen på bordet, en kopia per par, och kortet Frågebanken."
+    - nar: veckans första pass i vecka 5
+      text: "I Guideboken vecka 5 ligger mentortexten Kokboken på bordet, en kopia per par, och kortet Frågebanken."
     # Starterna med fler än sex elever, ur tabellen Dag 2, 60 minuter, i delen Läs dag 2 (K-596: planen sa det aldrig).
     # Bara i vecka 1, där båda projekten har Läs dag 2; i veckorna med Ditt svar görs inte Starterna (Rimligheten 2026-10-28).
     - nar: veckans andra pass i vecka 1
@@ -416,7 +452,7 @@ plan:
           # Med fler än åtta elever bokar läraren 70 minuter, ur Skattjaktsdagen, fältet Tiden (riggens K-596, K-605).
           - "Bestäm i god tid jaktens dag, tid och lag med klassläraren i åk 2, och planera kursen så att jakten blir dag 2 i vecka 5. Med tio elever tar jakten omkring 50–70 minuter, med fyra eller fem minuter per plats. Är ni fler än åtta, kan jakten bli längre än passet. Boka då 70 minuter med klassläraren i åk 2 och med elevernas lärare, så att alla lag hinner till skattkistan."
           - "På en skola utan åk 2 går jakten på besöksdagen, som tabellen Läsarna och tillfället säger."
-          - "Boka provläsarna till Läsarens prov i vecka 3, och en vuxen eller en äldre elev per lag till jakten, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger. Faller passet bort, flyttar du provet till nästa pass och bokar om barnen."
+          - "Boka provläsarna till Läsarens prov i vecka 3, och en vuxen eller en äldre elev per lag till jakten, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger. Faller passet bort, lägger du ett extra pass före vecka 4 och tar hela dag 2 där, med barnen vid minut 17."
           # Platserna med när fotona används, ur Projekt 1, fältet Platserna (K-596).
           - "Fotografera fler platser på skolan än gruppen har elever. Promenaden i vecka 1 går till dem, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona."
       - namn: Guideboken
@@ -536,7 +572,7 @@ ramar:
         - rubrik: "Skattjakten vecka 1 · Inbjudan"
           falt:
             - rubrik: Fokus
-              text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är att bjuda in laget på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta."
+              text: "I Skattjakten vecka 1 bjuder eleven in sitt lag och lånar draget ”Börja med en fråga” ur mentortexten Kalaset. Laget ska få veta vad, när och var. Skrivhandlingen är att bjuda in. Uppgiften är att bjuda in laget på fyra till sex meningar. Eleverna blir bättre på att få med det läsaren behöver veta. I Skattjakten vecka 1 ligger mentortexten Kalaset på bordet, en kopia per par, och kortet Frågebanken."
             - rubrik: Dag 1
               text: "0–⁠12 min. Projektet: berätta om projektet, läsarna och skattjaktsdagen, som Projekt 1: Skattjakt för yngre barn säger, och ge var och en sitt lag.\n12–⁠20 min. Läs: ta fram Frågebanken och läs mentortexten Kalaset högt.\n20–⁠28 min. Hitta draget: läs Kalaset igen som skribent och fråga ”Vad gör den första meningen med dig som läser?” Fråga sist ”Vad kallar vi det?”\n28–⁠36 min. Läraren skriver: säg vem ni skriver till, och skriv uppgiften. Skriv din egen inbjudningstext på tavlan med draget, och tänk högt. Eleven får Mina drag.\n36–⁠52 min. Eleverna skriver: som i tabellen Dag 1.\n52–⁠60 min. Jämför: eleven får Kortet till skribenten. På din text på tavlan visar du hur skribenten ringar in raden där läsaren kan stanna och sätter ett streck där läsaren stannar. En kamrat som inte har hört texten läser sedan som läsaren. Vet kamraten vad, när och var?"
             - rubrik: Dag 2
@@ -546,7 +582,7 @@ ramar:
         - rubrik: "Skattjakten vecka 2 · Ledtråden"
           falt:
             - rubrik: Fokus
-              text: "I Skattjakten vecka 2 beskriver eleven sin plats med det som bara finns där och lånar draget ”Säg allt utom namnet” ur mentortexten Gåtan. Skrivhandlingen är att beskriva. Uppgiften är ledtråden på tre eller fyra meningar, en per rad. Eleverna blir bättre på att beskriva sin plats utan att säga namnet."
+              text: "I Skattjakten vecka 2 beskriver eleven sin plats med det som bara finns där och lånar draget ”Säg allt utom namnet” ur mentortexten Gåtan. Skrivhandlingen är att beskriva. Uppgiften är ledtråden på tre eller fyra meningar, en per rad. Eleverna blir bättre på att beskriva sin plats utan att säga namnet. I Skattjakten vecka 2 ligger mentortexten Gåtan på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Skattjakten vecka 2: Fritids."
             - rubrik: Dag 1
               text: "Före passet lägger du lagens remsor från inbjudan i mapparna.\n0–⁠8 min. Läs: varje par har en kopia av Två texter, Skattjakten vecka 2: Fritids. Läs båda texterna högt och ställ frågorna under dem.\n8–⁠17 min. Hitta draget: visa mentortexten Gåtan som den tredje texten och fråga ”Vilka ord avslöjade platsen för dig?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: som i tabellen Dag 1.\n27–⁠33 min. Kommunicera: i trior gör ni Strukturen, Skattjakten vecka 2: Kommunicera. Berättaren säger sin ledtråd bakom en pärm, och lyssnaren pekar bland fotona av platserna. Observatören skriver ner orden som fick lyssnaren att välja.\n33–⁠50 min. Eleverna skriver: sedan skriver alla. Peka på draget där eleven redan har använt det: ”Här gör du som mentortexten.”\n50–⁠60 min. Jämför: som i tabellen Dag 1.\nEfter passet. Skriv ditt svar på en lapp i varje text: en fråga som läsaren skulle ställa."
             - rubrik: Dag 2
@@ -556,19 +592,19 @@ ramar:
         - rubrik: "Skattjakten vecka 3 · Uppdraget"
           falt:
             - rubrik: Fokus
-              text: "I Skattjakten vecka 3 lånar eleven draget ”Ett steg per rad” ur mentortexten Följa John och skriver uppdraget som laget gör på platsen. Stegen står i den ordning laget gör dem, med ett verb först. Skrivhandlingen är att instruera. Uppgiften är uppdraget i tre till fem steg. Eleverna blir bättre på att se var läsaren stannar och ändra där."
+              text: "I Skattjakten vecka 3 lånar eleven draget ”Ett steg per rad” ur mentortexten Följa John och skriver uppdraget som laget gör på platsen. Stegen står i den ordning laget gör dem, med ett verb först. Skrivhandlingen är att instruera. Uppgiften är uppdraget i tre till fem steg. Eleverna blir bättre på att se var läsaren stannar och ändra där. I Skattjakten vecka 3 ligger mentortexten Följa John på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Skattjakten vecka 3: Uppdraget."
             - rubrik: Dag 1
               text: "0–⁠8 min. Läs: varje par har en kopia av Två texter, Skattjakten vecka 3: Uppdraget. Läs båda texterna högt och ställ frågorna under dem.\n8–⁠17 min. Hitta draget: visa mentortexten Följa John som den tredje texten och fråga ”Vilket slags ord står först på varje rad?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: tänk högt och säg ”Ledtråden gömde platsen, men uppdraget säger rakt ut vad laget ska göra.”\n27–⁠50 min. Eleverna skriver: som i tabellen Dag 1.\n50–⁠60 min. Jämför: som i tabellen Dag 1."
             - rubrik: "Dag 2: Läsarens prov"
-              text: "Före passet stryker du under felstavade ord i ledtrådarna och påminner barnens lärare om att barnen kommer vid minut 17.\n0–⁠8 min. Läs: ni läser Följa John högt igen. I Starterna läser var och en början av sitt uppdrag, och de andra svarar som läsaren.\n8–⁠12 min. Hitta draget: som i tabellen Dag 2.\n12–⁠17 min. Läraren skriver: som i tabellen Dag 2.\n17–⁠45 min. Eleverna skriver: var och en skriver uppdraget och läser sin ledtråd högt för ett barn, som sidan Läsarens prov säger. Efter provet renskriver eleven ledtråden på Ledtrådskortet, och de sista gör det i Jämför.\n45–⁠60 min. Jämför: eleven ändrar med Följa John bredvid. Syns det gamla draget, om hen valde ett?"
+              text: "Före passet stryker du under felstavade ord i ledtrådarna och påminner barnens lärare om att barnen kommer vid minut 17.\n0–⁠8 min. Läs: ni läser Följa John högt igen. I Starterna läser var och en början av sitt uppdrag, och de andra svarar som läsaren.\n8–⁠12 min. Hitta draget: som i tabellen Dag 2.\n12–⁠17 min. Läraren skriver: som i tabellen Dag 2.\n17–⁠45 min. Eleverna skriver: var och en skriver uppdraget och läser sin ledtråd högt för ett barn, med Kortet till skribenten framme, som sidan Läsarens prov säger. Efter provet renskriver eleven ledtråden på Ledtrådskortet, och de sista gör det i Jämför.\n45–⁠60 min. Jämför: eleven ändrar med Följa John bredvid. Syns det gamla draget, om hen valde ett?"
             - rubrik: Lägg märke till
               text: "Eleven som ändrar ledtråden där barnet gissade fel.\nEleven som skriver flera steg på samma rad."
         - rubrik: "Skattjakten vecka 4 · Berättelsen"
           falt:
             - rubrik: Fokus
-              text: "I Skattjakten vecka 4 skriver eleven en berättelse till sitt lag och lånar draget ”Börja mitt i” ur mentortexten Dörren. Laget är med i berättelsen, med sitt namn och skatten det gissade. Är läsarna blivande sjuor, skriver eleven i stället en sann berättelse om sin första dag här. Skrivhandlingen är att berätta. Uppgiften är berättelsen på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren vill läsa vidare."
+              text: "I Skattjakten vecka 4 skriver eleven en berättelse till sitt lag och lånar draget ”Börja mitt i” ur mentortexten Dörren. Laget är med i berättelsen, med sitt namn och skatten det gissade. Är läsarna blivande sjuor, skriver eleven i stället en sann berättelse om sin första dag här. Skrivhandlingen är att berätta. Uppgiften är berättelsen på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren vill läsa vidare. I Skattjakten vecka 4 ligger mentortexten Dörren på bordet, en kopia per par, och kortet Frågebanken."
             - rubrik: Dag 1
-              text: "0–⁠8 min. Läs: ta fram Frågebanken och läs mentortexten Dörren högt.\n8–⁠17 min. Hitta draget: läs Dörren igen som skribent och fråga ”Vad hade hänt om texten börjat med ’Det var en helt vanlig dag’?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: ta fram lagets remsa från inbjudan och fråga ”Vad behöver laget för att vilja läsa till slutet?” Är läsarna blivande sjuor, skriver du om din första dag här.\n27–⁠50 min. Eleverna skriver: som i tabellen Dag 1.\n50–⁠60 min. Jämför: en kamrat som inte har hört texten läser som laget och säger var hen ville läsa vidare.\nEfter passet. Skriv ditt svar på en lapp i varje text: en fråga som läsaren skulle ställa."
+              text: "0–⁠8 min. Läs: ta fram Frågebanken och läs mentortexten Dörren högt.\n8–⁠17 min. Hitta draget: läs Dörren igen som skribent och fråga ”Vad hade hänt om texten börjat med ’Det var en helt vanlig dag’?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: ta fram lagets remsa från inbjudan och fråga ”Vad behöver laget för att vilja läsa till slutet?” Är läsarna blivande sjuor, skriver du om din första dag här.\n27–⁠50 min. Eleverna skriver: som i tabellen Dag 1.\n50–⁠60 min. Jämför: en kamrat som inte har hört texten läser som laget och säger var hen ville läsa vidare. Eleven har Kortet till skribenten framme.\nEfter passet. Skriv ditt svar på en lapp i varje text: en fråga som läsaren skulle ställa."
             - rubrik: Dag 2
               text: "0–⁠8 min. Ditt svar: ni läser Dörren igen. I stället för Starterna läser eleven lappen, svarar på frågan och skriver vidare.\n8–⁠12 min. Hitta draget: som i tabellen Dag 2.\n12–⁠17 min. Läraren skriver: som i tabellen Dag 2.\n17–⁠32 min. Eleverna skriver: eleven skriver klart.\n32–⁠40 min. Jämför: eleven jämför sin berättelse med Dörren. Samtidigt stryker du under felstavade ord.\n40–⁠60 min. Renskriv: eleven renskriver och ritar på bladet Berättelsen, Skattjakten vecka 4."
             - rubrik: Lägg märke till
@@ -578,7 +614,7 @@ ramar:
             - rubrik: Fokus
               text: "I Skattjakten vecka 5 möter texterna sina läsare, och eleven ser vad hen gör nu som hen inte gjorde i vecka 1. Eleverna blir bättre på att se var läsaren stannar och säga varför."
             - rubrik: Dag 1
-              text: "Före passet stryker du under felstavade ord i uppdragen.\n0–⁠10 min. Den korta texten efter: en ledtråd till en annan plats.\n10–⁠25 min. Jämför: eleven ringar in raden där en åttaåring kan stanna. Som en åttaåring läser en kamrat de korta texterna, sedan ledtråden och uppdraget.\n25–⁠40 min. Kistans ledtråd: gruppen skriver ledtråden till skattkistan.\n40–⁠55 min. Renskriv: eleven renskriver uppdraget på Uppdragskortet, Skattjakten vecka 3, och lägger bladet Berättelsen, Skattjakten vecka 4, i kistan.\n55–⁠60 min. Mina drag: eleven fyller i Före och efter på Mina drag.\nEfter passet. Kopiera Ledtrådskorten och Uppdragskorten, så att varje lag får ett av varje."
+              text: "Före passet stryker du under felstavade ord i uppdragen.\n0–⁠10 min. Den korta texten efter: en ledtråd till en annan plats.\n10–⁠25 min. Jämför: eleven tar fram Kortet till skribenten och ringar in raden där en åttaåring kan stanna. Som en åttaåring läser en kamrat de korta texterna, sedan ledtråden och uppdraget.\n25–⁠40 min. Kistans ledtråd: gruppen skriver ledtråden till skattkistan.\n40–⁠55 min. Renskriv: eleven renskriver uppdraget på Uppdragskortet, Skattjakten vecka 3, och lägger bladet Berättelsen, Skattjakten vecka 4, i kistan.\n55–⁠60 min. Mina drag: eleven fyller i Före och efter på Mina drag.\nEfter passet. Kopiera Ledtrådskorten och Uppdragskorten, så att varje lag får ett av varje."
             - rubrik: "Dag 2: Jakten"
               text: "Före passet ger du varje elev Uppdragskorten till sin plats och Ledtrådskorten till nästa plats, ställer skattkistan där kistans ledtråd leder och säger till personalen vid platserna vilken tid lagen kommer.\n0–⁠60 min. Jakten: lagen går skattjakten, som sidan Skattjaktsdagen säger. Varje lag får den första ledtråden av sin elev. Eleven vid platsen ger laget uppdraget och nästa ledtråd, ser barnen läsa och säger inget om svaret. Sist ger den som följer laget ledtråden till skattkistan, där berättelserna ligger.\nEfter passet. Be klassläraren låta lagen skriva eller rita det bästa med skattjakten. I uppföljningen efter mötet läser du lagens svar med en elev i taget, ställer frågorna på sidan Skattjaktsdagen och ger diplomet."
             - rubrik: Lägg märke till
@@ -587,7 +623,7 @@ ramar:
         - rubrik: "Guideboken vecka 1 · Platsen"
           falt:
             - rubrik: Fokus
-              text: "I Guideboken vecka 1 beskriver eleven sitt ställe med detaljer och lånar draget ”Det som bara finns här” ur mentortexten Torget. Skrivhandlingen är att beskriva. Uppgiften är texten om stället, på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren ser just det här stället."
+              text: "I Guideboken vecka 1 beskriver eleven sitt ställe med detaljer och lånar draget ”Det som bara finns här” ur mentortexten Torget. Skrivhandlingen är att beskriva. Uppgiften är texten om stället, på fyra till sex meningar. Eleverna blir bättre på att skriva så att läsaren ser just det här stället. I Guideboken vecka 1 ligger mentortexten Torget på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Guideboken vecka 1: Parken."
             - rubrik: Dag 1
               text: "0–⁠12 min. Projektet och läsarna: en elev som började här i år är med i sex minuter. Gruppen frågar: ”Vad visste du inte när du kom hit? Vilket ställe hade du velat att någon visade dig?” Eleverna väljer var sitt ställe, så nära att ni hinner gå förbi alla på 30 minuter.\n12–⁠22 min. Läs: varje par har en kopia av Två texter, Guideboken vecka 1: Parken. Läs båda texterna högt och ställ frågorna under dem.\n22–⁠28 min. Hitta draget: visa mentortexten Torget som den tredje texten och fråga ”Vilka ord gör att du ser just det här torget?” Fråga sist ”Vad kallar vi det?”\n28–⁠36 min. Läraren skriver: säg vem ni skriver till, och skriv uppgiften. Skriv din text om biblioteket på tavlan med draget, och tänk högt. Eleven får Mina drag.\n36–⁠52 min. Eleverna skriver: som i tabellen Dag 1.\n52–⁠60 min. Jämför: eleven får Kortet till skribenten. I din text visar du hur skribenten ringar in raden där läsaren kan stanna och sätter ett streck där läsaren stannar. En kamrat som inte har hört texten läser sedan som läsaren. Ser kamraten stället?"
             - rubrik: Dag 2
@@ -597,7 +633,7 @@ ramar:
         - rubrik: "Guideboken vecka 2 · Vägen dit"
           falt:
             - rubrik: Fokus
-              text: "I Guideboken vecka 2 visar eleven vägen från skolans entré och lånar draget ”Något att se vid varje sväng” ur mentortexten Lekplatsen. Skrivhandlingen är att instruera. Uppgiften är vägbeskrivningen i fyra till sex steg. Eleverna blir bättre på att ge läsaren något att se vid varje sväng."
+              text: "I Guideboken vecka 2 visar eleven vägen från skolans entré och lånar draget ”Något att se vid varje sväng” ur mentortexten Lekplatsen. Skrivhandlingen är att instruera. Uppgiften är vägbeskrivningen i fyra till sex steg. Eleverna blir bättre på att ge läsaren något att se vid varje sväng. I Guideboken vecka 2 ligger mentortexten Lekplatsen på bordet, en kopia per par, och kortet Frågebanken, och dag 1 också Två texter, Guideboken vecka 2: Vägen."
             - rubrik: Dag 1
               text: "Före passet ritar du in landmärkena vid svängarna på kartorna, eller klistrar in fotona.\n0–⁠8 min. Läs: varje par har en kopia av Två texter, Guideboken vecka 2: Vägen. Läs båda texterna högt och ställ frågorna under dem.\n8–⁠17 min. Hitta draget: visa mentortexten Lekplatsen som den tredje texten och fråga ”Hur vet läsaren att hen går rätt?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: som i tabellen Dag 1.\n27–⁠33 min. Kommunicera: i trior gör ni Strukturen, Guideboken vecka 2: Kommunicera. Berättaren säger vägen dit bakom en pärm, och lyssnaren följer den med fingret på kartan. Observatören skriver ner var fingret stannade.\n33–⁠50 min. Eleverna skriver: sedan skriver alla. Peka på draget där eleven redan har använt det: ”Här gör du som mentortexten.”\n50–⁠60 min. Jämför: en kamrat som inte har hört texten följer vägen en mening i taget.\nEfter passet. Skriv ditt svar på en lapp i varje text: en fråga som läsaren skulle ställa."
             - rubrik: Dag 2
@@ -607,7 +643,7 @@ ramar:
         - rubrik: "Guideboken vecka 3 · Visste du att?"
           falt:
             - rubrik: Fokus
-              text: "I Guideboken vecka 3 skriver eleven en sak om stället och lånar draget ”Förklara ett svårt ord” ur mentortexten Runstenen. Eleven förklarar ordet med en enklare mening. Skrivhandlingen är att förklara. Uppgiften är faktarutan på tre till fem meningar. Eleverna blir bättre på att se vilket ord som är svårt för läsaren."
+              text: "I Guideboken vecka 3 skriver eleven en sak om stället och lånar draget ”Förklara ett svårt ord” ur mentortexten Runstenen. Eleven förklarar ordet med en enklare mening. Skrivhandlingen är att förklara. Uppgiften är faktarutan på tre till fem meningar. Eleverna blir bättre på att se vilket ord som är svårt för läsaren. I Guideboken vecka 3 ligger mentortexten Runstenen på bordet, en kopia per par, och kortet Frågebanken."
             - rubrik: Dag 1
               text: "Före passet skriver du ut kommunens text om varje ställe, eller fotona av skyltarna. Saknar stället en text, har eleven frågat någon där på promenaden. Du väljer en mening ur texten åt den som behöver.\n0–⁠8 min. Läs: ta fram Frågebanken och läs mentortexten Runstenen högt.\n8–⁠17 min. Hitta draget: läs Runstenen igen som skribent och fråga ”Vilket ord är svårt för läsaren? Hur får hen veta vad det betyder?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: som i tabellen Dag 1.\n27–⁠50 min. Eleverna skriver: eleven väljer en sak ur texten om sitt ställe och säger sin text för en kamrat i tre minuter. Sedan skriver alla. Peka på draget där eleven redan har använt det: ”Här gör du som mentortexten.”\n50–⁠60 min. Jämför: en kamrat som inte har hört texten säger vad det svåra ordet betyder.\nEfter passet. Skriv ditt svar på en lapp i varje text: en fråga som läsaren skulle ställa."
             - rubrik: Dag 2
@@ -617,17 +653,17 @@ ramar:
         - rubrik: "Guideboken vecka 4 · Vårt tips"
           falt:
             - rubrik: Fokus
-              text: "I Guideboken vecka 4 övertygar eleven den nya och lånar draget ”Börja med det läsaren ska göra” ur mentortexten Loppisen. Skrivhandlingen är att övertyga. Uppgiften är tipset på tre till fem meningar. Eleverna blir bättre på att se var läsaren stannar och ändra där."
+              text: "I Guideboken vecka 4 övertygar eleven den nya och lånar draget ”Börja med det läsaren ska göra” ur mentortexten Loppisen. Skrivhandlingen är att övertyga. Uppgiften är tipset på tre till fem meningar. Eleverna blir bättre på att se var läsaren stannar och ändra där. I Guideboken vecka 4 ligger mentortexten Loppisen på bordet, en kopia per par, och kortet Frågebanken."
             - rubrik: Dag 1
-              text: "0–⁠8 min. Läs: ta fram Frågebanken och läs mentortexten Loppisen högt.\n8–⁠17 min. Hitta draget: läs Loppisen igen som skribent och fråga ”Vad vill texten att du ska göra? När i texten får du veta det?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: fråga ”Vad ska den nya göra, och varför?” Sedan skriver du ditt tips om biblioteket med draget och tänker högt.\n27–⁠50 min. Eleverna skriver: som i tabellen Dag 1.\n50–⁠60 min. Jämför: en kamrat som inte har hört texten säger om hen vill göra det eleven tipsar om, och varför."
+              text: "0–⁠8 min. Läs: ta fram Frågebanken och läs mentortexten Loppisen högt.\n8–⁠17 min. Hitta draget: läs Loppisen igen som skribent och fråga ”Vad vill texten att du ska göra? När i texten får du veta det?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: fråga ”Vad ska den nya göra, och varför?” Sedan skriver du ditt tips om biblioteket med draget och tänker högt.\n27–⁠50 min. Eleverna skriver: som i tabellen Dag 1.\n50–⁠60 min. Jämför: en kamrat som inte har hört texten säger om hen vill göra det eleven tipsar om, och varför. Eleven har Kortet till skribenten framme."
             - rubrik: "Dag 2: Läsarens prov"
-              text: "Före passet stryker du under felstavade ord i vägbeskrivningarna och påminner den nya om att komma vid minut 17.\n0–⁠8 min. Läs: ni läser Loppisen högt igen. I Starterna läser var och en sin början, och de andra svarar som läsaren.\n8–⁠12 min. Hitta draget: som i tabellen Dag 2.\n12–⁠17 min. Läraren skriver: som i tabellen Dag 2.\n17–⁠45 min. Eleverna skriver: den nya följer en väg i taget på kartan, som sidan Läsarens prov säger, medan de andra skriver vidare på tipset.\n45–⁠60 min. Jämför: eleven ändrar med Loppisen bredvid. Syns det gamla draget, om hen valde ett?"
+              text: "Före passet stryker du under felstavade ord i vägbeskrivningarna och påminner den nya om att komma vid minut 17.\n0–⁠8 min. Läs: ni läser Loppisen högt igen. I Starterna läser var och en sin början, och de andra svarar som läsaren.\n8–⁠12 min. Hitta draget: som i tabellen Dag 2.\n12–⁠17 min. Läraren skriver: som i tabellen Dag 2.\n17–⁠45 min. Eleverna skriver: den nya följer en väg i taget på kartan, som sidan Läsarens prov säger, och skribenten har Kortet till skribenten framme, medan de andra skriver vidare på tipset.\n45–⁠60 min. Jämför: eleven ändrar med Loppisen bredvid. Syns det gamla draget, om hen valde ett?"
             - rubrik: Lägg märke till
               text: "Eleven som ändrar vägen där fingret stannade.\nEleven som sparar tipset till sist."
         - rubrik: "Guideboken vecka 5 · Välkommen"
           falt:
             - rubrik: Fokus
-              text: "I Guideboken vecka 5 lånar gruppen draget ”Presentera er” ur mentortexten Kokboken och skriver guidens välkomsttext tillsammans. Texten säger vilka som har skrivit guiden och varför. Skrivhandlingen är att bjuda in. Uppgiften är först ett förslag på en eller två meningar och sedan gruppens text. Eleverna blir bättre på att bearbeta en text tills den är klar för läsaren."
+              text: "I Guideboken vecka 5 lånar gruppen draget ”Presentera er” ur mentortexten Kokboken och skriver guidens välkomsttext tillsammans. Texten säger vilka som har skrivit guiden och varför. Skrivhandlingen är att bjuda in. Uppgiften är först ett förslag på en eller två meningar och sedan gruppens text. Eleverna blir bättre på att bearbeta en text tills den är klar för läsaren. I Guideboken vecka 5 ligger mentortexten Kokboken på bordet, en kopia per par, och kortet Frågebanken."
             - rubrik: Dag 1
               text: "0–⁠8 min. Läs: ta fram Frågebanken och läs mentortexten Kokboken högt.\n8–⁠17 min. Hitta draget: läs Kokboken igen som skribent och fråga ”Vad får du veta om dem som har skrivit? Varför vill du läsa vidare?” Fråga sist ”Vad kallar vi det?”\n17–⁠27 min. Läraren skriver: fråga ”Vad ska de nya veta om oss?” Sedan skriver du ditt förslag till välkomsttexten och tänker högt.\n27–⁠50 min. Eleverna skriver: var och en skriver ett förslag.\n50–⁠60 min. Jämför: en kamrat läser förslaget som den nya. Vet hen vilka som skriver och varför?"
             - rubrik: Dag 2
@@ -835,7 +871,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Före provet
-              text: "Boka barnen före kursen. De kommer helst från en parallellklass eller åk 1 och ska inte gå jakten. Kommer provläsarna ur samma klass som lagen, blir de kistans vakter på dagen och går inte i något lag. Faller passet bort, flyttar du provet till nästa pass och bokar om barnen."
+              text: "Boka barnen före kursen. De kommer helst från en parallellklass eller åk 1 och ska inte gå jakten. Kommer provläsarna ur samma klass som lagen, blir de kistans vakter på dagen och går inte i något lag. Faller passet bort, lägger du ett extra pass före vecka 4 och tar hela dag 2 där, med barnen vid minut 17."
             - rubrik: Provet
               text: "Barnen kommer vid minut 17, och du ropar fram en skribent till varje barn. Skribenten läser ledtråden högt, eftersom åk 1 inte läser handskrift på hösten. Hen sätter ett streck i texten där barnet gissar fel eller frågar."
             - rubrik: Frågorna

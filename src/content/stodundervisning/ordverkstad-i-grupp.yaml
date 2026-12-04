@@ -124,13 +124,13 @@ tidsschema:
       vad: "Skriv veckans nya delar på planschen Delarna, och skriv Ordstartens två ord och veckans sex nya ord på stora tavlan. Ställ fram blädderblocket, och leta fram veckans bilder på datorn. Lägg fram förlagan, kortet Ett långt ord och en miniwhiteboard med whiteboardpenna och sudd till varje elev, och ett kuvert med ordkort till varje par."
     - tid: 0–5 min
       fas: Ordstarten
-      vad: "Peka på veckans och förra veckans delar. Ta sedan ett ord i taget. Alla skriver av ordet och tar det med stegen innan någon säger det, och sedan visar du eller en elev på stora tavlan."
+      vad: "Peka på veckans och förra veckans delar på planschen Delarna. Ta sedan ett ord i taget. Alla skriver av ordet och tar det med stegen innan någon säger det, och sedan visar du eller en elev på stora tavlan."
     - tid: 5–15 min
       fas: Förlagan
       vad: "Visa först bilder på datorn av två eller tre saker som förlagan tar upp, till exempel från en bildsökning. Fråga om någon känner igen dem, och säg vad de heter och vad orden betyder. Läs sedan förlagan högt, och därefter läser alla i kör. Prata om vem texten är skriven för (förlagans fråga 4) innan eleverna gör fråga 1."
     - tid: 15–35 min
       fas: Bygga
-      vad: "Visa ett ord med stegen på stora tavlan och tänk högt, och lägg sedan ordet med ordkorten mitt på bordet. Paren gör fråga 2, som gäller ett annat ord. Sedan bygger varje par minst fem egna ord och ett som inte finns: de lägger delarna i rad, läser en del i taget, skjuter ihop ordkorten och säger vad ordet betyder, bakifrån, och byter plats på delarna. Sist förklarar varje par sitt påhittade ord för gruppen."
+      vad: "Visa ett ord med stegen på stora tavlan och tänk högt, och lägg sedan ordet med ordkorten mitt på bordet. Paren gör förlagans fråga 2, som gäller ett annat ord. Sedan bygger varje par minst fem egna ord och ett som inte finns: de lägger delarna i rad, läser en del i taget, skjuter ihop ordkorten och säger vad ordet betyder, bakifrån, och byter plats på delarna. Sist förklarar varje par sitt påhittade ord för gruppen."
     - tid: 35–40 min
       fas: Nya ord
       vad: "Låt paren läsa orden från stora tavlan, och lyssna på ett par i taget."
@@ -683,6 +683,16 @@ plan:
       kolumn: "Pass 2, texten börjar"
     # Din text i vecka 5 står efter passets kort: en rad som börjar med "Din text:" före kortet gav pass 14 namnet Din
     # text (Rimligheten efter omtaget, K-596).
+    # Efter passet i pass 2 från vecka 5 utan meningen om vecka 3 och vecka 4, som gäller pass 2 i vecka 1–4, ordagrant ur
+    # tabellen Pass 2 och 3 (sajtens omtag av 8ee907fc, 2026-12-04).
+    - nar: veckans andra pass i vecka 5–7
+      del: Efter passet
+      istallet: true
+      text: "Skriv i protokollet vad varje elev läste, skrev och förklarade."
+    - nar: veckans övriga pass i vecka 8
+      del: Efter passet
+      istallet: true
+      text: "Skriv i protokollet vad varje elev läste, skrev och förklarade."
     - nar: veckans andra pass i vecka 5
       del: Din text
       text: "Din text: i pass 2 säger du varje mening högt innan du skriver den, som eleverna ska göra nu när var och en skriver sin egen text."
@@ -1539,7 +1549,7 @@ lathund:
           vad: Bilder av ett äventyrsbad och ett gatukök. Du läser guiden högt, och alla läser i kör. Fråga 4 och 1.
         - tid: 15–35
           fas: 3 · Bygga
-          vad: Du visar fotbollsplan och skolgård. Paren gör fråga 2 och bygger egna ord.
+          vad: Du visar fotbollsplan och skolgård. Paren gör förlagans fråga 2 och bygger egna ord.
         - tid: 35–40
           fas: 4 · Nya ord
           vad: Paren läser pojkvän, flickskola och de andra nya orden för varandra.
