@@ -204,6 +204,8 @@ for (const samling of ['stodundervisning', 'metoder']) {
       if (i > 0 || !/\bhuvudknapp\b/.test(k[1].match(/class="([^"]*)"/)?.[1] ?? '')) fel.push(`/${samling}/${e.name}: ${KNAPPARNAS_NAMN[slag]} står inte först överst som den breda knappen (src/components/Huvudknapp.astro)`);
       else if (mening !== KNAPPARNAS_MENINGAR[slag]) fel.push(`/${samling}/${e.name}: den breda knappen ${KNAPPARNAS_NAMN[slag]} har meningen ”${mening ?? ''}”, ska vara standardens (KNAPPARNAS_MENINGAR)`);
     });
+    // K-870: rutan för lärarens plan står under rubriken och före ingressen i båda samlingarna (granskaren 2026-12-04).
+    if (html.includes('id="pl-din"') && html.indexOf('id="pl-din"') > html.indexOf('<p class="ingress"', h)) fel.push(`/${samling}/${e.name}: rutan för lärarens plan står efter ingressen, ska stå före den som i den andra samlingen (K-870)`);
     // Rutan för lärarens plan (id="pl-din") står på samma villkor som den breda knappen, så en sida med rutan och utan knappen
     // har tappat den, och skylten är gömd i sidan tills skriptet har läst planerna (granskningen 2026-12-03, P3).
     if (html.includes('id="pl-din"') && !knapparna.some((k) => /\bhuvudknapp\b/.test(k[1].match(/class="([^"]*)"/)?.[1] ?? ''))) fel.push(`/${samling}/${e.name}: sidan har rutan för lärarens plan men inte den breda knappen (src/components/Huvudknapp.astro)`);

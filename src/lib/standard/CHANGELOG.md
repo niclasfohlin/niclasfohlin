@@ -1,11 +1,16 @@
 # Ändringar i standarden
 
+## 0.73.0, 2026-12-04
+
+Lagningarna efter Planera 1.0, ur granskningarna av riggens sista leveranser och omtagen (Planera 1.0.1).
+
+- `plan.js`, fältets namn på veckans sida (sajtens K-872; riggens fråga 2026-12-04): `passfaltet(rubrik)` läser "Pass 9", "Dag 2", "Pass 9 i sex steg" och ett namn efter kolon, "Dag 2: Läsarens prov", och `veckansPassFalt`, `faltetIVersionen` och spärren läser ur den, så att namnet följer med i passets namn i planen och i meningen om ett pass som faller bort.
+- `saker.js`, en sak för några veckor utanför veckorna (sajtens K-873, länkgranskningen av Skrivkurs: värdeskapande skrivande: "i Kommunicera i vecka 2" i Före stod olänkad): `sakernasText` säger veckan som meningen säger till den som ritar saken, ur `meningensVecka(mening)`, som ger veckan när meningen säger exakt en, med ordfogen i ett spann borttagen och "till" som ett spann.
+
 ## 0.72.0, 2026-12-03
 
 Planmotorn inför Planera 1.0 (Niclas 2026-12-02: "tänk på EN rot för saker och beräkningar. Sedan lager på"). Fynden står i sajtens `underlag/prov/planera-1-0/`.
 
-- `plan.js`, fältets namn på veckans sida (sajtens K-872; riggens fråga 2026-12-04): `passfaltet(rubrik)` läser "Pass 9", "Dag 2", "Pass 9 i sex steg" och ett namn efter kolon, "Dag 2: Läsarens prov", och `veckansPassFalt`, `faltetIVersionen` och spärren läser ur den, så att namnet följer med i passets namn i planen och i meningen om ett pass som faller bort.
-- `saker.js`, en sak för några veckor utanför veckorna (sajtens K-873, länkgranskningen av Skrivkurs: värdeskapande skrivande: "i Kommunicera i vecka 2" i Före stod olänkad): `sakernasText` säger veckan som meningen säger till den som ritar saken, ur `meningensVecka(mening)`, som ger veckan när meningen säger exakt en.
 - `saker.js`, den breda knappen (Niclas 2026-12-03: "knappen för planera insatsen och Lär dig metoden sticker ut mer. En gul skylt i den med 'Ny' kanske"): `KNAPPARNAS_MENINGAR` har meningen som Planera insatsen och Lär dig metoden bär i knappen överst på metodens sida, och `NY_TILL` dagen då skylten Ny går bort.
 - `plan.js`, passen som faller bort (sajtens K-580 och K-851): `bortfallnaPlatser(mp, rader, antal)` ger platserna i veckan vars egna rader, rader om platsen i veckan utan del, inte når något pass med planens antal dagar, med samma regel som planen visar passen med (`passetTraffas`). Sidan räknade det själv och sa att Textsamtals andra pass föll bort när metoden fick en rad om veckans sista pass i Avsluta.
 - `plan.js`, passets plats (M1 till M3; sajtens K-818 och K-830): `passetsPlats(p)` ger passets plats i planen, "v3d3" för onsdagen i planens tredje vecka, veckan i planen och veckodagen före en flytt. Avslutet (`val.slut`), passets egen tid (`val.passtider`, tredje värdet), avsluten som planen minns (`Foljd.tidigareAvslut[].pass`) och kalenderfilens id pekar på platsen och inte på passets nummer, som räknas om när ett pass ställs in eller en dag läggs till. `arPlats`, `passetPa(plan, hänvisning)` och `arSlutet(plan, hänvisning)` läser en plats eller ett nummer ur en äldre plan, och `medPassensPlatser(mp, val, foljd)` gör om numren till platser när planen öppnas. `planera` ger `plan.slut` som plats. Länken bär platsen i `e` och `pt`; ett nummer i en äldre länk läses som förut.

@@ -23,7 +23,7 @@ import { bortfallnaPassensText, varSittInnehallText, justeraMedFlerPass, FLER_PA
 import { bockadePass, kanBliSista, flyttadePaNyDag, bortfalletsMarke, bortfalletsInnehall, passensLage, rodaDagarForeForsta, planensMetodplan, insatsensLageFor, spannIOrd, veckanUrNyckel, iHostlovet, HOSTLOVETS_VECKA, skolveckansDagar, lektionernaPaVeckorna, LEKTIONENS_GRANS, RESULTATETS_LANGD, utanFogar, lektionensForslag, meningarna, vidareTillLektion, bytVeckansLektion, lektionsbytetsBesked } from '../lib/standard/index.js';
 import type { PlanLektion } from '../lib/insatsplan';
 // Ett pass med sitt nummer, "pass 4" och "Pass 4", ur roten (K-851, R22). Veckan med ordet, "Vecka 3 igen", står i veckans namn (R21).
-import { forlangningarna, passetsNamn } from '../lib/standard/index.js';
+import { forlangningarna, passetsNamn, passfaltet } from '../lib/standard/index.js';
 // Ett pass av planens pass, "pass 4 av 12", ur roten (K-851, NR2).
 import { passetAvAlla } from '../lib/standard/index.js';
 // Flera veckor i planen, "Vecka 4–6" och "vecka 4–6 (v. 48–50)", ur roten (K-851, NR1).
@@ -1291,11 +1291,14 @@ const matningensSaker = new Set(data.uppfoljning.rader.flatMap((r) => sakdelar(r
 const bankensAdress = () => (data.bank ? `${data.bank.adress}${aktiv.val.niva && data.bank.nivaer.some((n) => n.slug === aktiv.val.niva) ? `#${aktiv.val.niva}` : ''}` : '');
 const sakLank = (s: PlanData['saker'][number], text: string, o: { vecka?: number } = {}) => {
   const nivan = aktiv.val.niva ? s.nivaer?.[aktiv.val.niva] : undefined;
-  // En sak som bara finns i vissa veckor, som veckans förlaga, länkas bara i en av dem, och utanför veckorna, i Före och
-  // Efter insatsen, bara när meningen säger dess vecka, som "i Kommunicera i vecka 2" (K-873), eftersom "förlagorna" utan
-  // vecka gäller alla veckor och inte den första (länkgranskningen av Ordverkstad 2026-12-03, P3). Meningens vecka är
-  // metodens, ur standarden (meningensVecka), och gäller bara de sakerna, så att allt annat länkas som förut.
-  const veckans = lankVecka !== undefined ? s.veckor?.[String(lankVecka)] : s.baraVeckorna && o.vecka !== undefined ? s.veckor?.[String(o.vecka)] : undefined;
+  // En sak som bara finns i vissa veckor, som veckans förlaga, länkas bara i en av dem: i veckan som meningen säger, när saken
+  // finns där, som "förlagan från vecka 2" (K-873), annars i veckan som visas, där Före räknas som första veckan. Utanför
+  // veckorna, i Efter insatsen, länkas den bara när meningen säger dess vecka, eftersom "förlagorna" utan vecka gäller alla
+  // veckor och inte den första (länkgranskningen av Ordverkstad 2026-12-03, P3). Meningens vecka är metodens, ur standarden
+  // (meningensVecka), och gäller bara de sakerna, så att allt annat länkas som förut (granskaren 2026-12-04: i Före sattes
+  // veckan till den första, och meningens vecka lästes aldrig).
+  const iMeningen = s.baraVeckorna && o.vecka !== undefined ? s.veckor?.[String(o.vecka)] : undefined;
+  const veckans = iMeningen ?? (lankVecka !== undefined ? s.veckor?.[String(lankVecka)] : undefined);
   if (s.baraVeckorna && !veckans) return esc(text);
   const adress = data.bank && s.namn === data.bank.namn ? bankensAdress() : nivan || veckans || s.adress;
   const lank =(a: string, t: string) => `<a href="${esc(a)}" ${goat('sak', `${s.namn} från planen`)}>${esc(t)}</a>`;
@@ -1616,15 +1619,19 @@ const medVeckansPass = (p: Pass, roller: ReturnType<typeof rollerFor>) => {
   // Passets slag ur fältets första mening, som "Planeringspass", är passets namn när planens rader inte ger något (K-585).
   // Utan slag och utan namn ur planens rader heter passet som fältet, "Dag 2", så att det går att öppna i veckans lista
   // (Rimligheten 2026-10-27: Värdeskapandes jakt och besöksdag i sista veckan gick inte att öppna).
-  const slag = tabell.slag ? [{ nar: '', kort: tabell.slag }] : roller.some((r) => r.kort) ? [] : [{ nar: '', kort: tabell.namn.split(', ').pop() ?? '' }];
+  // Ett fält med ett namn efter kolon, "Dag 2: Läsarens prov", säger det viktigaste i passet och är passets namn före
+  // planens rader, som "Dag 2" (K-872; granskaren 2026-12-04: radens kort vann över fältets namn).
+  const faltetsNamn = tabell.namn.split(', ').pop() ?? '';
+  const forst = passfaltet(faltetsNamn)?.namn ? [{ nar: '', kort: faltetsNamn }] : [];
+  const slag = tabell.slag ? [{ nar: '', kort: tabell.slag }] : roller.some((r) => r.kort) || forst.length ? [] : [{ nar: '', kort: faltetsNamn }];
   // Ett fält som bara säger det som skiljer står överst och i passets delar, också i ett pass som planens rad leder till en
   // tabell, som Sagobokens bokpass, och leder till veckans sida (K-585).
   if (tabell.skillnad) {
     const sidan = roller.some((r) => r.tabell) ? [] : [{ nar: '', tabell: { namn: tabell.namn, adress: tabell.adress, sida: true } }];
-    return [...roller, ...slag, ...sidan, ...tabell.skillnad.texter.map((t) => ({ nar: '', text: t })), ...tabell.skillnad.iDelar.map((r) => ({ nar: '', del: r.del, text: r.text })), ...tabell.skillnad.ovrigt.map((o) => ({ nar: '', text: `${o.etikett}: ${o.text}` }))];
+    return [...forst, ...roller, ...slag, ...sidan, ...tabell.skillnad.texter.map((t) => ({ nar: '', text: t })), ...tabell.skillnad.iDelar.map((r) => ({ nar: '', del: r.del, text: r.text })), ...tabell.skillnad.ovrigt.map((o) => ({ nar: '', text: `${o.etikett}: ${o.text}` }))];
   }
   if (roller.some((r) => r.tabell?.delar?.length)) return roller;
-  return [...roller, ...slag, { nar: '', tabell }];
+  return [...forst, ...roller, ...slag, { nar: '', tabell }];
 };
 const passetFor = (p: Pass) => passetsBeskrivning(medVeckansPass(p, rollerFor(p)), data.passet, passetsLage(plan, p, passetsMinuter(p)));
 // En del i passets tabell har tabellens andra kolumner, som Du säger, med sina namn (tabellensDelar).
@@ -1702,7 +1709,9 @@ function passetsRuta(p: Pass | undefined, oppna: Set<string>, mitt = ''): string
   const metodens = !pv ? '' : String(planveckansNamn(plan, pv).plan) === String(pv.innehall) || efterProgressionen(mp, pv) ? rubrikVecka(pv) : stor(metodveckan(pv.innehall));
   // Heter passet redan efter sin plats i veckan, som Värdeskapandes "Dag 1", står inte "pass 1" också (samma sak överallt
   // 2026-10-27: "Vecka 2 · pass 1 · Dag 1 · 3 av 8").
-  const sammaPlats = !!b.namn && new RegExp(`^(?:dag|pass) ${iVeckan}$`, 'i').test(b.namn.trim());
+  // Fältets namn ur roten (passfaltet), så att också "Dag 2: Jakten" heter efter sin plats (K-872; granskaren 2026-12-04).
+  const pf = b.namn ? passfaltet(b.namn) : null;
+  const sammaPlats = !!pf && !pf.version && pf.nr === iVeckan;
   const namn = !p ? '' : iVeckan ? `<p class="pl-passnamn">${esc(metodens)}${sammaPlats ? '' : ` · ${passetsNamn(iVeckan).text}`}${b.namn ? ` · ${esc(b.namn)}` : ''} · ${passetAvAlla(plan, p.nr).kort}</p>`
     : `<p class="pl-passnamn">${passetAvAlla(plan, p.nr).Text}${b.namn ? ` · ${esc(b.namn)}` : ''}</p>`;
   // Rollens text, och en rad ur metodens tabell med kolumnens namn som etikett (K-520).

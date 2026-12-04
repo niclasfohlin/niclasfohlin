@@ -48,8 +48,9 @@ export const sakernasText = (text, saker, sak, annat, o = {}) => {
  * @returns {number | undefined}
  */
 export function meningensVecka(mening) {
-  const m = String(mening ?? '');
-  if (/\bvecka\s+\d+\s*(?:[–-]|,|och|eller)\s*\d/i.test(m)) return undefined;
+  // Riggens ordfog i ett spann, "vecka 1–\u20602", tas bort först (granskaren 2026-12-04).
+  const m = String(mening ?? '').replace(/\u2060/g, '');
+  if (/\bvecka\s+\d+\s*(?:[–-]|,|och|eller|till)\s*\d/i.test(m)) return undefined;
   const nr = [...new Set([...m.matchAll(/\bvecka\s+(\d+)\b/gi)].map((x) => Number(x[1])))];
   return nr.length === 1 ? nr[0] : undefined;
 }

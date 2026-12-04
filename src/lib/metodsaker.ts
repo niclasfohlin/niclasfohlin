@@ -198,7 +198,10 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
     if (titel && (/^\p{Lu}/u.test(titel) || (arSaksord(titel) && !iMalet(titel))) && !nivaNamn.has(titel) && !veckornaI(titel)) {
       const adress = egenSida.get(ri) ?? `${sida}#${ramAnkare[ri]}`;
       titlar.set(titel, [...(titlar.get(titel) ?? []), adress]);
-      if (version !== undefined && versioner.some((v) => versionsform(v) === versionsform(forstaLedet(r.rubrik))) && versionsform(forstaLedet(r.rubrik)) === egen) iVersionen.set(titel, adress);
+      // Versionen står som första ledet, "Åk 3: Läxa 1–5", eller inne i det, "Strukturen, Skattjakten vecka 2: Kommunicera"
+      // (K-873; granskaren 2026-12-04: Kommunicera blev ingen sak, och i Före ingen länk).
+      const leden = [forstaLedet(r.rubrik), ...forstaLedet(r.rubrik).split(',').map((x) => x.trim().replace(/ vecka \d+(?:[–-]\d+)?$/iu, ''))];
+      if (version !== undefined && leden.some((x) => versioner.some((v) => versionsform(v) === versionsform(x)) && versionsform(x) === egen)) iVersionen.set(titel, adress);
     }
   });
   // Titeln länkas bara som titel, med stor bokstav mitt i en mening, så att "multiplikation" inte leder till Övningsblad:
@@ -225,11 +228,12 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
   ramar.forEach((r, ri) => {
     if (iBanken(bank, ri) || !r.rubrik.includes(':')) return;
     const [namn, efter] = r.rubrik.split(':').map((x) => x.trim());
-    // En ram har sitt hela namn också när den är ensam med sitt första led, så att "Till läraren: veckorna" och "Två texter,
-    // Skattjakten vecka 2: Fritids" är en länk hela vägen och inte slutar vid kolonet (länkgranskningarna av Ordverkstad
-    // 2026-12-03 och Skrivkurs: värdeskapande skrivande 2026-12-04, P3, K-875). Det längre namnet vinner i texten och leder
-    // dit det kortare gör, så inga länkar tillkommer.
-    if (!efter || nivaNamn.has(efter) || veckornaI(efter) || saker.some((s) => s.namn.toLowerCase() === r.rubrik.toLowerCase())) return;
+    // En ram med lektioner har sitt hela namn också när den är ensam med sitt första led, så att "Till läraren: veckorna"
+    // är en länk hela vägen och inte slutar vid kolonet (länkgranskningen av Ordverkstad 2026-12-03, P3). Andra ramar som är
+    // ensamma med sitt första led får det inte: det hela namnet tog bladens plats, som "Text 1: Bäverns damm" i
+    // Faktatextsamtal (granskaren 2026-12-04, K-875).
+    const ensamMedLektioner = !!r.lektioner && (perNamn.get(namn)?.length ?? 0) === 1;
+    if (!efter || nivaNamn.has(efter) || veckornaI(efter) || ((perNamn.get(namn)?.length ?? 0) < 2 && !ensamMedLektioner) || saker.some((s) => s.namn.toLowerCase() === r.rubrik.toLowerCase())) return;
     // En ram med lektioner, som Till läraren: veckorna, leder till veckans sida, där knappen Skriv ut veckan står
     // (planprovet 2026-10-27).
     const lv = lektionsveckor.get(`${sida}#${ramAnkare[ri]}`);

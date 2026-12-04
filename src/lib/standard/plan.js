@@ -2586,7 +2586,7 @@ export const planFel = (d) => { const form = planensFormFel(d); return form.leng
  */
 // Märket Beta står så länge modulens version börjar med 0 (PLANERA.md under Tre slags arbete); version 1.0 kom efter genomgången
 // inför 1.0 (K-851; Niclas 2026-12-02: "Jobba tills du kan garantera en version 1.0 och gå ut beta").
-const PLANERAS_VERSION = '1.0.0';
+const PLANERAS_VERSION = '1.0.1';
 export const PLANERA = Object.freeze({ namn: 'Planera', version: PLANERAS_VERSION, beta: PLANERAS_VERSION.startsWith('0.') });
 
 // Filnamnen på det som laddas ner ur planen, lika för alla metoder (sajtens K-519; Niclas 2026-10-25: "Kan du standardisera

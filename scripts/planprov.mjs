@@ -4347,10 +4347,10 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       "const fragor = JSON.parse(Buffer.concat(bitar).toString('utf8'));",
       'process.stdout.write(JSON.stringify(fragor.map((f) => metodensSaker(f.d, f.id, f.version ?? undefined))));',
     ].join('\n');
-    const fragor25 = [['texttyp-instruerande-text'], ['antalsuppfattning-i-grupp', 'Åk 3'], ['antalsuppfattning-i-grupp'], ['laslistor-i-grupp'], ['skrivkurs-berattelseram'], ['ordverkstad-i-grupp'], ['antalsuppfattning-i-grupp', 'Åk 1'], ['skrivkurs-vardeskapande', 'Skattjakten']].map(([id, version]) => ({ id, d: { mallar: [], ...metod(id) }, version: version ?? null }));
+    const fragor25 = [['texttyp-instruerande-text'], ['antalsuppfattning-i-grupp', 'Åk 3'], ['antalsuppfattning-i-grupp'], ['laslistor-i-grupp'], ['skrivkurs-berattelseram'], ['ordverkstad-i-grupp'], ['antalsuppfattning-i-grupp', 'Åk 1'], ['skrivkurs-vardeskapande', 'Skattjakten'], ['faktatextsamtal-i-grupp']].map(([id, version]) => ({ id, d: { mallar: [], ...metod(id) }, version: version ?? null }));
     let svar25 = null;
     try { svar25 = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', barn25], { cwd: rot, input: JSON.stringify(fragor25), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })); } catch (e) { svar25 = String(e?.message ?? e).slice(0, 400); }
-    const [instr25, ak3, utanVersion25, laslistor25, ramen25, ordverkstad25, ak1, skrivkurs25] = Array.isArray(svar25) ? svar25 : [[], [], [], [], [], [], [], []];
+    const [instr25, ak3, utanVersion25, laslistor25, ramen25, ordverkstad25, ak1, skrivkurs25, fakta25] = Array.isArray(svar25) ? svar25 : [[], [], [], [], [], [], [], [], []];
     const kortet25 = instr25.find((x) => x.namn === 'Ord för var och när');
     const text25 = 'Den som ser på i Säg får kortet Ord för var och när.';
     const lankat25 = (saker) => s.sakdelar(text25, saker).some((x) => x.sak !== undefined && saker[x.sak].namn === 'Ord för var och när');
@@ -4391,12 +4391,20 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('Ordverkstad: Till läraren: veckorna är en länk hela vägen, och en sak för vissa veckor länkas inte utanför veckorna', Array.isArray(svar25) && !!hela25?.veckor
       && lankenI('Läs på veckans sida under Till läraren: veckorna.', ordverkstad25) === 'Till läraren: veckorna'
       && sidan25.includes('if (s.baraVeckorna && !veckans) return esc(text);') && sidan25.includes("s.baraVeckorna && o.vecka !== undefined ? s.veckor?.[String(o.vecka)] : undefined"), Array.isArray(svar25) ? [hela25, lankenI('Läs på veckans sida under Till läraren: veckorna.', ordverkstad25)] : svar25);
-    // K-875: en ram har sitt hela namn också när den är ensam med sitt första led, så att länken går hela vägen och inte
-    // slutar vid kolonet, och raderna efter insatsen har inte länkarna till passet och till När eleven fastnar.
-    const fritids25 = (skrivkurs25 ?? []).find((x) => x.namn === 'Två texter, Skattjakten vecka 2: Fritids');
-    const helaLanken25 = s.sakdelar('Varje par har en kopia av Två texter, Skattjakten vecka 2: Fritids.', skrivkurs25 ?? []).find((x) => x.sak !== undefined);
-    ska('K-875: Två texter, Skattjakten vecka 2: Fritids är en länk hela vägen, och efter insatsen står inga länkar till passet', Array.isArray(svar25) && !!fritids25 && helaLanken25?.text === 'Två texter, Skattjakten vecka 2: Fritids'
-      && sidan25.split('metodensLankar(undefined, true)').length === 3 && sidan25.includes('const passetsAdress = efterInsatsen ? undefined'), Array.isArray(svar25) ? [fritids25, helaLanken25] : svar25);
+    // K-875: raderna efter insatsen har inte länkarna till passet och till När eleven fastnar. En ram som är ensam med sitt
+    // första led får inte sitt hela namn, eftersom det tog bladens plats i Faktatextsamtal (granskaren 2026-12-04), och åt
+    // andra hållet står bladen Text 1: Bäverns damm och Text 2: Björnens vinter kvar som saker.
+    // K-873: en titel i en ram per version, som Kommunicera i "Strukturen, Skattjakten vecka 2: Kommunicera", är en sak i den
+    // valda versionen och blir en länk i Före.
+    const blad25 = ['Text 1: Bäverns damm', 'Text 2: Björnens vinter'].map((n) => (fakta25 ?? []).find((x) => x.namn === n)?.adress ?? null);
+    const kommunicera25 = (skrivkurs25 ?? []).find((x) => x.namn === 'Kommunicera');
+    const iFore25 = s.sakdelar('Fotografera platserna, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona.', skrivkurs25 ?? []).find((x) => x.sak !== undefined);
+    ska('K-875 och K-873: efter insatsen inga länkar till passet, bladen i Faktatextsamtal står kvar, och Kommunicera är en sak i Skattjakten', Array.isArray(svar25)
+      && sidan25.split('metodensLankar(undefined, true)').length === 3 && sidan25.includes('const passetsAdress = efterInsatsen ? undefined')
+      && blad25.every((a) => !!a && a.includes('#blad-')) && !(skrivkurs25 ?? []).some((x) => x.namn === 'Två texter, Skattjakten vecka 2: Fritids')
+      && !!kommunicera25 && /skattjakten-vecka-2/.test(kommunicera25.adress) && iFore25?.text === 'Kommunicera'
+      && sidan25.includes('const sammaPlats = !!pf && !pf.version && pf.nr === iVeckan;') && sidan25.includes('const forst = passfaltet(faltetsNamn)?.namn ?')
+      && sidan25.includes('const veckans = iMeningen ?? (lankVecka !== undefined ? s.veckor?.[String(lankVecka)] : undefined);'), Array.isArray(svar25) ? [blad25, kommunicera25, iFore25] : svar25);
     // K-873: utanför veckorna leder en sak för några veckor till veckan som meningen säger, och utan vecka står den olänkad.
     // Roten säger veckan till den som ritar saken, mening för mening, och bara när meningen säger exakt en vecka.
     // K-872: fältets namn på veckans sida läses ur en rot, med ett namn efter kolon som säger det viktigaste i passet, och
@@ -4417,7 +4425,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     s.sakernasText('Fotografera platserna, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona. Skriv sedan ut Kommunicera.', prov873, (x, t, o) => { veckorna873.push(o?.vecka); return t; }, (t) => t);
     ska('K-873: meningens vecka går till den som ritar saken, en mening i taget, och bara exakt en vecka räknas', veckorna873.length === 2 && veckorna873[0] === 2 && veckorna873[1] === undefined
       && s.meningensVecka('Och i Kommunicera i vecka 2 pekar lyssnaren.') === 2 && s.meningensVecka('Skriv ut förlagorna.') === undefined && s.meningensVecka('Mina lärdomar: vecka 1–2.') === undefined
-      && s.meningensVecka('I vecka 2 och 3 skriver eleverna.') === undefined && s.meningensVecka('Först vecka 2, sedan vecka 4.') === undefined && s.meningensVecka('vecka 2 eller vecka 3') === undefined, veckorna873);
+      && s.meningensVecka('I vecka 2 och 3 skriver eleverna.') === undefined && s.meningensVecka('Först vecka 2, sedan vecka 4.') === undefined && s.meningensVecka('vecka 2 eller vecka 3') === undefined
+      && s.meningensVecka('Mina lärdomar: vecka 1–\u20602.') === undefined && s.meningensVecka('Från vecka 2 till 4 skriver de.') === undefined, veckorna873);
     ska('Ordverkstad: ordkorten leder i veckans pass till veckans kort, och utanför veckorna till ramen Ordkorten', Array.isArray(svar25)
       && ordkorten25?.adress === '/stodundervisning/ordverkstad-i-grupp#ordkorten'
       && ordkorten25?.veckor?.['1'] === '/stodundervisning/ordverkstad-i-grupp#vecka-1-ordkort' && ordkorten25?.veckor?.['8'] === '/stodundervisning/ordverkstad-i-grupp#vecka-8-ordkort'
