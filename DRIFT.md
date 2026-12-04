@@ -9,7 +9,7 @@ Windows 11, Node 24 lokalt (Netlify bygger med 22.12), Git Bash som skal i Claud
 | Verktyg | Var | Används till |
 |---|---|---|
 | `netlify` (Netlify CLI) | `%APPDATA%\npm` | deployer, miljövariabler, Blobs, funktioner lokalt |
-| `gh` (GitHub CLI) | `%APPDATA%\npm`, installerad i `%LOCALAPPDATA%\Programs\gh` | repo, PR, API |
+| `gh` (GitHub CLI) | `%APPDATA%\npm\gh.exe`, en kopia av `%LOCALAPPDATA%\Programs\gh\bin\gh.exe`. Git:s inloggning till GitHub går genom kopian (`credential.https://github.com.helper` i `%USERPROFILE%\.gitconfig`). Kopian var borta 2026-12-04, så att pushen inte hittade inloggningen, och den lades tillbaka (K-874). Händer det igen: kopiera tillbaka filen | repo, PR, API |
 | `python scripts/loopia.py` | repot | DNS hos Loopia via LoopiaAPI |
 | `node scripts/brevo.mjs` | repot | Brevo: status, domän, kampanjer, valfritt anrop |
 | `pandoc` | sökvägen | docx till markdown |
@@ -69,7 +69,7 @@ Krokarna står i `.claude/settings.json`: `.claude/hooks/kontext.mjs` när en se
 
 | Vad | Var den ligger | Hur den används |
 |---|---|---|
-| GitHub-inloggning | `%APPDATA%\GitHub CLI\hosts.yml`, konto niclasfohlin | `gh` läser den själv |
+| GitHub-inloggning | Nyckeln ligger i Windows Autentiseringshanteraren, `gh:github.com:niclasfohlin`, och `gh auth git-credential` lämnar den till git. `%APPDATA%\GitHub CLI\hosts.yml` saknas sedan 2026-12-04, så `gh auth status` säger att ingen är inloggad och `gh api` fungerar inte, fast pushen gör det. `gh auth login`, som Niclas gör i webbläsaren, lägger tillbaka filen | `gh` läser den själv |
 | Netlify-inloggning | `%APPDATA%\netlify\Config\config.json` | `netlify` läser den själv. Miljövariabeln `NETLIFY_AUTH_TOKEN` ska inte vara satt i skalet: den skuggar inloggningen. Kör `unset NETLIFY_AUTH_TOKEN` om den finns. |
 | Brevo API-nyckel | Netlify, `BREVO_API_KEY` (hemlig), och lokalt i `.env` i repots rot (git-ignorerad; `.env` bär också `SITE_URL` och `UTSKICK_HEMLIGHET` för `netlify functions:serve`) | funktionerna läser den ur miljön; `scripts/brevo.mjs` tar den ur miljövariabeln eller `.env` och skriver aldrig ut den. Netlify CLI maskar hemliga värden (`netlify env:get` visar bara de sista tecknen), så saknas `.env` skapar Niclas en ny nyckel i Brevo (SMTP & API, API keys) och lämnar den i en fil; den sätts med `netlify env:set BREVO_API_KEY <värde> --secret` och skrivs i `.env` |
 | Utskickets delade hemlighet | Netlify, `UTSKICK_HEMLIGHET` (hemlig) | byggpluginen anropar funktionen utskick med den |

@@ -225,10 +225,11 @@ export function metodensSaker(d: MetodData, id: string, version?: string): Metod
   ramar.forEach((r, ri) => {
     if (iBanken(bank, ri) || !r.rubrik.includes(':')) return;
     const [namn, efter] = r.rubrik.split(':').map((x) => x.trim());
-    // En ram med lektioner har sitt hela namn också när den är ensam med sitt första led, så att "Till läraren: veckorna"
-    // är en länk hela vägen och inte slutar vid kolonet (länkgranskningen av Ordverkstad 2026-12-03, P3).
-    const ensamMedLektioner = !!r.lektioner && (perNamn.get(namn)?.length ?? 0) === 1;
-    if (!efter || nivaNamn.has(efter) || veckornaI(efter) || ((perNamn.get(namn)?.length ?? 0) < 2 && !ensamMedLektioner) || saker.some((s) => s.namn.toLowerCase() === r.rubrik.toLowerCase())) return;
+    // En ram har sitt hela namn också när den är ensam med sitt första led, så att "Till läraren: veckorna" och "Två texter,
+    // Skattjakten vecka 2: Fritids" är en länk hela vägen och inte slutar vid kolonet (länkgranskningarna av Ordverkstad
+    // 2026-12-03 och Skrivkurs: värdeskapande skrivande 2026-12-04, P3, K-875). Det längre namnet vinner i texten och leder
+    // dit det kortare gör, så inga länkar tillkommer.
+    if (!efter || nivaNamn.has(efter) || veckornaI(efter) || saker.some((s) => s.namn.toLowerCase() === r.rubrik.toLowerCase())) return;
     // En ram med lektioner, som Till läraren: veckorna, leder till veckans sida, där knappen Skriv ut veckan står
     // (planprovet 2026-10-27).
     const lv = lektionsveckor.get(`${sida}#${ramAnkare[ri]}`);

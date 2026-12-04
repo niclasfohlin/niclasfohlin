@@ -3,7 +3,7 @@
 // vid bygget. Planen räknas fram i webbläsaren av standardens planmotor (src/lib/standard/plan.js) ur samma fält, så att
 // sidan, riggen och provet räknar lika. Hur fälten skrivs står i METODER.md under Planera insatsen.
 import type { CollectionEntry } from 'astro:content';
-import { talText, arDelensTid, dagAv, utanFogar, faltetIVersionen, veckansPassRam, skyddaRegex, stor, faltetsDelar, faltetsSkillnader, forstaLed, iVersionen, iVersionensKolumner, passetsDelnamn, forstaLedet, mening, meningarna, gruppensElever, kortnamn, lektionsvaletsFel, metodensSkattningar, metodensTabell, minuterISpann, nivavaletsFel, olankadeSaker, planensInledning, planensTexter, planFel, postensRad, radensVeckor, rollensRad, rollensVeckor, skattningensBlad, slugAv, stegetsNamnIPlanen, stodetsPlats, tabellensDelar, VECKANS_RAD, versionensDelar, versionernasNamn, visadeTexter } from './standard/index.js';
+import { talText, arDelensTid, dagAv, utanFogar, faltetIVersionen, passfaltet, veckansPassRam, skyddaRegex, stor, faltetsDelar, faltetsSkillnader, forstaLed, iVersionen, iVersionensKolumner, passetsDelnamn, forstaLedet, mening, meningarna, gruppensElever, kortnamn, lektionsvaletsFel, metodensSkattningar, metodensTabell, minuterISpann, nivavaletsFel, olankadeSaker, planensInledning, planensTexter, planFel, postensRad, radensVeckor, rollensRad, rollensVeckor, skattningensBlad, slugAv, stegetsNamnIPlanen, stodetsPlats, tabellensDelar, VECKANS_RAD, versionensDelar, versionernasNamn, visadeTexter } from './standard/index.js';
 import { bankAv, nivaFarger } from './bank';
 import { lektionsnamn } from './serie';
 import { harTaFram, taFramAv } from './tafram';
@@ -324,7 +324,7 @@ function passensVeckor(d: Metod['data'], version?: string): Record<string, numbe
   for (const { del, led } of versionensDelar(d, ram, version)) {
     const vecka = led.match(/^vecka (\d+)$/i)?.[1];
     if (!vecka) continue;
-    for (const fa of del.falt ?? []) { const nr = faltetIVersionen(fa.rubrik, version)?.rubrik.match(/^pass (\d+)$/i)?.[1]; if (nr && !ut[nr]) ut[nr] = Number(vecka); }
+    for (const fa of del.falt ?? []) { const p = passfaltet(faltetIVersionen(fa.rubrik, version)?.rubrik ?? ''); const nr = p?.slag === 'pass' ? String(p.nr) : undefined; if (nr && !ut[nr]) ut[nr] = Number(vecka); }
   }
   return Object.keys(ut).length ? ut : undefined;
 }
@@ -360,8 +360,10 @@ function veckornasPass(d: Metod['data'], id: string, version?: string): Record<s
       // Ett fält som "Pass 9 i sex steg" är passet i den versionen och står i stället för "Pass 9" (K-576, Sagoboken).
       const iv = faltetIVersionen(f.rubrik, version);
       if (!iv) continue;
-      const dag = vecka ? iv.rubrik.match(/^dag (\d+)$/i)?.[1] : undefined;
-      const nr = dag ? `${vecka}.${dag}` : iv.rubrik.match(/^pass (\d+)$/i)?.[1];
+      // Fältets namn ur standardens rot (passfaltet), med ett namn efter kolon som "Dag 2: Läsarens prov" (K-872).
+      const p = passfaltet(iv.rubrik);
+      const dag = vecka && p?.slag === 'dag' && !p.version ? p.nr : undefined;
+      const nr = dag ? `${vecka}.${dag}` : p?.slag === 'pass' && !p.version ? String(p.nr) : undefined;
       if (!nr || (!iv.egen && versionensEgna.has(nr))) continue;
       if (iv.egen) versionensEgna.add(nr);
       const text = iVersionen(f.text, version, alla);

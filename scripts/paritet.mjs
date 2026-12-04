@@ -90,10 +90,23 @@ const avkoda = (s) => s
 // Reglerna som gömmer något i utskriften. Väljare med bara element och klasser, skilda av mellanslag eller >, prövas mot
 // elementet och dess förfäder; andra väljare (med :has, attribut) hoppas över, och då räknas elementet som synligt.
 const css = readFileSync(join(rot, 'src/styles/global.css'), 'utf8');
-const start = css.indexOf('@media print {');
-if (start < 0) { console.error('paritet: hittar inte @media print i src/styles/global.css.'); process.exit(1); }
+// Bara reglerna inne i varje @media print { … }, med klamrarna räknade, så att ett block högre upp i stilmallen inte flyttar
+// starten och en regel för skärmen mellan blocken inte räknas (K-869: en utskriftsregel vid den breda knappens stil gav 150
+// skenfel 2026-12-03, när provet läste varje regel efter det första blocket). En global regel räknas inte: den som gömmer
+// något på skärmen, som filmens stillbilder, har en regel i utskriftsblocket som visar det igen, och provet läser bara de
+// regler som gömmer. Prövat 2026-12-04: samma svar för alla metoder som förut, och ett tidigt utskriftsblock lägger bara
+// till sin egen regel.
+const utanKommentarer = css.replace(/\/\*[\s\S]*?\*\//g, '');
+const utskriftsblock = [];
+for (let i = utanKommentarer.indexOf('@media print'); i >= 0; i = utanKommentarer.indexOf('@media print', i + 1)) {
+  const start = utanKommentarer.indexOf('{', i);
+  let djup = 0, j = start;
+  for (; j < utanKommentarer.length; j++) { if (utanKommentarer[j] === '{') djup++; else if (utanKommentarer[j] === '}' && --djup === 0) break; }
+  utskriftsblock.push(utanKommentarer.slice(start + 1, j));
+}
+if (!utskriftsblock.length) { console.error('paritet: hittar inte @media print i src/styles/global.css.'); process.exit(1); }
 const regler = [];
-for (const m of css.slice(start).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*display:\s*none[^{}]*\}/g)) {
+for (const m of utskriftsblock.join('\n').matchAll(/([^{}]+)\{[^{}]*display:\s*none[^{}]*\}/g)) {
   for (const sel of m[1].split(',').map((x) => x.trim())) {
     if (!/^[\w.\- >]+$/.test(sel)) continue;
     const led = [];

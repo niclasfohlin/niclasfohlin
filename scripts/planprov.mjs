@@ -4347,10 +4347,10 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       "const fragor = JSON.parse(Buffer.concat(bitar).toString('utf8'));",
       'process.stdout.write(JSON.stringify(fragor.map((f) => metodensSaker(f.d, f.id, f.version ?? undefined))));',
     ].join('\n');
-    const fragor25 = [['texttyp-instruerande-text'], ['antalsuppfattning-i-grupp', 'Åk 3'], ['antalsuppfattning-i-grupp'], ['laslistor-i-grupp'], ['skrivkurs-berattelseram'], ['ordverkstad-i-grupp'], ['antalsuppfattning-i-grupp', 'Åk 1']].map(([id, version]) => ({ id, d: { mallar: [], ...metod(id) }, version: version ?? null }));
+    const fragor25 = [['texttyp-instruerande-text'], ['antalsuppfattning-i-grupp', 'Åk 3'], ['antalsuppfattning-i-grupp'], ['laslistor-i-grupp'], ['skrivkurs-berattelseram'], ['ordverkstad-i-grupp'], ['antalsuppfattning-i-grupp', 'Åk 1'], ['skrivkurs-vardeskapande', 'Skattjakten']].map(([id, version]) => ({ id, d: { mallar: [], ...metod(id) }, version: version ?? null }));
     let svar25 = null;
     try { svar25 = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', barn25], { cwd: rot, input: JSON.stringify(fragor25), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })); } catch (e) { svar25 = String(e?.message ?? e).slice(0, 400); }
-    const [instr25, ak3, utanVersion25, laslistor25, ramen25, ordverkstad25, ak1] = Array.isArray(svar25) ? svar25 : [[], [], [], [], [], [], []];
+    const [instr25, ak3, utanVersion25, laslistor25, ramen25, ordverkstad25, ak1, skrivkurs25] = Array.isArray(svar25) ? svar25 : [[], [], [], [], [], [], [], []];
     const kortet25 = instr25.find((x) => x.namn === 'Ord för var och när');
     const text25 = 'Den som ser på i Säg får kortet Ord för var och när.';
     const lankat25 = (saker) => s.sakdelar(text25, saker).some((x) => x.sak !== undefined && saker[x.sak].namn === 'Ord för var och när');
@@ -4391,8 +4391,27 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     ska('Ordverkstad: Till läraren: veckorna är en länk hela vägen, och en sak för vissa veckor länkas inte utanför veckorna', Array.isArray(svar25) && !!hela25?.veckor
       && lankenI('Läs på veckans sida under Till läraren: veckorna.', ordverkstad25) === 'Till läraren: veckorna'
       && sidan25.includes('if (s.baraVeckorna && !veckans) return esc(text);') && sidan25.includes("s.baraVeckorna && o.vecka !== undefined ? s.veckor?.[String(o.vecka)] : undefined"), Array.isArray(svar25) ? [hela25, lankenI('Läs på veckans sida under Till läraren: veckorna.', ordverkstad25)] : svar25);
+    // K-875: en ram har sitt hela namn också när den är ensam med sitt första led, så att länken går hela vägen och inte
+    // slutar vid kolonet, och raderna efter insatsen har inte länkarna till passet och till När eleven fastnar.
+    const fritids25 = (skrivkurs25 ?? []).find((x) => x.namn === 'Två texter, Skattjakten vecka 2: Fritids');
+    const helaLanken25 = s.sakdelar('Varje par har en kopia av Två texter, Skattjakten vecka 2: Fritids.', skrivkurs25 ?? []).find((x) => x.sak !== undefined);
+    ska('K-875: Två texter, Skattjakten vecka 2: Fritids är en länk hela vägen, och efter insatsen står inga länkar till passet', Array.isArray(svar25) && !!fritids25 && helaLanken25?.text === 'Två texter, Skattjakten vecka 2: Fritids'
+      && sidan25.split('metodensLankar(undefined, true)').length === 3 && sidan25.includes('const passetsAdress = efterInsatsen ? undefined'), Array.isArray(svar25) ? [fritids25, helaLanken25] : svar25);
     // K-873: utanför veckorna leder en sak för några veckor till veckan som meningen säger, och utan vecka står den olänkad.
     // Roten säger veckan till den som ritar saken, mening för mening, och bara när meningen säger exakt en vecka.
+    // K-872: fältets namn på veckans sida läses ur en rot, med ett namn efter kolon som säger det viktigaste i passet, och
+    // ett fält som inte är ett pass, som Ordverkstads "Pass 1, ordpasset", är inget pass.
+    const pf = s.passfaltet;
+    ska('K-872: fältet Dag 2: Läsarens prov är veckans pass med sitt namn, och versionen och namnet läses var för sig',
+      JSON.stringify(pf('Dag 2: Läsarens prov')) === JSON.stringify({ slag: 'dag', ord: 'Dag', nr: 2, namn: 'Läsarens prov' })
+      && JSON.stringify(pf('Pass 9 i sex steg')) === JSON.stringify({ slag: 'pass', ord: 'Pass', nr: 9, version: 'sex steg' })
+      && JSON.stringify(pf('Pass 9 i sex steg: Jakten')) === JSON.stringify({ slag: 'pass', ord: 'Pass', nr: 9, version: 'sex steg', namn: 'Jakten' })
+      && pf('Pass 1, ordpasset') === null && pf('Passet') === null && pf('Dag 2') !== null
+      && JSON.stringify(s.faltetIVersionen('Pass 9 i sex steg: Jakten', 'Sex steg')) === JSON.stringify({ rubrik: 'Pass 9: Jakten', egen: true })
+      && JSON.stringify(s.faltetIVersionen('Dag 2: Läsarens prov', 'Sex steg')) === JSON.stringify({ rubrik: 'Dag 2: Läsarens prov', egen: false })
+      && s.faltetIVersionen('Pass 9 i sex steg', 'Fem steg') === null
+      && s.veckansPassFalt({ plan: { veckansPass: 'V' }, ramar: { ramar: [{ rubrik: 'V', delar: [{ rubrik: 'Vecka 3', falt: [{ rubrik: 'Dag 1', text: 'a' }, { rubrik: 'Dag 2: Läsarens prov', text: 'b' }, { rubrik: 'Pass 1, ordpasset', text: 'c' }] }] }] } }).map((x) => x.f.rubrik).join('|') === 'Dag 1|Dag 2: Läsarens prov',
+      [pf('Dag 2: Läsarens prov'), pf('Pass 9 i sex steg: Jakten'), s.faltetIVersionen('Pass 9 i sex steg: Jakten', 'Sex steg')]);
     const veckorna873 = [];
     const prov873 = [{ namn: 'Kommunicera', adress: '#kommunicera', veckor: { 2: '#kommunicera-v2' }, baraVeckorna: true }];
     s.sakernasText('Fotografera platserna, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona. Skriv sedan ut Kommunicera.', prov873, (x, t, o) => { veckorna873.push(o?.vecka); return t; }, (t) => t);
@@ -4637,7 +4656,16 @@ for (const m of synliga) {
     for (const langd of [undefined, mp.period?.max]) {
       const pl = s.planera(mp, { ...s.forval(mp, '2026-11-02'), ...(langd ? { langd } : {}) });
       for (const p of pl.pass) {
-        const bp = s.passetsBeskrivning(s.passetsVisadeRoller(pl, p, mp.passen, d.passet?.varianter).map((r) => d.passen[r]), d.passet, s.passetsLage(pl, p));
+        // Som sidan: ett pass med ett eget fält på veckans sida (plan.veckansPass), "Dag N" i veckan eller kursens "Pass N", får
+        // fältets delar, när ingen av planens rader redan har en tabell med delar (medVeckansPass i src/scripts/planera.ts).
+        // Så står en rad i en del som bara veckans pass har, som triorna sist i Kommunicera i Skrivkurs: värdeskapande
+        // skrivande vecka 2 (riggens acf34dc2), där provet annars bara såg tidsschemats delar.
+        const lage = s.passetsLage(pl, p);
+        const roller = s.passetsVisadeRoller(pl, p, mp.passen, d.passet?.varianter).map((r) => d.passen[r]);
+        const nr = d.veckansPass ? s.kursensPassnummer(pl, mp.takt.min, p, mp.period.enhet === 'veckor' ? mp.period.max ?? mp.period.min : undefined) : null;
+        const vt = d.veckansPass ? ((lage.vecka && lage.plats ? d.veckansPass[`${lage.vecka}.${lage.plats}`] : undefined) ?? (nr !== null ? d.veckansPass[String(nr)] : undefined)) : undefined;
+        const medVecka = vt?.delar?.length && !vt.skillnad && !roller.some((r) => r?.tabell?.delar?.length) ? [...roller, { nar: '', tabell: vt }] : roller;
+        const bp = s.passetsBeskrivning(medVecka, d.passet, lage);
         if (bp.utanDel.length) adressfel.push(`${m.id}: pass ${p.nr} har raden med del ${bp.utanDel.join(', ')}, som passet inte har`);
       }
     }

@@ -4,6 +4,7 @@
 
 Planmotorn inför Planera 1.0 (Niclas 2026-12-02: "tänk på EN rot för saker och beräkningar. Sedan lager på"). Fynden står i sajtens `underlag/prov/planera-1-0/`.
 
+- `plan.js`, fältets namn på veckans sida (sajtens K-872; riggens fråga 2026-12-04): `passfaltet(rubrik)` läser "Pass 9", "Dag 2", "Pass 9 i sex steg" och ett namn efter kolon, "Dag 2: Läsarens prov", och `veckansPassFalt`, `faltetIVersionen` och spärren läser ur den, så att namnet följer med i passets namn i planen och i meningen om ett pass som faller bort.
 - `saker.js`, en sak för några veckor utanför veckorna (sajtens K-873, länkgranskningen av Skrivkurs: värdeskapande skrivande: "i Kommunicera i vecka 2" i Före stod olänkad): `sakernasText` säger veckan som meningen säger till den som ritar saken, ur `meningensVecka(mening)`, som ger veckan när meningen säger exakt en.
 - `saker.js`, den breda knappen (Niclas 2026-12-03: "knappen för planera insatsen och Lär dig metoden sticker ut mer. En gul skylt i den med 'Ny' kanske"): `KNAPPARNAS_MENINGAR` har meningen som Planera insatsen och Lär dig metoden bär i knappen överst på metodens sida, och `NY_TILL` dagen då skylten Ny går bort.
 - `plan.js`, passen som faller bort (sajtens K-580 och K-851): `bortfallnaPlatser(mp, rader, antal)` ger platserna i veckan vars egna rader, rader om platsen i veckan utan del, inte når något pass med planens antal dagar, med samma regel som planen visar passen med (`passetTraffas`). Sidan räknade det själv och sa att Textsamtals andra pass föll bort när metoden fick en rad om veckans sista pass i Avsluta.

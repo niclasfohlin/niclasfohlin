@@ -424,12 +424,28 @@ export const planensTexter = (d) => [
 export const veckansPassRam = (d) => (d.ramar?.ramar ?? []).find((r) => r.rubrik === d.plan?.veckansPass);
 
 /**
- * Fälten på veckans sida som är veckans pass (plan.veckansPass): "Pass N", "Dag N" och "Pass N i <version>", med delen de
- * står i. En rot för planens texter och spärren i planensDelarFel (K-585, K-576, K-779).
+ * Ett fälts namn på veckans sida som veckans pass, en rot för alla som läser det: "Pass 9", "Dag 2", "Pass 9 i sex steg" i
+ * en version (K-576), och med ett namn efter kolon som säger det viktigaste i passet, "Dag 2: Läsarens prov" (sajtens
+ * K-872; riggens fråga 2026-12-04). Ger slaget, numret, versionen och namnet, och null för ett fält som inte är ett pass,
+ * som Ordverkstads "Pass 1, ordpasset". Namnet följer med i passets namn i planen, så att meningen om ett pass som
+ * faller bort säger det.
+ * @param {string} rubrik
+ * @returns {{ slag: 'pass' | 'dag', ord: string, nr: number, version?: string, namn?: string } | null}
+ */
+export function passfaltet(rubrik) {
+  const m = String(rubrik ?? '').trim().match(/^(pass|dag) (\d+)(?: i ([^:]+?))?(?::\s*(.+))?$/i);
+  if (!m) return null;
+  return { slag: /** @type {'pass' | 'dag'} */ (m[1].toLowerCase()), ord: m[1], nr: Number(m[2]), ...(m[3] ? { version: m[3].trim() } : {}), ...(m[4] ? { namn: m[4].trim() } : {}) };
+}
+
+/**
+ * Fälten på veckans sida som är veckans pass (plan.veckansPass): "Pass N", "Dag N", "Pass N i <version>" och med ett namn
+ * efter kolon (passfaltet), med delen de står i. En rot för planens texter och spärren i planensDelarFel (K-585, K-576,
+ * K-779, K-872).
  * @param {MetodensTexter} d
  * @returns {{ del: string, f: { rubrik: string, text: string } }[]}
  */
-export const veckansPassFalt = (d) => (veckansPassRam(d)?.delar ?? []).flatMap((del) => (del.falt ?? []).filter((f) => /^(?:pass|dag) \d+(?: i .+)?$/i.test(f.rubrik)).map((f) => ({ del: del.rubrik, f })));
+export const veckansPassFalt = (d) => (veckansPassRam(d)?.delar ?? []).flatMap((del) => (del.falt ?? []).filter((f) => !!passfaltet(f.rubrik)).map((f) => ({ del: del.rubrik, f })));
 
 export const visadeTexter = (d) => [
   ...planensTexter(d).map(([, t]) => t),
@@ -679,9 +695,9 @@ export function versionensVecka(led, namn, alla) {
  * @returns {{ rubrik: string, egen: boolean } | null} null när fältet gäller en annan version
  */
 export function faltetIVersionen(rubrik, namn) {
-  const m = String(rubrik).match(/^(pass|dag) (\d+) i (.+)$/i);
-  if (!m) return { rubrik, egen: false };
-  return versionsform(m[3]) === versionsform(namn) ? { rubrik: `${m[1]} ${m[2]}`, egen: true } : null;
+  const p = passfaltet(rubrik);
+  if (!p?.version) return { rubrik, egen: false };
+  return versionsform(p.version) === versionsform(namn) ? { rubrik: `${p.ord} ${p.nr}${p.namn ? `: ${p.namn}` : ''}`, egen: true } : null;
 }
 
 /**
@@ -2458,11 +2474,11 @@ export function planensDelarFel(d) {
       for (const { del, f } of falten) if (/\d\s*[–-]\u2060?\s*\d+\s*min/.test(f.text) && !faltetsDelar(f.text)) fel.push(`plan.veckansPass: ${del}, ${f.rubrik}, har ingen rad som "N–M min. Delens namn: …".`);
       for (const { del, f } of falten) if (!faltetsDelar(f.text) && !faltetsSkillnader(f.text, [])) fel.push(`plan.veckansPass: ${del}, ${f.rubrik}, har ingen text.`);
       // Ett fält som "Pass 9 i sex steg" gäller en version i planens val (K-576).
-      for (const { del, f } of falten) { const x = f.rubrik.match(/ i (.+)$/i)?.[1]; if (x && !versionernasNamn(d).some((n) => versionsform(n) === versionsform(x))) fel.push(`plan.veckansPass: ${del}, ${f.rubrik}, gäller "${x}", som inte är en version i plan.versionsval.`); }
+      for (const { del, f } of falten) { const x = passfaltet(f.rubrik)?.version; if (x && !versionernasNamn(d).some((n) => versionsform(n) === versionsform(x))) fel.push(`plan.veckansPass: ${del}, ${f.rubrik}, gäller "${x}", som inte är en version i plan.versionsval.`); }
     }
     // Kursens pass räknas i veckor med ett fast antal pass i veckan, eller som planens i en period i pass (K-585). Fält som
     // "Dag 1" är veckans pass efter platsen i veckan och räknar inga kursens pass (Värdeskapande, K-576).
-    const passfalt = (ram?.delar ?? []).some((del) => (del.falt ?? []).some((f) => /^pass \d+$/i.test(f.rubrik)));
+    const passfalt = (ram?.delar ?? []).some((del) => (del.falt ?? []).some((f) => { const p = passfaltet(f.rubrik); return p?.slag === 'pass' && !p.version; }));
     if (passfalt && takt && takt.min !== takt.max && metodplan(d).plan?.period.enhet !== 'pass') fel.push('plan.veckansPass räknar kursens pass och kräver ett fast antal pass i veckan i faktarutans tid, eller en period i pass.');
   }
   // En serie vars kurser har egna planer (K-576): sajten prövar att kurserna kan planeras, eftersom standarden inte läser

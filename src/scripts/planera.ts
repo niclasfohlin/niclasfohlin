@@ -1783,14 +1783,16 @@ function nivansRad(v: PlanVecka, oppna?: Set<string>): string {
 // Passet i metoden leder dit passets delar står: passets tabell, eller veckans sida när passet har sina delar därifrån.
 // Veckans sida med bara det som skiljer har tidsschemats delar, och då leder länken till tidsschemat (Rimligheten
 // 2026-10-27: Berättelseramens pass 1 och Högläsning i pars möte med de yngre ledde till ett pass med andra delar).
-function metodensLankar(p?: Pass): string {
+// Efter insatsen finns inga pass, så raden där har inte Passet i metoden och När eleven fastnar (omtagets länkgranskning av TIL
+// i grupp 2026-12-04, K-875), bara uppslaget, materialet och de centrala sakerna.
+function metodensLankar(p?: Pass, efterInsatsen = false): string {
   const egen = p ? passetFor(p).tabell : undefined;
-  const passetsAdress = egen?.adress && (!egen.sida || egen.delar?.length) ? egen.adress : data.passet?.adress;
+  const passetsAdress = efterInsatsen ? undefined : egen?.adress && (!egen.sida || egen.delar?.length) ? egen.adress : data.passet?.adress;
   const lankar: [string, string, string, boolean][] = [
     ...(passetsAdress ? [[passetsAdress, 'Passet i metoden', 'passet', false] as [string, string, string, boolean]] : []),
     ...(data.uppslag ? [[data.uppslag.adress, data.uppslag.rubrik, 'uppslag', false] as [string, string, string, boolean]] : []),
     ...(data.material ? [[data.material.adress, data.material.rubrik, 'materialet', false] as [string, string, string, boolean]] : []),
-    ...(data.fastnar ?? []).map((f): [string, string, string, boolean] => [f.adress, f.rubrik, 'fastnar', false]),
+    ...(efterInsatsen ? [] : data.fastnar ?? []).map((f): [string, string, string, boolean] => [f.adress, f.rubrik, 'fastnar', false]),
     ...(data.centrala ?? []).map((c): [string, string, string, boolean] => [c.adress, c.namn, 'central', c.pdf]),
   ];
   return lankar.length ? `<p class="pl-lankar">${lankar.map(([a, t, vad, pdf]) => `<a href="${esc(a)}"${pdf ? ' target="_blank" rel="noopener"' : ''} ${goat(vad, `${t} från planen`)}>${esc(t)}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : '';
@@ -2430,11 +2432,11 @@ function efterDelar(): string[] {
   if ((aktiv.sparad || aktiv.franLank) && plan.pass.length > 0) {
     // Läget, när passen slutar och när planen avslutas står i raden överst, så rutan säger det läraren gör nu: uppföljningen
     // efter insatsen som gäller den här veckan eller nästa (verifieringen 2026-10-25: samma mening stod två gånger).
-    if (aktuell) delar.push(`<div class="pl-nasta"><span class="pl-etikett">${aktuell === nuUppf ? 'Den här veckan' : 'Nästa uppföljning'}</span><p class="pl-nar">${esc(`${uppfNamn(aktuell.rad)}, ${skolveckansText(mandagen(aktuell.datum))}`)}</p>${knappar}${metodensLankar()}</div>`);
+    if (aktuell) delar.push(`<div class="pl-nasta"><span class="pl-etikett">${aktuell === nuUppf ? 'Den här veckan' : 'Nästa uppföljning'}</span><p class="pl-nar">${esc(`${uppfNamn(aktuell.rad)}, ${skolveckansText(mandagen(aktuell.datum))}`)}</p>${knappar}${metodensLankar(undefined, true)}</div>`);
     else if (knappar) delar.push(knappar);
   } else {
     const sista = plan.sistaPass ? (avslutad ? hurAvslutad() : `${sistaPassetText()}${plan.slut ? ` ${avslutetText(plan, !avslutad)}` : ''}`) : '';
-    delar.push(`<div class="pl-nasta"><span class="pl-etikett">${avslutad ? 'Insatsen är avslutad' : 'Efter sista passet'}</span><p class="pl-nar">${esc(sista)}</p>${knappar}${metodensLankar()}</div>`);
+    delar.push(`<div class="pl-nasta"><span class="pl-etikett">${avslutad ? 'Insatsen är avslutad' : 'Efter sista passet'}</span><p class="pl-nar">${esc(sista)}</p>${knappar}${metodensLankar(undefined, true)}</div>`);
   }
   // Det som kommer efter insatsen i metodens progression, som nästa period i Läslistor i grupp (de kalla testarna
   // 2026-10-24: nästa period stod som veckans fokus i vecka 8).

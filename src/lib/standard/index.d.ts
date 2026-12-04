@@ -967,6 +967,8 @@ export declare function sakdelar(text: string, saker: Sak[], o?: { citat?: boole
 export declare const sakernasText: <S extends Sak & { adress?: string; hellre?: boolean }>(text: string, saker: S[], sak: (s: S, text: string, o: { vecka?: number }) => string, annat: (text: string) => string, o?: { enAdress?: boolean; tagna?: Set<string> }) => string;
 /** Veckan som en mening säger, när den säger exakt en, annars undefined (K-873). */
 export declare function meningensVecka(mening: string): number | undefined;
+/** Ett fälts namn på veckans sida som veckans pass, med slag, nummer, version och namnet efter kolon (K-872). */
+export declare function passfaltet(rubrik: string): { slag: 'pass' | 'dag'; ord: string; nr: number; version?: string; namn?: string } | null;
 /** Namn som ser ut som en sak (ett sammansatt ord på blad, kort, mall …) men inte är någon av sakerna. */
 export declare function olankadeSaker(text: string, saker: Sak[]): string[];
 export declare const EGNA_SAKER: readonly string[];

@@ -99,10 +99,11 @@ const lasvagen = lagret
         <h1>{d.titel}</h1>
         {d.undertitel && <p class="undertitel">{d.undertitel}</p>}
         {m.alternativaNamn.length > 0 && <p class="mp-kallas">Kallas också {uppraknat(m.alternativaNamn)}</p>}
-        <p class="ingress">{d.ingress}</p>
-        {/* Din plan: lärarens plan ur Lär dig metoden, om den finns i webbläsaren (src/scripts/insatser.ts, K-628), på den breda
-            knappens plats direkt efter ingressen, där knappen går undan när rutan visar planen. */}
+        {/* Din plan: lärarens plan ur Lär dig metoden, om den finns i webbläsaren (src/scripts/insatser.ts, K-628), under rubriken
+            och före ingressen, som Din insats i Stödundervisning, så att rutan står på samma plats i båda samlingarna och är det
+            första läraren ser när hen kommer tillbaka (K-870). Den breda knappen går undan när rutan visar planen. */}
         {harLarDig && <div class="pl-din" id="pl-din" data-metod={id} data-titel={d.titel} data-samling="metoder" hidden></div>}
+        <p class="ingress">{d.ingress}</p>
         <p class="metod-centrala um-toppknappar">
           {/* Lär dig metoden först, som den breda knappen med skylten Ny och meningen (src/components/Huvudknapp.astro; Niclas
               2026-12-03: "sticker ut mer ... ska synas första sidan med mobilen"). När läraren har en plan bär rutan Din plan
