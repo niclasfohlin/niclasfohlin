@@ -295,6 +295,9 @@ export function beskedet(id: string) {
     const t = ruta();
     t.classList.remove('uppe');
     if (t.hidden) return;
+    // Sidans luft under beskedet följer beskedets höjd och avstånd till skärmens kant, så att det sista på sidan går att rulla
+    // fram ovanför också ett långt besked på en smal skärm eller med förstorad text (Codex för Planera 1.0.3, P3).
+    document.documentElement.style.setProperty('--beskedets-luft', `${Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8}px`);
     const fragor = [...document.querySelectorAll<HTMLElement>('[data-fraga]')].filter((f) => !f.hidden && f.getClientRects().length);
     const tacker = () => { const r = t.getBoundingClientRect(); return fragor.find((f) => { const q = f.getBoundingClientRect(); return q.bottom > r.top && q.top < r.bottom; }); };
     if (!tacker()) return;

@@ -8,6 +8,7 @@ Codex granskade Planera 1.0.2 som ligger ute, med ändringen i frågan, och fann
 - `plan.js`, beskedet efter Ställ in: `installtBesked` tar `helt`, och `varSittInnehallText` föreslår inte nästa pass för ett helt pass, varken i veckan eller i beskedet.
 - `plan.js`, veckans fält: `veckornasPass` har fältets rubrik i `faltnamn`, och `medVeckansFalt` läser namnet ur den, så att fältets namn går före planens rader också när länken säger bara namnet. Den nya roten `veckansFalt` ger passets fält.
 - `plan.js`, förvalet: räknas veckan före start flyttar en helg inte Före ännu en vecka.
+- Sidan, beskedet längst ned (Haiku som lärare och Codex tredje gången, P3): medan beskedet syns får sidan luft under sig, lika hög som beskedet, så att det sista på sidan går att rulla fram (`byggstenar.ts`, `global.css`).
 - `plan.js`, ett helt pass (Codex andra gången): `heltPass(falt)` säger om ett fält har ett eget namn, ur fältets rubrik och utan den ur länkens text som förut. Sidan läser roten i veckan och i beskedet efter Ställ in.
 
 ## 0.74.0, 2026-12-04
