@@ -452,7 +452,7 @@ plan:
           # Med fler än åtta elever bokar läraren 70 minuter, ur Skattjaktsdagen, fältet Tiden (riggens K-596, K-605).
           - "Bestäm i god tid jaktens dag, tid och lag med klassläraren i åk 2, och planera kursen så att jakten blir dag 2 i vecka 5. Med tio elever tar jakten omkring 50–70 minuter, med fyra eller fem minuter per plats. Är ni fler än åtta, kan jakten bli längre än passet. Boka då 70 minuter med klassläraren i åk 2 och med elevernas lärare, så att alla lag hinner till skattkistan."
           - "På en skola utan åk 2 går jakten på besöksdagen, som tabellen Läsarna och tillfället säger."
-          - "Boka provläsarna till Läsarens prov i vecka 3, och en vuxen eller en äldre elev per lag till jakten, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger. Faller passet bort, lägger du ett extra pass före vecka 4 och tar hela dag 2 där, med barnen vid minut 17."
+          - "Boka provläsarna till Läsarens prov i vecka 3, och en vuxen eller en äldre elev per lag till jakten, med en reserv. Boka också en reserv till lagens klass, som tabellen Läsarna och tillfället säger. Faller passet med Läsarens prov bort, lägger du ett extra pass före vecka 4 och tar hela dag 2 där, med barnen vid minut 17."
           # Platserna med när fotona används, ur Projekt 1, fältet Platserna (K-596).
           - "Fotografera fler platser på skolan än gruppen har elever. Promenaden i vecka 1 går till dem, och i Kommunicera i vecka 2 pekar lyssnaren bland fotona."
       - namn: Guideboken
@@ -675,7 +675,7 @@ ramar:
             - rubrik: Fokus
               text: "I Guideboken vecka 6 möter guiden de nya, och eleven ser vad hen gör nu som hen inte gjorde i vecka 1. Eleverna blir bättre på att se var läsaren stannar och säga varför."
             - rubrik: Dag 1
-              text: "0–⁠10 min. Den korta texten efter: vägen från entrén till ett annat ställe.\n10–⁠25 min. Jämför: eleven ringar in raden där den nya kan stanna. En kamrat följer de två korta texterna på kartan, en mening i taget, och läser uppslaget som den nya.\n25–⁠55 min. Guiden: gruppen sätter ihop guiden, och den som behöver renskriver Uppslaget: stället eller Uppslaget: vägen och tipset.\n55–⁠60 min. Mina drag: eleven fyller i Före och efter på Mina drag.\nEfter passet. Kopiera guiden till varje ny elev eller familj."
+              text: "0–⁠10 min. Den korta texten efter: vägen från entrén till ett annat ställe.\n10–⁠25 min. Jämför: eleven tar fram Kortet till skribenten och ringar in raden där den nya kan stanna. En kamrat följer de två korta texterna på kartan, en mening i taget, och läser uppslaget som den nya.\n25–⁠55 min. Guiden: gruppen sätter ihop guiden, och den som behöver renskriver Uppslaget: stället eller Uppslaget: vägen och tipset.\n55–⁠60 min. Mina drag: eleven fyller i Före och efter på Mina drag.\nEfter passet. Kopiera guiden till varje ny elev eller familj."
             - rubrik: "Dag 2: Besöksdagen"
               text: "Före passet lägger du varje uppslag på ett eget bord och lägger fram en gästbok. Ligger besöksdagen utanför kursen, tar du med guiden och gästboken till biblioteket och påminner den nya eleven från vecka 4 om att komma dit.\n0–⁠60 min. Besöksdagen: de nya går runt mellan borden, som sidan Besöksdagen säger. Varje elev i gruppen berättar om sitt ställe och visar vägen dit på kartan, och de nya skriver i gästboken vilket ställe de vill gå till först. Ligger besöksdagen utanför kursen, lämnar gruppen guiden på biblioteket och ger den till den nya eleven från vecka 4.\nI uppföljningen efter mötet läser du gästboken med en elev i taget, ställer frågorna på sidan Besöksdagen och ger diplomet."
             - rubrik: Lägg märke till
@@ -871,7 +871,7 @@ ramar:
         - rubrik: Till läraren
           falt:
             - rubrik: Före provet
-              text: "Boka barnen före kursen. De kommer helst från en parallellklass eller åk 1 och ska inte gå jakten. Kommer provläsarna ur samma klass som lagen, blir de kistans vakter på dagen och går inte i något lag. Faller passet bort, lägger du ett extra pass före vecka 4 och tar hela dag 2 där, med barnen vid minut 17."
+              text: "Boka barnen före kursen. De kommer helst från en parallellklass eller åk 1 och ska inte gå jakten. Kommer provläsarna ur samma klass som lagen, blir de kistans vakter på dagen och går inte i något lag. Faller passet med Läsarens prov bort, lägger du ett extra pass före vecka 4 och tar hela dag 2 där, med barnen vid minut 17."
             - rubrik: Provet
               text: "Barnen kommer vid minut 17, och du ropar fram en skribent till varje barn. Skribenten läser ledtråden högt, eftersom åk 1 inte läser handskrift på hösten. Hen sätter ett streck i texten där barnet gissar fel eller frågar."
             - rubrik: Frågorna

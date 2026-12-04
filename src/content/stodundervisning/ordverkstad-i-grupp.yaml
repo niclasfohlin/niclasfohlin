@@ -306,9 +306,9 @@ tabeller:
         - "Två par, från vecka 5 två elever, läser det de har skrivit för gruppen."
         - "Varje par, från vecka 5 varje elev, läser sin text för gruppen, och lyssnarna säger vad som var bäst och vilket långt ord de hörde. Du lägger sidorna i tidningens mapp."
       - - Efter passet
-        - "Skriv i protokollet vad varje elev läste, skrev och förklarade. I vecka 3 och vecka 4 skriver du också om kamraten fick vänta när eleven var sekreterare."
+        - "Skriv i protokollet vad varje elev läste, skrev och förklarade."
         - "Skriv i protokollet vad varje elev läste, skrev och förklarade, om texten har en början, en mitt och ett slut, och vad paret lade till efter lyssnarnas fråga."
-    not: "Från vecka 5 skriver var och en i pass 2 några ord om början, mitten och slutet på sin skrivplan och minst tre långa ord i delar. Sedan berättar eleven texten för kamraten, som säger vad hen vill veta mer om, och eleven skriver det på planen. Till sist skriver eleven på tidningens sida och säger varje mening högt innan hen skriver den. Pass 3 står då i tabellen Pass 3 från vecka 5: skrivpasset med kontrollanten. Hinner ett par före de andra, läser paret texten för dig. Sedan skriver paret vidare i pass 2 och ritar mer till bilden i pass 3. I vecka 8 skriver eleverna klart i pass 2, och pass 3 är tidningens pass, som står under Pass 24 på veckans sida."
+    not: "Från vecka 5 skriver var och en i pass 2 några ord om början, mitten och slutet på sin skrivplan och minst tre långa ord i delar. Sedan berättar eleven texten för kamraten, som säger vad hen vill veta mer om, och eleven skriver det på planen. Till sist skriver eleven på tidningens sida och säger varje mening högt innan hen skriver den. Pass 3 står då i tabellen Pass 3 från vecka 5: skrivpasset med kontrollanten. Hinner ett par före de andra, läser paret texten för dig. Sedan skriver paret vidare i pass 2 och ritar mer till bilden i pass 3. I vecka 8 skriver eleverna klart i pass 2, och pass 3 är tidningens pass, som står under Pass 24 på veckans sida. I vecka 3 och vecka 4 skriver du också om kamraten fick vänta när eleven var sekreterare."
   - rubrik: "Pass 3 från vecka 5: skrivpasset med kontrollanten"
     plats: efter-arbetsform
     text: "Från vecka 5 skriver var och en sin egen text, och i pass 3 är kamraten kontrollant. Förlagan och Din text tar fem minuter var, så att Skriva får 35 minuter. Passets två ord till Ordstarten och det som bara gäller veckan står på veckans sida under Till läraren: veckorna."
@@ -683,16 +683,11 @@ plan:
       kolumn: "Pass 2, texten börjar"
     # Din text i vecka 5 står efter passets kort: en rad som börjar med "Din text:" före kortet gav pass 14 namnet Din
     # text (Rimligheten efter omtaget, K-596).
-    # Efter passet i pass 2 från vecka 5 utan meningen om vecka 3 och vecka 4, som gäller pass 2 i vecka 1–4, ordagrant ur
-    # tabellen Pass 2 och 3 (sajtens omtag av 8ee907fc, 2026-12-04).
-    - nar: veckans andra pass i vecka 5–7
+    # Meningen om kamraten som fick vänta gäller pass 2 i vecka 3 och vecka 4, ordagrant ur noten under tabellen Pass 2 och 3,
+    # och tabellens cell säger bara protokollet (sajtens stängda fråga om 7df8a468, 2026-12-04).
+    - nar: veckans andra pass i vecka 3–4
       del: Efter passet
-      istallet: true
-      text: "Skriv i protokollet vad varje elev läste, skrev och förklarade."
-    - nar: veckans övriga pass i vecka 8
-      del: Efter passet
-      istallet: true
-      text: "Skriv i protokollet vad varje elev läste, skrev och förklarade."
+      text: "I vecka 3 och vecka 4 skriver du också om kamraten fick vänta när eleven var sekreterare."
     - nar: veckans andra pass i vecka 5
       del: Din text
       text: "Din text: i pass 2 säger du varje mening högt innan du skriver den, som eleverna ska göra nu när var och en skriver sin egen text."
