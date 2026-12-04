@@ -489,15 +489,17 @@ export function veckornasPass(d, version, adress) {
     ...(d.tidsschema ? [{ rubrik: d.tidsschema.rubrik, delar: d.tidsschema.rader }] : []),
     ...(d.tabeller ?? []).flatMap((t) => { const x = tabellensDelar(t); return x ? [{ rubrik: t.rubrik, delar: x.delar }] : []; }),
   ];
+  // Rubrikerna, delarnas namn och texterna läses som text, så att en metod som saknar en av dem, eller har den som en annan
+  // typ, inte stannar planen (modulprovets robusthet för 1.0.2: tidsschemats rubrik saknades i en variant).
   const somITabellen = (x) => {
-    const namn = x.vad.match(/^som i tabellen (.+?)\.?$/iu)?.[1]?.toLocaleLowerCase('sv');
-    const t = namn ? tabellerna.find((y) => y.rubrik.toLocaleLowerCase('sv') === namn || y.rubrik.toLocaleLowerCase('sv').startsWith(`${namn},`)) : undefined;
-    const rad = t?.delar.find((y) => y.fas.toLocaleLowerCase('sv') === x.fas.toLocaleLowerCase('sv'));
+    const namn = String(x.vad ?? '').match(/^som i tabellen (.+?)\.?$/iu)?.[1]?.toLocaleLowerCase('sv');
+    const t = namn ? tabellerna.find((y) => delnyckel(y.rubrik) === namn || delnyckel(y.rubrik).startsWith(`${namn},`)) : undefined;
+    const rad = (t?.delar ?? []).find((y) => delnyckel(y.fas) === delnyckel(x.fas));
     return rad ? { ...x, vad: rad.vad } : x;
   };
   const versionensEgna = new Set();
   for (const { del, di, led } of versionensDelar(d, ramar[ri], version)) {
-    const vecka = led.match(/^vecka (\d+)$/i)?.[1];
+    const vecka = String(led ?? '').match(/^vecka (\d+)$/i)?.[1];
     for (const f of del.falt ?? []) {
       // Ett fält som "Pass 9 i sex steg" är passet i den versionen och står i stället för "Pass 9" (K-576, Sagoboken).
       const iv = faltetIVersionen(f.rubrik, version);
@@ -512,7 +514,7 @@ export function veckornasPass(d, version, adress) {
       const delar = faltetsDelar(text);
       // Ett fält med kursens nummer och ett namn heter efter namnet i länken, "Vecka 8, Tidningens pass", eftersom planens nummer
       // räknar passen som blir av (länkgranskningen av Ordverkstad för 1.0.2, P3: "Vecka 8, Pass 24" under "Pass 23 av 23").
-      const bas = { namn: `${forstaLed(del.rubrik)}, ${p?.slag === 'pass' && p.namn ? p.namn : f.rubrik}`, adress: adress(ri, di), sida: true };
+      const bas = { namn: `${forstaLed(String(del.rubrik ?? ''))}, ${p?.slag === 'pass' && p.namn ? p.namn : f.rubrik}`, adress: adress(ri, di), sida: true };
       if (delar) { ut[nr] = { ...bas, ...(delar.slag ? { slag: delar.slag } : {}), ...(delar.efter ? { efter: delar.efter } : {}), delar: delar.delar.map(somITabellen).map(medMer), fore: delar.fore.map(medMer) }; continue; }
       const sk = faltetsSkillnader(text, delnamn);
       if (sk) ut[nr] = { ...bas, ...(sk.slag ? { slag: sk.slag } : {}), skillnad: { texter: sk.texter, iDelar: sk.iDelar, ovrigt: sk.ovrigt } };
