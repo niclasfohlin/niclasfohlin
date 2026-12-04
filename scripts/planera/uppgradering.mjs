@@ -486,7 +486,7 @@ const commit = hamtaUtlagd();
 // Baslinjens funktioner i den version som skrevs mot den utlagda koden räknar dess utfall, och skriptet som det är nu den nya
 // kodens, så att en rot som en lagning har lagt till, och som baslinjen nu läser, inte får den utlagda koden att kasta. Versionen
 // står i BASLINJEN_FOR_UTLAGDA och flyttas fram när det utlagda flyttas fram (K-851).
-const BASLINJEN_FOR_UTLAGDA = '55b6b47a';
+const BASLINJEN_FOR_UTLAGDA = '22839b54';
 const Bg = await (async () => { const fil = join(UTLAGD, 'scripts', 'planera', 'baslinje-utlagd.mjs'); writeFileSync(fil, `${git(['show', `${BASLINJEN_FOR_UTLAGDA}:scripts/planera/baslinje.mjs`])}
 `); return import(pathToFileURL(fil).href); })();
 const Bn = { fallenI, fallets };
