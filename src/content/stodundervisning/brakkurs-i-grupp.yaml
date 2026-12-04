@@ -106,7 +106,7 @@ tabeller:
     not: Du gör kartläggningen före vecka 1 och efter vecka 5. Hinner gruppen inte pass 3 en vecka spelar paren veckans spel när de blir klara tidigt i pass 1 och 2.
   - rubrik: "Pass 3, när det går: spel och problem"
     plats: efter-tidsschema
-    text: I pass 3 repeterar gruppen veckan. Paren spelar först veckans spel, och sedan löser gruppen ett problem med samma fokus. Problemet står på ett eget kort efter veckans kort. Spelets regler och problemets lösning står i rutan Till läraren om pass 3 i veckans ram under Kursens material. Har gruppen fler än tre pass i veckan, tar ni pass 3 igen i de passen med ett nytt problem. Paren spelar veckans spel, med en ny kamrat när gruppen har fler än tre elever. Före passet skriver du veckans problem med andra tal på tavlan, så att svaret blir ett annat bråk med samma fokus. Läs ditt nya problem högt.
+    text: I pass 3 repeterar gruppen veckan. Paren spelar först veckans spel, och sedan löser gruppen ett problem med samma fokus. Problemet står på ett eget kort efter veckans kort. Spelets regler och problemets lösning står i rutan Till läraren om spelet och problemet i veckans ram under Kursens material. Har gruppen fler än tre pass i veckan, tar ni pass 3 igen i de passen med ett nytt problem. Paren spelar veckans spel, med en ny kamrat när gruppen har fler än tre elever. Före passet skriver du veckans problem med andra tal på tavlan, så att svaret blir ett annat bråk med samma fokus. Läs ditt nya problem högt.
     kolumner:
       - Del och tid
       - Så leder du den
@@ -116,7 +116,7 @@ tabeller:
       - - "Förstå och planera\n20–30 min"
         - Läs problemkortet högt. En elev berättar problemet med egna ord, och gruppen ringar in frågan och säger vad det hela är. Skriv upp det ni vet och det ni söker, gärna i Stapelrutan. Bestäm tillsammans hur ni visar problemet, med material, en bild eller tallinjen. Ingen räknar än.
       - - "Lösa\n30–45 min"
-        - Paren löser problemet. Gå runt och se vilka lösningar som finns i gruppen. Blir ett par klart tidigt får det frågan som står i rutan Till läraren om pass 3 under Kursens material.
+        - Paren löser problemet. Gå runt och se vilka lösningar som finns i gruppen. Blir ett par klart tidigt får det frågan som står i rutan Till läraren om spelet och problemet under Kursens material.
       - - "Jämföra\n45–55 min"
         - Två par visar sina lösningar bredvid varandra. Är svaret rimligt? Vad är det hela i problemet?
       - - "Veckans mening\n55–60 min"
@@ -157,7 +157,7 @@ tidsschema:
     - tid: 50–60 min
       fas: Veckans mening
       vad: Gör det sista bråket med bitar från flera satser, och från vecka 2 på din tallinje. Låt eleverna visa och berätta. Första passet i veckan skriver du meningen på affischen.
-  efter: Blir ett par klart tidigt spelar de veckans spel. Reglerna står i rutan Till läraren om pass 3 i veckans ram.
+  efter: Blir ett par klart tidigt spelar de veckans spel. Spelets regler står i rutan Till läraren om spelet och problemet i veckans ram.
 steg:
   rubrik: "Pass 1 och 2: vad du gör och säger i varje del"
   rader:
@@ -645,7 +645,7 @@ grund:
 ramar:
   rubrik: Kursens material
   text:
-    - Materialet är ordnat efter vecka, med kartläggningen först och sedan en ram per vecka. Varje ram börjar med en ruta Till läraren med materialet, det du visar först och säger i pass 1 och pass 2, veckans mening och det du lyssnar efter. En andra ruta, Till läraren om pass 3, har spelets regler och problemets lösning. Sedan kommer korten till pass 1, korten till pass 2 och spelkorten och problemet till pass 3, varje pass på en egen sida. Sist finns bladet Stapelrutan. Bladet Bråket på fyra sätt och mallarna Bråkplanket, Bråkplanket att fylla i, Bråkstavar att klippa, Tallinjer i delar och Tomma tallinjer står i slutet av planeringsmallarna.
+    - Materialet är ordnat efter vecka, med kartläggningen först och sedan en ram per vecka. Varje ram börjar med en ruta Till läraren med materialet, det du visar först och säger i pass 1 och pass 2, veckans mening och det du lyssnar efter. En andra ruta, Till läraren om spelet och problemet, har spelets regler och problemets lösning. Sedan kommer korten till pass 1, korten till pass 2 och spelkorten och problemet till pass 3, varje pass på en egen sida. Sist finns bladet Stapelrutan. Bladet Bråket på fyra sätt och mallarna Bråkplanket, Bråkplanket att fylla i, Bråkstavar att klippa, Tallinjer i delar och Tomma tallinjer står i slutet av planeringsmallarna.
     - Korten är elevmaterial och stora nog att hålla i handen. Kopiera korten till dagens pass, en kopia per par, klipp isär dem längs de streckade linjerna och lägg dem i en hög hos varje par. Varje kort har vecka och pass i hörnet, och meningskorten har också ett nummer, det som Lyssna efter hänvisar till. Den som läser ett kort läser det högt, och kamraten gör det. Den som har svårt att läsa kortet får hjälp av kamraten eller av dig. I Fyra sätt får varje elev ett kort med ett bråk ur samma hög.
     - Säg orden i rutan Till läraren som de står, och skriv bråket samtidigt som du säger det. På korten står bråken som du skriver dem och som i läroboken, med täljaren över bråkstrecket och nämnaren under. Läs det första kortet högt, så att eleverna hör hur bråken låter. I pass 2 ligger materialet kvar på bordet.
   ramar:
@@ -726,7 +726,7 @@ ramar:
               text: "”Nämnaren säger hur många lika stora delar det hela är delat i, och täljaren säger hur många sådana delar vi har.”\nDet sista bråket: 5/8 med stavarna i pass 1 och 5/6 som stapel i pass 2."
             - rubrik: Lyssna efter
               text: "Eleven som kallar tre olika stora bitar för tredjedelar (pass 1, kort 3).\nEleven som säger att 1/5 är större än 1/3 eftersom 5 är större än 3 (pass 1, kort 4).\nEleven som säger att 1/8 är större än 1/6 (pass 2, kort 6)."
-        - rubrik: Till läraren om pass 3
+        - rubrik: Till läraren om spelet och problemet
           falt:
             - rubrik: Spelet · Fyll det hela
               text: "Varje elev har en hel remsa och bitar klippta ur tre remsor: två halvor, fyra fjärdedelar och åtta åttondelar. Slå tärningen: 1 ger en halv, 2 eller 3 en fjärdedel, och 4, 5 eller 6 en åttondel. Lägg biten på den hela remsan och säg vilka bitar du har. Får biten inte plats står du över. Den som först har fyllt det hela utan luckor vinner."
@@ -769,7 +769,7 @@ ramar:
               text: "”Ett bråk är ett tal med en egen plats på tallinjen.”\nDet sista bråket: 7/4 med stavarna på din tallinje i pass 1. I pass 2 sätter ni ut 3/2 på en tom tallinje från 0 till 2."
             - rubrik: Lyssna efter
               text: "Eleven som skriver bråket mitt på delen i stället för vid strecket där delen slutar (pass 1, kort 1).\nEleven som räknar strecken i stället för delarna och ritar fyra streck mellan 0 och 1 för att dela i fjärdedelar (pass 2, kort 1)."
-        - rubrik: Till läraren om pass 3
+        - rubrik: Till läraren om spelet och problemet
           falt:
             - rubrik: Spelet · Högst vinner
               text: "Blanda spelkorten och dela dem lika. Båda vänder ett kort. Den som har det största bråket tar båda korten, men bara om hen säger varför, till exempel: ”5/4 är mer än 1, och 3/4 är mindre än 1.” Kan hen inte säga varför läggs korten åt sidan. Är ni osäkra lägger ni stavarna mot tejpen. Är bråken lika stora vänder ni ett kort till, och tar korten slut behåller var och en sitt. Den som har flest kort när korten är slut vinner."
@@ -818,7 +818,7 @@ ramar:
               text: "”Bråk som hamnar på samma punkt är samma tal, fast de har olika namn.”\nDet sista bråket: 2/3 och 4/6 med stavarna i pass 1, och 3/4 som 0,75 och 75 % i pass 2."
             - rubrik: Lyssna efter
               text: "Eleven som tror att 2/4 är större än 1/2 eftersom talen är större (pass 1, kort 1).\nEleven som dubblar bara täljaren eller bara nämnaren (pass 2, kort 2)."
-        - rubrik: Till läraren om pass 3
+        - rubrik: Till läraren om spelet och problemet
           falt:
             - rubrik: Spelet · Memory med samma tal
               text: "Lägg korten upp och ned. Vänd två kort. Är de samma tal får du behålla dem, men bara om du säger varför, till exempel: ”2/8 och 0,25 är båda en fjärdedel.” Annars vänder du tillbaka dem. Första gången spelar ni med korten uppvända och parar ihop dem tillsammans."
@@ -870,7 +870,7 @@ ramar:
               text: "”Vi räknar delar som är lika stora: tre åttondelar och två åttondelar är fem åttondelar.”\nDet sista bråket: 1/2 + 3/4 med stavarna i pass 1, med den längsta staven under. I pass 2 räknar ni 2 − 3/4 på en tom tallinje från 0 till 2. Båda blir 5/4."
             - rubrik: Lyssna efter
               text: "Eleven som säger att 1/4 och 1/8 blir två åttondelar (pass 1, kort 4).\nEleven som lägger ihop både täljarna och nämnarna, så att 3/8 + 4/8 blir 7/16 (pass 2, kort 1).\nSamma fel gör att 3/4 + 3/4 blir 6/8 (pass 2, kort 6). Fråga: ”Blev summan större än talen du lade ihop?”"
-        - rubrik: Till läraren om pass 3
+        - rubrik: Till läraren om spelet och problemet
           falt:
             - rubrik: Spelet · Närmast en hel
               text: "Blanda spelkorten och lägg dem i en hög. Båda tar tre kort och väljer två som tillsammans blir så nära 1 som möjligt. Säg först om summan blir mer eller mindre än 1 och räkna sedan, till exempel: ”3/4 är 6/8, och 6/8 och 3/8 är 9/8. En åttondel över.” Den som kommer närmast 1 får en poäng, och exakt 1 ger två poäng. Är ni lika nära får båda lika många poäng. Lägg korten under högen och ta tre nya. Spela åtta rundor. Den som har flest poäng vinner."
@@ -919,7 +919,7 @@ ramar:
               text: "”När vi tar tre fjärdedelar av ett antal delar vi antalet i fyra lika stora delar och tar tre av dem.”\nDet sista bråket: 3/4 av 16 med knappar i pass 1, som blir 12, och 5/6 av 30 med en stapel i pass 2, som blir 25."
             - rubrik: Lyssna efter
               text: "Eleven som tar två eller tre knappar när kortet säger 2/3 av 15 (pass 1, kort 4).\nEleven som svarar 50 kr när frågan gäller vad tröjan kostar nu (pass 2, kort 4)."
-        - rubrik: Till läraren om pass 3
+        - rubrik: Till läraren om spelet och problemet
           falt:
             - rubrik: Spelet · Ta din del av 24
               text: "Varje par har 24 knappar och spelkorten i en bunt med baksidan upp. Vänd ett kort och ta den delen av 24, till exempel: ”Tre åttondelar. 24 delat i åtta högar är 3 i varje, och tre högar är 9.” Kamraten kontrollerar med knapparna, och du får lika många poäng som du tog knappar. Lägg tillbaka knapparna, så att det hela är 24 varje gång. Den som har flest poäng efter fem kort var vinner."
