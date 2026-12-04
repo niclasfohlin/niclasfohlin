@@ -5150,19 +5150,19 @@
     "datum": "2026-12-03"
   },
   "ordverkstad-i-grupp": {
-    "word": "e9138920841c02feafddda3358c1e2fc4fed03a37da2aec4c1159d9249b4c9bf",
+    "word": "79acb3f3f8580d9e719c0dfbdf9e184d19edcd924d245288719f2959e4ba6133",
     "packare": "da4966c04520cb79",
-    "pdf": "9418e2c4d243a9e08b936fa2a93cb7a0b8b93e258ee7e8469a4ef1a0e42bf5ee",
+    "pdf": "2cf807511997da12005404db5f2cf567ba74e119824a5427faf5bb8f4dcf4050",
     "sidor": 76,
     "kB": 1419,
     "datum": "2026-12-04"
   },
   "ordverkstad-i-grupp-metoden": {
-    "word": "90b526079294f11b7de20d25d98ccfb9a7f4d6c3322feca429e2a7fe6e61454d",
+    "word": "993de70627b5ef12de456013cfb97e8a1c014427896ac2cf4a381883ce10687b",
     "packare": "da4966c04520cb79",
-    "pdf": "db906ac93e8ab95fb34e5439322da70bc93fe2f1f7fa6b5f4aff6ad0bcdbce79",
+    "pdf": "82c302df97d7aed8c1b7bdccb07f0020d1fe2d1dafbc431439935d6a4032f2bb",
     "sidor": 18,
-    "kB": 563,
+    "kB": 564,
     "datum": "2026-12-04"
   },
   "problemlosning-i-grupp": {
@@ -5198,43 +5198,43 @@
     "datum": "2026-12-03"
   },
   "skrivkurs-berattelseram": {
-    "word": "113c20ed8c6c5ae211c3db0deb51c6923e31b09e6f497198f5cbde2bcade8387",
+    "word": "cb70a0345d7b7fdcfc2f026cb88d2770ae02958f8ae9571a88722dbd1b1520bf",
     "packare": "da4966c04520cb79",
-    "pdf": "3ea24f2fd9b62ff2c9b741d260ec6cd8ca9556f4df17853ad28b686fbab6ab61",
+    "pdf": "43867d388676e18854da17ef5317666722f8882a0b0a44b47bbda4f0391d81b4",
     "sidor": 67,
-    "kB": 1332,
-    "datum": "2026-12-03"
+    "kB": 1329,
+    "datum": "2026-12-04"
   },
   "skrivkurs-berattelseram-metoden": {
-    "word": "d1a14021aa496423588b97e5b2fb4adbc7d320dbddeebd2955da1c487d767093",
+    "word": "920f0869f17f3fbaf66874d08b34526918f29e38f9bda8f9614a6ecc78bb61a9",
     "packare": "da4966c04520cb79",
-    "pdf": "509632f44f66907178731240cec92e7628f44e77759f8d6803063d4685321138",
+    "pdf": "7ead9914fb7141488b1927c54342fc0f8226624e0a209284fc7aa9d82ce12eb0",
     "sidor": 11,
     "kB": 458,
-    "datum": "2026-12-03"
+    "datum": "2026-12-04"
   },
   "skrivkurs-sagoboken": {
-    "word": "f3bbb03e927703582d3ad3d5e5edd648cb99778ee2e4e3e1a1c997e246b84261",
+    "word": "60baa27c7355f411dae67bc3e6da1f8474990f8adb1d65beb30b51334ab94c2f",
     "packare": "da4966c04520cb79",
-    "pdf": "1b3667d0c05894a8aa0fe48c43a95543bfbfe4b4ab6a29f2d3904b78116a1f6f",
+    "pdf": "c2ece850494765d00eecda51074cc878ca795c0261630d1a36a70ba3e80d9203",
     "sidor": 110,
-    "kB": 2368,
-    "datum": "2026-11-10"
+    "kB": 2363,
+    "datum": "2026-12-04"
   },
   "skrivkurs-sagoboken-metoden": {
-    "word": "186cf8cd370ee570fa907c267fc9150fe09a377e05255816d286bb75b86a49b5",
+    "word": "ca71886b6b8da7a2a56e71521d2daaa45d38fff4696a26f1c6d5f002939f7b95",
     "packare": "da4966c04520cb79",
-    "pdf": "071e6c05e33f73e1624da706187edcf0d2fd2b7074dcc5c4be06cc7fcc10272b",
+    "pdf": "25e03afaa2895969c501dafc9e07573567e720e26e73c282f83126b57e57c453",
     "sidor": 17,
-    "kB": 551,
-    "datum": "2026-11-10"
+    "kB": 550,
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande": {
-    "word": "0f2627dd22fa6a886285f84f8e8553d6e465387765129c086265425506037d07",
+    "word": "89919f1f3a7b40a597b8fd0ac5bc0d4bb04b3f514071adf1c94f32b24843fde4",
     "packare": "da4966c04520cb79",
-    "pdf": "c189f8dbb9cc65e7abae54780514edef75f1136cd6c6814c21bae1228361c00e",
+    "pdf": "d9e699370c4c9ff480fe6d46dc19685683e9380a334ebcd142e2acdd8eda7763",
     "sidor": 76,
-    "kB": 1369,
+    "kB": 1372,
     "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-metoden": {
@@ -11345,9 +11345,9 @@
     "datum": "2026-11-10"
   },
   "ordverkstad-i-grupp-tabell-pass-2-och-3-skrivpasset-pa-60-minuter": {
-    "word": "058ec2e7b6e9f099cd41a6d3ca89b106774fef15e85a17cdd28b5aef93ccca1a",
+    "word": "f4b8757129f69090eba3f428d684c845246a565f19ecd9dfb7cb293fc760c701",
     "packare": "da4966c04520cb79",
-    "pdf": "b91c53b66e6d554a868483057896739033f186f52f7f4342bb34696861416dbc",
+    "pdf": "02566426f71e923ed927d5df78b653d6a857fbcbd2b728106c1c63e23bc7cd3d",
     "sidor": 2,
     "kB": 233,
     "datum": "2026-12-04"
@@ -11433,12 +11433,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-berattelseram-blad-kortet-beratta": {
-    "word": "a66ae54fb7bdb6694f9a39d0ae362ac36d06e7ee4b6c2e0421f210c85047c519",
+    "word": "eb7da100c6bb931def990f65e708abbdfac04ccca679afc293fe14dade86bba7",
     "packare": "da4966c04520cb79",
-    "pdf": "bdc17b4df719bf3186ca0db7b0712cc243c7b7da181b867a07f05dbc45165910",
+    "pdf": "5b57b0a8b5dd5c24a4615ad0600833835ef1de3469ea31c755531a63347d1988",
     "sidor": 2,
     "kB": 303,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-berattelseram-blad-min-huvudperson": {
     "word": "69e62ebe3878152d26e6a3ab2184c168c2664378c38cca0e5f89055ad6756d71",
@@ -11681,12 +11681,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-sagoboken-blad-fragorna-till-barnet-vecka-1-barnen-kommer": {
-    "word": "7449751b3ead2873169c641723dede7cd654fca831dfcbaa9fbf3391ea77e0c6",
+    "word": "49563acf3cd535c5fd39ea26c9f4332dc8c0519cdda77f97e9acf3e306261b11",
     "packare": "da4966c04520cb79",
-    "pdf": "778136fb5db0143aa7dae38adec9c44fc0b01133645d75b899a1f4fae5c87d11",
+    "pdf": "6481a1b5d04c600003aa1857cd8cdf5291bb0096b2db0d202fdf2c41825f4ff8",
     "sidor": 2,
     "kB": 287,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-sagoboken-blad-tva-texter-vecka-2-vem-gor-det-svara": {
     "word": "708fcb2c974e8e8daaa8adfae849f19c9aec24326f9a7cb210ce5cbb4f4512c6",
@@ -11865,28 +11865,28 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-sagoboken-blad-fragekorten-i-fyra-steg": {
-    "word": "93a65e617c9b314827ee399b25bf8c9b1fed623182abd1739d814d6975935afe",
+    "word": "399ce1fd9e02fc939a39285319f36a94f80d308a8e7ce9a9b7d3557910c72f19",
     "packare": "da4966c04520cb79",
-    "pdf": "834320767e0551d5e6e227b90dd8be2c7a3eb5800585436a9c83425ca10727c9",
+    "pdf": "366f127192a120ea1b23e46a2c088cf333506478c178a821e7c9125d2611afa1",
     "sidor": 2,
     "kB": 329,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-sagoboken-blad-fragekorten-i-sex-steg": {
-    "word": "c2087141d46e7d265619cb75b900d605f838f202700aa10dce7db349ea17dcb4",
+    "word": "374de582742462f78146ddb73928b92ac0cd035b7d3c1202a904973e495fa098",
     "packare": "da4966c04520cb79",
-    "pdf": "84b42f2d7311a5e4b18f3bfe6bc0469d2b4972da2b47a7a2262db9ef9eecad9d",
+    "pdf": "92ab592a0acad9b42d643e2b664eaea17c51b3943937c4d8a182a5aa3c4f7056",
     "sidor": 1,
     "kB": 176,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-sagoboken-blad-rollkorten": {
-    "word": "81ce3d76b526cd89522eeeacd2e36bcc4fae20f2f63bcdfa6921a84b65355747",
+    "word": "120fe34a62317a840132230969d3149b1203c6a8bcfc01c6a1941956d685ca98",
     "packare": "da4966c04520cb79",
-    "pdf": "537ba22f8724acfc70b293c157f1d27d2666fdd220835b85332c8f1e962593bc",
+    "pdf": "7764e9557444f3020877420376722355b686b068d321e0bf4bae7b5b94b4a819",
     "sidor": 2,
     "kB": 150,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-sagoboken-blad-det-har-tar-vi-med-oss": {
     "word": "2699bfb3de8d8e02ea0b7a727565eef0903e844f7e6aaf1d0db82fbca1bf3316",
@@ -12065,12 +12065,12 @@
     "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-vecka-guideboken-6": {
-    "word": "7404512e6f85796a4e1a571043724b5e9a350cdb97e9131c263cf84e1a03358c",
+    "word": "ef35384d546c2950e86f139c48a94e52e88e9466b5d7ea232af992d1bf206d1c",
     "packare": "da4966c04520cb79",
-    "pdf": "764c4c81b7bf5067818cd1430622bea10fa25fea5e8d9d905186872300e498d3",
+    "pdf": "ed133a9b4aaf34143a28d31ed14e1f1af320153aa85932e6c279790a1265c6ed",
     "sidor": 1,
     "kB": 210,
-    "datum": "2026-12-03"
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-blad-mentortext-skattjakten-vecka-1-kalaset": {
     "word": "270039acadf10676eac8eddf3bf1849bb035d0725454260df3516e16cfe3c768",
@@ -12137,9 +12137,9 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-blad-lasarens-prov-skattjakten-vecka-3-barnen-provlaser": {
-    "word": "09c4f3317e65298596f7ea7103c193ab7c1478cf871f9a46e82d25c265888558",
+    "word": "840a485951552ba67f93e65e20556a7627473cef757345a87e49f14f8c0b4153",
     "packare": "da4966c04520cb79",
-    "pdf": "a6c757924fdc1b87fcfc9e2f705bac88e97e24eb0c7a7f4a3410ff5e0e082e98",
+    "pdf": "e5b107ea5c2b5dc701f57ca2d8be5db8a149ff8e036be7a0e9ee65ba8c806c03",
     "sidor": 1,
     "kB": 222,
     "datum": "2026-12-04"
@@ -12265,28 +12265,28 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-blad-mina-drag": {
-    "word": "e9c54c26ced2c502b26082c7c0f3e38ac16b07a522e5f0f1f0450b37a7f74b05",
+    "word": "157af5d56fb6d98f1caf87e8f951206fffb7202dff8b521e4c1a34d5f85e75d4",
     "packare": "da4966c04520cb79",
-    "pdf": "d7b5c42e80b6dee74c1f9a7b21e6b03e0668add4b906754ee0e8c60b001ab0fa",
+    "pdf": "4abf2fdf916002726a4e0eb0c214e3471722296cb4f717077fcda051d26aa7a2",
     "sidor": 3,
     "kB": 333,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-blad-kortet-till-skribenten": {
-    "word": "31317756ffe562b0b84d8e1dfb1e83c0b647b756e1fb7ae80d3f186640ad42e3",
+    "word": "7ac383b7c5706959928249bbd51d66fa29ed8bd02725364085f16c303e7185b2",
     "packare": "da4966c04520cb79",
-    "pdf": "e23bbcde4e18aea52c2164fe7958f307108b96a32fafb4de61a257b73a6bb389",
+    "pdf": "e07068f1c20fc8230ef423e216ff534b5c54709e2316c56dee4ff8f38b6ac108",
     "sidor": 1,
-    "kB": 148,
-    "datum": "2026-11-10"
+    "kB": 149,
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-blad-fragebanken": {
-    "word": "863194490349518eac14cf2c02a2c8121d00c2d2d0e8e71c0b608fe9cec6c0d9",
+    "word": "c9438a7b17387cede8371933de16f299bd1e4d6bdacd4e3aedee2f86fc350159",
     "packare": "da4966c04520cb79",
-    "pdf": "3bd2dfdb7f112f45b95236de4aa63b9613cd4a4253d6b40d1ed1b9280b8a351d",
+    "pdf": "a9deba00c62d09d46864b9cf1fc805e515232006c23c14dc5dd476275b2aaf32",
     "sidor": 1,
     "kB": 144,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-blad-uppslaget-stallet": {
     "word": "41c8db578afc63a18249a299b8977cda9463c2f371c7f52b7dfb63e6d802f6b4",
