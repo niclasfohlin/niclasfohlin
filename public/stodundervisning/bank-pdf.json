@@ -4942,19 +4942,19 @@
     "datum": "2026-12-03"
   },
   "brakkurs-i-grupp": {
-    "word": "79eddd8a4e6ad2ec30450c290497ef961d84f4520e67afefd19adb64d2e08e50",
+    "word": "25f92b78451e186cbdb9cdb3e9fcb3967542b94aeaaefd5537bc2a392618b76b",
     "packare": "da4966c04520cb79",
-    "pdf": "32050bc08fa2deb0ef3e481c5686cb83c1348f97f0cf4b818128337dbb2e18b4",
-    "sidor": 56,
-    "kB": 768,
+    "pdf": "bfa0f24c96cc23f8a75a1087fc43a465b0a92b7a1b268d1b353b95d0ef5f2c33",
+    "sidor": 57,
+    "kB": 767,
     "datum": "2026-12-04"
   },
   "brakkurs-i-grupp-metoden": {
-    "word": "7d22745610606a687b0e5fe4fdb8cd0821365e321c06c727bf368b6bfadfa7ed",
+    "word": "cb7f27dbf27d44f2f85a77a9e5b3769a0ae5644a66490e2c0d8aabe272a799ba",
     "packare": "da4966c04520cb79",
-    "pdf": "d28b957c76fd7a8900273031ec6d73476bc8df67633a45b3527076cce8494ed7",
-    "sidor": 13,
-    "kB": 441,
+    "pdf": "8abfe3e945af5cfde5552e57b87dd89422f4772977ff3a56d73ce2a115bcf903",
+    "sidor": 14,
+    "kB": 443,
     "datum": "2026-12-04"
   },
   "faktatextsamtal-i-grupp": {
@@ -5150,20 +5150,20 @@
     "datum": "2026-12-03"
   },
   "ordverkstad-i-grupp": {
-    "word": "55cb12aba28a7a225498147e80d601e570246957200ff0fc8b6e4dfffdc40b5a",
+    "word": "c53026fec6e0b126ceff16fe76b2b1cd6a995e6268c3fabaaefa75b58c05f3aa",
     "packare": "da4966c04520cb79",
-    "pdf": "46a4a73372bfb1c5e308322a7c8569e2d1c4348ea040a6471efd39997d2f41d2",
+    "pdf": "c49725caec990ea99d4f80be28a326f5f1c1fdc90538d7cd7560e76ea8575df8",
     "sidor": 76,
-    "kB": 1414,
-    "datum": "2026-12-03"
+    "kB": 1419,
+    "datum": "2026-12-04"
   },
   "ordverkstad-i-grupp-metoden": {
-    "word": "d6d557d822fd5de19cf462f5f7b42619a387f06cb301e62c24661531befd8608",
+    "word": "2a37b902e109af4c5f6faae95e327d942900c878770b47cf04c5a10e2f6da5b2",
     "packare": "da4966c04520cb79",
-    "pdf": "c9b7e6960f853e6bd3da55a11b2ec5d8d6f79d6e2c1a81766280ebee2cb3fa28",
+    "pdf": "30bea868efd590157bb6bf822604cbeae096bf3e37da2c0ab9cf27019344878e",
     "sidor": 18,
     "kB": 564,
-    "datum": "2026-12-03"
+    "datum": "2026-12-04"
   },
   "problemlosning-i-grupp": {
     "word": "30be60fd7eb67cbd375ea3f7b47ac7e67c46c8bca4b126f996862794bb7d309f",
@@ -5230,12 +5230,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande": {
-    "word": "0bab8c3dca5289fd471224753f1bc18263ab3f6fecdb10d26ca2bd8dca162a1a",
+    "word": "7ecb4cf3d4defbd3f37aad908f0e20246953bdb12a6684c42082aa3e079435d2",
     "packare": "da4966c04520cb79",
-    "pdf": "32f6d39f1dc629bdd19b7c8de9f392b6df2a24346879881ec46a93e223d30286",
+    "pdf": "4bd4ba34cbdc1bbd09fb4e17195044ccf5d73add6731333322ef23c549651272",
     "sidor": 76,
     "kB": 1375,
-    "datum": "2026-12-03"
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-metoden": {
     "word": "a2a523b8ba4b8886f96e8f782cc810fdd5df4c5a44c45cee082c99e32fed48c6",
@@ -9977,44 +9977,44 @@
     "datum": "2026-11-10"
   },
   "brakkurs-i-grupp-blad-vecka-1-lika-delar": {
-    "word": "cef3c73aa55b9f05dd6753098e8d65a1f94192897e6bd12aca2f247ae7127099",
+    "word": "34f4b41508960333c29980f9521b4e6e36deaf7c4272443e26ab37e6c04478f7",
     "packare": "da4966c04520cb79",
-    "pdf": "1e6346f3505ae23fbc3d6442f3e53170f86b64b92fde62f85e16c1bb2f3fe2d7",
+    "pdf": "3a0ae31fc6bb6e9b544b5efcba7ca62d0e038e446e1d34b99faf8e2f01b68cd3",
     "sidor": 4,
     "kB": 289,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "brakkurs-i-grupp-blad-vecka-2-brak-pa-tallinjen": {
-    "word": "88228fe43da0c9074f7de0705e2b80a9e4326c22ecbf335c59bcabc5731758dc",
+    "word": "3aba59dd6bb526a5da04c076d677e84f63f422c0ca647496f7c835f0b88a0094",
     "packare": "da4966c04520cb79",
-    "pdf": "acc0deba4f51ddf587a921b98c34cf6775dcd030f16bfbecc27e47f9f7ac61c1",
+    "pdf": "5d5729771c404e8ce9ddb4ab5da198c5f4a1ffa140d5120e4beadde239aca1c1",
     "sidor": 5,
     "kB": 303,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "brakkurs-i-grupp-blad-vecka-3-likvardiga-brak": {
-    "word": "086a70094e00f4dea2fdd52b7ddf9cb7202b81e52686f02ff683262ba34774c5",
+    "word": "c384a5e45bf904b193480685f24b78eb728eb099c97ecd54a1c5b0748d0eb89a",
     "packare": "da4966c04520cb79",
-    "pdf": "a2c297b3275a176b9208bf41eff071e7b3367486efeed4b8a452691779768cac",
+    "pdf": "24f46fc558e26350b044b808d8b76f77c598c526eed8bc75858c8eee382be41d",
     "sidor": 5,
     "kB": 311,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "brakkurs-i-grupp-blad-vecka-4-addera-och-subtrahera": {
-    "word": "84144ce1928aaea649b1f958b47dbc67266a364f0c2f547802263bf47dbbae9c",
+    "word": "1925cbe66136ccfffe92698071d16708ceff7b99d2b4cfcd2f371acccde1b51a",
     "packare": "da4966c04520cb79",
-    "pdf": "b00d7452c13bfe424593c825c65241aaf88184fcc64acbfef79c75d1ad68fbf8",
+    "pdf": "0901ad1dda4e1ea1c8584dc90d46473f2ee8dd5c796e67411da3bb1093f36d32",
     "sidor": 5,
     "kB": 318,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "brakkurs-i-grupp-blad-vecka-5-brak-av-antal": {
-    "word": "564c364bb564a7b216538b22c1de66688ddf98c97d2f2829c0d3fd043c26e3cc",
+    "word": "a7288cb47ba4f1918b1a3f2d0461139e280c368dbb497ee4d5d927ad10ee32aa",
     "packare": "da4966c04520cb79",
-    "pdf": "7f5919ae723df91b66f5fbc9716de1051fc4e0a058aec62d25af86ad1fe487df",
+    "pdf": "7e598c9ccfcfb9f24827961ab175decc518348fdf72c8ae38606e4858e53c2d1",
     "sidor": 5,
-    "kB": 305,
-    "datum": "2026-12-03"
+    "kB": 306,
+    "datum": "2026-12-04"
   },
   "brakkurs-i-grupp-blad-stapelrutan": {
     "word": "a2a82a6aa3d7dad53dbf45e65ae010b7395cedca6a7e163b99d154f5a475441a",
@@ -10465,9 +10465,9 @@
     "datum": "2026-11-10"
   },
   "brakkurs-i-grupp-tabell-pass-3-nar-det-gar-spel-och-problem": {
-    "word": "a0cfb5e06f476603b43e661e2b92bf13e9f391bb68988e5bba13a4e3c28a3400",
+    "word": "c5162d8e66b5a4560dfdd21000a1c81f3fddb277344a7be4152d14b1e6c75ef9",
     "packare": "da4966c04520cb79",
-    "pdf": "07165ca793ee30f859fbd5831f33acfa3777d776bf06b5801c3207c917822dc7",
+    "pdf": "ee378602f2642923467a921d4e39afa23afc3546e2bbcccd51fd7d7ff03083f7",
     "sidor": 1,
     "kB": 215,
     "datum": "2026-12-04"
@@ -11161,12 +11161,12 @@
     "datum": "2026-11-10"
   },
   "ordverkstad-i-grupp-vecka-4": {
-    "word": "abdad7aac3dfb4ee51d6c29b6900e912f10fb393423a6acae419b556f925b5bc",
+    "word": "7f21092c2aad88714c2dc83d49f8b863d9f2f0bb605b160375b0fb491ba4cec9",
     "packare": "da4966c04520cb79",
-    "pdf": "a0e7d65c613dea2a4d46db9c4d7686504d24b594c3c02754d9373c4eda68e030",
+    "pdf": "db7b9a862ba222079a9bf807b981f7c52da8043d1f37aaa8770778b62b86fcd0",
     "sidor": 1,
     "kB": 236,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "ordverkstad-i-grupp-vecka-5": {
     "word": "ccb40d76455232ab1fee8d830d63848486707f2e0c0e188e3884bb851fc468e5",
@@ -11193,12 +11193,12 @@
     "datum": "2026-11-10"
   },
   "ordverkstad-i-grupp-vecka-8": {
-    "word": "071174eb5fbcdf2b050258e4d24b5eb243b068572945497ac2b1c839919d630c",
+    "word": "14bd5316f3e6ccc3054288057e4bd257c1e95ffed62e338aa01877583d6c64f2",
     "packare": "da4966c04520cb79",
-    "pdf": "db8cd4d705938f4c5fac98aed7ab2add6f543464c59b42046030de4075c46dae",
+    "pdf": "00bd1124a7c593db8790132f9bc7efc7c99a13c9707cd3e81adff1f00d303258",
     "sidor": 1,
     "kB": 246,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "ordverkstad-i-grupp-blad-forlaga-vecka-1-tre-uppfinningar-som-varlden-behover": {
     "word": "6d5a60167acd572ccffafd8f8ddb2ad5fc0a1844b29b2f97eea919d0e494f984",
@@ -11345,20 +11345,20 @@
     "datum": "2026-11-10"
   },
   "ordverkstad-i-grupp-tabell-pass-2-och-3-skrivpasset-pa-60-minuter": {
-    "word": "8f392a9e2c411e127ccf5b84db8ec6f3731be21d1ed39d4e04eee88500d01f8e",
+    "word": "058ec2e7b6e9f099cd41a6d3ca89b106774fef15e85a17cdd28b5aef93ccca1a",
     "packare": "da4966c04520cb79",
-    "pdf": "827e26a3fb4ad9bb8ac2d29416f0235fcd7c7608087006335ddc1b6c0debcc73",
+    "pdf": "b91c53b66e6d554a868483057896739033f186f52f7f4342bb34696861416dbc",
     "sidor": 2,
     "kB": 233,
-    "datum": "2026-12-03"
+    "datum": "2026-12-04"
   },
   "ordverkstad-i-grupp-tabell-pass-3-fran-vecka-5-skrivpasset-med-kontrollanten": {
-    "word": "89cebcd0acc0f9634bba1fc5fc3f6bcbdc0aaad6e2d353f717650527ebbfcf6d",
+    "word": "ad834091e4b31302afd931d9e5a99092669a1e0c9edb3bc07eff1a2da0a74500",
     "packare": "da4966c04520cb79",
-    "pdf": "90df4275cb26d86b55a343dc34d0f30072f08bc4dc41a2514452303ee8f9f7cf",
+    "pdf": "337df3c11acea7b6000828b514bb7363f014e2fd20b4c8b911b1f14671bccff4",
     "sidor": 1,
     "kB": 217,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "ordverkstad-i-grupp-tabell-nar-eleven-fastnar-i-skrivandet": {
     "word": "55f135bc0a8329569ce183ed3b05a4baff78598e4640d7e9f9f588a9a8aeca8a",
@@ -11969,12 +11969,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-blad-projekt-1-skattjakt-for-yngre-barn": {
-    "word": "f39f2e11aaf40d49de4c9808401da888577ab43b8cfe1cca36bb8d8021acd5a1",
+    "word": "e56f74af1d78070ac92297c6e910ec2c5267d56140114e5598deb1aa5eb467f4",
     "packare": "da4966c04520cb79",
-    "pdf": "84ca27db5ac020ba166f92c9913a345ba46fce3fe8a48bcecebb245a24262819",
+    "pdf": "b83fec60757f7cdbb999158a5ec049f693133f1ac1d8bc05d25dca6280b94a67",
     "sidor": 1,
-    "kB": 220,
-    "datum": "2026-11-10"
+    "kB": 221,
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-blad-projekt-2-guidebok-for-dem-som-ar-nya-pa-skolan": {
     "word": "f0ecf82ce14960f1bf227c27dc0fd408b8abcebdf79a181c80da3df93a31dae1",
@@ -11985,12 +11985,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-vecka-skattjakten-1": {
-    "word": "5a578ddb44f972b10e6c139e013454edeb2840e3285d93814e1eba899256fb0c",
+    "word": "7f24da898e0c6de14670c98d409f5d29e6b94dbb3eb83fca5a990a2e03a8bb48",
     "packare": "da4966c04520cb79",
-    "pdf": "52b5960243c6922da4ab4fa5f0a76f310e97d0efee6b2c6450f38941852874c6",
+    "pdf": "1e66079d66754330fe955985e978f5db666c4a6f87343a21b3a697b533072ce1",
     "sidor": 1,
     "kB": 269,
-    "datum": "2026-11-10"
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-vecka-skattjakten-2": {
     "word": "ec35551df07ef5a1438ac5c36ebdff59a60ddaee42b7a6ba52592f9d4714e2c4",
@@ -12137,12 +12137,12 @@
     "datum": "2026-11-10"
   },
   "skrivkurs-vardeskapande-blad-lasarens-prov-skattjakten-vecka-3-barnen-provlaser": {
-    "word": "a7f79344e7e875cee2d76ae7ac378e042644084319f6edcc918ea2c007cd2f42",
+    "word": "055049934c04a992001f493db46cb40271e6f0df7e12880706823ce3fb941bf1",
     "packare": "da4966c04520cb79",
-    "pdf": "5ca60c9976e59db3c012180f78172a40c11ac6bb7fca69277215ec95b84f7c3a",
+    "pdf": "1053f0d4cf16ee4ff1fca019fedb70905c755e3444fd97e51b8bfc8c12f42433",
     "sidor": 1,
-    "kB": 221,
-    "datum": "2026-11-10"
+    "kB": 222,
+    "datum": "2026-12-04"
   },
   "skrivkurs-vardeskapande-blad-uppdragskortet-skattjakten-vecka-3-laget-gor": {
     "word": "c6c807a7379d848eac834760c35a939b71943fae927907c5e32972d92f31addc",
