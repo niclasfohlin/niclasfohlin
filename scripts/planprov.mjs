@@ -199,6 +199,9 @@ if (tsMp) {
       && starter878.join() === '2027-02-01,2026-12-07,2027-02-22,2027-04-05,2027-09-06,2027-02-01'
       && s.forval(tsMp, '2026-12-07').start === '2026-12-14' && s.forval(tsMp, '2026-10-28').start === '2026-11-02' && s.planera(tsMp, s.forval(tsMp, '2026-12-07')).fore.mandag === '2026-12-07'
       && s.forval(tsMp, '2026-12-05').start === '2026-12-14' && s.forval(tsMp, '2026-12-06').start === '2026-12-14' && s.forval(tsMp, '2026-12-04').start === '2026-12-07', [starter878, foren878, s.forval(tsMp, '2026-12-05').start]);
+    // Codex för 1.0.3, P2: räknas veckan före start, som i Relationell vägledning, flyttar en helg inte Före ännu en vecka.
+    const rmp878 = s.metodplan(metod('relationell-vagledning')).plan;
+    ska('Codex för 1.0.3: en helg med veckan före start räknad flyttar Före en vecka, inte två', s.forval(rmp878, '2026-12-05').start === '2026-12-14' && s.forval(rmp878, '2026-12-02').start === '2026-12-14', [s.forval(rmp878, '2026-12-05').start, s.forval(rmp878, '2026-12-02').start]);
   }
   // M11: startdatumets gränser står i en rot, som länken och fältet för första dagen i båda lagren läser, så att sidan aldrig
   // sparar ett datum som länken sedan inte läser. Ingen annan fil i modulen skriver gränserna.
@@ -883,10 +886,10 @@ if (tsMp) {
     const brMp = s.metodplan(metod('skrivkurs-berattelseram')).plan, brVal = s.forval(brMp, '2026-11-02'), brPlan = s.planera(brMp, brVal);
     const brSista = s.passetsDag(s.iDatumordning(brPlan.pass).at(-1)), brInst = s.installtPass(brPlan, brVal, brSista);
     const avslut = s.installtPass(s.planera(tsMp, { ...v7, slut: 8 }), { ...v7, slut: 8 }, '2026-11-18');
-    const f7Sparr = (sid) => /andra\(\(\) => \{ aktiv\.val = inst\.val; utanEgenTid\(ursprung\); \}, \(\) => installtBesked\(inst, \{ efter: plan, stegEnhet: mp\.stegEnhet, dag: ursprung, varSittInnehall: veckansPassRaknas \}\), true\);/.test(sid) && !/Insatsen slutar nu med pass|Veckans innehåll står kvar/.test(sid);
+    const f7Sparr = (sid) => /andra\(\(\) => \{ aktiv\.val = inst\.val; utanEgenTid\(ursprung\); \}, \(\) => installtBesked\(inst, \{ efter: plan, stegEnhet: mp\.stegEnhet, dag: ursprung, varSittInnehall: veckansPassRaknas, helt \}\), true\);/.test(sid) && !/Insatsen slutar nu med pass|Veckans innehåll står kvar/.test(sid);
     ska('verifieringen 4, fynd 7: det sista passet inställt säger att insatsen slutar med passet före, ur samma rot som efter ett avslut', sista?.fore?.nr === 17 && !sista.avslutet && sista.val.slut === undefined && s.planera(tsMp, sista.val).sistaPass === '2026-12-09'
       && s.installtBesked(sista) === 'Passet är inställt. Insatsen slutar nu med pass 17, onsdag 9 december.' && !mitt?.fore && s.installtBesked(mitt) === 'Passet är inställt.' && brPlan.enhet === 'pass' && !brInst?.fore && s.planera(brMp, brInst.val).pass.length === brPlan.pass.length
-      && avslut?.avslutet && s.installtBesked(avslut) === 'Passet är inställt. Insatsen slutar nu med pass 7, måndag 16 november, och passen som avslutet strök kommer inte tillbaka.' && f7Sparr(sidan) && !f7Sparr(sidan.replace('() => installtBesked(inst, { efter: plan, stegEnhet: mp.stegEnhet, dag: ursprung, varSittInnehall: veckansPassRaknas }), true);', "'Passet är inställt.', true);")), [sista, s.installtBesked(sista ?? {}), brInst?.fore]);
+      && avslut?.avslutet && s.installtBesked(avslut) === 'Passet är inställt. Insatsen slutar nu med pass 7, måndag 16 november, och passen som avslutet strök kommer inte tillbaka.' && f7Sparr(sidan) && !f7Sparr(sidan.replace('() => installtBesked(inst, { efter: plan, stegEnhet: mp.stegEnhet, dag: ursprung, varSittInnehall: veckansPassRaknas, helt }), true);', "'Passet är inställt.', true);")), [sista, s.installtBesked(sista ?? {}), brInst?.fore]);
     // K-855 (Sonnet i slutrundan inför 1.0): beskedet säger vart det inställda passets innehåll går, ur planen efter inställningen.
     // Textsamtal (veckans innehåll i veckan), Seriesamtal (progression i pass) och Skrivkurs: berättelseramen (kurs i pass), och en
     // vecka där det sista passet ställs in. Beskedet utan planen är som förut.
@@ -904,7 +907,7 @@ if (tsMp) {
         && ts2 === 'Passet är inställt, och veckan har inga pass kvar. Veckan säger vart veckans innehåll går.' && ss1 === 'Passet är inställt. Passens innehåll flyttas fram ett pass, och planen slutar som förut, med ett pass mindre.'
         && br1 === `Passet är inställt. Passen efter flyttas fram ett pass, och kursens sista pass är nu ${s.dagText(brNy.sistaPass)}.` && brNy.sistaPass > brPlan.sistaPass && s.installtBesked(mitt) === 'Passet är inställt.', [ts1, ts2, ss1, br1, tsVar]);
       // Veckan säger samma om ett inställt pass som om en röd dag, ur samma rot, och beskedet får veta om veckans pass har var sitt innehåll.
-      const veckanSparr = (sid) => /b\.varfor === 'helgdag' \|\| b\.varfor === 'installt'\) && b\.datum >= idag\)/.test(sid) && /\$\{esc\(varSittInnehallText\(plan\.pass\.some\(\(x\) => x\.datum > rod\.datum\), rodHelt \? \{ helt: true \} : undefined\)\)\}<\/p>/.test(sid) && /varSittInnehall: veckansPassRaknas \}/.test(sid) && !/planen lägger inget pass i stället/.test(sid);
+      const veckanSparr = (sid) => /b\.varfor === 'helgdag' \|\| b\.varfor === 'installt'\) && b\.datum >= idag\)/.test(sid) && /\$\{esc\(varSittInnehallText\(plan\.pass\.some\(\(x\) => x\.datum > rod\.datum\), rodHelt \? \{ helt: true \} : undefined\)\)\}<\/p>/.test(sid) && /varSittInnehall: veckansPassRaknas, helt \}/.test(sid) && !/planen lägger inget pass i stället/.test(sid);
       ska('K-855: veckan säger att ett inställt pass tar sin del av veckan, med samma mening som beskedet och en röd dag', veckanSparr(sidan) && !veckanSparr(sidan.replace("b.varfor === 'helgdag' || b.varfor === 'installt'", "b.varfor === 'helgdag'")));
     }
     // K-855 (Sonnet i slutrundan inför 1.0): en rad under Justera där metoden lägger in fler pass i veckan säger var det görs, med
@@ -3402,15 +3405,19 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
     const dina = s.nyaElevensDag(iDag, 0, '2026-11-05', { uttryckligen: true });
     const dinaSamman = s.sammanstallning(p, { ...iDag, elever: [{ id: 'e3', namn: 'Dina', ...(dina ? { fran: dina } : {}) }] }, '2026-11-05').elever.find((e) => e.id === 'e3');
     ska('den andra verifieringen av 1.0.2, P1: en ny elev i stället för en borttagen räknas från i dag, också i en lista från i dag', dina === '2026-11-05' && dinaSamman?.passen === 0
-      && s.nyaElevensDag(iDag, 0, '2026-11-05') === undefined && s.nyaElevensDag({ ...iDag, gjorda: ['2026-11-05'] }, 0, '2026-11-05', { uttryckligen: true }) === undefined
+      && s.nyaElevensDag(iDag, 0, '2026-11-05') === undefined && s.nyaElevensDag({ ...iDag, gjorda: ['2026-11-05'] }, 0, '2026-11-05', { uttryckligen: true }) === '2026-11-05'
+      && s.nyaElevensDag({ ...iDag, gjorda: [] }, 0, '2026-11-05', { uttryckligen: true }) === '2026-11-05'
       && sidKod.includes('const fran = ny && !ny.fran ? nyaElevensDag(aktiv.foljd, 0, idag, { uttryckligen: true }) : undefined;'), [dina, dinaSamman]);
     // Den andra verifieringen av 1.0.2, P2: ett pass med eget namn som faller bort hålls en annan dag, utan rådet om nästa pass,
     // och ett vanligt pass har rådet som förut.
     // Den andra verifieringen av 1.0.2, P2: en metod med flera skolveckor före säger det under första passet.
     ska('den andra verifieringen av 1.0.2, P2: flera skolveckor före sägs under första passet', sidKod.includes(' Det du gör före behöver ${talText(mp.foreVeckor!)} skolveckor.') && sidKod.includes('`Första passet: ${dagText(plan.forstaPass)}.${veckorForeText}`'));
     const helt = s.varSittInnehallText(true, { helt: true }), vanligt = s.varSittInnehallText(true);
-    ska('den andra verifieringen av 1.0.2, P2: ett pass med eget namn hålls en annan dag, utan nästa pass', !helt.includes('nästa pass') && helt.includes('en annan dag') && vanligt.includes('nästa pass')
-      && sidKod.includes('const rodHelt = !!rodFalt && (!!passfaltet(rodSista)?.namn || !passfaltet(rodSista));'), [helt, vanligt]);
+    // Codex för 1.0.3, P1: också beskedet efter Ställ in, med Ångra, föreslår inte nästa pass för ett helt pass.
+    const heltAngra = s.varSittInnehallText(true, { angra: true, helt: true });
+    ska('den andra verifieringen av 1.0.2 och Codex för 1.0.3: ett pass med eget namn hålls en annan dag, utan nästa pass, i veckan och i beskedet', !helt.includes('nästa pass') && helt.includes('en annan dag') && vanligt.includes('nästa pass')
+      && !heltAngra.includes('nästa pass') && heltAngra.includes('Ångra') && s.varSittInnehallText(true, { angra: true }).includes('nästa pass')
+      && sidKod.includes('const rodHelt = heltPass(rodFalt);') && sidKod.includes('installtBesked(inst, { efter: plan, stegEnhet: mp.stegEnhet, dag: ursprung, varSittInnehall: veckansPassRaknas, helt })'), [helt, vanligt, heltAngra]);
     const dagSparr = (k) => /const dagen = nyaElevensDag\(\{ \.\.\.aktiv\.foljd, lamnade \}, r\.fore\.length, idag\);/.test(k) && /listan\.nya\.includes\(e\.id\) \? dagen :/.test(k) && !/r\.fore\.length > 0 &&/.test(k);
     ska('rotprovet, Codex fynd 2: sidan läser dagen ur roten', dagSparr(sidKod) && !dagSparr(sidKod.replace('listan.nya.includes(e.id) ? dagen :', 'listan.nya.includes(e.id) ? (r.fore.length > 0 && dagen) || undefined :')));
   }
@@ -4487,6 +4494,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
         && kod877.includes("const egenEtikett = andraPassets ? (b.tabell?.kolumn || (b.tabell?.namn ? forstaLedet(b.tabell.namn) : '') || b.namn || '') : '';")
         && kod877.includes("$('pl-lov-andra').hidden = !veckor.some((m) => andrasLov.has(veckonyckel(m)) && lov.has(veckonyckel(m)));")
         && kod877.includes('${uppfText(x.rad, undefined, tagnaDetDuGor)}') && readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8').includes("${p?.slag === 'pass' && p.namn ? p.namn : f.rubrik}")
+        && kod877.includes('const foreVeckorna = harFore() ? forensVeckor().filter((m) => !skolveckanHarVarit(m, idag)) : [];')
+        && readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8').includes("faltnamn: String(f.rubrik ?? '')") && readFileSync(join(rot, 'src/lib/standard/plan.js'), 'utf8').includes('const faltetsNamn = String(tabell.faltnamn ??')
         && kod877.includes('foreVarit, foreIJulen, foreISommaren, farre,') && kod877.includes('...(foreIKalendern() ? { fore: foreIKalendern() } : {}),'));
     }
     // K-873: utanför veckorna leder en sak för några veckor till veckan som meningen säger, och utan vecka står den olänkad.

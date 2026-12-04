@@ -752,7 +752,7 @@ export declare const flyttatHit: (val: Val, datum: string) => string | undefined
 /** Valen när läraren ställer in passet på en dag; det sista passet efter ett avslut ger slutet till passet före (fore, avslutet), och utan pass före null; det sista passet i en period i veckor ger fore utan avslutet. */
 export declare function installtPass(plan: Plan, val: Val, dag: string): { val: Val; fore?: Pass; avslutet?: boolean } | null;
 /** Beskedet när läraren ställer in ett pass, ur installtPass: passet insatsen nu slutar med, och efter ett avslut att det som avslutet strök inte kommer tillbaka. */
-export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }, o?: { efter: Plan; stegEnhet?: string; dag: string; varSittInnehall?: boolean }) => string;
+export declare const installtBesked: (inst: { fore?: Pass; avslutet?: boolean }, o?: { efter: Plan; stegEnhet?: string; dag: string; varSittInnehall?: boolean; helt?: boolean }) => string;
 export declare const varSittInnehallText: (nastaFinns: boolean, o?: { angra?: boolean; helt?: boolean }) => string;
 export declare const justeraMedFlerPass: (rad: string) => boolean;
 export declare const FLER_PASS_I_JUSTERA: string;
@@ -974,7 +974,9 @@ export declare function passfaltet(rubrik: string): { slag: 'pass' | 'dag'; ord:
 /** Metodens vecka för kursens pass, ur fälten Pass N på veckornas sidor (sajtens K-879). */
 export declare function passensVeckor(d: unknown, version?: string): Record<string, number> | undefined;
 /** Veckans pass på veckornas sidor, med nyckeln kursens nummer eller veckan och dagen (sajtens K-553, K-879). */
-export declare function veckornasPass(d: unknown, version: string | undefined, adress: (ri: number, di: number) => string): Record<string, { namn: string; adress: string; sida: true; slag?: string; efter?: string; delar?: { tid: string; fas: string; vad: string; mer?: { etikett: string; text: string }[] }[]; fore?: { namn: string; nar: string; vad: string; mer?: { etikett: string; text: string }[] }[]; skillnad?: { texter: string[]; iDelar: { del: string; text: string }[]; ovrigt: { etikett: string; text: string }[] } }> | undefined;
+export declare function veckornasPass(d: unknown, version: string | undefined, adress: (ri: number, di: number) => string): Record<string, { namn: string; faltnamn?: string; adress: string; sida: true; slag?: string; efter?: string; delar?: { tid: string; fas: string; vad: string; mer?: { etikett: string; text: string }[] }[]; fore?: { namn: string; nar: string; vad: string; mer?: { etikett: string; text: string }[] }[]; skillnad?: { texter: string[]; iDelar: { del: string; text: string }[]; ovrigt: { etikett: string; text: string }[] } }> | undefined;
+/** Passets fält på veckans sida, veckans pass N i "Dag N" eller kursens pass N i "Pass N" (Codex för 1.0.3). */
+export declare function veckansFalt(plan: Plan, mp: Metodplan, p: Pass, veckansPass: Record<string, unknown> | undefined): { namn: string; faltnamn?: string; adress: string } | undefined;
 /** Passets rader med veckans fält, en rot för sidan, kalendern och modulprovets baslinje (sajtens K-553, K-879). */
 export declare function medVeckansFalt<R>(plan: Plan, mp: Metodplan, p: Pass, roller: R[], veckansPass: Record<string, unknown> | undefined, varianter: { nar: string; text?: string; delar: { fas: string; tid: string }[] }[] | undefined, minuter: number): R[];
 /** Namn som ser ut som en sak (ett sammansatt ord på blad, kort, mall …) men inte är någon av sakerna. */

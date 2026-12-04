@@ -514,7 +514,7 @@ export function veckornasPass(d, version, adress) {
       const delar = faltetsDelar(text);
       // Ett fält med kursens nummer och ett namn heter efter namnet i länken, "Vecka 8, Tidningens pass", eftersom planens nummer
       // räknar passen som blir av (länkgranskningen av Ordverkstad för 1.0.2, P3: "Vecka 8, Pass 24" under "Pass 23 av 23").
-      const bas = { namn: `${forstaLed(String(del.rubrik ?? ''))}, ${p?.slag === 'pass' && p.namn ? p.namn : f.rubrik}`, adress: adress(ri, di), sida: true };
+      const bas = { namn: `${forstaLed(String(del.rubrik ?? ''))}, ${p?.slag === 'pass' && p.namn ? p.namn : f.rubrik}`, faltnamn: String(f.rubrik ?? ''), adress: adress(ri, di), sida: true };
       if (delar) { ut[nr] = { ...bas, ...(delar.slag ? { slag: delar.slag } : {}), ...(delar.efter ? { efter: delar.efter } : {}), delar: delar.delar.map(somITabellen).map(medMer), fore: delar.fore.map(medMer) }; continue; }
       const sk = faltetsSkillnader(text, delnamn);
       if (sk) ut[nr] = { ...bas, ...(sk.slag ? { slag: sk.slag } : {}), skillnad: { texter: sk.texter, iDelar: sk.iDelar, ovrigt: sk.ovrigt } };
@@ -541,16 +541,29 @@ export function veckornasPass(d, version, adress) {
  * @param {number} minuter passets längd i planen
  * @returns {R[]}
  */
+/**
+ * Passets fält på veckans sida (plan.veckansPass): veckans pass N i fältet "Dag N", annars kursens pass N i "Pass N". En rot
+ * för passets delar (medVeckansFalt) och sidans fråga om passet har ett eget namn (Codex för 1.0.3).
+ * @param {Plan} plan
+ * @param {Metodplan} mp
+ * @param {Pass} p
+ * @param {Record<string, any> | undefined} veckansPass
+ */
+export function veckansFalt(plan, mp, p, veckansPass) {
+  if (!veckansPass) return undefined;
+  const nr = kursensPassnummer(plan, mp.takt.min, p, mp.period.enhet === 'veckor' ? mp.period.max ?? mp.period.min : undefined);
+  const lage = passetsLage(plan, p);
+  return (lage.vecka && lage.plats ? veckansPass[`${lage.vecka}.${lage.plats}`] : undefined) ?? (nr !== null ? veckansPass[String(nr)] : undefined);
+}
 export function medVeckansFalt(plan, mp, p, roller, veckansPass, varianter, minuter) {
   if (!veckansPass) return roller;
   const iVarianten = !!variantenFor(varianter, passetsLage(plan, p, minuter));
-  const nr = kursensPassnummer(plan, mp.takt.min, p, mp.period.enhet === 'veckor' ? mp.period.max ?? mp.period.min : undefined);
-  const lage = passetsLage(plan, p);
-  const tabell = (lage.vecka && lage.plats ? veckansPass[`${lage.vecka}.${lage.plats}`] : undefined) ?? (nr !== null ? veckansPass[String(nr)] : undefined);
+  const tabell = veckansFalt(plan, mp, p, veckansPass);
   if (!tabell || (iVarianten && !tabell.skillnad)) return roller;
   /** @type {any[]} */
   const rr = roller;
-  const faltetsNamn = String(tabell.namn).split(', ').pop() ?? '';
+  // Fältets egen rubrik, "Pass 24: Tidningens pass", och inte länkens text, som säger bara namnet (Codex för 1.0.3, P2).
+  const faltetsNamn = String(tabell.faltnamn ?? String(tabell.namn).split(', ').pop() ?? '');
   const faltet = passfaltet(faltetsNamn);
   const forst = faltet?.namn ? [{ nar: '', kort: faltet.slag === 'pass' ? faltet.namn : faltetsNamn }] : [];
   const slag = tabell.slag ? [{ nar: '', kort: tabell.slag }] : rr.some((r) => r.kort) || forst.length ? [] : [{ nar: '', kort: faltetsNamn }];
@@ -2712,7 +2725,7 @@ export const planFel = (d) => { const form = planensFormFel(d); return form.leng
  */
 // Märket Beta står så länge modulens version börjar med 0 (PLANERA.md under Tre slags arbete); version 1.0 kom efter genomgången
 // inför 1.0 (K-851; Niclas 2026-12-02: "Jobba tills du kan garantera en version 1.0 och gå ut beta").
-const PLANERAS_VERSION = '1.0.2';
+const PLANERAS_VERSION = '1.0.3';
 export const PLANERA = Object.freeze({ namn: 'Planera', version: PLANERAS_VERSION, beta: PLANERAS_VERSION.startsWith('0.') });
 
 // Filnamnen på det som laddas ner ur planen, lika för alla metoder (sajtens K-519; Niclas 2026-10-25: "Kan du standardisera
@@ -2813,7 +2826,9 @@ export function forval(mp, idag, lov = []) {
   // En lördag eller söndag är veckans skoldagar slut, så Före börjar tidigast nästa vecka (granskaren av 1.0.2, P2: en lördag
   // gav förvalet ett Före som hade varit).
   const denna = mandagen(idag);
-  const tidigast = plusDagar(skolveckanHarVarit(denna, idag) ? plusDagar(denna, 7) : denna, raknasFore ? 7 : 0);
+  // Räknas veckan före start börjar Före nästa vecka, en hel vecka som inte har börjat; en helg flyttar inte en vecka till (Codex
+  // för 1.0.3, P2: en lördag med räkningen gav två veckor).
+  const tidigast = skolveckanHarVarit(denna, idag) || raknasFore ? plusDagar(denna, 7) : denna;
   const lovet = new Set(Array.isArray(lov) ? lov : []);
   const veckorFore = Math.max(1, mp.foreVeckor ?? 1);
   const foreVeckorna = (start) => { const ut = []; let m = mandagen(start); for (let kvar = veckorFore, i = 0; kvar > 0 && i < 53; i++) { m = plusDagar(m, -7); if (!lovet.has(veckonyckel(m))) { ut.push(m); kvar--; } } return ut; };
@@ -3448,12 +3463,12 @@ export function tillbakaBesked(tillbaka) {
  * @param {number} fore hur många elever listan hade när läraren började skriva
  * @param {string} idag
  * @param {{ uttryckligen?: boolean }} [o] uttryckligen: läraren har svarat Ny elev på frågan om en elev som togs bort. Eleven
- * räknas då från i dag när ett pass före i dag är bockat, också i en lista som skrevs in i dag, så att hen inte får den
- * borttagna elevens närvaro (den andra verifieringen av Planera 1.0.2, P1: Dina stod som med i tre pass som bockades innan hon
- * fanns).
+ * räknas då från i dag, också i en lista som skrevs in i dag och innan ett pass är bockat, så att hen inte får den borttagna
+ * elevens närvaro i pass före i dag, inte heller i pass som bockas senare (den andra verifieringen av Planera 1.0.2, P1, och
+ * Codex för 1.0.3, P1: svaret före bockarna gav ingen dag).
  * @returns {string | undefined}
  */
-export const nyaElevensDag = (f, fore, idag, o = {}) => ((o.uttryckligen || ((fore > 0 || (f.lamnade ?? []).length > 0 || !!f.listan) && (!f.listan || f.listan < idag))) && (f.gjorda ?? []).some((d) => d < idag) ? idag : undefined);
+export const nyaElevensDag = (f, fore, idag, o = {}) => (o.uttryckligen || ((fore > 0 || (f.lamnade ?? []).length > 0 || !!f.listan) && (!f.listan || f.listan < idag) && (f.gjorda ?? []).some((d) => d < idag)) ? idag : undefined);
 /** Har läraren fört in något om eleven: en skattning, ett resultat eller frånvaro. @param {Foljd} f @param {string} id */
 export const elevenHarInfort = (f, id) => Object.values(f.skattning ?? {}).some((v) => v?.[id] !== undefined) || Object.values(f.resultat ?? {}).some((v) => String(v?.[id] ?? '').trim() !== '') || Object.values(f.franvaro ?? {}).some((l) => (l ?? []).includes(id));
 /** Lärarens anledning till ett avslut i en mening, "Anledning: Gruppen har nått målet.", i båda lagren; tom utan (sajtens K-631). @param {string | undefined} not */
@@ -5457,8 +5472,9 @@ export function installtPass(plan, val, dag) {
  * @param {{ fore?: Pass, avslutet?: boolean }} inst
  * I en metod där veckans pass har var sitt innehåll tar passet sin del av veckan med sig, och beskedet säger det som veckan
  * gör på en röd dag (varSittInnehallText).
- * @param {{ efter: Plan, stegEnhet?: string, dag: string, varSittInnehall?: boolean }} [o] planen efter inställningen, metodens
- * stegEnhet, passets dag och om veckans pass har var sitt innehåll
+ * @param {{ efter: Plan, stegEnhet?: string, dag: string, varSittInnehall?: boolean, helt?: boolean }} [o] planen efter
+ * inställningen, metodens stegEnhet, passets dag, om veckans pass har var sitt innehåll, och om passet har ett eget namn och är
+ * ett helt pass (varSittInnehallText)
  */
 export const installtBesked = (inst, o) => {
   if (inst.fore) return `Passet är inställt. Insatsen slutar nu med ${passetsNamn(inst.fore.nr).text}, ${dagText(inst.fore.datum)}${inst.avslutet ? ', och passen som avslutet strök kommer inte tillbaka' : ''}.`;
@@ -5467,7 +5483,7 @@ export const installtBesked = (inst, o) => {
   if (o.stegEnhet === 'pass') return 'Passet är inställt. Passens innehåll flyttas fram ett pass, och planen slutar som förut, med ett pass mindre.';
   const v = o.efter.veckor.find((w) => w.bortfall.some((b) => b.datum === o.dag && b.varfor === 'installt'));
   if (v && !v.pass.length) return 'Passet är inställt, och veckan har inga pass kvar. Veckan säger vart veckans innehåll går.';
-  if (o.varSittInnehall) return `Passet är inställt. ${varSittInnehallText(o.efter.pass.some((x) => x.datum > o.dag), { angra: true })}`;
+  if (o.varSittInnehall) return `Passet är inställt. ${varSittInnehallText(o.efter.pass.some((x) => x.datum > o.dag), { angra: true, helt: o.helt })}`;
   return `Passet är inställt. Veckans innehåll står kvar i de andra passen i veckan, och planen slutar som förut. ${FLYTTA_MED_ANGRA}.`;
 };
 /**
@@ -5491,11 +5507,13 @@ export const FLER_PASS_I_JUSTERA = 'Det gör du under Dagar i Ändra planen, och
  * @param {boolean} nastaFinns finns det ett pass efter i planen
  * @param {{ angra?: boolean, helt?: boolean }} [o]
  */
-export const varSittInnehallText = (nastaFinns, o) => (o?.helt
-  ? `${VAR_SITT_INNEHALL}, så håll det en annan dag om ni kan.`
-  : o?.angra
-  ? `${VAR_SITT_INNEHALL}. ${FLYTTA_MED_ANGRA}${nastaFinns ? '. Annars tar ni det som föll bort i nästa pass' : ''}.`
-  : `${VAR_SITT_INNEHALL}, så håll det en annan dag i veckan om ni kan${nastaFinns ? ', eller ta det som föll bort i nästa pass' : ''}.`);
+export const varSittInnehallText = (nastaFinns, o) => {
+  // Ett helt pass får inte plats i nästa, varken i veckan eller i beskedet efter Ställ in (Codex för 1.0.3, P1).
+  const nasta = nastaFinns && !o?.helt;
+  return o?.angra
+    ? `${VAR_SITT_INNEHALL}. ${FLYTTA_MED_ANGRA}${nasta ? '. Annars tar ni det som föll bort i nästa pass' : ''}.`
+    : `${VAR_SITT_INNEHALL}, så håll det en annan dag${o?.helt ? '' : ' i veckan'} om ni kan${nasta ? ', eller ta det som föll bort i nästa pass' : ''}.`;
+};
 const VAR_SITT_INNEHALL = 'Veckans pass har var sitt innehåll, och planen lägger inget pass i stället';
 const FLYTTA_MED_ANGRA = 'Vill ni hålla passet en annan dag i veckan, tryck Ångra och flytta det';
 

@@ -1,5 +1,14 @@
 # Ändringar i standarden
 
+## 0.75.0, 2026-12-04
+
+Codex granskade Planera 1.0.2 som ligger ute, med ändringen i frågan, och fann två P1 och tre P2 (Planera 1.0.3; sajtens `underlag/prov/planera-1-0-2/codex-2/`).
+
+- `plan.js`, en ny elev: `nyaElevensDag` med `uttryckligen` ger alltid dagens datum, också innan ett pass är bockat, så att eleven inte räknas i pass som bockas senare.
+- `plan.js`, beskedet efter Ställ in: `installtBesked` tar `helt`, och `varSittInnehallText` föreslår inte nästa pass för ett helt pass, varken i veckan eller i beskedet.
+- `plan.js`, veckans fält: `veckornasPass` har fältets rubrik i `faltnamn`, och `medVeckansFalt` läser namnet ur den, så att fältets namn går före planens rader också när länken säger bara namnet. Den nya roten `veckansFalt` ger passets fält.
+- `plan.js`, förvalet: räknas veckan före start flyttar en helg inte Före ännu en vecka.
+
 ## 0.74.0, 2026-12-04
 
 Den sista omgången efter Planera 1.0.1, ur länkgranskningen och verifieringen (Planera 1.0.2; Niclas 2026-12-04: "Du jobbar autonomt tills kön är ton och du och riggen har Pratat").
