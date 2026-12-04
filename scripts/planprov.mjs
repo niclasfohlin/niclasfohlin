@@ -3406,6 +3406,8 @@ ska('modulen har varje sak på ett ställe: ingen kod, funktion eller lista stå
       && sidKod.includes('const fran = ny && !ny.fran ? nyaElevensDag(aktiv.foljd, 0, idag, { uttryckligen: true }) : undefined;'), [dina, dinaSamman]);
     // Den andra verifieringen av 1.0.2, P2: ett pass med eget namn som faller bort hålls en annan dag, utan rådet om nästa pass,
     // och ett vanligt pass har rådet som förut.
+    // Den andra verifieringen av 1.0.2, P2: en metod med flera skolveckor före säger det under första passet.
+    ska('den andra verifieringen av 1.0.2, P2: flera skolveckor före sägs under första passet', sidKod.includes(' Det du gör före behöver ${talText(mp.foreVeckor!)} skolveckor.') && sidKod.includes('`Första passet: ${dagText(plan.forstaPass)}.${veckorForeText}`'));
     const helt = s.varSittInnehallText(true, { helt: true }), vanligt = s.varSittInnehallText(true);
     ska('den andra verifieringen av 1.0.2, P2: ett pass med eget namn hålls en annan dag, utan nästa pass', !helt.includes('nästa pass') && helt.includes('en annan dag') && vanligt.includes('nästa pass')
       && sidKod.includes('const rodHelt = !!rodFalt && (!!passfaltet(rodSista)?.namn || !passfaltet(rodSista));'), [helt, vanligt]);

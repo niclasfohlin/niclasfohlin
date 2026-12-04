@@ -304,7 +304,10 @@ function renderaVal() {
   $('pl-bockvarning').hidden = !flyttar();
   // Datumet är dagen planen börjar från; första passet är första valda dag från och med den, efter lov och röda dagar
   // (de kalla läsarna 2026-10-24: fältet sa 26 oktober när planen började 27 oktober eller 2 november).
-  $('pl-forsta-pass').textContent = plan.forstaPass ? `Första passet: ${dagText(plan.forstaPass)}.` : '';
+  // En metod som behöver flera skolveckor före säger det här, så att läraren ser varför förslaget börjar senare (den andra
+  // verifieringen av 1.0.2, P2: Skrivkursens förslag den 7 december var 2 februari utan ett ord om varför).
+  const veckorForeText = (mp.foreVeckor ?? 1) > 1 && harFore() ? ` Det du gör före behöver ${talText(mp.foreVeckor!)} skolveckor.` : '';
+  $('pl-forsta-pass').textContent = plan.forstaPass ? `Första passet: ${dagText(plan.forstaPass)}.${veckorForeText}` : '';
   renderaTider();
   // Lovet: planens veckor och en till, som knappar med veckans datum. En lovvecka flyttar planen fram. Är den sista veckan i
   // raden lov kommer en vecka till, så att ett lov på flera veckor går att trycka in (Niclas 2026-10-25: "markera 52 som lov
