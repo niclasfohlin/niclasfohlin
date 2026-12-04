@@ -53,6 +53,16 @@ export function skrivStampel(rot, fore) {
   return `Stämpeln: valideringen var grön för träd ${trad.slice(0, 8)}, och ko.mjs klar godtar den när HEAD har exakt det innehållet.`;
 }
 
+// Stämpeln som den står, eller null: trädet som valideringen senast var grön för. utkast.mjs prövar den mot arbetsträdet,
+// så att ett utkast inte laddar upp ett äldre bygge (K-880).
+export function lasStampel(rot) {
+  try {
+    return JSON.parse(readFileSync(filen(rot), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 // Stämpeln när den gäller HEAD, annars null. Den som frågar prövar själv att arbetsträdet är rent.
 export function stampelForHead(rot) {
   try {

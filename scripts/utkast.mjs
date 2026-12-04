@@ -5,14 +5,18 @@
 // finns där. Sökmotorerna hålls ute: medan uppladdningen pågår står robots.txt som Disallow och _headers ger varje sida
 // X-Robots-Tag: noindex. Statistiken räknar inte där (Base.astro laddar GoatCounter bara på niclasfohlin.se).
 //
-//   node scripts/utkast.mjs [--namn verktyg] [--meddelande "<vad>"]
+//   node scripts/utkast.mjs [--namn verktyg] [--meddelande "<vad>"] [--anda]
 //
 // Kör efter npm run validera, så att dist är det validerade bygget. --no-build behövs: utan den bygger Netlify CLI om
 // sajten lokalt före uppladdningen och laddar upp det bygget i stället, och kör byggpluginerna (K-412, 2026-10-18).
+// Skriptet bygger inte själv, så det stannar när arbetsträdet inte är trädet som valideringen senast var grön för: då kan
+// dist vara ett äldre bygge, och meddelandet säger ändå HEAD:s commit (K-880; 2026-12-04 prövade en lärare ett bygge utan
+// kodgranskningens lagningar). --anda laddar upp ändå, när du vet att dist är rätt.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { arbetstradet, lasStampel } from './stampel.mjs';
 
 const rot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -25,6 +29,13 @@ const commit = spawnSync('git', ['-C', rot, 'log', '-1', '--format=%h %s'], { en
 const meddelande = varde('--meddelande', `Utkast ${namn}: ${commit}`);
 const dist = join(rot, 'dist');
 if (!existsSync(join(dist, 'index.html'))) { console.error('utkast: dist saknas; kör npm run validera först.'); process.exit(1); }
+if (!args.includes('--anda')) {
+  const stampel = lasStampel(rot), { trad } = arbetstradet(rot);
+  if (!stampel?.trad || stampel.trad !== trad) {
+    console.error(`utkast: dist är inte säkert bygget ur arbetsträdet. Valideringen var senast grön för ${stampel?.trad ? `träd ${stampel.trad.slice(0, 8)}` : 'inget träd'}, och arbetsträdet är ${trad ? trad.slice(0, 8) : 'okänt'}. Kör npm run validera först, eller --anda om du vet att dist är rätt.`);
+    process.exit(1);
+  }
+}
 const tom = join(rot, '.netlify', 'tomma-funktioner');
 mkdirSync(tom, { recursive: true });
 
